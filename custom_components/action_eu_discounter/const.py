@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-DOMAIN = "action_discounter"
-DEFAULT_NAME = "Action Discounter"
+DOMAIN = "action_eu_discounter"
+DEFAULT_NAME = "Action (European Discounter)"
 DEFAULT_SCAN_INTERVAL = timedelta(hours=6)
 
 # Weekly deals switch on Tuesday around 19:30 local time for Wednesday's start.
