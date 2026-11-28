@@ -153,7 +153,9 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_PROFILE_KEYWORDS: keywords,
                         CONF_PROFILE_CATEGORIES: categories,
                         CONF_PROFILE_INCLUDE_NEW: user_input.get(CONF_PROFILE_INCLUDE_NEW, True),
-                        CONF_PROFILE_INCLUDE_DEALS: user_input.get(CONF_PROFILE_INCLUDE_DEALS, True),
+                        CONF_PROFILE_INCLUDE_DEALS: user_input.get(
+                            CONF_PROFILE_INCLUDE_DEALS, True
+                        ),
                         CONF_PROFILE_DEAL_SCOPE: user_input.get(
                             CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT
                         ),

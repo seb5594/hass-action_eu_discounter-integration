@@ -19,7 +19,7 @@ fields:
         min: 1
         max: 250
 sequence:
-  - action: action_discounter.receipt_search
+  - action: action_eu_discounter.receipt_search
     data:
       query: "{{ query }}"
       max_receipts: "{{ max_receipts }}"

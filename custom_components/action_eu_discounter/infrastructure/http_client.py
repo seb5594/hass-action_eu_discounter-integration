@@ -15,6 +15,16 @@ DEFAULT_USER_AGENT = (
 )
 
 
+DEFAULT_RETRY_AFTER_SECONDS = 300
+
+
+def _parse_retry_after(header_value: str | None) -> int:
+    """Parse a ``Retry-After`` header (seconds) with a safe default fallback."""
+    if header_value and header_value.strip().isdigit():
+        return int(header_value.strip())
+    return DEFAULT_RETRY_AFTER_SECONDS
+
+
 class ActionHttpError(Exception):
     """Raised when an upstream Action HTTP request fails."""
 
@@ -53,10 +63,9 @@ class ActionHttpClient:
                 timeout=20,
             ) as response:
                 if response.status == 429:
-                    retry_after = response.headers.get("Retry-After")
                     raise ActionHttpError(
                         f"Rate limited on {url}",
-                        retry_after=int(retry_after) if retry_after and retry_after.isdigit() else 300,
+                        retry_after=_parse_retry_after(response.headers.get("Retry-After")),
                     )
                 response.raise_for_status()
                 return await response.text()
@@ -87,10 +96,9 @@ class ActionHttpClient:
                 timeout=20,
             ) as response:
                 if response.status == 429:
-                    retry_after = response.headers.get("Retry-After")
                     raise ActionHttpError(
                         f"Rate limited on {url}",
-                        retry_after=int(retry_after) if retry_after and retry_after.isdigit() else 300,
+                        retry_after=_parse_retry_after(response.headers.get("Retry-After")),
                     )
                 response.raise_for_status()
                 data = await response.json()
