@@ -88,10 +88,9 @@ def compute_weekly_deal_window(now: datetime) -> WeeklyDealPeriod:
     changeover_dt = datetime.combine(valid_to, time(19, 30), tzinfo=now.tzinfo)
     is_changeover_window = today == valid_to and now >= changeover_dt
 
-    if now >= changeover_dt:
-        next_changeover = changeover_dt + timedelta(days=7)
-    else:
-        next_changeover = changeover_dt
+    next_changeover = (
+        changeover_dt + timedelta(days=7) if now >= changeover_dt else changeover_dt
+    )
 
     iso_year, iso_week, _ = valid_from.isocalendar()
     week_id = f"Promo{iso_year}Week{iso_week:02d}"

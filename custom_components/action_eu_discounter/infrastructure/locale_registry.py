@@ -6,30 +6,44 @@ from ..domain.models import LocaleInfo
 
 ACTION_BASE_ROOT = "https://www.action.com"
 
-# Complete list of verified European markets from https://www.action.com/
-# Verified EUR markets are pre-populated; remaining markets leave currency as None
-# until parsed dynamically from the regional storefront.
+# Complete list of verified European markets from https://www.action.com/.
+# Columns: hrefLang, ISO country, language, English country label, currency.
+# Verified EUR markets carry their currency; non-Euro markets leave it as None until a
+# price is parsed from the regional storefront (prices are not published on the web
+# catalog, so this currently stays informational only).
+_MARKETS: tuple[tuple[str, str, str, str, str | None], ...] = (
+    ("cs-cz", "CZ", "cs", "Czech Republic", None),
+    ("de-at", "AT", "de", "Austria", "EUR"),
+    ("de-ch", "CH", "de", "Switzerland (DE)", None),
+    ("de-de", "DE", "de", "Germany", "EUR"),
+    ("es-es", "ES", "es", "Spain", "EUR"),
+    ("fr-be", "BE", "fr", "Belgium (FR)", "EUR"),
+    ("fr-ch", "CH", "fr", "Switzerland (FR)", None),
+    ("fr-fr", "FR", "fr", "France", "EUR"),
+    ("fr-lu", "LU", "fr", "Luxembourg", "EUR"),
+    ("it-ch", "CH", "it", "Switzerland (IT)", None),
+    ("it-it", "IT", "it", "Italy", "EUR"),
+    ("nl-be", "BE", "nl", "Belgium (NL)", "EUR"),
+    ("nl-nl", "NL", "nl", "Netherlands", "EUR"),
+    ("pl-pl", "PL", "pl", "Poland", None),
+    ("pt-pt", "PT", "pt", "Portugal", "EUR"),
+    ("ro-ro", "RO", "ro", "Romania", None),
+    ("sk-sk", "SK", "sk", "Slovakia", "EUR"),
+    ("hr-hr", "HR", "hr", "Croatia", "EUR"),
+    ("sl-si", "SI", "sl", "Slovenia", "EUR"),
+    ("bg-bg", "BG", "bg", "Bulgaria", None),
+)
+
 LOCALE_REGISTRY: dict[str, LocaleInfo] = {
-    "cs-cz": LocaleInfo("cs-cz", "CZ", "cs", "Czech Republic", f"{ACTION_BASE_ROOT}/cs-cz/", None),
-    "de-at": LocaleInfo("de-at", "AT", "de", "Austria", f"{ACTION_BASE_ROOT}/de-at/", "EUR"),
-    "de-ch": LocaleInfo("de-ch", "CH", "de", "Switzerland (DE)", f"{ACTION_BASE_ROOT}/de-ch/", None),
-    "de-de": LocaleInfo("de-de", "DE", "de", "Germany", f"{ACTION_BASE_ROOT}/de-de/", "EUR"),
-    "es-es": LocaleInfo("es-es", "ES", "es", "Spain", f"{ACTION_BASE_ROOT}/es-es/", "EUR"),
-    "fr-be": LocaleInfo("fr-be", "BE", "fr", "Belgium (FR)", f"{ACTION_BASE_ROOT}/fr-be/", "EUR"),
-    "fr-ch": LocaleInfo("fr-ch", "CH", "fr", "Switzerland (FR)", f"{ACTION_BASE_ROOT}/fr-ch/", None),
-    "fr-fr": LocaleInfo("fr-fr", "FR", "fr", "France", f"{ACTION_BASE_ROOT}/fr-fr/", "EUR"),
-    "fr-lu": LocaleInfo("fr-lu", "LU", "fr", "Luxembourg", f"{ACTION_BASE_ROOT}/fr-lu/", "EUR"),
-    "it-ch": LocaleInfo("it-ch", "CH", "it", "Switzerland (IT)", f"{ACTION_BASE_ROOT}/it-ch/", None),
-    "it-it": LocaleInfo("it-it", "IT", "it", "Italy", f"{ACTION_BASE_ROOT}/it-it/", "EUR"),
-    "nl-be": LocaleInfo("nl-be", "BE", "nl", "Belgium (NL)", f"{ACTION_BASE_ROOT}/nl-be/", "EUR"),
-    "nl-nl": LocaleInfo("nl-nl", "NL", "nl", "Netherlands", f"{ACTION_BASE_ROOT}/nl-nl/", "EUR"),
-    "pl-pl": LocaleInfo("pl-pl", "PL", "pl", "Poland", f"{ACTION_BASE_ROOT}/pl-pl/", None),
-    "pt-pt": LocaleInfo("pt-pt", "PT", "pt", "Portugal", f"{ACTION_BASE_ROOT}/pt-pt/", "EUR"),
-    "ro-ro": LocaleInfo("ro-ro", "RO", "ro", "Romania", f"{ACTION_BASE_ROOT}/ro-ro/", None),
-    "sk-sk": LocaleInfo("sk-sk", "SK", "sk", "Slovakia", f"{ACTION_BASE_ROOT}/sk-sk/", "EUR"),
-    "hr-hr": LocaleInfo("hr-hr", "HR", "hr", "Croatia", f"{ACTION_BASE_ROOT}/hr-hr/", "EUR"),
-    "sl-si": LocaleInfo("sl-si", "SI", "sl", "Slovenia", f"{ACTION_BASE_ROOT}/sl-si/", "EUR"),
-    "bg-bg": LocaleInfo("bg-bg", "BG", "bg", "Bulgaria", f"{ACTION_BASE_ROOT}/bg-bg/", None),
+    hreflang: LocaleInfo(
+        hreflang=hreflang,
+        country_code=country_code,
+        language_code=language_code,
+        country_name=country_name,
+        base_url=f"{ACTION_BASE_ROOT}/{hreflang}/",
+        currency=currency,
+    )
+    for hreflang, country_code, language_code, country_name, currency in _MARKETS
 }
 
 # Approximate bounding boxes (min_lat, max_lat, min_lon, max_lon) for Home zone inference
@@ -98,6 +112,18 @@ _COUNTRY_BY_TIMEZONE: dict[str, str] = {
 def get_locale(hreflang: str) -> LocaleInfo:
     """Return LocaleInfo for a given hrefLang key, falling back to de-de."""
     return LOCALE_REGISTRY.get(hreflang.lower(), LOCALE_REGISTRY["de-de"])
+
+
+def country_for_coordinates(latitude: float, longitude: float) -> str | None:
+    """Reverse-map WGS84 coordinates to an ISO country code via market bounding boxes.
+
+    Used to label individual stores (which may sit across a border) without any extra
+    network request. Returns None when the point is outside all known Action markets.
+    """
+    for code, min_lat, max_lat, min_lon, max_lon in _COUNTRY_BOUNDS:
+        if min_lat <= latitude <= max_lat and min_lon <= longitude <= max_lon:
+            return code
+    return None
 
 
 def resolve_hreflang_from_context(

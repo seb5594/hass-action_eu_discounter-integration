@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
-from custom_components.action_discounter.domain.models import (
+from custom_components.action_eu_discounter.domain.models import (
     DigitalReceiptDetail,
     DigitalReceiptLineItem,
     DigitalReceiptSummary,
@@ -12,14 +12,14 @@ from custom_components.action_discounter.domain.models import (
     StoreLocation,
     UserAlertProfile,
 )
-from custom_components.action_discounter.domain.services import (
+from custom_components.action_eu_discounter.domain.services import (
     compute_weekly_deal_window,
     filter_receipts_by_query,
     haversine_distance_km,
     match_products_for_profile,
     sort_stores_by_distance,
 )
-from custom_components.action_discounter.infrastructure.locale_registry import (
+from custom_components.action_eu_discounter.infrastructure.locale_registry import (
     LOCALE_REGISTRY,
     resolve_hreflang_from_context,
 )
@@ -39,14 +39,14 @@ def test_resolve_hreflang_from_home_zone_and_timezone() -> None:
 
 
 def test_weekly_deal_window_wednesday_to_tuesday_and_tuesday_changeover() -> None:
-    before_switch = datetime(2026, 11, 24, 19, 29, tzinfo=timezone.utc)
+    before_switch = datetime(2026, 11, 24, 19, 29, tzinfo=UTC)
     win_before = compute_weekly_deal_window(before_switch)
     assert win_before.valid_from == date(2026, 11, 18)
     assert win_before.valid_to == date(2026, 11, 24)
     assert win_before.week_id == "Promo2026Week47"
     assert win_before.is_changeover_window is False
 
-    after_switch = datetime(2026, 11, 24, 19, 35, tzinfo=timezone.utc)
+    after_switch = datetime(2026, 11, 24, 19, 35, tzinfo=UTC)
     win_after = compute_weekly_deal_window(after_switch)
     assert win_after.is_changeover_window is True
 
@@ -149,7 +149,13 @@ def test_haversine_and_store_sorting() -> None:
     dist = haversine_distance_km(50.1109, 8.6821, 50.1155, 8.6842)
     assert 0.4 < dist < 0.7
 
-    far_store = StoreLocation("2", "Far", "Street 2", "60313", "Frankfurt", "DE", 50.20, 8.70, "")
-    near_store = StoreLocation("1", "Near", "Street 1", "60311", "Frankfurt", "DE", 50.112, 8.683, "")
-    sorted_stores = sort_stores_by_distance([far_store, near_store], 50.1109, 8.6821, radius_km=15.0)
+    far_store = StoreLocation(
+        "2", "Far", "Street 2", "60313", "Frankfurt", "DE", 50.20, 8.70, ""
+    )
+    near_store = StoreLocation(
+        "1", "Near", "Street 1", "60311", "Frankfurt", "DE", 50.112, 8.683, ""
+    )
+    sorted_stores = sort_stores_by_distance(
+        [far_store, near_store], 50.1109, 8.6821, radius_km=15.0
+    )
     assert [s.store_id for s in sorted_stores] == ["1", "2"]

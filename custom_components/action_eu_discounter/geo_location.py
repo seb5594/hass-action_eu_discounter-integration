@@ -47,7 +47,9 @@ class ActionStoreGeoLocation(
         super().__init__(coordinator)
         self._store_id = store.store_id
         self._attr_unique_id = f"{entry.entry_id}_store_{store.store_id}"
-        self._attr_name = f"Action {store.city} ({store.name})"
+        # The coordinate dataset has no city/name, so fall back to the store id label.
+        location_label = store.city or store.name or f"Store {store.store_id}"
+        self._attr_name = f"Action {location_label}"
 
     def _current_store(self) -> StoreLocation | None:
         if not self.coordinator.data:
@@ -89,4 +91,8 @@ class ActionStoreGeoLocation(
             "country_code": store.country_code,
             "store_url": store.store_url,
             "opening_hours": store.opening_hours,
+            "directions_url": (
+                f"https://www.google.com/maps/dir/?api=1&destination="
+                f"{round(store.latitude, 5)},{round(store.longitude, 5)}"
+            ),
         }

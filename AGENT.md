@@ -1,91 +1,207 @@
 # AGENT.md — Project Specification & Handoff Guide
 
-This document preserves every requirement, architectural constraint, verified domain fact, and pending reverse-engineering task for the next developer or AI agent continuing the **Action Discounter** Home Assistant HACS integration (`custom_components/action_eu_discounter`).
+This document preserves every requirement, architectural constraint, verified domain
+fact, and pending reverse-engineering task for the next developer or AI agent continuing
+the **Action Discounter** Home Assistant HACS integration
+(`custom_components/action_eu_discounter`).
+
+> Status legend used throughout: ✅ implemented & verified · 🟡 partially implemented ·
+> ⛔ prepared branch / stub (needs an account, a key, or app-traffic analysis).
+
+---
 
 ## 1. Strict Language & Clean Code Rules
 
 - **User-facing conversation:** Always reply to the repository owner in **German**.
-- **Repository contents:** Every identifier, file name, folder name, comment, docstring, translation key (`en.json`), `README.md`, and `AGENT.md` MUST be strictly in **English**.
+- **Repository contents:** Every identifier, file name, folder name, comment, docstring,
+  translation key, `README.md`, and `AGENT.md` MUST be strictly in **English**.
+- **Versioning / branches:** Feature branches follow `feature/FEATURENAME`. App versioning
+  uses `YYYY.MM.DD[.BUILD]` (first build of a day omits the `.BUILD` suffix; the second is
+  `.1`, etc.). Never add AI/assistant attribution to commits, PRs, or the contributor list.
 - **Architecture:** Strictly preserve the **4-Layer Clean Architecture**:
-  1. **Presentation:** `custom_components/action_eu_discounter/*.py` (HA entities, coordinator, config flow, services). Never put scraping or HTTP logic here.
-  2. **Application:** `custom_components/action_eu_discounter/application/use_cases.py`. Coordinates gateways and domain services.
-  3. **Domain:** `custom_components/action_eu_discounter/domain/`. Pure Python only — ZERO imports from `homeassistant`, `aiohttp`, or `bs4`.
-  4. **Infrastructure:** `custom_components/action_eu_discounter/infrastructure/`. Implements `domain.interfaces` protocols for HTTP, HTML/Next.js/GraphQL/Algolia parsing, store locator, and authenticated account actions.
+  1. **Presentation:** `custom_components/action_eu_discounter/*.py` (HA entities,
+     coordinator, config flow, services). Never put scraping or HTTP logic here.
+  2. **Application:** `application/use_cases.py`. Orchestrates gateways and domain services.
+  3. **Domain:** `domain/`. Pure Python only — ZERO imports from `homeassistant`,
+     `aiohttp`, or `bs4`.
+  4. **Infrastructure:** `infrastructure/`. Implements `domain.interfaces` protocols for
+     HTTP transport, locale resolution, HTML/flight-payload parsing, the store locator,
+     and authenticated account actions.
+- **Testability rule (important):** All *pure parsing logic* lives in
+  `infrastructure/html_discovery.py` and `infrastructure/locale_registry.py`, which import
+  **only** `bs4` + stdlib (no `aiohttp`, no `homeassistant`). The gateway classes are thin
+  async wrappers around those functions. This lets the whole parser surface be unit-tested
+  without Home Assistant or network access (see `tests/conftest.py`).
 
-## 2. Verified Domain Facts & Functional Requirements
+---
 
-### 2.1 Multi-Country `hrefLang` Localization (20 Markets)
-- Root entry point: `https://www.action.com/`
-- Base storefront URL pattern: `https://www.action.com/{hrefLang}/` (lowercase in URLs).
-- Supported `hrefLang` tags (all 20 verified):
-  `cs-cz`, `de-at`, `de-ch`, `de-de`, `es-es`, `fr-be`, `fr-ch`, `fr-fr`, `fr-lu`, `it-ch`, `it-it`, `nl-be`, `nl-nl`, `pl-pl`, `pt-pt`, `ro-ro`, `sk-sk`, `hr-hr`, `sl-si`, `bg-bg`.
-- **Important:** Languages overlap across markets (`de-de`, `de-at`, `de-ch`; `fr-be`, `fr-ch`, `fr-fr`, `fr-lu`; `nl-be`, `nl-nl`; `it-ch`, `it-it`), while assortments, prices, and store networks differ per country even within the Eurozone. Always persist and cache the exact `hrefLang` tag.
-- **Auto-detection priority:**
-  1. Home Assistant `zone.home` coordinates (`latitude`, `longitude`) mapped to European country bounds -> default `hrefLang` (disambiguated via `hass.config.country` and `hass.config.language` in border areas).
-  2. Home Assistant Core `hass.config.country` + `hass.config.language`.
-  3. Home Assistant Core `hass.config.time_zone` (IANA time zone mapping).
-  4. Manual user selection in `ConfigFlow`.
+## 2. Verified Technical Data Map (how the website actually works)
 
-### 2.2 Weekly Deals Schedule
-- Weekly promotions run **Wednesday through Tuesday** (e.g., `Promo2026Week47`).
-- Transition happens on **Tuesdays around 19:30** local time, when upcoming offers roll over for the following Wednesday.
-- **Website vs. Android App gap:** The public website shows the current week's deals and directs users to the mobile app (`com.action.consumerapp`, e.g., `/de-de/app/kommende-wochenangebote/`) for next week's deals. Branching logic for `current_week` vs. `current_and_next_week` is implemented in `domain/services.py` and `infrastructure/catalog_gateway.py`.
+This section is the core of the handoff. It was captured by inspecting live
+`https://www.action.com/de-de/` responses. Adapt all of it across locales — never hardcode
+`de-de` wording.
 
-### 2.3 Assortment Segmentation (Generalized Across Languages)
-Reference structure from `https://www.action.com/de-de/`:
-- **Product Categories (`Produkte` dropdown / grid):** 15 top-level categories (`Wohnen`, `Küche`, `Haushalt`, `Schule & Büro`, `Hobby`, `Baumarkt`, `Spielzeug`, `Garten`, `Reisen`, `Pflege`, `Essen & Trinken`, `Multimedia`, `Mode`, `Sport`, `Haustiere`).
-- **New Arrivals (`Neu`):** `/de-de/neu/`
-- **Weekly Deals (`Wochenangebote`):** `/de-de/wochenangebote/`
-- **Moments (`Momente` dropdown):** Seasonal/thematic highlights (e.g., `Superdeals`, `Weihnachten`, `Kaltes wetter`, `Basics`, `Halloween`), generalized in the domain as `MomentCollection` (seasonal products).
-- **Critical constraint:** Category names and URL slugs differ in every language. Do NOT hardcode `de-de` slugs; rely on generalized discovery in `infrastructure/html_discovery.py` using the locale's homepage navigation links and Next.js data payloads.
+### 2.0 Frontend framework — ⚠️ correction to earlier assumptions
+Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT** ship a
+`__NEXT_DATA__` blob. Structured data arrives two ways, both parsed in `html_discovery.py`:
 
-### 2.4 Product Recalls ("Wichtige Produktinformationen")
-- Located in the storefront footer (e.g., `/de-de/kundendienstseite/wichtige-produktinformation/`).
-- No RSS/Atom/JSON feed exists on the page.
-- Standardized fields on recall cards & `asset.action.com` PDFs:
-  - Product Name & Brand
-  - 7-digit Action Item Code (`product_code`)
-  - Sales Period
-  - EAN Barcode
-  - Batch Number or Best-Before Date
-  - Detail / PDF Link
-- Generalized footer link discovery MUST work across all locales because both link text and slug vary per language (`wichtige-produktinformation`, `product-recalls`, `terugroepacties`, `rappel`, etc.).
+- **Server-rendered DOM** — product cards, recall cards, navigation links are real HTML
+  elements (parse with BeautifulSoup; rely on `data-testid` attributes).
+- **React "flight" payload** — streamed via `self.__next_f.push([...])` `<script>` tags.
+  `extract_flight_payload()` decodes/concatenates these chunks (using
+  `json.JSONDecoder.raw_decode`, which also unescapes `\"`), yielding one searchable text
+  blob. The full store coordinate list lives here (not in the DOM).
 
-### 2.5 Home Assistant Requirements Without Account
-1. **Nearest Stores on HA Map:** Localize nearest stores relative to `zone.home` (`geo_location` platform exposing `source`, `latitude`, `longitude` rounded to 5 decimals, distance in km, and opening hours). Note: Action does NOT publish per-store stock levels.
-2. **Multi-User Profiles (`1..n` HA `person` entities):**
-   - Each profile binds to a `person.*` entity ID.
-   - Configurable keywords (e.g., `lsc`, `smart`, `battletron`, `durstloescher`) and/or product category slugs.
-   - Configurable scope: `current_week` vs. `current_and_next_week`.
-   - Exposes per-user matched sensors and binary alert sensors for automations/notifications.
+`extract_next_data()` is retained only as a backward-compat shim for mixed builds.
 
-### 2.6 Authenticated Requirements ("My Action") & Receipt Search (German: "Bonsuche")
-- Reference `de-de` paths:
-  - Login: `/de-de/anmelden/` (uses Google reCAPTCHA on the web)
-  - Account hub: `/de-de/mein-action/`
-  - Favorites: `/de-de/favoriten/`
-  - Digital receipts list & detail pages (expandable via "Mehr anzeigen"; lists weekday, date, store location, total; detail view lists items, article numbers, prices).
-- **Primary use case ("Bonsuche"):** A purchased item is defective or needs exchange/return (Action requires a receipt; 8-day return window for unused items or statutory warranty for defective items). The user invokes `action_eu_discounter.receipt_search` (or the included HA script blueprint) with a product keyword or article number/EAN and receives a structured list of matching receipt dates (plus store and total) via `SupportsResponse.ONLY`.
+### 2.1 Multi-Country `hrefLang` Localization (20 markets) — ✅
+- Root entry point: `https://www.action.com/` · base pattern:
+  `https://www.action.com/{hrefLang}/` (lowercase).
+- 20 verified markets (see `infrastructure/locale_registry.py` `_MARKETS`):
+  `cs-cz, de-at, de-ch, de-de, es-es, fr-be, fr-ch, fr-fr, fr-lu, it-ch, it-it, nl-be,
+  nl-nl, pl-pl, pt-pt, ro-ro, sk-sk, hr-hr, sl-si, bg-bg`.
+- **Note:** `robots.txt` currently lists only **19** `language-sitemap.xml` entries —
+  `bg-bg` is absent (newest market; monitor whether it gains a sitemap / full assortment).
+- Languages overlap across markets (`de-*`, `fr-*`, `nl-*`, `it-*`) but assortments,
+  prices, and store networks differ per country. Always persist the exact `hrefLang`.
+- **Auto-detection priority** (`resolve_hreflang_from_context`): ✅
+  1. HA `zone.home` coordinates → European country bounding boxes
+     (disambiguated by `hass.config.country` in border areas).
+  2. HA Core `country` + `language`.
+  3. HA Core `time_zone` (IANA → country).
+  4. Manual selection in `ConfigFlow`.
 
-## 3. Pending Reverse-Engineering Tasks for the Next Entity
+### 2.2 Weekly Deals Schedule — ✅ (current week) · ⛔ (next week)
+- Promotions run **Wednesday → Tuesday**; website rolls over around **Tuesday ~19:30**
+  local time for the next Wednesday. Computed in `domain.services.compute_weekly_deal_window`.
+- Source: `/{hreflang}/wochenangebote/` — SSR renders ~23 current product cards.
+- **Website vs. app gap:** only the **current** week is on the website; **next week** is
+  exposed only in the Action mobile app (`com.action.consumerapp`). The
+  `current_and_next_week` scope therefore triggers
+  `ActionWebCatalogGateway._fetch_next_week_deals_app_branch` (⛔ stub) — implement once the
+  app's upcoming-deals endpoint is known, and set `ProductItem.deal_week_scope="next_week"`.
 
-The original HTML dumps (`1.` through `7.`) and 6 PNG screenshots in `Action.com HACS Integration Informationen.zip` could not be inspected in detail during initial scaffolding. Search for the markers in `infrastructure/` labeled `TODO(next-entity)` and complete:
+### 2.3 Assortment Segmentation — ✅
+- **Product categories:** URL pattern `/{hreflang}/c/{slug}/`. A single path segment after
+  `/c/` = a top-level category. The 15 `de-de` top-level slugs (names from nav flight data):
+  `wohnen (Wohnen), kuche (Küche), haushalt (Haushalt), schule--buro (Schule & Büro),
+  hobby (Hobby), baumarkt (Baumarkt), spielzeug (Spielzeug), garten (Garten),
+  reisen (Reisen), pflege (Pflege), essen--trinken (Essen & Trinken), multimedia (Multimedia),
+  mode (Mode), sport (Sport), haustiere (Haustiere)`.
+  Note the slug encoding: `&`/spaces collapse to `--` (`schule--buro`, `essen--trinken`).
+  A full category list (319 for `de-de`, incl. sub-categories) is also at
+  `/{hreflang}/category-sitemap.xml`.
+- **New arrivals:** `/{hreflang}/neu/` (SSR product cards). ✅
+- **Weekly deals:** `/{hreflang}/wochenangebote/`. ✅
+- **Moments (seasonal):** URL pattern `/{hreflang}/moment/{slug}/` (e.g. `weihnachten`,
+  `halloween`, `kaltes-wetter`, `black-friday`, `basics`, `tiefstpreise`). Discovered from
+  nav links; generalized in the domain as `MomentCollection`. ✅
+- **Product cards:** `data-testid="product-card"` → `product-card-link`
+  (`href="/{hreflang}/p/{7-digit-code}/{slug}/"`), `product-card-title`,
+  `product-card-description`, `product-card-image`, `product-card-rating`.
+  ⚠️ **The 7-digit article code is the FIRST path segment after `/p/`** — `PRODUCT_PATH_RE`.
+  (Earlier code assumed a trailing `-{code}` — that was wrong.)
+- ⚠️ **No prices online:** Action does not publish prices on its web catalog. Product cards
+  carry no price, so `ProductItem.price` stays `None`. Prices appear only on digital
+  receipts (authenticated) and in store. Do not fabricate prices.
 
-1. **Inspect `1. index.html` & `2. Startseite ...htm`:**
-   - Extract exact Next.js `__NEXT_DATA__` JSON structure or React Server Components (RSC) payload and `data-testid` attributes for navigation tabs (`Produkte`, `Neu`, `Wochenangebote`, `Momente`) and footer links (`Wichtige Produktinformationen`).
-   - Check `main_*.js` / Turbopack chunks for the Apollo GraphQL endpoint (reported externally as `clientapi.prod.sothelabs.com`) and Algolia App ID / Search-Only API key. If GraphQL/Algolia can be queried directly, switch `catalog_gateway.py` branch `USE_GRAPHQL_OR_ALGOLIA_API` to `True` and keep HTML parsing as fallback.
-2. **Inspect `3. Fillialen in der Nähe ...htm`:**
-   - Extract the store locator JSON/GraphQL endpoint or embedded store coordinate dataset and opening hours schema.
-   - Complete `ActionWebStoreGateway._fetch_stores_via_api_branch` in `infrastructure/store_gateway.py`.
-3. **Inspect `4. Account Login ...htm` & `5. Kundenfavoriten ...htm` + `User 'Mein Action'.png`, `Userfavorites.png`:**
-   - Identify the authentication mechanism (OIDC/OAuth2/session cookie), login form endpoint, and how reCAPTCHA is enforced (and whether an external session cookie / refresh token or mobile API flow is required in `ConfigFlow`).
-   - Implement favorites parsing in `auth_gateway.py`.
-4. **Inspect `6. Meine digitalen Kassenbons ...htm` & `7. Meine digitalen Kassenbons Detail ...htm` + `Kassenbons 1.png`, `Kassenbons 2.png`:**
-   - Extract the API endpoint or DOM selectors for the receipt list, pagination cursor/offset ("Mehr anzeigen"), and receipt detail line items (item name, 7-digit article number, EAN, quantity, price).
-   - Complete `ActionWebAuthGateway.fetch_receipt_summaries` and `fetch_receipt_detail` in `infrastructure/auth_gateway.py`.
-5. **Next-Week Deals (Android App API):**
-   - Optional: Analyze traffic for `com.action.consumerapp` to locate the endpoint serving next week's deals and populate `ActionWebCatalogGateway._fetch_next_week_deals_app_branch`.
-6. **HACS Catalog Polish (`manifest.json` & `brand/`):**
-   - Add `custom_components/action_eu_discounter/brand/icon.png` (256x256) and `logo.png`.
-   - Select valid Home Assistant integration categories for `manifest.json` before submitting to the HACS default catalog.
-   - Replace `OWNER` placeholders in `manifest.json` with the real GitHub username/organization.
+### 2.4 Product Recalls ("Wichtige Produktinformationen") — ✅
+- Footer link; `de-de` path `/de-de/kundendienstseite/wichtige-produktinformation/`.
+  Discovered language-agnostically (link text & slug differ per market).
+- No RSS/JSON feed. Each recall is a `data-testid="product-recall-warning"` card holding:
+  product name & brand, 7-digit Action article code, sales period, EAN-13, batch number OR
+  best-before date, and a PDF link on `asset.action.com`.
+- Field **labels are localized** (`Produktname und Marke`, `Verkaufszeitraum`, …), so
+  values are recovered label-agnostically: article code from the **PDF filename**
+  (`..._{code}_DE_...pdf` / `...-{code}-...`) and the body text; EAN-13 from the body.
+  (`parse_recall_cards`). TODO(next-entity): optionally parse localized labels to also fill
+  `sales_period` and `batch_or_best_before` (currently left `None`).
+
+### 2.5 Store Locator (no account) — ✅ coordinates · 🟡 detail enrichment
+- Source: `/{hreflang}/laden/`. The flight payload embeds the **entire European store
+  network** (~3700 stores) as a lightweight array:
+  `{"id","geoLocation":{"lat","long"},"initialOpeningDate","permanentlyClosedDate"}`.
+  `parse_store_coordinates` returns all of them; permanently-closed stores are flagged and
+  dropped by the gateway. Per-store country is derived from coordinates
+  (`country_for_coordinates`) so cross-border stores keep their own country.
+- Nearest stores are selected by `domain.services.sort_stores_by_distance` (Haversine,
+  radius + limit). `geo_location` plots them on the HA map with a Google-Maps directions URL.
+- 🟡 **Detail gap:** the coordinate array has **no name/address/opening hours**, and the
+  numeric `id` has **no public URL mapping** (`/{hreflang}/laden/{id}/` → 404). Full details
+  live on each store's detail page `/{hreflang}/laden/{store-slug}/` as a **JSON-LD `Store`**
+  object (`name`, `address`, `geo`, 7-day `openingHours`; the detail page also exposes the
+  numeric `storeId`). A full list of detail URLs is in `/{hreflang}/store-sitemap.xml`.
+  TODO(next-entity): enrich the nearest N stores by cross-referencing coordinates against
+  the store-sitemap detail pages → fill `street/postal_code/city/opening_hours`
+  (`ActionWebStoreGateway._fetch_stores_via_api_branch`).
+- Action does NOT publish per-store stock levels.
+
+### 2.6 Authenticated "My Action" & Receipt Search ("Bonsuche") — ⛔
+- `de-de` paths: login `/de-de/anmelden/` (Google reCAPTCHA on web), hub
+  `/de-de/mein-action/`, favorites `/de-de/favoriten/`, digital receipts under the hub.
+- Receipt list shows weekday, date, store, total; it is paginated via a "Mehr anzeigen"
+  (show more) control; the detail view lists line items (description, 7-digit article code,
+  EAN, quantity, price). Models already exist (`DigitalReceipt*`, `ReceiptSearchHit`).
+- **Primary use case ("Bonsuche"):** a purchased item is defective / needs exchange. The
+  user calls `action_eu_discounter.receipt_search` (or the script blueprint) with a keyword
+  or article number/EAN and receives matching receipt dates (+ store, total) via
+  `SupportsResponse.ONLY`. The domain search (`filter_receipts_by_query`, newest-first) is
+  implemented and unit-tested; only the authenticated fetch is a stub.
+- **Why still a stub:** web login enforces reCAPTCHA, so programmatic username/password
+  login is not reliable. The recommended path is a **session-cookie** config option
+  (Branch A in `ActionWebAuthGateway.authenticate`): the user pastes a valid `mein-action`
+  session cookie; verify it against the account hub, then parse favorites/receipts.
+  TODO(next-entity): with a captured authenticated session, implement
+  `fetch_favorites`, `fetch_receipt_summaries` (+ "Mehr anzeigen" pagination), and
+  `fetch_receipt_detail`.
+
+---
+
+## 3. Useful Endpoints & Patterns (quick reference)
+
+| Purpose | URL / selector | Notes |
+|---|---|---|
+| Homepage / nav / categories | `/{hl}/` | nav flight data → 15 top-level `/c/{slug}/` + names |
+| New arrivals | `/{hl}/neu/` | SSR `product-card` |
+| Weekly deals (current) | `/{hl}/wochenangebote/` | SSR `product-card` |
+| Moments | `/{hl}/moment/{slug}/` | seasonal collections |
+| Product detail | `/{hl}/p/{7code}/{slug}/` | code = first segment |
+| Recalls | footer link (localized) | `product-recall-warning` cards + `asset.action.com` PDFs |
+| Stores (all coords) | `/{hl}/laden/` | flight `"stores":[...]`, ~3700 EU-wide |
+| Store detail | `/{hl}/laden/{slug}/` | JSON-LD `Store` (name/address/geo/hours) |
+| Sitemaps | `/{hl}/language-sitemap.xml` | → category / product / store / misc / content sitemaps |
+| Search backend | Algolia index `Production_products_{hl}` | needs App-ID + public Search-Only key from JS bundle |
+
+---
+
+## 4. Pending Tasks for the Next Entity
+
+1. ⛔ **Authenticated account flow** (§2.6): implement session-cookie verification, favorites,
+   and receipt list/detail parsing in `infrastructure/auth_gateway.py`.
+2. 🟡 **Store detail enrichment** (§2.5): resolve nearest coordinates → detail pages
+   (via `store-sitemap.xml`) to fill name/address/opening hours.
+3. ⛔ **Next-week deals** (§2.2): locate the Action mobile-app upcoming-deals endpoint and
+   populate `_fetch_next_week_deals_app_branch`.
+4. ⛔ **Algolia search branch** (optional): extract the Algolia App-ID + public Search-Only
+   key from the JS bundle; query `Production_products_{hreflang}`; flip
+   `USE_GRAPHQL_OR_ALGOLIA_API`. Keep SSR parsing as the robust fallback. (Externally the
+   backend was reported as `clientapi.prod.sothelabs.com`; not confirmed in the current
+   build — verify before relying on it.)
+5. 🟡 **Recall label parsing** (§2.4): fill `sales_period` and `batch_or_best_before` from
+   the localized card labels.
+6. **HACS catalog polish:** add `brand/icon.png` (256×256) and `brand/logo.png`; confirm
+   `manifest.json` category/metadata before submitting to the HACS default catalog.
+
+---
+
+## 5. Development & Testing
+
+```bash
+pip install -e ".[dev]"
+pytest                 # pure domain + parser tests (no HA / network required)
+ruff check custom_components tests
+```
+
+Parser tests run against **trimmed real responses** captured from `action.com` under
+`tests/fixtures/` — keep them in sync when the markup changes. When updating a parser,
+re-capture a fixture rather than hand-editing it, so tests keep verifying reality.

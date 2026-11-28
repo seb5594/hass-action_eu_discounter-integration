@@ -116,7 +116,9 @@ class ActionProductRecallsSensor(_BaseActionSensor):
     """Reports active product recall notices."""
 
     def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
-        super().__init__(coordinator, entry, "product_recalls", "Product recalls", "mdi:alert-octagon")
+        super().__init__(
+            coordinator, entry, "product_recalls", "Product recalls", "mdi:alert-octagon"
+        )
 
     @property
     def native_value(self) -> int:

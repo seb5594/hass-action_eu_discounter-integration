@@ -166,10 +166,15 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 now=dt_util.now(),
             )
         except ActionHttpError as err:
-            raise UpdateFailed(
-                f"Failed to update Action data: {err}",
-                retry_after=err.retry_after,
-            ) from err
+            # ``UpdateFailed`` does not accept a retry hint; the coordinator applies its
+            # own exponential backoff. ``retry_after`` is surfaced in the log for operators.
+            if err.retry_after:
+                _LOGGER.debug(
+                    "Action upstream asked to retry after %ss for %s",
+                    err.retry_after,
+                    self.locale.hreflang,
+                )
+            raise UpdateFailed(f"Failed to update Action data: {err}") from err
 
     async def async_search_receipts(
         self,
