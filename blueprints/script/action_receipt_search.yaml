@@ -1,0 +1,28 @@
+blueprint:
+  name: Action Digital Receipt Search
+  description: >
+    Searches your Action digital receipts by product keyword or article number
+    and returns matching receipt dates for warranty or exchange lookups.
+  domain: script
+fields:
+  query:
+    name: Product keyword or article number
+    description: Keyword (e.g. 'LSC') or 7-digit article number.
+    required: true
+    selector:
+      text:
+  max_receipts:
+    name: Maximum receipts to scan
+    default: 50
+    selector:
+      number:
+        min: 1
+        max: 250
+sequence:
+  - action: action_discounter.receipt_search
+    data:
+      query: "{{ query }}"
+      max_receipts: "{{ max_receipts }}"
+    response_variable: receipt_search_result
+  - stop: "Receipt search completed"
+    response_variable: receipt_search_result

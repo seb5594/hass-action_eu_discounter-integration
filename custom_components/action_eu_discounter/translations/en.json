@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure Action Storefront",
+        "description": "Select your regional Action storefront (auto-detected from Home zone) and optional My Action credentials.",
+        "data": {
+          "hreflang": "Regional Storefront (hrefLang)",
+          "store_radius_km": "Store search radius (km)",
+          "max_stores": "Maximum nearby stores",
+          "username": "My Action email (optional)",
+          "password": "My Action password (optional)",
+          "session_cookie": "Session cookie header (optional)"
+        }
+      },
+      "add_profile": {
+        "title": "Add Person Alert Profile",
+        "description": "Bind a Home Assistant person entity to comma-separated keywords and/or product categories.",
+        "data": {
+          "person_entity_id": "Home Assistant Person",
+          "keywords": "Keywords (comma-separated)",
+          "categories": "Category slugs or names (comma-separated)",
+          "include_new_arrivals": "Watch new arrivals",
+          "include_weekly_deals": "Watch weekly deals",
+          "deal_scope": "Weekly deal scope",
+          "add_another": "Add another person profile"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This Action storefront is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Action Discounter Options",
+        "menu_options": {
+          "settings": "General & Account Settings",
+          "add_profile": "Add or Update Person Profile",
+          "remove_profile": "Remove Person Profile"
+        }
+      },
+      "settings": {
+        "title": "General & Account Settings",
+        "data": {
+          "store_radius_km": "Store search radius (km)",
+          "max_stores": "Maximum nearby stores",
+          "username": "My Action email",
+          "session_cookie": "Session cookie header"
+        }
+      },
+      "add_profile": {
+        "title": "Add or Update Person Profile",
+        "data": {
+          "person_entity_id": "Home Assistant Person",
+          "keywords": "Keywords (comma-separated)",
+          "categories": "Category slugs or names (comma-separated)",
+          "include_new_arrivals": "Watch new arrivals",
+          "include_weekly_deals": "Watch weekly deals",
+          "deal_scope": "Weekly deal scope"
+        }
+      },
+      "remove_profile": {
+        "title": "Remove Person Profile",
+        "data": {
+          "person_entity_id": "Profile to remove"
+        }
+      }
+    },
+    "abort": {
+      "no_profiles": "No person alert profiles are configured."
+    }
+  }
+}

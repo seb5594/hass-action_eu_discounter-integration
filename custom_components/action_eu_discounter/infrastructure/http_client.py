@@ -1,0 +1,100 @@
+"""Async HTTP client wrapping Home Assistant's aiohttp ClientSession."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from aiohttp import ClientError, ClientSession
+
+_LOGGER = logging.getLogger(__name__)
+
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+)
+
+
+class ActionHttpError(Exception):
+    """Raised when an upstream Action HTTP request fails."""
+
+    def __init__(self, message: str, retry_after: int | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+class ActionHttpClient:
+    """Lightweight async HTTP transport with cookie and Retry-After support."""
+
+    def __init__(self, session: ClientSession) -> None:
+        self._session = session
+        self._cookies: dict[str, str] = {}
+
+    def set_cookie_header(self, raw_cookie: str | None) -> None:
+        """Store raw session cookies for authenticated requests."""
+        self._cookies.clear()
+        if not raw_cookie:
+            return
+        for part in raw_cookie.split(";"):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                self._cookies[k.strip()] = v.strip()
+
+    async def get_text(self, url: str, headers: dict[str, str] | None = None) -> str:
+        """Perform an HTTP GET request and return UTF-8 HTML/text."""
+        req_headers = {"User-Agent": DEFAULT_USER_AGENT}
+        if headers:
+            req_headers.update(headers)
+        try:
+            async with self._session.get(
+                url,
+                headers=req_headers,
+                cookies=self._cookies or None,
+                timeout=20,
+            ) as response:
+                if response.status == 429:
+                    retry_after = response.headers.get("Retry-After")
+                    raise ActionHttpError(
+                        f"Rate limited on {url}",
+                        retry_after=int(retry_after) if retry_after and retry_after.isdigit() else 300,
+                    )
+                response.raise_for_status()
+                return await response.text()
+        except (ClientError, TimeoutError) as err:
+            _LOGGER.debug("HTTP GET failed for %s: %s", url, err)
+            raise ActionHttpError(f"Failed to fetch {url}: {err}") from err
+
+    async def post_json(
+        self,
+        url: str,
+        payload: dict[str, Any],
+        headers: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        """Perform an HTTP POST with JSON payload and return parsed JSON."""
+        req_headers = {
+            "User-Agent": DEFAULT_USER_AGENT,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+        if headers:
+            req_headers.update(headers)
+        try:
+            async with self._session.post(
+                url,
+                json=payload,
+                headers=req_headers,
+                cookies=self._cookies or None,
+                timeout=20,
+            ) as response:
+                if response.status == 429:
+                    retry_after = response.headers.get("Retry-After")
+                    raise ActionHttpError(
+                        f"Rate limited on {url}",
+                        retry_after=int(retry_after) if retry_after and retry_after.isdigit() else 300,
+                    )
+                response.raise_for_status()
+                data = await response.json()
+                return data if isinstance(data, dict) else {"data": data}
+        except (ClientError, TimeoutError, ValueError) as err:
+            _LOGGER.debug("HTTP POST JSON failed for %s: %s", url, err)
+            raise ActionHttpError(f"Failed to post to {url}: {err}") from err
