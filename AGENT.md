@@ -1,16 +1,16 @@
 # AGENT.md — Project Specification & Handoff Guide
 
-This document preserves every requirement, architectural constraint, verified domain fact, and pending reverse-engineering task for the next developer or AI agent continuing the **Action Discounter** Home Assistant HACS integration (`custom_components/action_discounter`).
+This document preserves every requirement, architectural constraint, verified domain fact, and pending reverse-engineering task for the next developer or AI agent continuing the **Action Discounter** Home Assistant HACS integration (`custom_components/action_eu_discounter`).
 
 ## 1. Strict Language & Clean Code Rules
 
 - **User-facing conversation:** Always reply to the repository owner in **German**.
 - **Repository contents:** Every identifier, file name, folder name, comment, docstring, translation key (`en.json`), `README.md`, and `AGENT.md` MUST be strictly in **English**.
 - **Architecture:** Strictly preserve the **4-Layer Clean Architecture**:
-  1. **Presentation:** `custom_components/action_discounter/*.py` (HA entities, coordinator, config flow, services). Never put scraping or HTTP logic here.
-  2. **Application:** `custom_components/action_discounter/application/use_cases.py`. Coordinates gateways and domain services.
-  3. **Domain:** `custom_components/action_discounter/domain/`. Pure Python only — ZERO imports from `homeassistant`, `aiohttp`, or `bs4`.
-  4. **Infrastructure:** `custom_components/action_discounter/infrastructure/`. Implements `domain.interfaces` protocols for HTTP, HTML/Next.js/GraphQL/Algolia parsing, store locator, and authenticated account actions.
+  1. **Presentation:** `custom_components/action_eu_discounter/*.py` (HA entities, coordinator, config flow, services). Never put scraping or HTTP logic here.
+  2. **Application:** `custom_components/action_eu_discounter/application/use_cases.py`. Coordinates gateways and domain services.
+  3. **Domain:** `custom_components/action_eu_discounter/domain/`. Pure Python only — ZERO imports from `homeassistant`, `aiohttp`, or `bs4`.
+  4. **Infrastructure:** `custom_components/action_eu_discounter/infrastructure/`. Implements `domain.interfaces` protocols for HTTP, HTML/Next.js/GraphQL/Algolia parsing, store locator, and authenticated account actions.
 
 ## 2. Verified Domain Facts & Functional Requirements
 
@@ -65,7 +65,7 @@ Reference structure from `https://www.action.com/de-de/`:
   - Account hub: `/de-de/mein-action/`
   - Favorites: `/de-de/favoriten/`
   - Digital receipts list & detail pages (expandable via "Mehr anzeigen"; lists weekday, date, store location, total; detail view lists items, article numbers, prices).
-- **Primary use case ("Bonsuche"):** A purchased item is defective or needs exchange/return (Action requires a receipt; 8-day return window for unused items or statutory warranty for defective items). The user invokes `action_discounter.receipt_search` (or the included HA script blueprint) with a product keyword or article number/EAN and receives a structured list of matching receipt dates (plus store and total) via `SupportsResponse.ONLY`.
+- **Primary use case ("Bonsuche"):** A purchased item is defective or needs exchange/return (Action requires a receipt; 8-day return window for unused items or statutory warranty for defective items). The user invokes `action_eu_discounter.receipt_search` (or the included HA script blueprint) with a product keyword or article number/EAN and receives a structured list of matching receipt dates (plus store and total) via `SupportsResponse.ONLY`.
 
 ## 3. Pending Reverse-Engineering Tasks for the Next Entity
 
@@ -86,6 +86,6 @@ The original HTML dumps (`1.` through `7.`) and 6 PNG screenshots in `Action.com
 5. **Next-Week Deals (Android App API):**
    - Optional: Analyze traffic for `com.action.consumerapp` to locate the endpoint serving next week's deals and populate `ActionWebCatalogGateway._fetch_next_week_deals_app_branch`.
 6. **HACS Catalog Polish (`manifest.json` & `brand/`):**
-   - Add `custom_components/action_discounter/brand/icon.png` (256x256) and `logo.png`.
+   - Add `custom_components/action_eu_discounter/brand/icon.png` (256x256) and `logo.png`.
    - Select valid Home Assistant integration categories for `manifest.json` before submitting to the HACS default catalog.
    - Replace `OWNER` placeholders in `manifest.json` with the real GitHub username/organization.
