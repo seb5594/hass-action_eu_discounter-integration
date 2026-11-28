@@ -2,6 +2,6 @@
   "name": "Action (European Discounter)",
   "homeassistant": "2025.8.0",
   "render_readme": true,
-  "zip_release": false,
+  "zip_release": true,
   "filename": "action_eu_discounter.zip"
 }
