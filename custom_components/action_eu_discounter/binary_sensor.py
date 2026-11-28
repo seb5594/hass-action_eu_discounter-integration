@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import ActionDataUpdateCoordinator
+from .domain.models import UserAlertProfile
 
 
 async def async_setup_entry(
@@ -25,10 +26,10 @@ async def async_setup_entry(
         ActionRecallAlertBinarySensor(coordinator, entry),
         ActionChangeoverWindowBinarySensor(coordinator, entry),
     ]
-    for profile in coordinator.get_user_profiles():
-        entities.append(
-            ActionUserMatchBinarySensor(coordinator, entry, profile.person_entity_id)
-        )
+    entities.extend(
+        ActionUserMatchBinarySensor(coordinator, entry, profile)
+        for profile in coordinator.get_user_profiles()
+    )
     async_add_entities(entities)
 
 
@@ -72,7 +73,7 @@ class ActionChangeoverWindowBinarySensor(
 class ActionUserMatchBinarySensor(
     CoordinatorEntity[ActionDataUpdateCoordinator], BinarySensorEntity
 ):
-    """Turns ON when at least one watched keyword/category matched for a person."""
+    """Turns ON when at least one watched keyword/category matched for this profile."""
 
     _attr_has_entity_name = True
 
@@ -80,16 +81,15 @@ class ActionUserMatchBinarySensor(
         self,
         coordinator: ActionDataUpdateCoordinator,
         entry: ConfigEntry,
-        person_entity_id: str,
+        profile: UserAlertProfile,
     ) -> None:
         super().__init__(coordinator)
-        slug = person_entity_id.replace(".", "_")
-        self._person_entity_id = person_entity_id
-        self._attr_unique_id = f"{entry.entry_id}_alert_{slug}"
-        self._attr_name = f"Alert {person_entity_id}"
+        self._profile = profile
+        self._attr_unique_id = f"{entry.entry_id}_alert_{profile.entity_slug}"
+        self._attr_name = f"Alert {profile.display_name}"
 
     @property
     def is_on(self) -> bool:
         if not self.coordinator.data:
             return False
-        return bool(self.coordinator.data.user_matches.get(self._person_entity_id))
+        return bool(self.coordinator.data.user_matches.get(self._profile.profile_id))

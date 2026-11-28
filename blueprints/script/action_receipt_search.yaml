@@ -1,13 +1,15 @@
 blueprint:
-  name: Action Digital Receipt Search
+  name: Action Digital Receipt Search (Bonsuche)
   description: >
-    Searches your Action digital receipts by product keyword or article number
-    and returns matching receipt dates for warranty or exchange lookups.
+    Searches your Action digital receipts by product keyword, 7-digit article number
+    or EAN and returns matching receipt dates. Useful for exchange / warranty lookups
+    when a purchased item is defective.
   domain: script
+  source_url: https://github.com/seb5594/hass-action_eu_discounter-integration
 fields:
   query:
     name: Product keyword or article number
-    description: Keyword (e.g. 'LSC') or 7-digit article number.
+    description: Keyword (e.g. "LSC"), 7-digit article number, or EAN barcode.
     required: true
     selector:
       text:
@@ -18,11 +20,12 @@ fields:
       number:
         min: 1
         max: 250
+        mode: box
 sequence:
   - action: action_eu_discounter.receipt_search
     data:
       query: "{{ query }}"
       max_receipts: "{{ max_receipts }}"
     response_variable: receipt_search_result
-  - stop: "Receipt search completed"
+  - stop: Receipt search completed
     response_variable: receipt_search_result

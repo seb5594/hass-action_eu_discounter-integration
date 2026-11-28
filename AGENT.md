@@ -14,10 +14,14 @@ the **Action Discounter** Home Assistant HACS integration
 
 - **User-facing conversation:** Always reply to the repository owner in **German**.
 - **Repository contents:** Every identifier, file name, folder name, comment, docstring,
-  translation key, `README.md`, and `AGENT.md` MUST be strictly in **English**.
+  translation key, `README.md`, and `AGENT.md` MUST be strictly in **English**. User-facing
+  README files are available in English (`README.md`) and German (`README.de.md`).
 - **Versioning / branches:** Feature branches follow `feature/FEATURENAME`. App versioning
   uses `YYYY.MM.DD[.BUILD]` (first build of a day omits the `.BUILD` suffix; the second is
   `.1`, etc.). Never add AI/assistant attribution to commits, PRs, or the contributor list.
+- **Legal:** Unofficial community project. The Action wordmark under `brand/logo*.png` is
+  used for nominative identification only. See [`DISCLAIMER.md`](DISCLAIMER.md) - keep
+  that file in sync with any brand change.
 - **Architecture:** Strictly preserve the **4-Layer Clean Architecture**:
   1. **Presentation:** `custom_components/action_eu_discounter/*.py` (HA entities,
      coordinator, config flow, services). Never put scraping or HTTP logic here.
@@ -116,6 +120,35 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   (`..._{code}_DE_...pdf` / `...-{code}-...`) and the body text; EAN-13 from the body.
   (`parse_recall_cards`). TODO(next-entity): optionally parse localized labels to also fill
   `sales_period` and `batch_or_best_before` (currently left `None`).
+
+### 2.4a Multi-Profile Alerts & Custom Notification Channels — ✅
+- One Action **account** per config entry, but **N alert profiles** per entry.
+- Each profile carries: `profile_id` (slug), `nickname`, optional `person_entity_id`,
+  `keywords` tuple, `categories` tuple, scope flags, and an optional
+  `NotificationChannel`. A profile needs **nickname OR person**, never both required —
+  profiles are perfectly usable for people with no HA account.
+- `NotificationChannel` wires any HA service (`notify.*`, `script.*`, `telegram_bot.*`,
+  …) with a YAML `data_template`. Two template variables are always injected:
+  `{{ title }}` and `{{ message }}`.
+- Dispatcher: `action_eu_discounter.notify_profile` resolves `profile_id` → profile →
+  channel, renders the templates via `homeassistant.helpers.template.Template`, then
+  calls the target service. A profile with no channel raises `HomeAssistantError`; a
+  profile with zero current matches is silently skipped unless `force: true`.
+- Rendering helper: `domain.services.render_match_digest` builds the default
+  `(title, message)` digest. Pure Python, unit-tested, 10-item preview with
+  `… and N more` tail.
+- Bundled blueprints: `blueprints/script/action_receipt_search.yaml` and
+  `blueprints/automation/action_notify_profile.yaml` (fires on sensor-state change).
+
+### 2.4b API Health & Live Validation — ✅
+- Runtime: `ActionDataUpdateCoordinator` tracks `last_successful_fetch`,
+  `last_failure_reason` and `consecutive_failures`; exposed as
+  `sensor.action_api_health`.
+- CI: `.github/workflows/api_validation.yml` runs `tests/live_api_validation.py` weekly
+  (and on changes to the parser modules). On success it rewrites
+  `.github/api_status.json` (full detail) and `.github/api_status_badge.json` (Shields
+  endpoint shape). The README's *action.com API* badge reads the endpoint JSON, so the
+  last successful UTC date is visible at a glance; drift turns it red.
 
 ### 2.5 Store Locator (no account) — ✅ coordinates · 🟡 detail enrichment
 - Source: `/{hreflang}/laden/`. The flight payload embeds the **entire European store

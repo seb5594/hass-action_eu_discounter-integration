@@ -1,0 +1,43 @@
+blueprint:
+  name: Action - Notify a profile on new matches
+  description: >
+    Every time an Action profile's match counter changes (new relevant deal, new arrival,
+    etc.), dispatch its current matches through its configured notification channel.
+    The channel itself is defined per profile in the integration's Options flow
+    (service + YAML data template with {{ title }} / {{ message }} variables). This
+    blueprint is the glue: it fires on state change and calls the dispatcher.
+  domain: automation
+  source_url: https://github.com/seb5594/hass-action_eu_discounter-integration
+  input:
+    matches_sensor:
+      name: Matches sensor
+      description: Pick the `sensor.*matches_*` entity of the profile you want to notify.
+      selector:
+        entity:
+          domain: sensor
+    profile_id:
+      name: Profile ID or nickname
+      description: As shown in the integration's Options (lowercase, e.g. `partner`).
+      selector:
+        text:
+    force_on_zero:
+      name: Send even when there are zero matches
+      default: false
+      selector:
+        boolean:
+mode: single
+max_exceeded: silent
+trigger:
+  - platform: state
+    entity_id: !input matches_sensor
+condition:
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state is not none
+         and trigger.from_state is not none
+         and trigger.to_state.state != trigger.from_state.state }}
+action:
+  - action: action_eu_discounter.notify_profile
+    data:
+      profile_id: !input profile_id
+      force: !input force_on_zero

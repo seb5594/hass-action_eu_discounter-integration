@@ -1,4 +1,15 @@
-"""Service registration for Action Discounter (receipt search and manual refresh)."""
+"""Service registration for Action Discounter.
+
+Three services are exposed:
+
+* ``action_eu_discounter.receipt_search`` - search a logged-in customer's digital receipts
+  by keyword / article code / EAN and return matching dates.
+* ``action_eu_discounter.refresh_data`` - force an immediate refresh of all loaded entries.
+* ``action_eu_discounter.notify_profile`` - dispatch a profile's current matches through
+  the custom notification channel the user wired up for family / friends / etc. The
+  profile's ``notify_data_template`` may reference the ``{{ title }}`` and
+  ``{{ message }}`` variables filled in from the matches digest.
+"""
 
 from __future__ import annotations
 
@@ -7,15 +18,21 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.template import Template
 
 from .const import (
+    ATTR_FORCE,
     ATTR_MAX_RECEIPTS,
+    ATTR_PROFILE_ID,
     ATTR_QUERY,
     DOMAIN,
+    SERVICE_NOTIFY_PROFILE,
     SERVICE_RECEIPT_SEARCH,
     SERVICE_REFRESH_DATA,
 )
 from .coordinator import ActionDataUpdateCoordinator
+from .domain.models import UserAlertProfile
+from .domain.services import render_match_digest
 
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
     {
@@ -26,32 +43,64 @@ RECEIPT_SEARCH_SCHEMA = vol.Schema(
     }
 )
 
+NOTIFY_PROFILE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_PROFILE_ID): vol.All(str, vol.Length(min=1)),
+        vol.Optional(ATTR_FORCE, default=False): bool,
+    }
+)
+
 
 def async_register_services(hass: HomeAssistant) -> None:
-    """Register domain services if not already registered."""
+    """Register the integration's domain services exactly once."""
     if hass.services.has_service(DOMAIN, SERVICE_RECEIPT_SEARCH):
         return
 
-    async def handle_receipt_search(call: ServiceCall) -> dict[str, Any]:
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_RECEIPT_SEARCH,
+        _build_receipt_search_handler(hass),
+        schema=RECEIPT_SEARCH_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_REFRESH_DATA,
+        _build_refresh_handler(hass),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_NOTIFY_PROFILE,
+        _build_notify_profile_handler(hass),
+        schema=NOTIFY_PROFILE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
+
+def _first_coordinator(hass: HomeAssistant) -> ActionDataUpdateCoordinator:
+    """Return the first loaded coordinator or raise a user-facing error."""
+    entries = hass.config_entries.async_entries(DOMAIN)
+    if not entries:
+        raise HomeAssistantError("No Action Discounter config entry is loaded.")
+    return entries[0].runtime_data
+
+
+def _build_receipt_search_handler(hass: HomeAssistant):
+    """Build the ``receipt_search`` service handler closed over hass."""
+
+    async def handle(call: ServiceCall) -> dict[str, Any]:
         """Search digital receipts by keyword or article code and return receipt dates."""
-        query: str = call.data[ATTR_QUERY]
-        max_receipts: int = call.data[ATTR_MAX_RECEIPTS]
-
-        entries = hass.config_entries.async_entries(DOMAIN)
-        if not entries:
-            raise HomeAssistantError("No Action Discounter config entry is loaded.")
-
-        coordinator: ActionDataUpdateCoordinator = entries[0].runtime_data
+        coordinator = _first_coordinator(hass)
         try:
             hits = await coordinator.async_search_receipts(
-                query=query,
-                max_receipts=max_receipts,
+                query=call.data[ATTR_QUERY],
+                max_receipts=call.data[ATTR_MAX_RECEIPTS],
             )
         except PermissionError as err:
             raise HomeAssistantError(str(err)) from err
 
         return {
-            "query": query,
+            "query": call.data[ATTR_QUERY],
             "match_count": len(hits),
             "receipt_dates": [hit.purchase_date.isoformat() for hit in hits],
             "matches": [
@@ -76,21 +125,94 @@ def async_register_services(hass: HomeAssistant) -> None:
             ],
         }
 
-    async def handle_refresh_data(call: ServiceCall) -> None:
+    return handle
+
+
+def _build_refresh_handler(hass: HomeAssistant):
+    """Build the ``refresh_data`` handler closed over hass."""
+
+    async def handle(call: ServiceCall) -> None:
         """Force an immediate refresh on all loaded coordinators."""
         for entry in hass.config_entries.async_entries(DOMAIN):
             coordinator: ActionDataUpdateCoordinator = entry.runtime_data
             await coordinator.async_request_refresh()
 
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_RECEIPT_SEARCH,
-        handle_receipt_search,
-        schema=RECEIPT_SEARCH_SCHEMA,
-        supports_response=SupportsResponse.ONLY,
-    )
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_REFRESH_DATA,
-        handle_refresh_data,
-    )
+    return handle
+
+
+def _build_notify_profile_handler(hass: HomeAssistant):
+    """Build the ``notify_profile`` handler closed over hass."""
+
+    async def handle(call: ServiceCall) -> dict[str, Any]:
+        """Dispatch a profile's current matches through its notification channel."""
+        coordinator = _first_coordinator(hass)
+        profile_id: str = call.data[ATTR_PROFILE_ID]
+        force: bool = call.data.get(ATTR_FORCE, False)
+
+        profile = _find_profile(coordinator, profile_id)
+        channel = profile.channel
+        if channel is None:
+            raise HomeAssistantError(
+                f"Profile {profile_id!r} has no notification channel configured."
+            )
+
+        matches = (
+            coordinator.data.user_matches.get(profile.profile_id, []) if coordinator.data else []
+        )
+        if not matches and not force:
+            # Silent skip so a routine automation call stays quiet when nothing matched.
+            return {"dispatched": False, "match_count": 0, "service": channel.service}
+
+        locale_name = coordinator.locale.country_name
+        title, message = render_match_digest(profile, matches, locale_country_name=locale_name)
+        payload = _render_channel_payload(hass, channel.data_template, title, message)
+
+        domain, _, service = channel.service.partition(".")
+        if not domain or not service:
+            raise HomeAssistantError(
+                f"Profile {profile_id!r} has an invalid notify service: {channel.service!r}."
+            )
+        await hass.services.async_call(domain, service, payload, blocking=False)
+        return {
+            "dispatched": True,
+            "match_count": len(matches),
+            "service": channel.service,
+            "title": title,
+            "message": message,
+        }
+
+    return handle
+
+
+def _find_profile(
+    coordinator: ActionDataUpdateCoordinator, profile_id: str
+) -> UserAlertProfile:
+    """Return the profile matching ``profile_id`` or raise a user-facing error."""
+    for profile in coordinator.get_user_profiles():
+        if profile.profile_id == profile_id or profile.nickname == profile_id:
+            return profile
+    raise HomeAssistantError(f"Unknown Action profile: {profile_id!r}.")
+
+
+def _render_channel_payload(
+    hass: HomeAssistant,
+    data_template: dict[str, str],
+    title: str,
+    message: str,
+) -> dict[str, Any]:
+    """Render the profile's data template with ``title``/``message`` as variables.
+
+    If the template provides no explicit ``title`` or ``message`` key, the rendered digest
+    values are added so generic notify-style services still receive them.
+    """
+    variables = {"title": title, "message": message}
+    rendered: dict[str, Any] = {}
+    for key, raw_value in (data_template or {}).items():
+        if isinstance(raw_value, str) and ("{{" in raw_value or "{%" in raw_value):
+            rendered[key] = Template(raw_value, hass).async_render(variables=variables)
+        else:
+            rendered[key] = raw_value
+
+    rendered.setdefault("title", title)
+    rendered.setdefault("message", message)
+    return rendered

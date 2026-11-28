@@ -1,0 +1,76 @@
+name: action.com API Validation
+
+# Runs the live validation script against real action.com pages, then commits the
+# resulting status JSONs back to main so the README badges always reflect the latest run.
+# Schedule: every Monday morning UTC (deals change weekly), plus manual dispatch.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "custom_components/action_eu_discounter/infrastructure/html_discovery.py"
+      - "custom_components/action_eu_discounter/infrastructure/locale_registry.py"
+      - "tests/live_api_validation.py"
+      - ".github/workflows/api_validation.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: api-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Run live parser validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install parser dependencies
+        run: pip install --quiet "beautifulsoup4>=4.12.0"
+
+      - name: Run live API validation
+        id: validate
+        env:
+          ACTION_LIVE_CHECK_STRICT: "0"  # Never fail the workflow; we commit the status anyway.
+        run: |
+          set -euo pipefail
+          python -I tests/live_api_validation.py
+          echo "overall_ok=$(python -I -c 'import json;print(json.load(open(".github/api_status.json"))["overall_ok"])')" >> "$GITHUB_OUTPUT"
+
+      - name: Commit updated status files
+        env:
+          STATUS_OK: ${{ steps.validate.outputs.overall_ok }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/api_status.json .github/api_status_badge.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          if [ "${STATUS_OK}" = "True" ]; then
+            msg="chore(api): refresh action.com validation status (OK)"
+          else
+            msg="chore(api): refresh action.com validation status (DRIFT DETECTED)"
+          fi
+          git commit -m "$msg"
+          git push
+
+      - name: Fail workflow on drift
+        if: steps.validate.outputs.overall_ok != 'True'
+        run: |
+          echo "::error::Live validation detected drift against www.action.com. See .github/api_status.json for details."
+          exit 1

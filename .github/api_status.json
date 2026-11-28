@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "overall_ok": true,
+  "last_checked_utc": "2026-11-28T23:47:46Z",
+  "hreflang": "de-de",
+  "checks": {
+    "homepage.categories": {
+      "ok": true,
+      "note": "15 top-level categories"
+    },
+    "homepage.moments": {
+      "ok": true,
+      "note": "6 moment collections"
+    },
+    "weekly_deals.products": {
+      "ok": true,
+      "note": "23 product cards"
+    },
+    "new_arrivals.products": {
+      "ok": true,
+      "note": "24 product cards"
+    },
+    "recalls.cards": {
+      "ok": true,
+      "note": "2 recall cards"
+    },
+    "stores.coordinates": {
+      "ok": true,
+      "note": "3698 store coordinates"
+    }
+  }
+}

@@ -1,0 +1,194 @@
+<div align="center">
+
+<img src="custom_components/action_eu_discounter/brand/logo.png" alt="Action" width="320" />
+
+# Action (European Discounter) für Home Assistant
+
+🇩🇪 Deutsch · [🇬🇧 English](README.md)
+
+[![HACS · Marketplace](https://img.shields.io/badge/HACS-Marketplace-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&repository=hass-action_eu_discounter-integration&category=integration)
+[![Mindest-Home-Assistant](https://img.shields.io/badge/HA-%E2%89%A5%202025.8-03a9f4?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
+[![action.com API](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/api_status_badge.json)](.github/api_status.json)
+[![Tests](https://img.shields.io/badge/tests-32%20bestanden-157F71)](tests/)
+[![Lizenz MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Buy me a Beer](https://img.shields.io/badge/Support-Buy%20me%20a%20B̶e̶e̶r̶-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/seb5594)
+[![PayPal](https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=QMQPNRENXDN26)
+
+</div>
+
+> **⚠️ Hinweis / Inoffizielles Projekt.** Diese Integration steht in **keiner**
+> Verbindung zu Action, wird von Action weder unterstützt noch autorisiert. Alle Marken,
+> Logos und Namen von Action verbleiben beim jeweiligen Rechteinhaber. Die vollständige
+> rechtliche Erklärung findest du in [`DISCLAIMER.md`](DISCLAIMER.md).
+
+---
+
+🛒 **Europas liebsten Non-Food-Discounter in Home Assistant holen.** Diese Integration
+verwandelt den öffentlichen Katalog von [action.com](https://www.action.com/) in echte
+HA-Entitäten: Wochenangebote, Neuheiten, saisonale „Momente", Produktrückrufe, die
+nächstgelegenen Filialen auf deiner Karte — und **personalisierte Alarme** für dich,
+deine Partnerin, deine Eltern oder wen auch immer du informieren möchtest.
+
+## ✨ Highlights
+
+- 🌍 **20 europäische Märkte** automatisch erkannt aus deiner `zone.home`, dem HA-Land
+  und der Zeitzone (`de-de`, `de-at`, `de-ch`, `nl-nl`, `nl-be`, `fr-fr`, `fr-be`,
+  `fr-ch`, `fr-lu`, `es-es`, `pt-pt`, `it-it`, `it-ch`, `pl-pl`, `cz-cs`, `sk-sk`,
+  `hr-hr`, `sl-si`, `ro-ro`, `bg-bg`).
+- 🗺️ **Filialen auf der Karte** — Action veröffentlicht sein komplettes europäisches
+  Netz von ~3 700 Filialen als ein einziger Koordinaten-Datensatz; wir wählen die
+  nächstgelegenen rund um dein Zuhause per Haversine-Formel, mit Ein-Klick-Google-Maps-
+  Routenlink.
+- 🏷️ **Wochenangebote, 🆕 Neuheiten, 🎄 Momente, ⚠️ Produktrückrufe** — alles
+  sprach-agnostisch, funktioniert in jedem Markt ohne hartkodierte deutsche Slugs.
+- 👨‍👩‍👧 **Multi-Profil-Alarme:** nur **ein** Action-Konto pro Config-Entry, aber
+  **beliebig viele Alarm-Profile** (eins pro Person). Jedes Profil hat seinen eigenen
+  Spitznamen, optionale `person`-Bindung, eigene Stichworte und Kategorie-Watchlist —
+  und einen eigenen **individuellen Benachrichtigungskanal**: jeder HA-Service mit
+  Jinja-Templates (`{{ title }}` / `{{ message }}`). Perfekt, um deiner Partnerin, einem
+  Elternteil oder einer Familien-Gruppe eine Nachricht zu schicken, sobald etwas
+  Interessantes auftaucht.
+- 🧾 **Bonsuche** für eingeloggte Kunden: Finde das Kaufdatum eines Artikels per
+  Stichwort / Artikelnummer / EAN — unbezahlbar für Umtausch & Garantie.
+- ❤️ **API-Health-Badge** — ein wöchentlicher GitHub-Actions-Workflow führt unsere
+  Parser gegen die Live-Seite aus; das [action.com API](#)-Badge oben zeigt das Datum
+  des letzten grünen Laufs. Ändert Action sein Markup, siehst du (und ich) das sofort.
+
+## 📦 Installation
+
+### Über HACS (empfohlen)
+
+1. HACS → ⋮ → **Benutzerdefinierte Repositorys** → diese Repo-URL einfügen, Kategorie
+   **Integration**.
+2. **Action (European Discounter)** installieren, dann Home Assistant neu starten.
+3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Action Discounter**.
+
+### Manuell
+
+Kopiere `custom_components/action_eu_discounter/` in deinen HA-Ordner
+`config/custom_components/` und starte neu.
+
+## 🚀 Schnellstart
+
+Die geführte Einrichtung dauert unter einer Minute:
+
+1. **🛒 Storefront wählen.** Vorausgewählt aus deiner HA-`zone.home`, Land und Zeitzone
+   — nur ändern, wenn die Vorauswahl nicht stimmt.
+2. **🔐 Kontowahl.** Du kannst den Login komplett überspringen — **alle öffentlichen
+   Funktionen** (Filialkarte, Angebote, Neuheiten, Rückrufe, Profil-Alarme)
+   funktionieren **ohne** Action-Konto. Nur Bonsuche und Favoriten brauchen eins.
+3. **🔑 Geführte Anmeldung (optional).** Der Web-Login bei Action ist durch reCAPTCHA
+   geschützt, daher kann HA sich nicht stellvertretend anmelden — es kann aber
+   **die Session aus deinem eigenen Browser weiterverwenden**:
+   - Öffne `https://www.action.com/<dein-markt>/anmelden/` und melde dich normal an.
+   - Browser-**Entwickler-Tools → Application → Cookies → `https://www.action.com`**.
+   - Kopiere alle `name=wert`-Paare mit `; ` getrennt (oder Rechtsklick auf eine Zeile
+     → *Als cURL kopieren* und den Inhalt nach `-H 'Cookie: …'` übernehmen).
+   - Ins Integrations-Formular einfügen. Fertig.
+   - 💡 Wenn der Cookie irgendwann abläuft: **Optionen → Session-Cookie ersetzen**.
+4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
+5. **👤 Profile.** Pro Person ein Profil anlegen (siehe unten).
+
+## 👨‍👩‍👧 Multi-Profil-Alarme
+
+Ein Profil ist jede Person, für die du benachrichtigt werden willst. Du kannst beliebig
+viele haben, und **ein Profil braucht keine Home-Assistant-Person-Entität** — ein
+Spitzname reicht (ideal für Familienmitglieder oder Freunde ohne HA).
+
+Jedes Profil hat:
+
+| Feld | Zweck |
+| --- | --- |
+| ✨ **Spitzname** | Bezeichnung in Sensor-Namen („Partnerin", „Alex", „Mama"…) |
+| 🏠 **HA-Person** *(optional)* | Bindung an eine bestehende `person.*`-Entität |
+| 🔎 **Stichworte** | Kommagetrennt, case-insensitive gegen Titel / Code / EAN / Kategoriename abgeglichen |
+| 🗂️ **Kategorien** | Kategorie-Slugs (`multimedia`, `essen--trinken`, …) oder deren Anzeigenamen |
+| 🆕 **Neuheiten beobachten** / 🏷️ **Wochenangebote beobachten** | Pro Quelle schaltbar |
+| 📅 **Zeitraum Angebote** | Nur aktuelle Woche, oder aktuelle + nächste Woche (nächste Woche kommt aus der Action-App und bleibt ein experimenteller Haken) |
+| 📣 **Benachrichtigungs-Service** *(optional)* | JEDER Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, `notify.familien_gruppe`, … |
+| ⚙️ **Benachrichtigungs-Daten-Template** *(YAML, optional)* | Freies YAML als Service-Payload. Immer verfügbar: `{{ title }}` und `{{ message }}` |
+
+### 💡 Beispiel: Partnerin über Stich / Grinch / Lern-Produkte benachrichtigen
+
+Profil-Felder:
+
+- **Spitzname:** `Partnerin`
+- **Stichworte:** `Stich, Grinch, Lern`
+- **Kategorien:** `spielzeug, hobby`
+- **Benachrichtigungs-Service:** `script.benachrichtige_partnerin`
+- **Benachrichtigungs-Daten-Template:**
+
+  ```yaml
+  title: "Neue Action-Treffer für dich 💙"
+  message: "{{ message }}"
+  data:
+    tag: action-partnerin
+    priority: high
+  ```
+
+Das war's. Sobald ein passendes Produkt im Katalog-Zyklus erscheint, feuert die
+Integration `script.benachrichtige_partnerin` mit dem gerenderten Titel, dem
+Match-Digest als `message` und allem, was du unter `data:` ergänzt hast. Kombiniert
+mit der mitgelieferten Automation-Blueprint
+([`blueprints/automation/action_notify_profile.yaml`](blueprints/automation/action_notify_profile.yaml))
+wird eine Nachricht nur bei *neuen* Matches ausgelöst.
+
+## 📡 Entitäten & Dienste
+
+Pro Config-Entry bekommst du:
+
+- `sensor.action_weekly_deals` · `sensor.action_new_arrivals` · `sensor.action_product_recalls`
+- `sensor.action_nearest_store` (Distanz in km) + `sensor.action_api_health` (Zeitstempel
+  der letzten erfolgreichen Abfrage, Zähler für aufeinanderfolgende Fehler)
+- `binary_sensor.action_product_recall_active` · `binary_sensor.action_weekly_deal_changeover`
+- Pro Profil: `sensor.action_matches_<slug>` + `binary_sensor.action_alert_<slug>`
+- `geo_location.*`-Marker für jede nahegelegene Filiale auf deiner HA-Karte
+
+Dienste:
+
+| Dienst | Beschreibung |
+| --- | --- |
+| `action_eu_discounter.refresh_data` | Erzwingt die sofortige Aktualisierung von Angeboten, Neuheiten, Rückrufen und Filialen |
+| `action_eu_discounter.notify_profile` | Sendet die aktuellen Matches eines Profils über seinen Benachrichtigungskanal (`profile_id` + optional `force`) |
+| `action_eu_discounter.receipt_search` | Durchsucht digitale Kassenbons per Stichwort / Artikelnummer / EAN (Konto nötig) |
+
+Außerdem enthalten: ein [Bonsuche-Skript-Blueprint](blueprints/script/action_receipt_search.yaml)
+und ein [Profil-Benachrichtigungs-Automation-Blueprint](blueprints/automation/action_notify_profile.yaml).
+
+## 🏗️ Architektur
+
+Saubere 4-Schichten-Architektur — der Domain-Kern hat null Framework-Abhängigkeiten und
+ist vollständig ohne Home Assistant testbar:
+
+1. **Presentation** (`custom_components/action_eu_discounter/*.py`) — Lifecycle,
+   Config-Flow, Coordinator, Plattformen, Dienste.
+2. **Application** (`application/use_cases.py`) — orchestriert Gateways + Domain-Services.
+3. **Domain** (`domain/`) — reine Python-Modelle, Services (Wochenangebots-Kalender,
+   Haversine, Match-Engine, Kassenbon-Filter, Digest-Renderer).
+4. **Infrastructure** (`infrastructure/`) — `aiohttp`-Transport, Locale-Registry (20
+   Märkte + Geo-Reverse), Next.js-App-Router-Flight-Payload-Parser, Gateways für
+   Katalog / Filialen / Rückrufe / Auth.
+
+Siehe [`AGENT.md`](AGENT.md) für die verifizierte Daten-Map (welche Endpunkte genutzt
+werden, wie das Flight-Payload dekodiert wird, welche Teile bewusst als dokumentierte
+Stubs offen bleiben).
+
+## 🧪 Entwicklung
+
+```bash
+pip install -e ".[dev]"
+pytest                                   # reine Domain- + Parser-Tests
+ruff check custom_components tests       # Lint
+python -I tests/live_api_validation.py   # Live-Checks gegen action.com
+```
+
+## 🙏 Danksagung
+
+Die Wortmarke in `custom_components/action_eu_discounter/brand/logo*.png` ist das
+offizielle Action-Logo, verwendet ausschließlich zur beschreibenden Identifikation im
+Rahmen des EU-Markenrechts — siehe [`DISCLAIMER.md`](DISCLAIMER.md).
+
+## 📝 Lizenz
+
+[MIT](LICENSE) — der Integrations-Code ist frei wie Bier 🍻 (ironisch, denn bei Action
+gibt's wirklich günstiges Bier 😉).

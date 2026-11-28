@@ -99,22 +99,57 @@ class StoreLocation:
 
 
 @dataclass(frozen=True, slots=True)
-class UserAlertProfile:
-    """User-specific alert preferences tied to a Home Assistant person entity."""
+class NotificationChannel:
+    """Custom notification channel a profile sends matches through.
 
-    person_entity_id: str
+    ``service`` is a Home Assistant service identifier (``notify.mobile_app_alex``,
+    ``script.notify_partner``, ``telegram_bot.send_message``, ...). ``data_template`` is a
+    dict of extra fields whose string values may contain Jinja placeholders that the
+    integration fills before the service call. Two variables are always available to the
+    templates: ``{{ title }}`` and ``{{ message }}``.
+    """
+
+    service: str
+    data_template: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class UserAlertProfile:
+    """User-specific alert preferences.
+
+    A profile MUST have a stable ``profile_id`` and SHOULD have a human-friendly
+    ``nickname``. Binding a Home Assistant ``person`` entity is optional: profiles can also
+    stand alone (e.g. for a partner or a friend who has no HA account) and still receive
+    matches through their own :class:`NotificationChannel`.
+    """
+
+    profile_id: str
+    nickname: str = ""
+    person_entity_id: str | None = None
     keywords: tuple[str, ...] = ()
     categories: tuple[str, ...] = ()
     include_new_arrivals: bool = True
     include_weekly_deals: bool = True
     deal_scope: str = "current_week"
+    channel: NotificationChannel | None = None
+
+    @property
+    def display_name(self) -> str:
+        """Human-friendly label used in UI and sensor names."""
+        return self.nickname or self.person_entity_id or self.profile_id
+
+    @property
+    def entity_slug(self) -> str:
+        """Alphanumeric slug derived from the profile id, safe for entity object ids."""
+        cleaned = "".join(ch if ch.isalnum() else "_" for ch in self.profile_id).strip("_")
+        return cleaned or "profile"
 
 
 @dataclass(frozen=True, slots=True)
 class AlertMatch:
     """Represents a product matched against a configured user profile."""
 
-    person_entity_id: str
+    profile_id: str
     product: ProductItem
     matched_keywords: tuple[str, ...] = ()
     matched_category: str | None = None

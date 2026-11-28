@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -22,9 +23,13 @@ from .const import (
     CONF_PASSWORD,
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
+    CONF_PROFILE_ID,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_INCLUDE_NEW,
     CONF_PROFILE_KEYWORDS,
+    CONF_PROFILE_NICKNAME,
+    CONF_PROFILE_NOTIFY_DATA,
+    CONF_PROFILE_NOTIFY_SERVICE,
     CONF_PROFILE_PERSON,
     CONF_SESSION_COOKIE,
     CONF_STORE_RADIUS_KM,
@@ -36,7 +41,12 @@ from .const import (
     DEFAULT_STORE_RADIUS_KM,
     DOMAIN,
 )
-from .domain.models import LocaleInfo, ReceiptSearchHit, UserAlertProfile
+from .domain.models import (
+    LocaleInfo,
+    NotificationChannel,
+    ReceiptSearchHit,
+    UserAlertProfile,
+)
 from .infrastructure.auth_gateway import ActionWebAuthGateway
 from .infrastructure.catalog_gateway import ActionWebCatalogGateway
 from .infrastructure.http_client import ActionHttpClient, ActionHttpError
@@ -44,6 +54,29 @@ from .infrastructure.locale_registry import get_locale
 from .infrastructure.store_gateway import ActionWebStoreGateway
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _to_tuple(value: Any) -> tuple[str, ...]:
+    """Normalize a list-or-CSV-string of strings to a de-whitespaced tuple."""
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        value = value.split(",")
+    return tuple(str(item).strip() for item in value if str(item).strip())
+
+
+def _parse_channel(raw: dict[str, Any]) -> NotificationChannel | None:
+    """Build a :class:`NotificationChannel` from a stored profile dict, if configured."""
+    service = str(raw.get(CONF_PROFILE_NOTIFY_SERVICE) or "").strip()
+    if not service:
+        return None
+    data_template = raw.get(CONF_PROFILE_NOTIFY_DATA) or {}
+    if not isinstance(data_template, dict):
+        return None
+    return NotificationChannel(
+        service=service,
+        data_template={str(k): str(v) for k, v in data_template.items()},
+    )
 
 
 class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
@@ -76,6 +109,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             auth_gateway=self._auth_gateway,
             account_gateway=self._auth_gateway,
         )
+        # API health telemetry surfaced as a sensor; see ActionApiHealthSensor.
+        self.last_successful_fetch: datetime | None = None
+        self.last_failure_reason: str | None = None
+        self.consecutive_failures: int = 0
 
     @property
     def locale(self) -> LocaleInfo:
@@ -89,30 +126,39 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         return self._auth_gateway.is_authenticated
 
     def get_user_profiles(self) -> list[UserAlertProfile]:
-        """Parse configured 1..n person alert profiles from entry options/data."""
+        """Parse configured 1..n user alert profiles from entry options/data.
+
+        A profile is skipped only when it carries no routing identity at all (no nickname,
+        no person entity, no id). Keywords and categories may be stored as lists already or
+        as comma-separated strings, depending on which flow step wrote them.
+        """
         raw_profiles: list[dict[str, Any]] = self.config_entry.options.get(
             CONF_USER_PROFILES,
             self.config_entry.data.get(CONF_USER_PROFILES, []),
         )
         profiles: list[UserAlertProfile] = []
         for raw in raw_profiles:
-            person_id = raw.get(CONF_PROFILE_PERSON)
-            if not person_id:
+            profile_id = str(raw.get(CONF_PROFILE_ID) or "").strip()
+            nickname = str(raw.get(CONF_PROFILE_NICKNAME) or "").strip()
+            person_id = raw.get(CONF_PROFILE_PERSON) or None
+            if not (profile_id or nickname or person_id):
                 continue
-            keywords = tuple(
-                k.strip() for k in raw.get(CONF_PROFILE_KEYWORDS, []) if str(k).strip()
-            )
-            categories = tuple(
-                c.strip() for c in raw.get(CONF_PROFILE_CATEGORIES, []) if str(c).strip()
-            )
+            if not profile_id:
+                profile_id = nickname or str(person_id)
+            keywords = _to_tuple(raw.get(CONF_PROFILE_KEYWORDS))
+            categories = _to_tuple(raw.get(CONF_PROFILE_CATEGORIES))
+            channel = _parse_channel(raw)
             profiles.append(
                 UserAlertProfile(
+                    profile_id=profile_id,
+                    nickname=nickname,
                     person_entity_id=person_id,
                     keywords=keywords,
                     categories=categories,
                     include_new_arrivals=bool(raw.get(CONF_PROFILE_INCLUDE_NEW, True)),
                     include_weekly_deals=bool(raw.get(CONF_PROFILE_INCLUDE_DEALS, True)),
                     deal_scope=raw.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT),
+                    channel=channel,
                 )
             )
         return profiles
@@ -156,7 +202,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         )
 
         try:
-            return await self._sync_use_case.execute(
+            snapshot = await self._sync_use_case.execute(
                 locale=self.locale,
                 home_lat=home_lat,
                 home_lon=home_lon,
@@ -174,7 +220,14 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                     err.retry_after,
                     self.locale.hreflang,
                 )
+            self.consecutive_failures += 1
+            self.last_failure_reason = str(err)
             raise UpdateFailed(f"Failed to update Action data: {err}") from err
+
+        self.last_successful_fetch = dt_util.utcnow()
+        self.last_failure_reason = None
+        self.consecutive_failures = 0
+        return snapshot
 
     async def async_search_receipts(
         self,
