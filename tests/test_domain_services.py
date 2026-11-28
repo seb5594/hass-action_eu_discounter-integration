@@ -76,6 +76,8 @@ def test_match_products_for_multi_user_profile() -> None:
     ]
 
     profile_current_only = UserAlertProfile(
+        profile_id="alex",
+        nickname="Alex",
         person_entity_id="person.alex",
         keywords=("lsc", "battletron"),
         include_new_arrivals=False,
@@ -85,9 +87,11 @@ def test_match_products_for_multi_user_profile() -> None:
     matches = match_products_for_profile(products, profile_current_only)
     assert len(matches) == 1
     assert matches[0].product.title.startswith("LSC Smart")
+    assert matches[0].profile_id == "alex"
 
     profile_with_next_and_cat = UserAlertProfile(
-        person_entity_id="person.sam",
+        profile_id="sam",
+        nickname="Sam",
         keywords=("battletron",),
         categories=("essen--trinken",),
         include_new_arrivals=True,

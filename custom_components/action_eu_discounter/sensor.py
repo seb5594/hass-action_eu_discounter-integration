@@ -11,6 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import ActionDataUpdateCoordinator
+from .domain.models import UserAlertProfile
 
 
 async def async_setup_entry(
@@ -25,10 +26,12 @@ async def async_setup_entry(
         ActionNewArrivalsSensor(coordinator, entry),
         ActionProductRecallsSensor(coordinator, entry),
         ActionNearestStoreSensor(coordinator, entry),
+        ActionApiHealthSensor(coordinator, entry),
     ]
-    for profile in coordinator.get_user_profiles():
-        entities.append(ActionUserMatchesSensor(coordinator, entry, profile.person_entity_id))
-
+    entities.extend(
+        ActionUserMatchesSensor(coordinator, entry, profile)
+        for profile in coordinator.get_user_profiles()
+    )
     async_add_entities(entities)
 
 
@@ -174,37 +177,39 @@ class ActionNearestStoreSensor(_BaseActionSensor):
 
 
 class ActionUserMatchesSensor(_BaseActionSensor):
-    """Reports matched new arrivals / weekly deals for a specific HA person entity."""
+    """Reports matched new arrivals / weekly deals for a specific user profile."""
 
     def __init__(
         self,
         coordinator: ActionDataUpdateCoordinator,
         entry: ConfigEntry,
-        person_entity_id: str,
+        profile: UserAlertProfile,
     ) -> None:
-        slug = person_entity_id.replace(".", "_")
         super().__init__(
             coordinator,
             entry,
-            f"matches_{slug}",
-            f"Matches {person_entity_id}",
+            f"matches_{profile.entity_slug}",
+            f"Matches {profile.display_name}",
             "mdi:account-search",
         )
-        self._person_entity_id = person_entity_id
+        self._profile = profile
 
     @property
     def native_value(self) -> int:
         if not self.coordinator.data:
             return 0
-        return len(self.coordinator.data.user_matches.get(self._person_entity_id, []))
+        return len(self.coordinator.data.user_matches.get(self._profile.profile_id, []))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         if not self.coordinator.data:
             return {}
-        matches = self.coordinator.data.user_matches.get(self._person_entity_id, [])
+        matches = self.coordinator.data.user_matches.get(self._profile.profile_id, [])
         return {
-            "person_entity_id": self._person_entity_id,
+            "profile_id": self._profile.profile_id,
+            "nickname": self._profile.nickname,
+            "person_entity_id": self._profile.person_entity_id,
+            "notify_service": self._profile.channel.service if self._profile.channel else None,
             "matches": [
                 {
                     "title": m.product.title,
@@ -217,4 +222,36 @@ class ActionUserMatchesSensor(_BaseActionSensor):
                 }
                 for m in matches
             ],
+        }
+
+
+class ActionApiHealthSensor(_BaseActionSensor):
+    """Reports when the Action storefront was last successfully queried.
+
+    The sensor state is the ISO-8601 timestamp of the last successful fetch; its attributes
+    expose the last failure reason and the consecutive-failure counter so users (and the
+    API Validation GitHub workflow) can see at a glance whether action.com's structure has
+    drifted. ``None`` is reported until the first successful update completes.
+    """
+
+    _attr_icon = "mdi:cloud-check-outline"
+
+    def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(
+            coordinator, entry, "api_health", "API health", "mdi:cloud-check-outline"
+        )
+
+    @property
+    def native_value(self) -> str | None:
+        last = self.coordinator.last_successful_fetch
+        return last.isoformat() if last else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "hreflang": self.coordinator.locale.hreflang,
+            "consecutive_failures": self.coordinator.consecutive_failures,
+            "last_failure_reason": self.coordinator.last_failure_reason,
+            "healthy": self.coordinator.consecutive_failures == 0
+            and self.coordinator.last_successful_fetch is not None,
         }

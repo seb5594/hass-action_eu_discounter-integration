@@ -1,10 +1,28 @@
-"""ConfigFlow and OptionsFlow for Action Discounter."""
+"""ConfigFlow and OptionsFlow for Action Discounter.
+
+The UI walks the user through four steps:
+
+1. **Storefront** (``async_step_user``) - pick the regional Action storefront, auto-detected
+   from ``zone.home`` coordinates / HA core country / time zone.
+2. **Account** (``async_step_account``) - branch into a guided login or continue without an
+   account (basic features remain fully functional without one).
+3. **Login** (``async_step_login``) - a short, numbered walkthrough that explains how to
+   copy the ``mein-action`` session cookie from a logged-in browser tab, including the
+   locale-specific login URL. Only one account per config entry by design.
+4. **Settings & profiles** (``async_step_settings`` -> ``async_step_add_profile``) - radius,
+   max stores, then an iterative profile loop. Each profile has a nickname, optional
+   ``person`` entity, keyword / category watch list and an optional custom notification
+   channel (service name + YAML data template supporting ``{{ title }}`` and
+   ``{{ message }}`` variables).
+"""
 
 from __future__ import annotations
 
+import uuid
 from typing import Any
 
 import voluptuous as vol
+import yaml
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
@@ -14,12 +32,15 @@ from .const import (
     CONF_COUNTRY_CODE,
     CONF_HREFLANG,
     CONF_MAX_STORES,
-    CONF_PASSWORD,
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
+    CONF_PROFILE_ID,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_INCLUDE_NEW,
     CONF_PROFILE_KEYWORDS,
+    CONF_PROFILE_NICKNAME,
+    CONF_PROFILE_NOTIFY_DATA,
+    CONF_PROFILE_NOTIFY_SERVICE,
     CONF_PROFILE_PERSON,
     CONF_SESSION_COOKIE,
     CONF_STORE_RADIUS_KM,
@@ -37,6 +58,32 @@ from .infrastructure.locale_registry import (
     resolve_hreflang_from_context,
 )
 
+# Localized paths to ``my Action`` are not predictable per market, so we always link users
+# to the storefront's root login URL; the English instructions are kept concise and work
+# for every market because the browser's devtools layout does not vary.
+LOGIN_PATH_BY_HREFLANG: dict[str, str] = {
+    "cs-cz": "prihlasit/",
+    "de-at": "anmelden/",
+    "de-ch": "anmelden/",
+    "de-de": "anmelden/",
+    "es-es": "iniciar-sesion/",
+    "fr-be": "connexion/",
+    "fr-ch": "connexion/",
+    "fr-fr": "connexion/",
+    "fr-lu": "connexion/",
+    "it-ch": "accedi/",
+    "it-it": "accedi/",
+    "nl-be": "inloggen/",
+    "nl-nl": "inloggen/",
+    "pl-pl": "logowanie/",
+    "pt-pt": "iniciar-sessao/",
+    "ro-ro": "autentificare/",
+    "sk-sk": "prihlasenie/",
+    "hr-hr": "prijava/",
+    "sl-si": "prijava/",
+    "bg-bg": "vhod/",
+}
+
 
 def _locale_options() -> list[selector.SelectOptionDict]:
     """Build selectable dropdown options for all 20 Action hrefLang storefronts."""
@@ -49,13 +96,149 @@ def _locale_options() -> list[selector.SelectOptionDict]:
     ]
 
 
-class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle initial setup flow for Action Discounter."""
+def _deal_scope_options() -> list[selector.SelectOptionDict]:
+    """Current-week vs. current+next-week selector options."""
+    return [
+        selector.SelectOptionDict(value=DEAL_SCOPE_CURRENT, label="Current week only"),
+        selector.SelectOptionDict(
+            value=DEAL_SCOPE_CURRENT_AND_NEXT, label="Current and next week"
+        ),
+    ]
 
-    VERSION = 1
+
+def _login_url(hreflang: str) -> str:
+    """Return the login URL for a storefront, using the localized path when known."""
+    locale = get_locale(hreflang)
+    return locale.base_url + LOGIN_PATH_BY_HREFLANG.get(hreflang, "anmelden/")
+
+
+def _parse_notify_data_yaml(raw: str) -> dict[str, str]:
+    """Parse the YAML string the user typed into the ``notify_data_template`` field.
+
+    Accepts an empty string (-> empty dict). Raises ``ValueError`` on anything that isn't a
+    flat mapping of string keys to string values; the config-flow step converts that into
+    a user-facing form error.
+    """
+    stripped = (raw or "").strip()
+    if not stripped:
+        return {}
+    try:
+        parsed = yaml.safe_load(stripped)
+    except yaml.YAMLError as err:
+        raise ValueError(f"Invalid YAML: {err}") from err
+    if not isinstance(parsed, dict):
+        raise ValueError("notify_data_template must be a mapping of fields.")
+    return {str(k): str(v) for k, v in parsed.items()}
+
+
+def _profile_schema(
+    *,
+    defaults: dict[str, Any] | None = None,
+    require_nickname: bool = True,
+    allow_add_another: bool = True,
+) -> vol.Schema:
+    """Build the voluptuous schema shared by profile-add forms (config + options)."""
+    defaults = defaults or {}
+    nickname_field = vol.Required if require_nickname else vol.Optional
+    schema: dict[Any, Any] = {
+        nickname_field(
+            CONF_PROFILE_NICKNAME, default=defaults.get(CONF_PROFILE_NICKNAME, "")
+        ): str,
+        vol.Optional(
+            CONF_PROFILE_PERSON, default=defaults.get(CONF_PROFILE_PERSON)
+        ): selector.EntitySelector(selector.EntitySelectorConfig(domain="person")),
+        vol.Optional(
+            CONF_PROFILE_KEYWORDS, default=defaults.get(CONF_PROFILE_KEYWORDS, "")
+        ): str,
+        vol.Optional(
+            CONF_PROFILE_CATEGORIES, default=defaults.get(CONF_PROFILE_CATEGORIES, "")
+        ): str,
+        vol.Optional(
+            CONF_PROFILE_INCLUDE_NEW, default=defaults.get(CONF_PROFILE_INCLUDE_NEW, True)
+        ): bool,
+        vol.Optional(
+            CONF_PROFILE_INCLUDE_DEALS, default=defaults.get(CONF_PROFILE_INCLUDE_DEALS, True)
+        ): bool,
+        vol.Optional(
+            CONF_PROFILE_DEAL_SCOPE,
+            default=defaults.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT),
+        ): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=_deal_scope_options(),
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            )
+        ),
+        vol.Optional(
+            CONF_PROFILE_NOTIFY_SERVICE,
+            default=defaults.get(CONF_PROFILE_NOTIFY_SERVICE, ""),
+        ): str,
+        vol.Optional(
+            CONF_PROFILE_NOTIFY_DATA,
+            default=defaults.get(CONF_PROFILE_NOTIFY_DATA, ""),
+        ): selector.TextSelector(
+            selector.TextSelectorConfig(multiline=True)
+        ),
+    }
+    if allow_add_another:
+        schema[vol.Optional("add_another", default=False)] = bool
+    return vol.Schema(schema)
+
+
+def _commit_profile(
+    user_input: dict[str, Any],
+    bucket: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, str] | None]:
+    """Normalize a submitted profile form and append it to ``bucket``.
+
+    Returns the updated list and, if validation failed, a dict of ``field -> error_key``.
+    An entry replaces a prior one with the same nickname (case-insensitive) so re-submitting
+    behaves like an edit.
+    """
+    nickname = str(user_input.get(CONF_PROFILE_NICKNAME) or "").strip()
+    person = user_input.get(CONF_PROFILE_PERSON) or None
+    if not (nickname or person):
+        return bucket, {"base": "profile_needs_identity"}
+
+    try:
+        notify_data = _parse_notify_data_yaml(user_input.get(CONF_PROFILE_NOTIFY_DATA, ""))
+    except ValueError:
+        return bucket, {CONF_PROFILE_NOTIFY_DATA: "invalid_yaml"}
+
+    normalized = {
+        CONF_PROFILE_ID: nickname.lower().replace(" ", "_") or uuid.uuid4().hex[:8],
+        CONF_PROFILE_NICKNAME: nickname,
+        CONF_PROFILE_PERSON: person,
+        CONF_PROFILE_KEYWORDS: [
+            kw.strip()
+            for kw in str(user_input.get(CONF_PROFILE_KEYWORDS, "")).split(",")
+            if kw.strip()
+        ],
+        CONF_PROFILE_CATEGORIES: [
+            cat.strip()
+            for cat in str(user_input.get(CONF_PROFILE_CATEGORIES, "")).split(",")
+            if cat.strip()
+        ],
+        CONF_PROFILE_INCLUDE_NEW: bool(user_input.get(CONF_PROFILE_INCLUDE_NEW, True)),
+        CONF_PROFILE_INCLUDE_DEALS: bool(user_input.get(CONF_PROFILE_INCLUDE_DEALS, True)),
+        CONF_PROFILE_DEAL_SCOPE: user_input.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT),
+        CONF_PROFILE_NOTIFY_SERVICE: str(
+            user_input.get(CONF_PROFILE_NOTIFY_SERVICE, "")
+        ).strip(),
+        CONF_PROFILE_NOTIFY_DATA: notify_data,
+    }
+    remaining = [p for p in bucket if p.get(CONF_PROFILE_ID) != normalized[CONF_PROFILE_ID]]
+    remaining.append(normalized)
+    return remaining, None
+
+
+class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Handle the guided setup flow for Action Discounter."""
+
+    VERSION = 2
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
+        self._profiles: list[dict[str, Any]] = []
 
     @staticmethod
     @callback
@@ -64,48 +247,27 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> ActionDiscounterOptionsFlow:
         return ActionDiscounterOptionsFlow(config_entry)
 
+    # ------------------------------ Step 1: storefront ------------------------------
     async def async_step_user(
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
-        """Step 1: Select regional hrefLang storefront (auto-detected via zone.home)."""
+        """Pick the regional storefront (auto-detected via zone.home / HA core)."""
         if user_input is not None:
             hreflang = user_input[CONF_HREFLANG]
             locale = get_locale(hreflang)
             await self.async_set_unique_id(f"{DOMAIN}_{locale.hreflang}")
             self._abort_if_unique_id_configured()
-
             self._data = {
                 CONF_HREFLANG: locale.hreflang,
                 CONF_COUNTRY_CODE: locale.country_code,
-                CONF_STORE_RADIUS_KM: user_input[CONF_STORE_RADIUS_KM],
-                CONF_MAX_STORES: user_input[CONF_MAX_STORES],
-                CONF_USERNAME: user_input.get(CONF_USERNAME, ""),
-                CONF_PASSWORD: user_input.get(CONF_PASSWORD, ""),
-                CONF_SESSION_COOKIE: user_input.get(CONF_SESSION_COOKIE, ""),
+                CONF_USERNAME: "",
+                CONF_SESSION_COOKIE: "",
                 CONF_USER_PROFILES: [],
             }
-            return await self.async_step_add_profile()
+            return await self.async_step_account()
 
-        home_state = self.hass.states.get("zone.home")
-        home_lat = (
-            home_state.attributes.get("latitude")
-            if home_state
-            else self.hass.config.latitude
-        )
-        home_lon = (
-            home_state.attributes.get("longitude")
-            if home_state
-            else self.hass.config.longitude
-        )
-        suggested_hreflang = resolve_hreflang_from_context(
-            home_lat=home_lat,
-            home_lon=home_lon,
-            core_country=self.hass.config.country,
-            core_language=self.hass.config.language,
-            time_zone=self.hass.config.time_zone,
-        )
-
+        suggested_hreflang = self._suggested_hreflang()
         schema = vol.Schema(
             {
                 vol.Required(CONF_HREFLANG, default=suggested_hreflang): selector.SelectSelector(
@@ -114,96 +276,137 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
                 ),
-                vol.Required(CONF_STORE_RADIUS_KM, default=DEFAULT_STORE_RADIUS_KM): vol.All(
-                    vol.Coerce(float), vol.Range(min=1.0, max=200.0)
-                ),
-                vol.Required(CONF_MAX_STORES, default=DEFAULT_MAX_STORES): vol.All(
-                    vol.Coerce(int), vol.Range(min=1, max=20)
-                ),
-                vol.Optional(CONF_USERNAME, default=""): str,
-                vol.Optional(CONF_PASSWORD, default=""): selector.TextSelector(
-                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-                ),
-                vol.Optional(CONF_SESSION_COOKIE, default=""): str,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema)
 
+    # ------------------------------ Step 2: account branch ------------------------------
+    async def async_step_account(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> FlowResult:
+        """Offer a guided login or skip to the basic (no-account) setup."""
+        return self.async_show_menu(
+            step_id="account",
+            menu_options={
+                "login": "Sign in to my Action account (receipt search, favorites)",
+                "settings": "Continue without an account (public features only)",
+            },
+        )
+
+    # ------------------------------ Step 3: guided login ------------------------------
+    async def async_step_login(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> FlowResult:
+        """Guided session-cookie sign-in with locale-specific instructions."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            cookie = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
+            if not cookie:
+                errors[CONF_SESSION_COOKIE] = "cookie_required"
+            else:
+                self._data[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
+                self._data[CONF_SESSION_COOKIE] = cookie
+                return await self.async_step_settings()
+
+        hreflang = self._data[CONF_HREFLANG]
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_USERNAME, default=self._data.get(CONF_USERNAME, "")
+                ): str,
+                vol.Required(CONF_SESSION_COOKIE): selector.TextSelector(
+                    selector.TextSelectorConfig(multiline=True)
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="login",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"login_url": _login_url(hreflang)},
+        )
+
+    # ------------------------------ Step 4: general settings ------------------------------
+    async def async_step_settings(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> FlowResult:
+        """Collect store radius / max-stores, then jump into the profile loop."""
+        if user_input is not None:
+            self._data[CONF_STORE_RADIUS_KM] = float(user_input[CONF_STORE_RADIUS_KM])
+            self._data[CONF_MAX_STORES] = int(user_input[CONF_MAX_STORES])
+            return await self.async_step_add_profile()
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_STORE_RADIUS_KM, default=DEFAULT_STORE_RADIUS_KM
+                ): vol.All(vol.Coerce(float), vol.Range(min=1.0, max=200.0)),
+                vol.Required(CONF_MAX_STORES, default=DEFAULT_MAX_STORES): vol.All(
+                    vol.Coerce(int), vol.Range(min=1, max=20)
+                ),
+            }
+        )
+        return self.async_show_form(step_id="settings", data_schema=schema)
+
+    # ------------------------------ Step 5+: profile loop ------------------------------
     async def async_step_add_profile(
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
-        """Step 2: Configure 1..n Home Assistant person alert profiles (optional)."""
+        """Append one alert profile per invocation; the user can loop or finish."""
+        errors: dict[str, str] | None = None
         if user_input is not None:
-            person_entity = user_input.get(CONF_PROFILE_PERSON)
-            if person_entity:
-                keywords = [
-                    kw.strip()
-                    for kw in user_input.get(CONF_PROFILE_KEYWORDS, "").split(",")
-                    if kw.strip()
-                ]
-                categories = [
-                    cat.strip()
-                    for cat in user_input.get(CONF_PROFILE_CATEGORIES, "").split(",")
-                    if cat.strip()
-                ]
-                self._data[CONF_USER_PROFILES].append(
-                    {
-                        CONF_PROFILE_PERSON: person_entity,
-                        CONF_PROFILE_KEYWORDS: keywords,
-                        CONF_PROFILE_CATEGORIES: categories,
-                        CONF_PROFILE_INCLUDE_NEW: user_input.get(CONF_PROFILE_INCLUDE_NEW, True),
-                        CONF_PROFILE_INCLUDE_DEALS: user_input.get(
-                            CONF_PROFILE_INCLUDE_DEALS, True
-                        ),
-                        CONF_PROFILE_DEAL_SCOPE: user_input.get(
-                            CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT
-                        ),
-                    }
-                )
+            if any(user_input.get(key) for key in (
+                CONF_PROFILE_NICKNAME, CONF_PROFILE_PERSON,
+                CONF_PROFILE_KEYWORDS, CONF_PROFILE_CATEGORIES,
+            )):
+                self._profiles, errors = _commit_profile(user_input, self._profiles)
+                if errors:
+                    return self.async_show_form(
+                        step_id="add_profile",
+                        data_schema=_profile_schema(defaults=user_input),
+                        errors=errors,
+                    )
             if user_input.get("add_another"):
                 return await self.async_step_add_profile()
-
+            self._data[CONF_USER_PROFILES] = self._profiles
             locale = get_locale(self._data[CONF_HREFLANG])
             return self.async_create_entry(
                 title=f"Action ({locale.hreflang})",
                 data=self._data,
             )
 
-        schema = vol.Schema(
-            {
-                vol.Optional(CONF_PROFILE_PERSON): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="person")
-                ),
-                vol.Optional(CONF_PROFILE_KEYWORDS, default=""): str,
-                vol.Optional(CONF_PROFILE_CATEGORIES, default=""): str,
-                vol.Optional(CONF_PROFILE_INCLUDE_NEW, default=True): bool,
-                vol.Optional(CONF_PROFILE_INCLUDE_DEALS, default=True): bool,
-                vol.Optional(CONF_PROFILE_DEAL_SCOPE, default=DEAL_SCOPE_CURRENT): (
-                    selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(
-                                    value=DEAL_SCOPE_CURRENT,
-                                    label="Current week only",
-                                ),
-                                selector.SelectOptionDict(
-                                    value=DEAL_SCOPE_CURRENT_AND_NEXT,
-                                    label="Current and next week",
-                                ),
-                            ],
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                        )
-                    )
-                ),
-                vol.Optional("add_another", default=False): bool,
-            }
+        return self.async_show_form(
+            step_id="add_profile",
+            data_schema=_profile_schema(),
         )
-        return self.async_show_form(step_id="add_profile", data_schema=schema)
+
+    # ------------------------------ helpers ------------------------------
+    def _suggested_hreflang(self) -> str:
+        """Resolve a sensible default hrefLang from the HA core context."""
+        home_state = self.hass.states.get("zone.home")
+        home_lat = (
+            home_state.attributes.get("latitude") if home_state else self.hass.config.latitude
+        )
+        home_lon = (
+            home_state.attributes.get("longitude")
+            if home_state
+            else self.hass.config.longitude
+        )
+        return resolve_hreflang_from_context(
+            home_lat=home_lat,
+            home_lon=home_lon,
+            core_country=self.hass.config.country,
+            core_language=self.hass.config.language,
+            time_zone=self.hass.config.time_zone,
+        )
 
 
 class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
-    """Manage store radius, account credentials, and 1..n person profiles."""
+    """Manage general settings, account re-login, and the 1..n profile list."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._entry = config_entry
@@ -220,7 +423,13 @@ class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
     ) -> FlowResult:
         return self.async_show_menu(
             step_id="init",
-            menu_options=["settings", "add_profile", "remove_profile"],
+            menu_options=[
+                "settings",
+                "login",
+                "add_profile",
+                "edit_profile",
+                "remove_profile",
+            ],
         )
 
     async def async_step_settings(
@@ -249,114 +458,132 @@ class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(CONF_MAX_STORES, default=current_max): vol.All(
                     vol.Coerce(int), vol.Range(min=1, max=20)
                 ),
+            }
+        )
+        return self.async_show_form(step_id="settings", data_schema=schema)
+
+    async def async_step_login(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> FlowResult:
+        """Replace or remove the stored session cookie after it has expired."""
+        if user_input is not None:
+            merged = dict(self._entry.options)
+            merged[CONF_USER_PROFILES] = self._profiles
+            merged[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
+            merged[CONF_SESSION_COOKIE] = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
+            return self.async_create_entry(title="", data=merged)
+
+        hreflang = self._entry.data.get(CONF_HREFLANG, "de-de")
+        schema = vol.Schema(
+            {
                 vol.Optional(
                     CONF_USERNAME,
                     default=self._entry.options.get(
                         CONF_USERNAME, self._entry.data.get(CONF_USERNAME, "")
                     ),
                 ): str,
-                vol.Optional(
-                    CONF_SESSION_COOKIE,
-                    default=self._entry.options.get(
-                        CONF_SESSION_COOKIE, self._entry.data.get(CONF_SESSION_COOKIE, "")
-                    ),
-                ): str,
+                vol.Optional(CONF_SESSION_COOKIE, default=""): selector.TextSelector(
+                    selector.TextSelectorConfig(multiline=True)
+                ),
             }
         )
-        return self.async_show_form(step_id="settings", data_schema=schema)
+        return self.async_show_form(
+            step_id="login",
+            data_schema=schema,
+            description_placeholders={"login_url": _login_url(hreflang)},
+        )
 
     async def async_step_add_profile(
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
         if user_input is not None:
-            person_entity = user_input[CONF_PROFILE_PERSON]
-            keywords = [
-                kw.strip()
-                for kw in user_input.get(CONF_PROFILE_KEYWORDS, "").split(",")
-                if kw.strip()
-            ]
-            categories = [
-                cat.strip()
-                for cat in user_input.get(CONF_PROFILE_CATEGORIES, "").split(",")
-                if cat.strip()
-            ]
-            self._profiles = [
-                p for p in self._profiles if p.get(CONF_PROFILE_PERSON) != person_entity
-            ]
-            self._profiles.append(
-                {
-                    CONF_PROFILE_PERSON: person_entity,
-                    CONF_PROFILE_KEYWORDS: keywords,
-                    CONF_PROFILE_CATEGORIES: categories,
-                    CONF_PROFILE_INCLUDE_NEW: user_input.get(CONF_PROFILE_INCLUDE_NEW, True),
-                    CONF_PROFILE_INCLUDE_DEALS: user_input.get(CONF_PROFILE_INCLUDE_DEALS, True),
-                    CONF_PROFILE_DEAL_SCOPE: user_input.get(
-                        CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT
+            self._profiles, errors = _commit_profile(user_input, self._profiles)
+            if errors:
+                return self.async_show_form(
+                    step_id="add_profile",
+                    data_schema=_profile_schema(
+                        defaults=user_input, allow_add_another=False
                     ),
-                }
-            )
+                    errors=errors,
+                )
             merged = dict(self._entry.options)
             merged[CONF_USER_PROFILES] = self._profiles
             return self.async_create_entry(title="", data=merged)
 
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_PROFILE_PERSON): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="person")
-                ),
-                vol.Optional(CONF_PROFILE_KEYWORDS, default=""): str,
-                vol.Optional(CONF_PROFILE_CATEGORIES, default=""): str,
-                vol.Optional(CONF_PROFILE_INCLUDE_NEW, default=True): bool,
-                vol.Optional(CONF_PROFILE_INCLUDE_DEALS, default=True): bool,
-                vol.Optional(CONF_PROFILE_DEAL_SCOPE, default=DEAL_SCOPE_CURRENT): (
-                    selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(
-                                    value=DEAL_SCOPE_CURRENT,
-                                    label="Current week only",
-                                ),
-                                selector.SelectOptionDict(
-                                    value=DEAL_SCOPE_CURRENT_AND_NEXT,
-                                    label="Current and next week",
-                                ),
-                            ],
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                        )
-                    )
-                ),
-            }
+        return self.async_show_form(
+            step_id="add_profile",
+            data_schema=_profile_schema(allow_add_another=False),
         )
-        return self.async_show_form(step_id="add_profile", data_schema=schema)
+
+    async def async_step_edit_profile(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> FlowResult:
+        """Two-stage edit: first pick the profile id, then re-use the add-profile form."""
+        if not self._profiles:
+            return self.async_abort(reason="no_profiles")
+        if user_input is None:
+            schema = vol.Schema(
+                {
+                    vol.Required(CONF_PROFILE_ID): selector.SelectSelector(
+                        selector.SelectSelectorConfig(options=self._profile_options())
+                    )
+                }
+            )
+            return self.async_show_form(step_id="edit_profile", data_schema=schema)
+
+        selected_id = user_input[CONF_PROFILE_ID]
+        current = next(
+            (p for p in self._profiles if p.get(CONF_PROFILE_ID) == selected_id), None
+        )
+        if current is None:
+            return self.async_abort(reason="no_profiles")
+        defaults = {
+            **current,
+            CONF_PROFILE_KEYWORDS: ",".join(current.get(CONF_PROFILE_KEYWORDS, [])),
+            CONF_PROFILE_CATEGORIES: ",".join(current.get(CONF_PROFILE_CATEGORIES, [])),
+            CONF_PROFILE_NOTIFY_DATA: yaml.safe_dump(
+                current.get(CONF_PROFILE_NOTIFY_DATA, {}), sort_keys=True
+            ).strip()
+            if current.get(CONF_PROFILE_NOTIFY_DATA)
+            else "",
+        }
+        return self.async_show_form(
+            step_id="add_profile",
+            data_schema=_profile_schema(defaults=defaults, allow_add_another=False),
+        )
 
     async def async_step_remove_profile(
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
+        if not self._profiles:
+            return self.async_abort(reason="no_profiles")
         if user_input is not None:
-            target = user_input.get(CONF_PROFILE_PERSON)
-            self._profiles = [p for p in self._profiles if p.get(CONF_PROFILE_PERSON) != target]
+            target = user_input[CONF_PROFILE_ID]
+            self._profiles = [p for p in self._profiles if p.get(CONF_PROFILE_ID) != target]
             merged = dict(self._entry.options)
             merged[CONF_USER_PROFILES] = self._profiles
             return self.async_create_entry(title="", data=merged)
 
-        options = [
-            selector.SelectOptionDict(
-                value=p[CONF_PROFILE_PERSON],
-                label=p[CONF_PROFILE_PERSON],
-            )
-            for p in self._profiles
-            if p.get(CONF_PROFILE_PERSON)
-        ]
-        if not options:
-            return self.async_abort(reason="no_profiles")
-
         schema = vol.Schema(
             {
-                vol.Required(CONF_PROFILE_PERSON): selector.SelectSelector(
-                    selector.SelectSelectorConfig(options=options)
+                vol.Required(CONF_PROFILE_ID): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=self._profile_options())
                 )
             }
         )
         return self.async_show_form(step_id="remove_profile", data_schema=schema)
+
+    def _profile_options(self) -> list[selector.SelectOptionDict]:
+        """Build dropdown options from the stored profile list."""
+        return [
+            selector.SelectOptionDict(
+                value=p[CONF_PROFILE_ID],
+                label=p.get(CONF_PROFILE_NICKNAME) or p[CONF_PROFILE_ID],
+            )
+            for p in self._profiles
+            if p.get(CONF_PROFILE_ID)
+        ]

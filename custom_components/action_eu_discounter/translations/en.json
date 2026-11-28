@@ -2,30 +2,57 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configure Action Storefront",
-        "description": "Select your regional Action storefront (auto-detected from Home zone) and optional My Action credentials.",
+        "title": "🛒 Action storefront",
+        "description": "Pick the regional Action storefront. This is auto-detected from your Home Assistant zone, country and time zone — adjust it only if the preselection is wrong.",
         "data": {
-          "hreflang": "Regional Storefront (hrefLang)",
-          "store_radius_km": "Store search radius (km)",
-          "max_stores": "Maximum nearby stores",
-          "username": "My Action email (optional)",
-          "password": "My Action password (optional)",
-          "session_cookie": "Session cookie header (optional)"
+          "hreflang": "Regional storefront"
+        }
+      },
+      "account": {
+        "title": "🔐 Sign in to your Action account?",
+        "description": "All public features (store map, weekly deals, new arrivals, moments, product recalls, per-profile alerts and custom notifications) work **without** an account. Sign in only if you also want the **digital receipt search** (\"Bonsuche\") or your **favorites**.",
+        "menu_options": {
+          "login": "🔑 Sign in to my Action account (receipt search, favorites)",
+          "settings": "➡️ Continue without an account (public features only)"
+        }
+      },
+      "login": {
+        "title": "🔑 Guided sign-in",
+        "description": "Action's web login is protected by Google reCAPTCHA, so Home Assistant cannot sign in on your behalf — but it can **re-use the session from your own browser**. Follow these steps once:\n\n1. Open **{login_url}** in your browser and log in normally.\n2. Open your browser's **Developer Tools** → **Application** (Chromium / Edge) or **Storage** (Firefox) → **Cookies** → `https://www.action.com`.\n3. Copy the **entire** cookie header (right-click a row → *Copy as cURL* and paste the value after `-H 'Cookie: …'`, or paste every name=value pair separated by `; `).\n4. Paste the cookie string below. You can leave the e-mail empty — it is only used as a human label in the account options later.\n\n💡 The cookie expires after a while. When receipt search starts failing, come back to **Options → Replace session cookie**.",
+        "data": {
+          "username": "📧 Account label (optional, e.g. your e-mail)",
+          "session_cookie": "🍪 Session cookie header"
+        }
+      },
+      "settings": {
+        "title": "📍 Store search",
+        "description": "How far around your **home zone** should the integration look for Action stores, and how many should it plot on the map?",
+        "data": {
+          "store_radius_km": "Search radius (km)",
+          "max_stores": "Maximum stores to plot"
         }
       },
       "add_profile": {
-        "title": "Add Person Alert Profile",
-        "description": "Bind a Home Assistant person entity to comma-separated keywords and/or product categories.",
+        "title": "👤 Add an alert profile",
+        "description": "Create one profile per person you want to watch products for. You can create **as many profiles as you like** — each one has its own matches sensor, binary alert sensor, and an optional **custom notification channel** (any Home Assistant service: `notify.mobile_app_alex`, `script.notify_partner`, `telegram_bot.send_message`, …).\n\n**Templates:** the data template is YAML. Use `{{ title }}` and `{{ message }}` to inject the generated digest. Example for a personal notify script:\n\n```yaml\ntitle: \"{{ title }}\"\nmessage: \"{{ message }}\"\ndata:\n  tag: action-alert\n  priority: high\n```",
         "data": {
-          "person_entity_id": "Home Assistant Person",
-          "keywords": "Keywords (comma-separated)",
-          "categories": "Category slugs or names (comma-separated)",
-          "include_new_arrivals": "Watch new arrivals",
-          "include_weekly_deals": "Watch weekly deals",
-          "deal_scope": "Weekly deal scope",
-          "add_another": "Add another person profile"
+          "nickname": "✨ Nickname (e.g. Alex, Partner, Dad)",
+          "person_entity_id": "🏠 Home Assistant person (optional)",
+          "keywords": "🔎 Keywords (comma-separated)",
+          "categories": "🗂️ Category slugs or names (comma-separated)",
+          "include_new_arrivals": "🆕 Watch new arrivals",
+          "include_weekly_deals": "🏷️ Watch weekly deals",
+          "deal_scope": "📅 Weekly deal scope",
+          "notify_service": "📣 Notification service (optional)",
+          "notify_data_template": "⚙️ Notification data template (YAML, optional)",
+          "add_another": "➕ Add another profile"
         }
       }
+    },
+    "error": {
+      "cookie_required": "Please paste the session cookie header to continue the sign-in.",
+      "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
+      "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured."
@@ -34,42 +61,98 @@
   "options": {
     "step": {
       "init": {
-        "title": "Action Discounter Options",
+        "title": "⚙️ Action Discounter options",
         "menu_options": {
-          "settings": "General & Account Settings",
-          "add_profile": "Add or Update Person Profile",
-          "remove_profile": "Remove Person Profile"
+          "settings": "📍 Store search",
+          "login": "🔑 Replace session cookie",
+          "add_profile": "➕ Add a profile",
+          "edit_profile": "✏️ Edit a profile",
+          "remove_profile": "🗑️ Remove a profile"
         }
       },
       "settings": {
-        "title": "General & Account Settings",
+        "title": "📍 Store search",
         "data": {
-          "store_radius_km": "Store search radius (km)",
-          "max_stores": "Maximum nearby stores",
-          "username": "My Action email",
-          "session_cookie": "Session cookie header"
+          "store_radius_km": "Search radius (km)",
+          "max_stores": "Maximum stores to plot"
+        }
+      },
+      "login": {
+        "title": "🔑 Replace session cookie",
+        "description": "Paste a fresh session cookie copied from a logged-in browser tab on **{login_url}**. Leave the field empty to log out.",
+        "data": {
+          "username": "📧 Account label (optional)",
+          "session_cookie": "🍪 Session cookie header"
         }
       },
       "add_profile": {
-        "title": "Add or Update Person Profile",
+        "title": "👤 Add or update a profile",
         "data": {
-          "person_entity_id": "Home Assistant Person",
-          "keywords": "Keywords (comma-separated)",
-          "categories": "Category slugs or names (comma-separated)",
-          "include_new_arrivals": "Watch new arrivals",
-          "include_weekly_deals": "Watch weekly deals",
-          "deal_scope": "Weekly deal scope"
+          "nickname": "✨ Nickname",
+          "person_entity_id": "🏠 Home Assistant person (optional)",
+          "keywords": "🔎 Keywords (comma-separated)",
+          "categories": "🗂️ Categories (comma-separated)",
+          "include_new_arrivals": "🆕 Watch new arrivals",
+          "include_weekly_deals": "🏷️ Watch weekly deals",
+          "deal_scope": "📅 Weekly deal scope",
+          "notify_service": "📣 Notification service (optional)",
+          "notify_data_template": "⚙️ Notification data template (YAML, optional)"
+        }
+      },
+      "edit_profile": {
+        "title": "✏️ Edit a profile",
+        "data": {
+          "profile_id": "Profile to edit"
         }
       },
       "remove_profile": {
-        "title": "Remove Person Profile",
+        "title": "🗑️ Remove a profile",
         "data": {
-          "person_entity_id": "Profile to remove"
+          "profile_id": "Profile to remove"
         }
       }
     },
+    "error": {
+      "cookie_required": "Please paste the session cookie header to continue the sign-in.",
+      "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
+      "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person."
+    },
     "abort": {
-      "no_profiles": "No person alert profiles are configured."
+      "no_profiles": "No profiles are configured yet."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Receipt search",
+      "description": "Search authenticated digital receipts by keyword, 7-digit article code or EAN and return the matching purchase dates.",
+      "fields": {
+        "query": {
+          "name": "Search query",
+          "description": "Product name keyword, 7-digit Action article number, or EAN barcode."
+        },
+        "max_receipts": {
+          "name": "Maximum receipts",
+          "description": "How many of the most recent digital receipts to scan."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Refresh storefront data",
+      "description": "Triggers an immediate refresh of weekly deals, new arrivals, stores and recalls."
+    },
+    "notify_profile": {
+      "name": "Notify a profile",
+      "description": "Dispatch a profile's current matches through its custom notification channel.",
+      "fields": {
+        "profile_id": {
+          "name": "Profile",
+          "description": "ID or nickname of the profile to notify."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Send even when the profile currently has zero matches."
+        }
+      }
     }
   }
 }

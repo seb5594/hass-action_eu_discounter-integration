@@ -27,8 +27,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok and not hass.config_entries.async_entries(DOMAIN):
-        hass.services.async_remove(DOMAIN, "receipt_search")
-        hass.services.async_remove(DOMAIN, "refresh_data")
+        for service in ("receipt_search", "refresh_data", "notify_profile"):
+            hass.services.async_remove(DOMAIN, service)
     return unload_ok
 
 

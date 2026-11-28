@@ -15,6 +15,8 @@ from .models import (
     WeeklyDealPeriod,
 )
 
+MAX_PREVIEW_LINES = 10
+
 EARTH_RADIUS_KM = 6371.0088
 
 
@@ -147,7 +149,7 @@ def match_products_for_profile(
         if matched_kws or matched_cat is not None:
             matches.append(
                 AlertMatch(
-                    person_entity_id=profile.person_entity_id,
+                    profile_id=profile.profile_id,
                     product=product,
                     matched_keywords=matched_kws,
                     matched_category=matched_cat,
@@ -206,3 +208,37 @@ def filter_receipts_by_query(
 
     hits.sort(key=lambda hit: hit.purchase_date, reverse=True)
     return hits
+
+
+def render_match_digest(
+    profile: UserAlertProfile,
+    matches: list[AlertMatch],
+    *,
+    locale_country_name: str = "",
+) -> tuple[str, str]:
+    """Build a human-readable ``(title, message)`` pair for a profile's notification.
+
+    The title identifies the profile ("Action alert for Alex"); the message lists up to
+    :data:`MAX_PREVIEW_LINES` matched products as ``• Title (article code)``. This is the
+    default rendering used when the profile's :class:`NotificationChannel` leaves the
+    title/message templates empty.
+    """
+    label = profile.display_name
+    scope_hint = f" · {locale_country_name}" if locale_country_name else ""
+    if not matches:
+        return (
+            f"No new Action matches for {label}",
+            "Nothing matched your watch list in this update cycle.",
+        )
+    title = f"Action alert for {label}{scope_hint}"
+
+    lines: list[str] = []
+    for match in matches[:MAX_PREVIEW_LINES]:
+        product = match.product
+        kind = "deal" if product.is_weekly_deal else "new" if product.is_new else "match"
+        tag = f" [{product.article_code}]" if product.article_code else ""
+        lines.append(f"• {product.title}{tag} ({kind})")
+
+    if len(matches) > MAX_PREVIEW_LINES:
+        lines.append(f"… and {len(matches) - MAX_PREVIEW_LINES} more.")
+    return title, "\n".join(lines)

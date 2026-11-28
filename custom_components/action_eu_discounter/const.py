@@ -23,12 +23,16 @@ CONF_PASSWORD = "password"
 CONF_SESSION_COOKIE = "session_cookie"
 CONF_USER_PROFILES = "user_profiles"
 
+CONF_PROFILE_ID = "profile_id"
+CONF_PROFILE_NICKNAME = "nickname"
 CONF_PROFILE_PERSON = "person_entity_id"
 CONF_PROFILE_KEYWORDS = "keywords"
 CONF_PROFILE_CATEGORIES = "categories"
 CONF_PROFILE_INCLUDE_NEW = "include_new_arrivals"
 CONF_PROFILE_INCLUDE_DEALS = "include_weekly_deals"
 CONF_PROFILE_DEAL_SCOPE = "deal_scope"
+CONF_PROFILE_NOTIFY_SERVICE = "notify_service"
+CONF_PROFILE_NOTIFY_DATA = "notify_data_template"
 
 DEAL_SCOPE_CURRENT = "current_week"
 DEAL_SCOPE_CURRENT_AND_NEXT = "current_and_next_week"
@@ -39,9 +43,12 @@ DEFAULT_MAX_STORES = 5
 # Service names
 SERVICE_RECEIPT_SEARCH = "receipt_search"
 SERVICE_REFRESH_DATA = "refresh_data"
+SERVICE_NOTIFY_PROFILE = "notify_profile"
 
 ATTR_QUERY = "query"
 ATTR_MAX_RECEIPTS = "max_receipts"
+ATTR_PROFILE_ID = "profile_id"
+ATTR_FORCE = "force"
 
 PLATFORMS: tuple[str, ...] = (
     "geo_location",

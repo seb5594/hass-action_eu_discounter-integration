@@ -25,3 +25,25 @@ receipt_search:
 refresh_data:
   name: Refresh storefront data
   description: Triggers an immediate refresh of weekly deals, new arrivals, stores, and recalls.
+
+notify_profile:
+  name: Notify a profile
+  description: >
+    Dispatch the current product matches of a configured profile through its custom
+    notification channel. The channel's data template may use {{ title }} and
+    {{ message }} variables. By default nothing is sent when there are zero matches.
+  fields:
+    profile_id:
+      name: Profile
+      description: ID or nickname of the profile to notify.
+      required: true
+      example: "partner"
+      selector:
+        text:
+    force:
+      name: Force
+      description: Send even when the profile currently has zero matches.
+      required: false
+      default: false
+      selector:
+        boolean:

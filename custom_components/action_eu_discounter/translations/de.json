@@ -1,0 +1,158 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Action-Storefront",
+        "description": "Wähle die regionale Action-Storefront. Sie wird automatisch aus deiner Home-Assistant-Zone, dem Land und der Zeitzone ermittelt — passe sie nur an, wenn die Vorauswahl nicht stimmt.",
+        "data": {
+          "hreflang": "Regionale Storefront"
+        }
+      },
+      "account": {
+        "title": "🔐 Mit deinem Action-Konto anmelden?",
+        "description": "Alle öffentlichen Funktionen (Filialkarte, Wochenangebote, Neuheiten, Momente, Produktrückrufe, personalisierte Alarme und individuelle Benachrichtigungen) funktionieren **ohne** Konto. Melde dich nur an, wenn du zusätzlich die **digitale Kassenbon-Suche** (\"Bonsuche\") oder deine **Favoriten** nutzen willst.",
+        "menu_options": {
+          "login": "🔑 Bei meinem Action-Konto anmelden (Bonsuche, Favoriten)",
+          "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)"
+        }
+      },
+      "login": {
+        "title": "🔑 Geführte Anmeldung",
+        "description": "Der Web-Login bei Action ist durch Google reCAPTCHA geschützt, deshalb kann Home Assistant sich nicht stellvertretend anmelden — es kann aber **die Session aus deinem eigenen Browser weiterverwenden**. So geht's einmalig:\n\n1. Öffne **{login_url}** im Browser und melde dich normal an.\n2. Öffne die **Entwickler-Tools** → **Application** (Chromium / Edge) bzw. **Speicher** (Firefox) → **Cookies** → `https://www.action.com`.\n3. Kopiere den **kompletten** Cookie-Header (Rechtsklick auf eine Zeile → *Als cURL kopieren* und den Wert nach `-H 'Cookie: …'` einfügen; oder alle name=wert-Paare mit `; ` getrennt).\n4. Füge den Cookie-String unten ein. Die E-Mail kannst du leer lassen — sie dient nur als menschliche Bezeichnung in den Optionen.\n\n💡 Der Cookie läuft nach einer Weile ab. Sollte die Bonsuche fehlschlagen, komm über **Optionen → Session-Cookie ersetzen** zurück.",
+        "data": {
+          "username": "📧 Konto-Bezeichnung (optional, z. B. deine E-Mail)",
+          "session_cookie": "🍪 Session-Cookie-Header"
+        }
+      },
+      "settings": {
+        "title": "📍 Filialsuche",
+        "description": "Wie weit um deine **Home-Zone** soll die Integration nach Action-Filialen suchen, und wie viele davon sollen auf der Karte markiert werden?",
+        "data": {
+          "store_radius_km": "Suchradius (km)",
+          "max_stores": "Maximale Anzahl Filialen"
+        }
+      },
+      "add_profile": {
+        "title": "👤 Alarm-Profil hinzufügen",
+        "description": "Lege pro Person, für die du Produkte beobachten willst, ein Profil an. Du kannst **beliebig viele Profile** anlegen — jedes bekommt einen eigenen Match-Sensor, einen binären Alarm-Sensor und optional einen **individuellen Benachrichtigungskanal** (jeder Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, …).\n\n**Templates:** Das Daten-Template ist YAML. Nutze `{{ title }}` und `{{ message }}`, um den generierten Digest einzusetzen. Beispiel für ein persönliches Notify-Skript:\n\n```yaml\ntitle: \"{{ title }}\"\nmessage: \"{{ message }}\"\ndata:\n  tag: action-alert\n  priority: high\n```",
+        "data": {
+          "nickname": "✨ Spitzname (z. B. Alex, Partnerin, Papa)",
+          "person_entity_id": "🏠 Home-Assistant-Person (optional)",
+          "keywords": "🔎 Stichworte (kommagetrennt)",
+          "categories": "🗂️ Kategorie-Slugs oder -Namen (kommagetrennt)",
+          "include_new_arrivals": "🆕 Neuheiten beobachten",
+          "include_weekly_deals": "🏷️ Wochenangebote beobachten",
+          "deal_scope": "📅 Zeitraum für Wochenangebote",
+          "notify_service": "📣 Benachrichtigungs-Service (optional)",
+          "notify_data_template": "⚙️ Benachrichtigungs-Daten-Template (YAML, optional)",
+          "add_another": "➕ Weiteres Profil hinzufügen"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
+      "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
+      "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person."
+    },
+    "abort": {
+      "already_configured": "Diese Action-Storefront ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Action-Discounter-Optionen",
+        "menu_options": {
+          "settings": "📍 Filialsuche",
+          "login": "🔑 Session-Cookie ersetzen",
+          "add_profile": "➕ Profil hinzufügen",
+          "edit_profile": "✏️ Profil bearbeiten",
+          "remove_profile": "🗑️ Profil entfernen"
+        }
+      },
+      "settings": {
+        "title": "📍 Filialsuche",
+        "data": {
+          "store_radius_km": "Suchradius (km)",
+          "max_stores": "Maximale Anzahl Filialen"
+        }
+      },
+      "login": {
+        "title": "🔑 Session-Cookie ersetzen",
+        "description": "Füge einen frischen Session-Cookie ein, kopiert aus einem eingeloggten Browser-Tab auf **{login_url}**. Leer lassen, um dich abzumelden.",
+        "data": {
+          "username": "📧 Konto-Bezeichnung (optional)",
+          "session_cookie": "🍪 Session-Cookie-Header"
+        }
+      },
+      "add_profile": {
+        "title": "👤 Profil hinzufügen oder aktualisieren",
+        "data": {
+          "nickname": "✨ Spitzname",
+          "person_entity_id": "🏠 Home-Assistant-Person (optional)",
+          "keywords": "🔎 Stichworte (kommagetrennt)",
+          "categories": "🗂️ Kategorien (kommagetrennt)",
+          "include_new_arrivals": "🆕 Neuheiten beobachten",
+          "include_weekly_deals": "🏷️ Wochenangebote beobachten",
+          "deal_scope": "📅 Zeitraum für Wochenangebote",
+          "notify_service": "📣 Benachrichtigungs-Service (optional)",
+          "notify_data_template": "⚙️ Benachrichtigungs-Daten-Template (YAML, optional)"
+        }
+      },
+      "edit_profile": {
+        "title": "✏️ Profil bearbeiten",
+        "data": {
+          "profile_id": "Zu bearbeitendes Profil"
+        }
+      },
+      "remove_profile": {
+        "title": "🗑️ Profil entfernen",
+        "data": {
+          "profile_id": "Zu entfernendes Profil"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
+      "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
+      "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person."
+    },
+    "abort": {
+      "no_profiles": "Es sind noch keine Profile konfiguriert."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Bonsuche",
+      "description": "Durchsucht die digitalen Kassenbons eines angemeldeten Kunden nach Stichwort, 7-stelliger Artikelnummer oder EAN und liefert die passenden Kaufdaten zurück.",
+      "fields": {
+        "query": {
+          "name": "Suchbegriff",
+          "description": "Produkt-Stichwort, 7-stellige Action-Artikelnummer oder EAN-Barcode."
+        },
+        "max_receipts": {
+          "name": "Maximale Kassenbon-Anzahl",
+          "description": "Wie viele der jüngsten digitalen Kassenbons durchsucht werden sollen."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Storefront-Daten aktualisieren",
+      "description": "Löst eine sofortige Aktualisierung von Wochenangeboten, Neuheiten, Filialen und Rückrufen aus."
+    },
+    "notify_profile": {
+      "name": "Profil benachrichtigen",
+      "description": "Sendet die aktuellen Matches eines Profils über seinen individuell konfigurierten Benachrichtigungskanal.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "ID oder Spitzname des zu benachrichtigenden Profils."
+        },
+        "force": {
+          "name": "Erzwingen",
+          "description": "Auch senden, wenn das Profil aktuell keine Matches hat."
+        }
+      }
+    }
+  }
+}
