@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-11-29T05:22:24Z",
+  "last_checked_utc": "2026-11-29T05:29:49Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -118,5 +118,39 @@
         "next_page": false
       }
     }
-  }
+  },
+  "oidc_metadata": [
+    {
+      "metadata_available": true,
+      "device_endpoint_advertised": true,
+      "grant_types": [
+        "authorization_code",
+        "implicit",
+        "refresh_token",
+        "client_credentials",
+        "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        "urn:ietf:params:oauth:grant-type:token-exchange"
+      ],
+      "pkce_methods": [
+        "plain",
+        "S256"
+      ]
+    },
+    {
+      "metadata_available": true,
+      "device_endpoint_advertised": true,
+      "grant_types": [
+        "authorization_code",
+        "implicit",
+        "refresh_token",
+        "client_credentials",
+        "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        "urn:ietf:params:oauth:grant-type:token-exchange"
+      ],
+      "pkce_methods": [
+        "plain",
+        "S256"
+      ]
+    }
+  ]
 }
