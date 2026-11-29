@@ -40,10 +40,13 @@ USE_GRAPHQL_OR_ALGOLIA_API = False
 class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
     """Fetches Action catalog, deals, moments and recalls from the SSR storefront."""
 
-    def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None) -> None:
+    def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None,
+                 app_gateway=None) -> None:
         self._http = http_client
         self._discovery = discovery or SitemapDiscovery(http_client)
         self._category_members = {}
+        self._app = app_gateway
+        self.offer_periods = {}
 
     async def _ensure_endpoints(self, locale: LocaleInfo) -> StorefrontEndpoints:
         """Prefer cached sitemap URLs; use homepage discovery only as a fallback."""
@@ -103,6 +106,12 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
         include_next_week: bool = False,
     ) -> list[ProductItem]:
         items: list[ProductItem] = []
+        if self._app:
+            try:
+                self.offer_periods = await self._app.offer_periods(locale)
+            except ActionHttpError:
+                # A preview outage must not invalidate current-week website results.
+                self.offer_periods = {}
 
         if USE_GRAPHQL_OR_ALGOLIA_API:
             items.extend(await self._fetch_products_via_search_api_branch(locale, facet="deals"))

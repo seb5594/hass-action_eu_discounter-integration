@@ -49,6 +49,7 @@ from .domain.models import (
     UserAlertProfile,
 )
 from .infrastructure.auth_gateway import ActionWebAuthGateway
+from .infrastructure.app_gateway import ActionAppGateway
 from .infrastructure.catalog_gateway import ActionWebCatalogGateway
 from .infrastructure.http_client import ActionHttpClient, ActionHttpError
 from .infrastructure.locale_registry import get_locale
@@ -98,11 +99,13 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         session = async_get_clientsession(hass)
         self._http_client = ActionHttpClient(session)
         discovery = SitemapDiscovery(self._http_client)
-        self._catalog_gateway = ActionWebCatalogGateway(self._http_client, discovery)
+        # The public app API never receives browser session cookies.
+        self._app_gateway = ActionAppGateway(ActionHttpClient(session))
+        self._catalog_gateway = ActionWebCatalogGateway(self._http_client, discovery, self._app_gateway)
         # Use a separate transport with no Action account cookie for public OSM lookups.
         lookup = StoreCoordinateLookup(ActionHttpClient(session),
             Store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
-        self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup)
+        self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup, self._app_gateway)
         self._auth_gateway = ActionWebAuthGateway(self._http_client)
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(
@@ -126,6 +129,11 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         """Return the resolved and cached LocaleInfo for this config entry."""
         hreflang = self.config_entry.data.get(CONF_HREFLANG, "de-de")
         return get_locale(hreflang)
+
+    @property
+    def offer_periods(self) -> dict:
+        """Actual current/next promotion metadata from the public app API."""
+        return self._catalog_gateway.offer_periods
 
     @property
     def is_authenticated(self) -> bool:

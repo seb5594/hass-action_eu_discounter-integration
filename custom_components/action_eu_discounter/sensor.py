@@ -77,6 +77,7 @@ class ActionWeeklyDealsSensor(_BaseActionSensor):
             "valid_from": period.valid_from.isoformat(),
             "valid_to": period.valid_to.isoformat(),
             "changeover_window": period.is_changeover_window,
+            "app_offer_periods": self.coordinator.offer_periods,
             "offer_counts_by_week": {scope: sum(item.deal_week_scope == scope for item in self.coordinator.data.weekly_deals)
                                      for scope in ("current_week", "next_week", "week_3", "week_4")},
             "items": [

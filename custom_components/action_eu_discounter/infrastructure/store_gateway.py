@@ -29,11 +29,14 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
     """Retrieves Action store locations for a locale from the embedded coordinate set."""
 
     def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None,
-                 coordinate_lookup=None) -> None:
+                 coordinate_lookup=None, app_gateway=None) -> None:
         self._http = http_client
         self._discovery = discovery or SitemapDiscovery(http_client)
         self._details_cache = {}
         self._coordinate_lookup = coordinate_lookup
+        self._app = app_gateway
+        self._app_details_cache = {}
+        self._app_retry_at = 0.0
 
     async def fetch_stores_near(
         self,
@@ -77,6 +80,30 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
             )
         _LOGGER.debug("Parsed %d active Action stores for %s", len(stores), locale.hreflang)
         nearby = sort_stores_by_distance(stores, home_lat=latitude, home_lon=longitude, radius_km=radius_km, limit=limit)
+        # Prefer the APK-derived, live-verified official numeric-ID API.
+        if self._app:
+            enriched = []
+            for store in nearby:
+                key = (locale.hreflang, store.store_id)
+                cached = self._app_details_cache.get(key)
+                if cached and cached[0] > monotonic():
+                    enriched.append(cached[1])
+                    continue
+                if monotonic() < self._app_retry_at:
+                    enriched.append(store)
+                    continue
+                try:
+                    detail = await self._app.store_details(locale, store)
+                except ActionHttpError as err:
+                    if err.retry_after:
+                        self._app_retry_at = monotonic() + err.retry_after
+                    else:
+                        self._app_details_cache[key] = (monotonic() + 3600, store)
+                    enriched.append(store)
+                    continue
+                self._app_details_cache[key] = (monotonic() + 12 * 3600, detail)
+                enriched.append(detail)
+            nearby = enriched
         # First try store-specific URLs supplied by the locator; never scan hundreds of pages.
         from .html_discovery import extract_flight_payload, extract_json_array
         from urllib.parse import urljoin
@@ -95,6 +122,9 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
                 references[str(item.get("id"))] = candidate
         result = []
         for store in nearby:
+            if all((store.street, store.postal_code, store.city, store.opening_hours)):
+                result.append(store)
+                continue
             url = references.get(store.store_id)
             if not url:
                 result.append(store)
