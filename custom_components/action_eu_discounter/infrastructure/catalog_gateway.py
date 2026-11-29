@@ -25,6 +25,7 @@ from .html_discovery import (
 from .http_client import ActionHttpClient, ActionHttpError
 from .sitemap_discovery import SitemapDiscovery
 from .structured_details import parse_dated_preview
+from .leaflet_gateway import LeafletGateway
 from ..domain.services import compute_weekly_deal_window
 
 _LOGGER = logging.getLogger(__name__)
@@ -47,6 +48,8 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
         self._category_members = {}
         self._app = app_gateway
         self.offer_periods = {}
+        self._leaflets = LeafletGateway(http_client)
+        self.offer_sources = {}
 
     async def _ensure_endpoints(self, locale: LocaleInfo) -> StorefrontEndpoints:
         """Prefer cached sitemap URLs; use homepage discovery only as a fallback."""
@@ -130,8 +133,35 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
 
         if include_next_week:
             items.extend(await self._fetch_next_week_deals_app_branch(locale))
-
-        return items
+        self.offer_sources = {}
+        # The leaflet is an independent public source; a published promotion may have
+        # more items than the initial SSR grid. Never count an unavailable preview as empty.
+        for key, scope in (("current", "current_week"), ("next", "next_week")):
+            if key == "next" and not include_next_week:
+                continue
+            promotion = self.offer_periods.get(key)
+            if not promotion:
+                self.offer_sources[scope] = "metadata_unavailable"
+                continue
+            try:
+                products = await self._leaflets.products(locale, promotion, scope)
+            except (ActionHttpError, TimeoutError) as err:
+                _LOGGER.debug("Public leaflet unavailable for %s: %s", scope, err)
+                self.offer_sources[scope] = "leaflet_unavailable"
+                continue
+            self.offer_sources[scope] = "leaflet" if products else "no_product_hotspots"
+            items.extend(products)
+        merged = {}
+        for item in items:
+            key = (item.deal_week_scope, item.article_code or item.url)
+            old = merged.get(key)
+            if old:
+                # Keep the official storefront URL when known and enrich from the leaflet.
+                item = replace(old, price=old.price if old.price is not None else item.price,
+                    currency=old.currency or item.currency, valid_from=old.valid_from or item.valid_from,
+                    valid_to=old.valid_to or item.valid_to, image_url=old.image_url or item.image_url)
+            merged[key] = item
+        return list(merged.values())
 
     async def fetch_recalls(self, locale: LocaleInfo) -> list[ProductRecall]:
         endpoints = await self._ensure_endpoints(locale)

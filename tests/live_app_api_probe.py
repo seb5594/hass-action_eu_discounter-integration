@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import urllib.request
+import re
+from urllib.parse import urlencode, urlsplit
 from urllib.error import HTTPError, URLError
 
 GATEWAY = "https://gateway.action.com/api/gateway"
@@ -124,6 +126,40 @@ def run_probe():
     if isinstance(obj, dict):
         out["leaflets"]["next_available"] = bool(obj.get("nextWeekdeals"))
     return out
+
+
+def probe_public_leaflet():
+    """Report the public viewer response shape, without publishing any account content."""
+    try:
+        result = request("GetWeekdealsPage", WEEKS)
+        tab = result["data"]["cmsWeekdealsOverviewPage"]["next"]
+        url = tab["leafletUrl"]
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or not parsed.hostname.endswith(".publications.action.com"):
+            return {"available": False}
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "HomeAssistant-ActionDiscounter/1.0"}), timeout=15) as r:
+            html = r.read().decode()
+            final_url = r.geturl()
+        match = re.search(r"\bvar\s+data\s*=\s*(\{)", html)
+        obj, _ = json.JSONDecoder().raw_decode(html[match.start(1):])
+        base = obj["config"]["canonicalUrl"].rstrip("/")
+        if urlsplit(base).netloc != urlsplit(final_url).netloc:
+            return {"available": False}
+        params = urlencode({"version": obj["cacheToken"], "page": "1"})
+        results = {"pages": obj["numPages"], "publication": obj["slug"], "spreads": {}}
+        for spread in ("1", "4-5"):
+            with urllib.request.urlopen(urllib.request.Request(
+                    f"{base}/page/{spread}/hotspots_data.json?{params}",
+                    headers={"User-Agent": "HomeAssistant-ActionDiscounter/1.0"}), timeout=15) as r:
+                items = json.load(r)
+                next_page = bool(r.headers.get("X-Next-Page"))
+            products = [p for h in items if isinstance(h, dict) for p in (h.get("products") or [])
+                        if isinstance(p, dict)]
+            results["spreads"][spread] = {"hotspots": len(items), "products": len(products),
+                "product_keys": sorted({k for p in products for k in p}), "next_page": next_page}
+        return results
+    except (HTTPError, URLError, TimeoutError, ValueError, TypeError, KeyError, AttributeError) as err:
+        return {"available": False, "error_type": type(err).__name__}
 
 
 if __name__ == "__main__":

@@ -131,6 +131,11 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         return get_locale(hreflang)
 
     @property
+    def offer_sources(self) -> dict:
+        """Availability of public leaflet product data by offer week."""
+        return self._catalog_gateway.offer_sources
+
+    @property
     def offer_periods(self) -> dict:
         """Actual current/next promotion metadata from the public app API."""
         return self._catalog_gateway.offer_periods

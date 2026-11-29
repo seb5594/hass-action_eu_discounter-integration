@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from aiohttp import ClientError, ClientSession
 
@@ -94,7 +94,8 @@ class ActionHttpClient:
                 url,
                 json=payload,
                 headers=req_headers,
-                cookies=self._cookies or None,
+                cookies=(self._cookies or None) if urlsplit(url).netloc == "www.action.com" else None,
+                allow_redirects=False,
                 timeout=20,
             ) as response:
                 if response.status == 429:
@@ -108,3 +109,30 @@ class ActionHttpClient:
         except (ClientError, TimeoutError, ValueError) as err:
             _LOGGER.debug("HTTP POST JSON failed for %s: %s", url, err)
             raise ActionHttpError(f"Failed to post to {url}: {err}") from err
+
+
+    async def get_public_page(self, url: str) -> tuple[str, str, str | None]:
+        """Read public viewer content with same-origin redirects and cursor metadata."""
+        origin = urlsplit(url)
+        if origin.scheme != "https" or not origin.hostname or not origin.hostname.endswith(".publications.action.com") or origin.netloc != origin.hostname:
+            raise ActionHttpError("Unexpected publication origin")
+        try:
+            for _ in range(5):
+                async with self._session.get(url, headers={"User-Agent": DEFAULT_USER_AGENT},
+                                             allow_redirects=False, timeout=12) as response:
+                    if response.status in (301, 302, 303, 307, 308):
+                        url = urljoin(url, response.headers.get("Location", ""))
+                        target = urlsplit(url)
+                        if target.scheme != "https" or target.netloc != origin.netloc:
+                            raise ActionHttpError("Publication redirected outside its public origin")
+                        continue
+                    if response.status == 429:
+                        raise ActionHttpError("Publication rate limited",
+                            retry_after=_parse_retry_after(response.headers.get("Retry-After")))
+                    response.raise_for_status()
+                    if response.status != 200:
+                        raise ActionHttpError("Publication did not return a public document")
+                    return await response.text(), str(response.url), response.headers.get("X-Next-Page")
+        except (ClientError, TimeoutError) as err:
+            raise ActionHttpError("Public publication unavailable") from err
+        raise ActionHttpError("Too many publication redirects")
