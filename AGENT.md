@@ -128,8 +128,22 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   `NotificationChannel`. A profile needs **nickname OR person**, never both required —
   profiles are perfectly usable for people with no HA account.
 - `NotificationChannel` wires any HA service (`notify.*`, `script.*`, `telegram_bot.*`,
-  …) with a YAML `data_template`. Two template variables are always injected:
-  `{{ title }}` and `{{ message }}`.
+  …) with a YAML `data_template`. Template variables injected:
+  - `{{ title }}` — digest title ("Action alert for Partner · Germany")
+  - `{{ message }}` — plain multi-line text, **every match line ends with the action.com
+    URL** so the recipient can tap it directly
+  - `{{ markdown }}` — same list as `[Title](url)` links for Markdown-aware channels
+  - `{{ matches }}` — structured tuple of dicts (`title`, `url`, `article_code`, `kind`,
+    `android_intent_url`) for custom layouts
+  - `{{ match_count }}` — integer
+- **Product URL is already the smart link.** Verified: Action publishes an Android App
+  Links manifest at `/.well-known/assetlinks.json` (package `com.action.consumerapp`)
+  and iOS Universal Links at `/.well-known/apple-app-site-association` (team
+  `J7UJY46V6B`, with explicit `/{hreflang}/p/*` paths). A plain
+  `https://www.action.com/…` link therefore opens the native app on phones when
+  installed and the browser otherwise - no custom scheme is required. The
+  `domain.services.build_android_intent_url()` helper exists only as a rare-edge fallback
+  (e.g. for a messenger that hijacks the https URL and never forwards it).
 - Dispatcher: `action_eu_discounter.notify_profile` resolves `profile_id` → profile →
   channel, renders the templates via `homeassistant.helpers.template.Template`, then
   calls the target service. A profile with no channel raises `HomeAssistantError`; a
@@ -168,6 +182,17 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   the store-sitemap detail pages → fill `street/postal_code/city/opening_hours`
   (`ActionWebStoreGateway._fetch_stores_via_api_branch`).
 - Action does NOT publish per-store stock levels.
+
+### 2.5a Smartphone-friendly cookie login helper — ✅
+- Static HTML page at `docs/login-helper/` deployed by `.github/workflows/pages.yml` to
+  GitHub Pages: `https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/`.
+- Hosts a self-contained bookmarklet (`javascript:…`) that reads `document.cookie` and
+  writes it to the clipboard (falls back to a native `prompt()` long-press copy).
+- Platform-aware: shows iOS Safari and Android Chrome specific install steps based on the
+  viewer's user agent.
+- No backend, no analytics, no third-party scripts — the cookie never leaves the viewer's
+  device. The config_flow login step's description now links to this page as the
+  recommended path; developer-tools instructions are kept as the computer-only fallback.
 
 ### 2.6 Authenticated "My Action" & Receipt Search ("Bonsuche") — ⛔
 - `de-de` paths: login `/de-de/anmelden/` (Google reCAPTCHA on web), hub

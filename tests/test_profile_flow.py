@@ -11,6 +11,8 @@ from custom_components.action_eu_discounter.domain.models import (
     UserAlertProfile,
 )
 from custom_components.action_eu_discounter.domain.services import (
+    ANDROID_APP_PACKAGE,
+    build_android_intent_url,
     match_products_for_profile,
     render_match_digest,
 )
@@ -66,24 +68,35 @@ def test_profile_empty_watch_list_returns_no_matches() -> None:
     assert match_products_for_profile([_product("Anything", new=True)], profile) == []
 
 
-def test_render_match_digest_lists_matches_with_country() -> None:
+def test_render_match_digest_links_products_in_every_shape() -> None:
     profile = UserAlertProfile(profile_id="partner", nickname="Partner")
     matches = match_products_for_profile(
         [_product("Stich Plüschtier", code="3200001", new=True)],
         UserAlertProfile(profile_id="partner", nickname="Partner", keywords=("stich",)),
     )
-    title, message = render_match_digest(profile, matches, locale_country_name="Germany")
-    assert "Partner" in title
-    assert "Germany" in title
-    assert "Stich" in message
-    assert "3200001" in message
+    digest = render_match_digest(profile, matches, locale_country_name="Germany")
+    assert "Partner" in digest.title
+    assert "Germany" in digest.title
+    url = "https://www.action.com/de-de/p/3200001/slug/"
+    # Plain-text message includes the URL after an em dash - safe for every channel.
+    assert url in digest.message
+    assert "Stich" in digest.message
+    assert "3200001" in digest.message
+    # Markdown variant wraps the title with the same URL.
+    assert f"[Stich Plüschtier [3200001]]({url})" in digest.markdown
+    # Structured matches carry both title and url verbatim.
+    assert digest.matches[0]["url"] == url
+    assert digest.matches[0]["title"] == "Stich Plüschtier"
+    assert digest.matches[0]["article_code"] == "3200001"
+    assert digest.matches[0]["kind"] == "new"
 
 
 def test_render_match_digest_without_matches_uses_plain_fallback() -> None:
     profile = UserAlertProfile(profile_id="partner", nickname="Partner")
-    title, message = render_match_digest(profile, [], locale_country_name="Germany")
-    assert "No new" in title
-    assert "Nothing matched" in message
+    digest = render_match_digest(profile, [], locale_country_name="Germany")
+    assert "No new" in digest.title
+    assert "Nothing matched" in digest.message
+    assert digest.matches == ()
 
 
 def test_render_match_digest_truncates_long_lists() -> None:
@@ -93,11 +106,30 @@ def test_render_match_digest_truncates_long_lists() -> None:
         products,
         UserAlertProfile(profile_id="x", nickname="x", keywords=("item",)),
     )
-    _title, message = render_match_digest(profile, matches)
-    assert "and 5 more" in message
+    digest = render_match_digest(profile, matches)
+    assert "and 5 more" in digest.message
+    assert "and 5 more" in digest.markdown
+    # The preview itself is capped at MAX_PREVIEW_LINES (10 entries).
+    assert len(digest.matches) == 10
 
 
 def test_notification_channel_default_data_template_is_empty_dict() -> None:
     channel = NotificationChannel(service="notify.mobile_app_alex")
     assert channel.data_template == {}
     assert channel.service == "notify.mobile_app_alex"
+
+
+def test_build_android_intent_url_targets_action_app_with_https_fallback() -> None:
+    https_url = "https://www.action.com/de-de/p/3226886/smarte-deckenleuchte/"
+    intent = build_android_intent_url(https_url)
+    assert intent.startswith("intent://www.action.com/de-de/p/3226886/smarte-deckenleuchte/#Intent;")
+    assert f"package={ANDROID_APP_PACKAGE}" in intent
+    assert f"S.browser_fallback_url={https_url}" in intent
+    assert intent.endswith(";end")
+
+
+def test_build_android_intent_url_rejects_non_https() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="https"):
+        build_android_intent_url("http://insecure.example/")

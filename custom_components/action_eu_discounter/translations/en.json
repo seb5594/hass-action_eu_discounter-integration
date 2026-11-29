@@ -18,7 +18,7 @@
       },
       "login": {
         "title": "🔑 Guided sign-in",
-        "description": "Action's web login is protected by Google reCAPTCHA, so Home Assistant cannot sign in on your behalf — but it can **re-use the session from your own browser**. Follow these steps once:\n\n1. Open **{login_url}** in your browser and log in normally.\n2. Open your browser's **Developer Tools** → **Application** (Chromium / Edge) or **Storage** (Firefox) → **Cookies** → `https://www.action.com`.\n3. Copy the **entire** cookie header (right-click a row → *Copy as cURL* and paste the value after `-H 'Cookie: …'`, or paste every name=value pair separated by `; `).\n4. Paste the cookie string below. You can leave the e-mail empty — it is only used as a human label in the account options later.\n\n💡 The cookie expires after a while. When receipt search starts failing, come back to **Options → Replace session cookie**.",
+        "description": "Action's web login is protected by Google reCAPTCHA, so Home Assistant cannot sign in on your behalf — but it can **re-use the session from your own browser**.\n\n### 📱 From your phone (easiest)\n1. Open the **one-tap login helper**: {login_helper_url}\n2. Save the **📋 Copy Action cookie** button as a bookmark (iOS Safari: long-press → *Add to Bookmarks*; Android Chrome: bookmark the helper page, edit the entry and paste the bookmarklet URL).\n3. Open **{login_url}** in the same browser and sign in normally.\n4. Tap the *Action cookie* bookmark - the cookie is copied to your clipboard (or shown in a dialog you can long-press + copy).\n5. Paste it below.\n\n### 💻 From your computer (alternative)\nOpen **{login_url}**, sign in, then use the browser's **Developer Tools → Application → Cookies → `https://www.action.com`** and copy every `name=value` pair joined with `; ` into the field below.\n\n💡 The cookie expires after a while. When receipt search starts failing, come back to **Options → Replace session cookie**.",
         "data": {
           "username": "📧 Account label (optional, e.g. your e-mail)",
           "session_cookie": "🍪 Session cookie header"
@@ -79,7 +79,7 @@
       },
       "login": {
         "title": "🔑 Replace session cookie",
-        "description": "Paste a fresh session cookie copied from a logged-in browser tab on **{login_url}**. Leave the field empty to log out.",
+        "description": "Paste a fresh session cookie copied from a logged-in browser tab on **{login_url}**. On a phone, use the one-tap helper: {login_helper_url}. Leave the field empty to log out.",
         "data": {
           "username": "📧 Account label (optional)",
           "session_cookie": "🍪 Session cookie header"

@@ -58,6 +58,10 @@ from .infrastructure.locale_registry import (
     resolve_hreflang_from_context,
 )
 
+LOGIN_HELPER_URL = (
+    "https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/"
+)
+
 # Localized paths to ``my Action`` are not predictable per market, so we always link users
 # to the storefront's root login URL; the English instructions are kept concise and work
 # for every market because the browser's devtools layout does not vary.
@@ -325,7 +329,10 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="login",
             data_schema=schema,
             errors=errors,
-            description_placeholders={"login_url": _login_url(hreflang)},
+            description_placeholders={
+                "login_url": _login_url(hreflang),
+                "login_helper_url": LOGIN_HELPER_URL,
+            },
         )
 
     # ------------------------------ Step 4: general settings ------------------------------
@@ -491,7 +498,10 @@ class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(
             step_id="login",
             data_schema=schema,
-            description_placeholders={"login_url": _login_url(hreflang)},
+            description_placeholders={
+                "login_url": _login_url(hreflang),
+                "login_helper_url": LOGIN_HELPER_URL,
+            },
         )
 
     async def async_step_add_profile(

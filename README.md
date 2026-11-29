@@ -77,11 +77,13 @@ The guided setup takes under a minute:
    Action account. Only receipt search and favorites need one.
 3. **🔑 Guided sign-in (optional).** Action's web login is reCAPTCHA-protected, so HA
    can't log in for you — but it can **reuse the session from your own browser**:
-   - Open `https://www.action.com/<your-market>/anmelden/` and log in normally.
-   - Browser **Developer Tools → Application → Cookies → `https://www.action.com`**.
-   - Copy every `name=value` pair joined with `; ` (or right-click a row → *Copy as
-     cURL* and paste the content after `-H 'Cookie: …'`).
-   - Paste it into the integration form. Done.
+   - **📱 From your phone (easiest, no developer tools):** open the one-tap
+     [login helper page](https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/),
+     save the *Copy Action cookie* button as a bookmark, sign in to action.com, tap
+     the bookmark — the cookie lands in your clipboard. Paste it into HA. Done.
+   - **💻 From your computer (alternative):** Open `https://www.action.com/<market>/anmelden/`,
+     sign in, then **Developer Tools → Application → Cookies → `https://www.action.com`** → copy every
+     `name=value` pair joined with `; ` → paste into the integration form.
    - 💡 When the cookie eventually expires, use **Options → Replace session cookie**.
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
@@ -105,6 +107,27 @@ Each profile has:
 | 📣 **Notification service** *(optional)* | ANY Home Assistant service: `notify.mobile_app_alex`, `script.notify_partner`, `telegram_bot.send_message`, `notify.family_group`, … |
 | ⚙️ **Notification data template** *(YAML, optional)* | Freeform YAML sent as the service call's payload. Two variables are always available: `{{ title }}` and `{{ message }}` |
 
+### 📨 Template variables in your notification channel
+
+The integration renders the matches once and exposes the result as variables to your
+YAML data template:
+
+| Variable | Shape | Use it when |
+| --- | --- | --- |
+| `{{ title }}` | plain string | every channel (headline / push title) |
+| `{{ message }}` | plain multi-line text, **one line per match with the action.com URL appended** (`• Smarte Deckenleuchte [3226886] (new) — https://www.action.com/de-de/p/3226886/…`) | SMS, push, e-mail, generic notify services |
+| `{{ markdown }}` | same list as `[Title](url)` inline links | Telegram, Discord, Matrix, Slack |
+| `{{ matches }}` | list of dicts (`title`, `url`, `article_code`, `kind`, `android_intent_url`) | custom Jinja layouts |
+| `{{ match_count }}` | integer | thresholds, logic |
+
+Every product URL is a plain `https://www.action.com/{hreflang}/p/{code}/{slug}/` link.
+That **is** already a smart link: Action publishes an [Android App Links manifest](https://www.action.com/.well-known/assetlinks.json)
+(package `com.action.consumerapp`) and an [iOS Universal Links manifest](https://www.action.com/.well-known/apple-app-site-association),
+so the same URL opens the **Action app on phones when installed** and the **browser
+everywhere else** — no custom scheme needed. For the rare case where an Android
+messenger hijacks the link and never forwards it to the app, each match also carries an
+explicit `android_intent_url` fallback.
+
 ### 💡 Example: notify your partner about Stitch / Grinch / learning products
 
 Profile fields:
@@ -116,15 +139,18 @@ Profile fields:
 - **Notification data template:**
 
   ```yaml
-  title: "Neue Action-Treffer für dich 💙"
+  title: "Neue Action-Treffer für dich 💙 ({{ match_count }})"
   message: "{{ message }}"
   data:
     tag: action-partner
     priority: high
+    # Telegram / Discord / Matrix: use the Markdown variant instead so titles are clickable.
+    # message: "{{ markdown }}"
   ```
 
 That's it. Whenever a relevant product appears in the catalog cycle, the integration
-fires `script.notify_partner` with the rendered title, the match digest as `message`,
+fires `script.notify_partner` with the rendered title, the match digest as `message`
+(every product line is clickable on the receiver's phone and opens the Action app),
 plus whatever you added to `data:`. Combine it with the bundled automation blueprint
 ([`blueprints/automation/action_notify_profile.yaml`](blueprints/automation/action_notify_profile.yaml))
 to trigger a notification only on *new* matches.
