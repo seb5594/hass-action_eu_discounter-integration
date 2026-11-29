@@ -271,6 +271,12 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             max_receipts=max_receipts,
         )
 
+    async def async_search_receipts_report(self, query: str, max_receipts: int = 0):
+        """Return receipt matches and scan diagnostics for the response service."""
+        return await self._receipt_search_use_case.execute_report(
+            self.locale, query, max_receipts
+        )
+
     def _get_home_coordinates(self) -> tuple[float, float]:
         """Read Home Assistant zone.home coordinates, falling back to core config."""
         home_state = self.hass.states.get("zone.home")

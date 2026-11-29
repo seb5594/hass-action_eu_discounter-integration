@@ -68,14 +68,14 @@ class ActionDealsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-weekly-deals-card",show_images:true,page_size:30,layout:"grid"};}
   setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout||"grid";super.setConfig(c)}
   set hass(h){super.hass=h;if(this._ready&&!this._started){this._started=true;this.load()}}
-  load(){return this.run(async()=>{const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{}})}
+  load(){return this.run(async()=>{const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{};this._counts=r.offer_counts_by_week||{}})}
   render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||t[0]);header.append(button(t[4],()=>this.load()));
     const toolbar=node("div",undefined,"toolbar");
     const chip=(text,active,fn)=>{const b=button(text,fn,"chip"+(active?" active":""));b.setAttribute("aria-pressed",String(active));return b};
     toolbar.append(chip(t[1],this._current,()=>{this._current=!this._current;this.render()}),chip(t[2],this._next,()=>{this._next=!this._next;this.render()}),
       chip(this._layout==="grid"?t[13]:t[14],false,()=>{this._layout=this._layout==="grid"?"list":"grid";this.render()}));
     body.append(toolbar);const input=node("input");input.type="search";input.placeholder=t[3];input.value=this._query||"";input.addEventListener("input",()=>{this._query=input.value;draw()});body.append(input);
-    for(const key of ["current","next"]){if((key==="current"&&!this._current)||(key==="next"&&!this._next))continue;const p=this._periods?.[key];if(p){const line=node("div",undefined,"period");line.append(node("strong",key==="current"?t[1]:t[2]),node("div",this.date(p.valid_from)+" – "+this.date(p.valid_to),"small"));const url=safeLink(p.leaflet_url);if(url){const a=node("a",t[12]);a.href=url;a.target="_blank";a.rel="noopener noreferrer";line.append(a)}body.append(line)}}
+    for(const key of ["current","next"]){if((key==="current"&&!this._current)||(key==="next"&&!this._next))continue;const p=this._periods?.[key];if(p){const line=node("div",undefined,"period");const scope=key==="current"?"current_week":"next_week";const count=this._counts?.[scope]??this._rows.filter(x=>x.scope===scope).length;line.append(node("strong",(key==="current"?t[1]:t[2])+" ("+count+")"),node("div",p.label||this.date(p.valid_from)+" – "+this.date(p.valid_to),"small"));const url=safeLink(p.leaflet_url);if(url){const a=node("a",t[12]);a.href=url;a.target="_blank";a.rel="noopener noreferrer";line.append(a)}body.append(line)}}
     this.error(body);if(this._next&&this._sources&&this._sources.next_week!=="leaflet"&&!this._rows.some(x=>x.scope==="next_week"))body.append(node("div",t[15],"small"));
     const results=node("div");body.append(results);const draw=()=>{results.replaceChildren();const q=(this._query||"").toLocaleLowerCase();const rows=this._rows.filter(x=>(x.scope==="current_week"?this._current:x.scope==="next_week"?this._next:false)&&[x.title,x.article_code,x.ean].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
       const grid=node("div",undefined,"records"+(this._layout==="grid"?" grid":""));for(const x of rows.slice(0,this._limit)){const item=node("div",undefined,"item");if(this._config.show_images!==false&&x.image_url){try{const url=new URL(x.image_url);if(url.protocol==="https:"){const img=node("img");img.src=url.href;img.loading="lazy";img.alt="";item.append(img)}}catch{}}
@@ -85,10 +85,22 @@ class ActionDealsCard extends BaseActionCard {
 }
 class ActionReceiptsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-receipts-card",page_size:20};}
-  load(){return this.run(async()=>{const r=await this.service("receipt_list");this._rows=r.receipts||[];this._mode="list";this._detail=null})}
-  search(){const q=this._query?.trim();if(!q)return;return this.run(async()=>{const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._detail=null})}
+  load(){return this.run(async()=>{const r=await this.service("receipt_list");this._rows=r.receipts||[];this._mode="list";this._detail=null;this._scan=null})}
+  // Blank queries previously returned early; allow browsing all receipts.
+  // search(){const q=this._query?.trim();if(!q)return;...}
+  search(){const q=this._query?.trim()||"";return this.run(async()=>{this._rows=[];this._mode=null;this._detail=null;this._scan=null;const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._scan=r})}
   detail(row){return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id});this._detail={id:row.receipt_id,items:r.items||[]}})}
   render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
+    if(this._scan && Number.isInteger(this._scan.scanned_receipts)){
+      const de=(this._hass.language||"").startsWith("de");
+      body.append(node("div",de
+        ? "Durchsucht: "+this._scan.scanned_receipts+" Bons · "+this._scan.scanned_items+" Artikelpositionen"
+        : "Scanned: "+this._scan.scanned_receipts+" receipts · "+this._scan.scanned_items+" line items","small"));
+      if(this._scan.status==="no_receipts_returned"||this._scan.status==="no_items_returned")
+        body.append(node("div",de
+          ? "Action hat keine Bons oder Artikelpositionen geliefert. Prüfe die Anmeldung und deine digitalen Kassenbons."
+          : "Action returned no receipts or line items. Check your account session and digital receipts.","error"));
+    }
     if(this._mode){body.append(node("strong",String(this._rows.length)+" · "+(this._mode==="search"?t[6]:t[7])))}
     const list=node("div",undefined,"records");for(const row of this._rows.slice(0,this._limit)){const item=node("div",undefined,"item"),head=node("div",undefined,"row"),left=node("div");left.append(node("strong",this.date(row.purchase_date)),node("div",row.store_name,"small"));head.append(left,node("div",this.money(row.total_amount,row.currency),"price"));item.append(head);
       const lines=this._detail?.id===row.receipt_id?this._detail.items:row.matched_items||[];

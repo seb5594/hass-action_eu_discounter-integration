@@ -11,8 +11,9 @@ receipt_search:
         text:
     query:
       name: Search query
-      description: Product name keyword, 7-digit Action article number, or EAN barcode.
-      required: true
+      description: Product name keyword, 7-digit Action article number, or EAN barcode when available. Empty or whitespace-only queries return all receipts. The response includes scanned receipt and item counts.
+      # required: true
+      required: false
       example: "LSC Smart"
       selector:
         text:

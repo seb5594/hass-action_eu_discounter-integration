@@ -42,7 +42,8 @@ from .domain.services import build_android_intent_url, render_match_digest
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
     {
         vol.Optional("entry_id"): str,
-        vol.Required(ATTR_QUERY): vol.All(str, vol.Length(min=1)),
+        # vol.Required(ATTR_QUERY): vol.All(str, vol.Length(min=1)),
+        vol.Optional(ATTR_QUERY, default=""): str,
         vol.Optional(ATTR_MAX_RECEIPTS, default=0): vol.All(
             vol.Coerce(int), vol.Range(min=0)
         ),
@@ -107,15 +108,25 @@ def _build_receipt_search_handler(hass: HomeAssistant):
         await _require_account_access(hass, call)
         coordinator = _select_coordinator(hass, call.data.get("entry_id"))
         try:
-            hits = await coordinator.async_search_receipts(
+            # hits = await coordinator.async_search_receipts(
+            report = await coordinator.async_search_receipts_report(
                 query=call.data[ATTR_QUERY],
                 max_receipts=call.data[ATTR_MAX_RECEIPTS],
             )
         except (PermissionError, ActionHttpError) as err:
             raise HomeAssistantError(str(err)) from err
 
+        hits = report.hits
+        status = (
+            "no_receipts_returned" if not report.scanned_receipts else
+            "no_items_returned" if not report.scanned_items else
+            "matches" if hits else "no_matches"
+        )
         return {
             "query": call.data[ATTR_QUERY],
+            "status": status,
+            "scanned_receipts": report.scanned_receipts,
+            "scanned_items": report.scanned_items,
             "match_count": len(hits),
             "receipt_dates": [hit.purchase_date.isoformat() for hit in hits],
             "matches": [
@@ -360,7 +371,11 @@ def _build_data_handler(hass, name):
             if not coordinator.data:
                 raise HomeAssistantError("Action catalog has not loaded yet.")
             return {"items": [_serialize_product(i) for i in coordinator.data.weekly_deals],
-                    "periods": coordinator.offer_periods, "sources": coordinator.offer_sources}
+                    "periods": coordinator.offer_periods, "sources": coordinator.offer_sources,
+                    "offer_counts_by_week": {
+                        scope: sum(i.deal_week_scope == scope for i in coordinator.data.weekly_deals)
+                        for scope in ("current_week", "next_week", "week_3", "week_4")
+                    }}
         await _require_account_access(hass, call)
         try:
             summaries = await coordinator.async_list_receipts()

@@ -89,6 +89,11 @@ class ActionWeeklyDealsSensor(_BaseActionSensor):
                     "article_code": item.article_code,
                     "url": item.url,
                     "scope": item.deal_week_scope,
+                    "price": item.price,
+                    "currency": item.currency,
+                    "image_url": item.image_url,
+                    "valid_from": item.valid_from.isoformat() if item.valid_from else None,
+                    "valid_to": item.valid_to.isoformat() if item.valid_to else None,
                 }
                 for item in self.coordinator.data.weekly_deals[:25]
             ],

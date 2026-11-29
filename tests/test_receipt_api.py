@@ -60,3 +60,32 @@ def test_repeated_cursor_fails():
         with pytest.raises(ActionHttpError):
             await ReceiptAPI(http).summaries(LOCALE, 0)
     asyncio.run(run())
+
+
+def test_blank_query_and_scan_diagnostics():
+    from custom_components.action_eu_discounter.application.use_cases import SearchReceiptsUseCase
+    from custom_components.action_eu_discounter.infrastructure.auth_gateway import ActionWebAuthGateway
+
+    async def run():
+        http = AsyncMock()
+        http.post_json.side_effect = [
+            page(["a"]),  # Verify the configured account session.
+            page(["a"]),
+            {"data": {"receipt": {"id": "a", "products": [
+                {"description": "USB C Cable", "code": "1234567", "quantity": 2},
+                {"description": "Äpfel", "code": "7654321", "quantity": 1},
+            ]}}},
+            page([]),
+        ]
+        gateway = ActionWebAuthGateway(http)
+        assert await gateway.authenticate(LOCALE, None, None, "example=fixture")
+        use_case = SearchReceiptsUseCase(gateway, gateway)
+        report = await use_case.execute_report(LOCALE, "  ")
+        assert report.scanned_receipts == 1
+        assert report.scanned_items == 2
+        assert len(report.hits) == 1
+        assert len(report.hits[0].matched_items) == 2
+        empty = await use_case.execute_report(LOCALE, "USB")
+        assert empty.scanned_receipts == empty.scanned_items == 0
+        assert not empty.hits
+    asyncio.run(run())

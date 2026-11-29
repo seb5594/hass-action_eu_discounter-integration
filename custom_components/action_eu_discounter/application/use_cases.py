@@ -138,6 +138,15 @@ class SyncCatalogAndDealsUseCase:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class ReceiptSearchReport:
+    """Search result with counts that distinguish empty data from no matches."""
+
+    hits: list[ReceiptSearchHit]
+    scanned_receipts: int
+    scanned_items: int
+
+
 class SearchReceiptsUseCase:
     """Searches digital receipts for a logged-in customer."""
 
@@ -156,6 +165,12 @@ class SearchReceiptsUseCase:
         max_receipts: int = 50,
     ) -> list[ReceiptSearchHit]:
         """Search up to max_receipts digital receipts and return dated matches."""
+        return (await self.execute_report(locale, query, max_receipts)).hits
+
+    async def execute_report(
+        self, locale: LocaleInfo, query: str, max_receipts: int = 0,
+    ) -> ReceiptSearchReport:
+        """Scan receipts and report how much data was actually searched."""
         if not self._auth.is_authenticated:
             raise PermissionError(
                 "Customer authentication is required to search digital receipts."
@@ -169,4 +184,9 @@ class SearchReceiptsUseCase:
         for summary in summaries:
             details.append(await self._account.fetch_receipt_detail(locale, summary))
 
-        return filter_receipts_by_query(details, query)
+        # return filter_receipts_by_query(details, query)
+        return ReceiptSearchReport(
+            hits=filter_receipts_by_query(details, query),
+            scanned_receipts=len(details),
+            scanned_items=sum(len(detail.line_items) for detail in details),
+        )

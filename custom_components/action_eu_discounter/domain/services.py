@@ -215,20 +215,27 @@ def filter_receipts_by_query(
     Returns matching receipts ordered newest-first so users can immediately locate
     the purchase date required for defective item exchange or warranty claims.
     """
-    normalized = query.strip().lower()
-    if not normalized:
-        return []
+    # Previously, blank queries returned no results. They now browse every receipt.
+    # normalized = query.strip().lower()
+    # if not normalized:
+    #     return []
+    normalized = " ".join(query.casefold().split())
+    terms = normalized.split()
 
     hits: list[ReceiptSearchHit] = []
     for receipt in receipts:
         matched_lines = tuple(
             item
             for item in receipt.line_items
-            if normalized in item.description.lower()
-            or (item.article_code is not None and normalized in item.article_code.lower())
-            or (item.ean is not None and normalized in item.ean.lower())
+            # Match all terms across product text and identifiers, regardless of case.
+            if all(
+                any(term in field.casefold() for field in (
+                    item.description, item.article_code or "", item.ean or ""
+                ))
+                for term in terms
+            )
         )
-        if matched_lines:
+        if matched_lines or not terms:
             hits.append(
                 ReceiptSearchHit(
                     receipt_id=receipt.summary.receipt_id,
