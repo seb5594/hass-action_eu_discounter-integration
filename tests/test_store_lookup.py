@@ -71,3 +71,24 @@ def test_query_uses_store_coordinates():
     query = build_store_query([marker()])
     assert "50.157630,8.634670" in query
     assert '["shop"]' in query
+
+
+def test_official_route_address_requires_independent_match():
+    from custom_components.action_eu_discounter.infrastructure.structured_details import (
+        enrich_store_from_official_link,
+    )
+    url = "https://www.action.com/de-de/laden/frankfurt-am-main-nordwestzentrum-limescorso-8/"
+    page = ('<h1>Frankfurt Nordwestzentrum</h1><a href="https://maps.google.com/maps/search/'
+            'Action,%20Limescorso%208,%2060439%20Frankfurt%20am%20Main,%20DE">Route</a>'
+            + "".join(f"<p>{day}</p><p>09:00 - 20:00</p>" for day in
+                      ("Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"))
+            + "<p>Sonntag</p><p>Geschlossen</p>")
+    assert enrich_store_from_official_link(marker(), url, page) == marker()
+    store = apply_osm_tags(marker(), element()["tags"])
+    detail = enrich_store_from_official_link(store, url, page)
+    assert detail.store_url == url
+    assert detail.details_source == "Action"
+    assert detail.opening_hours["Sonntag"] == "Geschlossen"
+    assert len(detail.opening_hours) == 7
+    assert enrich_store_from_official_link(marker(), url, page,
+                                           website_confirmed=True).street == "Limescorso 8"

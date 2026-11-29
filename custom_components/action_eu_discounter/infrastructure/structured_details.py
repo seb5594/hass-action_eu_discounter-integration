@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import replace
 from datetime import date, timedelta
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -110,4 +111,59 @@ def enrich_store_from_jsonld(store: StoreLocation, url: str, html: str) -> Store
             city=str(address.get("addressLocality") or store.city),
             store_url=url, opening_hours=hours or store.opening_hours,
             details_source="Action" if address.get("streetAddress") and address.get("postalCode") and address.get("addressLocality") and hours else "Action / OpenStreetMap" if store.details_source == "OpenStreetMap" else "Action")
+    return store
+
+
+def _address_key(value):
+    """Compare addresses without diacritics, punctuation or differences in case."""
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize(
+        "NFKD", str(value).casefold().replace("ß", "ss")
+    ).encode("ascii", "ignore").decode())
+
+
+def enrich_store_from_official_link(store, url, html, *, website_confirmed=False):
+    """Read German official route links when JSON-LD is unavailable.
+
+    The route target is accepted only after a verified OSM shop links to this exact
+    official page or its published street and postcode match the OSM shop address.
+    Do not use an arbitrary nearest road or a generic map URL.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    if "/de-" not in urlsplit(url).path:
+        return store
+    for link in soup.select("a[href]"):
+        target = urlsplit(str(link.get("href", "")))
+        if target.scheme != "https" or target.netloc not in ("maps.google.com", "www.google.com"):
+            continue
+        prefix = "/maps/search/"
+        if not target.path.startswith(prefix):
+            continue
+        parts = [part.strip() for part in unquote(target.path[len(prefix):]).split(",")]
+        if len(parts) != 4 or parts[0].casefold() != "action" or parts[3] not in ("DE", "AT", "CH"):
+            continue
+        match = re.fullmatch(r"(\d{4,5})\s+(.+)", parts[2])
+        if not match:
+            continue
+        street, postal_code, city = parts[1], match[1], match[2]
+        if not street or (store.country_code and store.country_code != parts[3]):
+            continue
+        address_confirmed = (bool(store.street and store.postal_code)
+            and _address_key(store.street) == _address_key(street)
+            and store.postal_code == postal_code)
+        if not (website_confirmed or address_confirmed):
+            continue
+        hours = {}
+        days = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+        pattern = re.compile(r"^(?:\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}|Geschlossen)$", re.I)
+        texts = list(soup.stripped_strings)
+        for index, value in enumerate(texts[:-1]):
+            if value in days and pattern.fullmatch(texts[index + 1]):
+                hours.setdefault(value, texts[index + 1])
+        # Keep existing OSM hours unless all seven days were parsed from the official page.
+        heading = soup.find("h1")
+        return replace(store, name=heading.get_text(" ", strip=True) if heading else store.name,
+            street=street, postal_code=postal_code, city=city, store_url=url,
+            opening_hours=hours if len(hours) == 7 else store.opening_hours,
+            details_source="Action" if len(hours) == 7 or store.details_source != "OpenStreetMap"
+                           else "Action / OpenStreetMap")
     return store

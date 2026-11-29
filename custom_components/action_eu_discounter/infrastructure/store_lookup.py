@@ -46,7 +46,7 @@ def build_store_query(stores):
             clauses.append(f'nwr{around}["shop"]["{tag}"~"^Action$",i];')
     if not clauses:
         return None
-    return "[out:json][timeout:15];(" + "".join(clauses) + ");out center tags;"
+    return "[out:json][timeout:15];(" + "".join(clauses) + ");out center;"
 
 
 def _position(element):
@@ -98,7 +98,7 @@ def apply_osm_tags(store, tags):
     hours = _text(tags.get("opening_hours"))
     return replace(store,
         name=store.name if not store.name.startswith("Store ") else
-             (_text(tags.get("name")) or store.name),
+             (f"Action {city}" if city else store.name),
         street=store.street or street,
         postal_code=store.postal_code or _text(tags.get("addr:postcode")),
         city=store.city or city,

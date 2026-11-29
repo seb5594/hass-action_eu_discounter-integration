@@ -10,7 +10,7 @@ from .html_discovery import parse_store_coordinates
 from .http_client import ActionHttpClient, ActionHttpError
 from .locale_registry import country_for_coordinates
 from .sitemap_discovery import SitemapDiscovery, locale_path
-from .structured_details import enrich_store_from_jsonld
+from .structured_details import enrich_store_from_jsonld, enrich_store_from_official_link
 from .store_lookup import apply_osm_tags, sitemap_candidates
 from ..domain.services import sort_stores_by_distance
 from time import monotonic
@@ -121,6 +121,7 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
                 matched = await self._coordinate_lookup.lookup(incomplete)
                 endpoints = await self._discovery.get_endpoints(locale)
                 enriched = []
+                rate_limited = False
                 for store in result:
                     tags = matched.get(store.store_id)
                     if not tags:
@@ -128,15 +129,22 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
                         continue
                     store = apply_osm_tags(store, tags)
                     # A sitemap URL is a candidate, not a verified identity; validate coordinates.
-                    for url in sitemap_candidates(store, tags, endpoints.store_detail_urls):
+                    for url in (() if rate_limited else sitemap_candidates(store, tags, endpoints.store_detail_urls)):
                         cache_key = (locale.hreflang, store.store_id, url)
                         cached = self._details_cache.get(cache_key)
                         if cached and cached[0] > monotonic():
                             detail = cached[1]
                         else:
                             try:
-                                detail = enrich_store_from_jsonld(store, url, await self._http.get_text(url))
-                            except ActionHttpError:
+                                page = await self._http.get_text(url)
+                                detail = enrich_store_from_jsonld(store, url, page)
+                                if detail.store_url != url:
+                                    websites = {str(tags.get(key, "")).rstrip("/")
+                                                for key in ("website", "contact:website")}
+                                    detail = enrich_store_from_official_link(store, url, page,
+                                        website_confirmed=url.rstrip("/") in websites)
+                            except ActionHttpError as err:
+                                rate_limited = err.retry_after is not None
                                 break
                             self._details_cache[cache_key] = (monotonic() + 24 * 3600, detail)
                         if detail.store_url == url:
