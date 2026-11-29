@@ -82,6 +82,7 @@ def endpoints_from_sitemaps(
     categories: list[CategoryNode] = []
     links: list[tuple[str, str]] = []
     preview_url = None
+    store_detail_urls = []
     for entry in documents.get("category-sitemap.xml", []):
         parts = locale_path(locale, entry.url)
         if parts and len(parts) >= 2 and parts[0] == "c":
@@ -107,6 +108,8 @@ def endpoints_from_sitemaps(
         parts = locale_path(locale, entry.url)
         if parts and len(parts) == 1:
             links.append((entry.url, _label(parts[0])))
+        elif parts and len(parts) == 2:
+            store_detail_urls.append(entry.url)
     # Prefer root landing pages over nested pages; the same localized matcher is
     # shared with the HTML fallback.
     links.sort(key=lambda link: len(locale_path(locale, link[0]) or ()))
@@ -117,6 +120,7 @@ def endpoints_from_sitemaps(
         if values[key] and len(locale_path(locale, values[key]) or ()) != 1:
             values[key] = None
     values["preview_url"] = preview_url
+    values["store_detail_urls"] = tuple(store_detail_urls)
     return StorefrontEndpoints(**values)
 
 
@@ -164,7 +168,7 @@ class SitemapDiscovery:
             except (ET.ParseError, ValueError):
                 result = StorefrontEndpoints()
             missing = [field.name for field in fields(result)
-                       if field.name != "preview_url" and not getattr(result, field.name)]
+                       if field.name not in ("preview_url", "store_detail_urls") and not getattr(result, field.name)]
             if missing:
                 # Do not replace good XML values with HTML-derived guesses.
                 try:

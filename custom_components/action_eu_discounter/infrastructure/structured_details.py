@@ -108,5 +108,6 @@ def enrich_store_from_jsonld(store: StoreLocation, url: str, html: str) -> Store
             street=str(address.get("streetAddress") or store.street),
             postal_code=str(address.get("postalCode") or store.postal_code),
             city=str(address.get("addressLocality") or store.city),
-            store_url=url, opening_hours=hours or store.opening_hours)
+            store_url=url, opening_hours=hours or store.opening_hours,
+            details_source="Action" if address.get("streetAddress") and address.get("postalCode") and address.get("addressLocality") and hours else "Action / OpenStreetMap" if store.details_source == "OpenStreetMap" else "Action")
     return store

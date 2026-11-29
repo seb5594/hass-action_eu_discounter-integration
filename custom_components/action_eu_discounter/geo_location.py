@@ -7,7 +7,7 @@ from typing import Any
 from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfLength
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -23,10 +23,31 @@ async def async_setup_entry(
 ) -> None:
     """Set up Action store map markers from a config entry."""
     coordinator: ActionDataUpdateCoordinator = entry.runtime_data
-    stores = coordinator.data.stores if coordinator.data else []
-    async_add_entities(
-        ActionStoreGeoLocation(coordinator, entry, store) for store in stores
-    )
+    known: dict[str, ActionStoreGeoLocation] = {}
+
+    @callback
+    def sync_entities() -> None:
+        """Add newly nearby stores and remove stale map markers after successful updates."""
+        if not coordinator.last_update_success or not coordinator.data:
+            return
+        stores = {store.store_id: store for store in coordinator.data.stores}
+        new_entities = []
+        for store_id, store in stores.items():
+            if store_id not in known:
+                entity = ActionStoreGeoLocation(coordinator, entry, store)
+                known[store_id] = entity
+                new_entities.append(entity)
+        if new_entities:
+            async_add_entities(new_entities)
+        for store_id in set(known) - stores.keys():
+            entity = known.pop(store_id)
+            if entity.hass is not None:
+                entry.async_create_background_task(
+                    hass, entity.async_remove(force_remove=True), f"Remove Action store {store_id}"
+                )
+
+    entry.async_on_unload(coordinator.async_add_listener(sync_entities))
+    sync_entities()
 
 
 class ActionStoreGeoLocation(
@@ -60,6 +81,17 @@ class ActionStoreGeoLocation(
         return None
 
     @property
+    def available(self) -> bool:
+        return super().available and self._current_store() is not None
+
+    @property
+    def name(self) -> str:
+        store = self._current_store()
+        if store:
+            return f"Action {store.city or store.name.removeprefix('Action ').strip() or self._store_id}"
+        return self._attr_name
+
+    @property
     def source(self) -> str:
         return DOMAIN
 
@@ -91,6 +123,8 @@ class ActionStoreGeoLocation(
             "country_code": store.country_code,
             "store_url": store.store_url,
             "opening_hours": store.opening_hours,
+            "details_source": store.details_source,
+            "attribution": "© OpenStreetMap contributors" if store.details_source and "OpenStreetMap" in store.details_source else None,
             "directions_url": (
                 f"https://www.google.com/maps/dir/?api=1&destination="
                 f"{round(store.latitude, 5)},{round(store.longitude, 5)}"

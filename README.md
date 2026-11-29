@@ -59,6 +59,9 @@ parents or anyone else you want to keep informed.
   the live site; the [action.com API](#) badge above shows the date of the last green
   run. If Action changes their markup, you (and I) see it immediately.
 
+
+Store details: When Action does not supply a unique store URL, only public store coordinates (not the Home zone) are sent to Overpass for a cached lookup. Address and hours may originate from [OpenStreetMap](https://www.openstreetmap.org/copyright); missing data is not fabricated. Data © OpenStreetMap contributors.
+
 ## 📦 Installation
 
 ### Via HACS (recommended)

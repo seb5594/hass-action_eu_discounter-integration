@@ -54,6 +54,9 @@ deine Partnerin, deine Eltern oder wen auch immer du informieren möchtest.
   Parser gegen die Live-Seite aus; das [action.com API](#)-Badge oben zeigt das Datum
   des letzten grünen Laufs. Ändert Action sein Markup, siehst du (und ich) das sofort.
 
+
+Filialdetails: Falls Action keine eindeutige Filial-URL liefert, werden ausschließlich öffentliche Filialkoordinaten (nicht die Home-Zone) zur einmaligen, zwischengespeicherten Abfrage bei Overpass verwendet. Adressen und Öffnungszeiten können aus [OpenStreetMap](https://www.openstreetmap.org/copyright) stammen; fehlende Daten werden nicht erfunden. Daten © OpenStreetMap-Mitwirkende.
+
 ## 📦 Installation
 
 ### Über HACS (empfohlen)

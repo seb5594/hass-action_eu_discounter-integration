@@ -97,6 +97,7 @@ class StoreLocation:
     store_url: str
     distance_km: float | None = None
     opening_hours: dict[str, str] = field(default_factory=dict)
+    details_source: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

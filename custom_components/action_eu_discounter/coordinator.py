@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .application.use_cases import (
@@ -53,6 +54,7 @@ from .infrastructure.http_client import ActionHttpClient, ActionHttpError
 from .infrastructure.locale_registry import get_locale
 from .infrastructure.sitemap_discovery import SitemapDiscovery
 from .infrastructure.store_gateway import ActionWebStoreGateway
+from .infrastructure.store_lookup import StoreCoordinateLookup
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -97,7 +99,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self._http_client = ActionHttpClient(session)
         discovery = SitemapDiscovery(self._http_client)
         self._catalog_gateway = ActionWebCatalogGateway(self._http_client, discovery)
-        self._store_gateway = ActionWebStoreGateway(self._http_client, discovery)
+        # Use a separate transport with no Action account cookie for public OSM lookups.
+        lookup = StoreCoordinateLookup(ActionHttpClient(session),
+            Store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
+        self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup)
         self._auth_gateway = ActionWebAuthGateway(self._http_client)
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(

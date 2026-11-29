@@ -96,6 +96,7 @@ def sort_stores_by_distance(
                 store_url=store.store_url,
                 distance_km=dist,
                 opening_hours=store.opening_hours,
+                details_source=store.details_source,
             )
         )
 

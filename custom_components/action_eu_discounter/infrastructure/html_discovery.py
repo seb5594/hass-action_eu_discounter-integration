@@ -75,6 +75,7 @@ class StorefrontEndpoints:
     recalls_url: str | None = None
     stores_url: str | None = None
     preview_url: str | None = None
+    store_detail_urls: tuple[str, ...] = ()
 
 
 def extract_flight_payload(html: str) -> str:

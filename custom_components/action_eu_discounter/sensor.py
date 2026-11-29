@@ -175,6 +175,8 @@ class ActionNearestStoreSensor(_BaseActionSensor):
             "country_code": nearest.country_code,
             "store_url": nearest.store_url,
             "opening_hours": nearest.opening_hours,
+            "details_source": nearest.details_source,
+            "attribution": "© OpenStreetMap contributors" if nearest.details_source and "OpenStreetMap" in nearest.details_source else None,
         }
 
 
