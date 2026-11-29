@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <rect width="256" height="256" rx="40" fill="#001489"/>
-  <!-- stylized A (offset to visually center with left bar heavier like Action's mark) -->
-  <path fill="#ffffff" d="M166 196 L152 56 c-0.4-6.4-5.5-11-11.9-11 h-32 c-6.4 0-11.6 4.6-12.4 11 L82 196 c-0.6 5 3.1 9 8.1 9 h18 c5 0 9.6-4 10.2-9 l1.8-14 h32 l1.8 14 c0.6 5 5.2 9 10.2 9 h18 c5 0 8.7-4 8.1-9 z M124 156 l6.5-50 h2.3 l6.5 50 z"/>
-</svg>
