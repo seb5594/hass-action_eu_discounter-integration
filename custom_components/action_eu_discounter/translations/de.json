@@ -5,7 +5,11 @@
         "title": "🛒 Action-Storefront",
         "description": "Wähle die regionale Action-Storefront. Sie wird automatisch aus deiner Home-Assistant-Zone, dem Land und der Zeitzone ermittelt — passe sie nur an, wenn die Vorauswahl nicht stimmt.",
         "data": {
-          "hreflang": "Regionale Storefront"
+          "hreflang": "Regionale Storefront",
+          "setup_product_alerts": "Produktalarme einrichten"
+        },
+        "data_description": {
+          "setup_product_alerts": "Optional: persönliche Produktwächter direkt einrichten."
         }
       },
       "account": {
@@ -33,26 +37,62 @@
         }
       },
       "add_profile": {
-        "title": "👤 Alarm-Profil hinzufügen",
-        "description": "Lege pro Person, für die du Produkte beobachten willst, ein Profil an. Du kannst **beliebig viele Profile** anlegen — jedes bekommt einen eigenen Match-Sensor, einen binären Alarm-Sensor und optional einen **individuellen Benachrichtigungskanal** (jeder Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, …).\n\n**Templates:** Das Daten-Template ist YAML. Nutze `{{ title }}` und `{{ message }}`, um den generierten Digest einzusetzen. Beispiel für ein persönliches Notify-Skript:\n\n```yaml\ntitle: \"{{ title }}\"\nmessage: \"{{ message }}\"\ndata:\n  tag: action-alert\n  priority: high\n```",
+        "title": "Produktalarm: Empfänger",
+        "description": "Wähle eine Home-Assistant-Person für die automatische Companion-App-Zuordnung. Für externe Empfänger leer lassen.",
         "data": {
-          "nickname": "✨ Spitzname (z. B. Alex, Partnerin, Papa)",
-          "person_entity_id": "🏠 Home-Assistant-Person (optional)",
+          "person_entity_id": "Home-Assistant-Person (optional)"
+        },
+        "data_description": {
+          "person_entity_id": "Das zugeordnete Benutzerkonto bestimmt die Benachrichtigungsgeräte."
+        }
+      },
+      "profile_external": {
+        "title": "Produktalarm: externer Empfänger",
+        "description": "Wähle eine Aktion im visuellen Editor. Der Produktbericht steht als Variablen title und message zur Verfügung.",
+        "data": {
+          "nickname": "Spitzname",
+          "notification_actions": "Benachrichtigungsaktionen"
+        },
+        "data_description": {
+          "nickname": "Name des Empfängers ohne Home-Assistant-Konto.",
+          "notification_actions": "Wähle Aktion, Empfänger und Nachrichtenfelder aus."
+        }
+      },
+      "profile_watch": {
+        "title": "Produktalarm: Produktwächter",
+        "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
+        "data": {
           "keywords": "🔎 Stichworte (kommagetrennt)",
-          "categories": "🗂️ Kategorie-Slugs oder -Namen (kommagetrennt)",
-          "include_new_arrivals": "🆕 Neuheiten beobachten",
-          "include_weekly_deals": "🏷️ Wochenangebote beobachten",
-          "deal_scope": "📅 Zeitraum für Wochenangebote",
-          "notify_service": "📣 Benachrichtigungs-Service (optional)",
-          "notify_data_template": "⚙️ Benachrichtigungs-Daten-Template (YAML, optional)",
-          "add_another": "➕ Weiteres Profil hinzufügen"
+          "categories": "Kategorien",
+          "product_watch": "Produktwächter",
+          "auto_notify": "Benachrichtigungen automatisch senden"
+        },
+        "data_description": {
+          "keywords": "Trenne Suchbegriffe durch Kommas.",
+          "categories": "Feste Kategorien der ausgewählten Storefront.",
+          "product_watch": "Wähle die zu beobachtenden Produktlisten.",
+          "auto_notify": "Bei neuen passenden Produkten benachrichtigen."
+        }
+      },
+      "profile_weeks": {
+        "title": "Produktalarm: Angebotszeitraum",
+        "description": "Kommende Angebote werden nur berücksichtigt, wenn Action die entsprechenden Daten bereitstellt.",
+        "data": {
+          "deal_weeks": "Zeitraum für Wochenangebote"
+        }
+      },
+      "profile_more": {
+        "title": "Produktalarm gespeichert",
+        "data": {
+          "add_another": "Weiteren Produktalarm hinzufügen"
         }
       }
     },
     "error": {
       "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
-      "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person."
+      "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
+      "week_required": "Wähle mindestens eine Woche."
     },
     "abort": {
       "already_configured": "Diese Action-Storefront ist bereits konfiguriert."
@@ -65,9 +105,9 @@
         "menu_options": {
           "settings": "📍 Filialsuche",
           "login": "🔑 Session-Cookie ersetzen",
-          "add_profile": "➕ Profil hinzufügen",
-          "edit_profile": "✏️ Profil bearbeiten",
-          "remove_profile": "🗑️ Profil entfernen"
+          "add_profile": "Produktalarm hinzufügen",
+          "edit_profile": "Produktalarm bearbeiten",
+          "remove_profile": "Produktalarm entfernen"
         }
       },
       "settings": {
@@ -86,17 +126,13 @@
         }
       },
       "add_profile": {
-        "title": "👤 Profil hinzufügen oder aktualisieren",
+        "title": "Produktalarm: Empfänger",
+        "description": "Wähle eine Home-Assistant-Person für die automatische Companion-App-Zuordnung. Für externe Empfänger leer lassen.",
         "data": {
-          "nickname": "✨ Spitzname",
-          "person_entity_id": "🏠 Home-Assistant-Person (optional)",
-          "keywords": "🔎 Stichworte (kommagetrennt)",
-          "categories": "🗂️ Kategorien (kommagetrennt)",
-          "include_new_arrivals": "🆕 Neuheiten beobachten",
-          "include_weekly_deals": "🏷️ Wochenangebote beobachten",
-          "deal_scope": "📅 Zeitraum für Wochenangebote",
-          "notify_service": "📣 Benachrichtigungs-Service (optional)",
-          "notify_data_template": "⚙️ Benachrichtigungs-Daten-Template (YAML, optional)"
+          "person_entity_id": "Home-Assistant-Person (optional)"
+        },
+        "data_description": {
+          "person_entity_id": "Das zugeordnete Benutzerkonto bestimmt die Benachrichtigungsgeräte."
         }
       },
       "edit_profile": {
@@ -110,12 +146,48 @@
         "data": {
           "profile_id": "Zu entfernendes Profil"
         }
+      },
+      "profile_external": {
+        "title": "Produktalarm: externer Empfänger",
+        "description": "Wähle eine Aktion im visuellen Editor. Der Produktbericht steht als Variablen title und message zur Verfügung.",
+        "data": {
+          "nickname": "Spitzname",
+          "notification_actions": "Benachrichtigungsaktionen"
+        },
+        "data_description": {
+          "nickname": "Name des Empfängers ohne Home-Assistant-Konto.",
+          "notification_actions": "Wähle Aktion, Empfänger und Nachrichtenfelder aus."
+        }
+      },
+      "profile_watch": {
+        "title": "Produktalarm: Produktwächter",
+        "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
+        "data": {
+          "keywords": "🔎 Stichworte (kommagetrennt)",
+          "categories": "Kategorien",
+          "product_watch": "Produktwächter",
+          "auto_notify": "Benachrichtigungen automatisch senden"
+        },
+        "data_description": {
+          "keywords": "Trenne Suchbegriffe durch Kommas.",
+          "categories": "Feste Kategorien der ausgewählten Storefront.",
+          "product_watch": "Wähle die zu beobachtenden Produktlisten.",
+          "auto_notify": "Bei neuen passenden Produkten benachrichtigen."
+        }
+      },
+      "profile_weeks": {
+        "title": "Produktalarm: Angebotszeitraum",
+        "description": "Kommende Angebote werden nur berücksichtigt, wenn Action die entsprechenden Daten bereitstellt.",
+        "data": {
+          "deal_weeks": "Zeitraum für Wochenangebote"
+        }
       }
     },
     "error": {
       "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
-      "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person."
+      "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
+      "week_required": "Wähle mindestens eine Woche."
     },
     "abort": {
       "no_profiles": "Es sind noch keine Profile konfiguriert."
@@ -152,6 +224,20 @@
           "name": "Erzwingen",
           "description": "Auch senden, wenn das Profil aktuell keine Matches hat."
         }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Neuheiten",
+        "deals": "Wochenangebote"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Aktuelle Woche",
+        "next_week": "Nächste Woche"
       }
     }
   }

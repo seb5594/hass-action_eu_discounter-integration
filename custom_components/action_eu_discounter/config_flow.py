@@ -18,6 +18,7 @@ The UI walks the user through four steps:
 
 from __future__ import annotations
 
+import logging
 import uuid
 from typing import Any
 
@@ -57,6 +58,8 @@ from .infrastructure.locale_registry import (
     get_locale,
     resolve_hreflang_from_context,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 LOGIN_HELPER_URL = (
     "https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/"
@@ -209,7 +212,7 @@ def _commit_profile(
         return bucket, {CONF_PROFILE_NOTIFY_DATA: "invalid_yaml"}
 
     normalized = {
-        CONF_PROFILE_ID: nickname.lower().replace(" ", "_") or uuid.uuid4().hex[:8],
+        CONF_PROFILE_ID: user_input.get(CONF_PROFILE_ID) or nickname.lower().replace(" ", "_") or uuid.uuid4().hex[:8],
         CONF_PROFILE_NICKNAME: nickname,
         CONF_PROFILE_PERSON: person,
         CONF_PROFILE_KEYWORDS: [
@@ -219,7 +222,7 @@ def _commit_profile(
         ],
         CONF_PROFILE_CATEGORIES: [
             cat.strip()
-            for cat in str(user_input.get(CONF_PROFILE_CATEGORIES, "")).split(",")
+            for cat in (user_input.get(CONF_PROFILE_CATEGORIES) or [] if isinstance(user_input.get(CONF_PROFILE_CATEGORIES), list) else str(user_input.get(CONF_PROFILE_CATEGORIES, "")).split(","))
             if cat.strip()
         ],
         CONF_PROFILE_INCLUDE_NEW: bool(user_input.get(CONF_PROFILE_INCLUDE_NEW, True)),
@@ -229,13 +232,152 @@ def _commit_profile(
             user_input.get(CONF_PROFILE_NOTIFY_SERVICE, "")
         ).strip(),
         CONF_PROFILE_NOTIFY_DATA: notify_data,
+        "notification_actions": user_input.get("notification_actions", []),
+        "auto_notify": bool(user_input.get("auto_notify", False)),
     }
     remaining = [p for p in bucket if p.get(CONF_PROFILE_ID) != normalized[CONF_PROFILE_ID]]
     remaining.append(normalized)
     return remaining, None
 
 
-class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class ProductAlertFlow:
+    """Shared conditional wizard for initial setup and options."""
+
+    async def async_step_add_profile(self, user_input=None):
+        """Select the recipient before displaying recipient-specific inputs."""
+        if user_input is not None:
+            self._profile_draft[CONF_PROFILE_PERSON] = user_input.get(CONF_PROFILE_PERSON)
+            if self._profile_draft[CONF_PROFILE_PERSON]:
+                self._profile_draft[CONF_PROFILE_NICKNAME] = ""
+                self._profile_draft["notification_actions"] = []
+                self._profile_draft[CONF_PROFILE_NOTIFY_SERVICE] = ""
+                self._profile_draft[CONF_PROFILE_NOTIFY_DATA] = ""
+                return await self.async_step_profile_watch()
+            return await self.async_step_profile_external()
+        current = self._profile_draft.get(CONF_PROFILE_PERSON)
+        key = (vol.Optional(CONF_PROFILE_PERSON, default=current) if current
+               else vol.Optional(CONF_PROFILE_PERSON))
+        return self.async_show_form(step_id="add_profile", data_schema=vol.Schema({
+            key: selector.EntitySelector(selector.EntitySelectorConfig(domain="person")),
+        }))
+
+    async def async_step_profile_external(self, user_input=None):
+        """Configure an external recipient using Home Assistant's native action editor."""
+        draft = self._profile_draft
+        if user_input is not None:
+            if not user_input.get(CONF_PROFILE_NICKNAME, "").strip():
+                return self.async_show_form(
+                    step_id="profile_external", data_schema=self._external_schema(user_input),
+                    errors={CONF_PROFILE_NICKNAME: "profile_needs_identity"},
+                )
+            draft.update(user_input)
+            draft[CONF_PROFILE_NOTIFY_SERVICE] = ""
+            draft[CONF_PROFILE_NOTIFY_DATA] = ""
+            return await self.async_step_profile_watch()
+        return self.async_show_form(step_id="profile_external", data_schema=self._external_schema(draft))
+
+    def _external_schema(self, draft):
+        actions = draft.get("notification_actions", [])
+        if not actions and draft.get(CONF_PROFILE_NOTIFY_SERVICE):
+            data = draft.get(CONF_PROFILE_NOTIFY_DATA, {})
+            if isinstance(data, str):
+                data = _parse_notify_data_yaml(data)
+            actions = [{"action": draft[CONF_PROFILE_NOTIFY_SERVICE], "data": data or {}}]
+        return vol.Schema({
+            vol.Required(CONF_PROFILE_NICKNAME, default=draft.get(CONF_PROFILE_NICKNAME, "")): str,
+            vol.Required("notification_actions", default=actions): selector.ActionSelector(),
+        })
+
+    async def _category_options(self):
+        """Load stable market-specific top-level categories, not seasonal moments."""
+        if getattr(self, "_category_cache", None) is None:
+            from homeassistant.helpers.aiohttp_client import async_get_clientsession
+            from .infrastructure.http_client import ActionHttpClient, ActionHttpError
+            from .infrastructure.sitemap_discovery import SitemapDiscovery
+
+            locale = get_locale(self._profile_locale())
+            try:
+                result = await SitemapDiscovery(ActionHttpClient(
+                    async_get_clientsession(self.hass)
+                )).get_endpoints(locale)
+                self._category_cache = {item.slug: item.name for item in result.categories}
+            except ActionHttpError:
+                _LOGGER.warning("Could not load Action categories for %s", locale.hreflang)
+                self._category_cache = {}
+        return self._category_cache
+
+    async def async_step_profile_watch(self, user_input=None):
+        """Group product watches and use a conditional week-selection step."""
+        draft = self._profile_draft
+        if user_input is not None:
+            draft.update(user_input)
+            watches = user_input["product_watch"]
+            draft[CONF_PROFILE_INCLUDE_NEW] = "new" in watches
+            draft[CONF_PROFILE_INCLUDE_DEALS] = "deals" in watches
+            if draft[CONF_PROFILE_INCLUDE_DEALS]:
+                return await self.async_step_profile_weeks()
+            return await self._finish_profile()
+        options = dict(await self._category_options())
+        current = draft.get(CONF_PROFILE_CATEGORIES, [])
+        if isinstance(current, str):
+            current = [x.strip() for x in current.split(",") if x.strip()]
+        options.update({x: options.get(x, x) for x in current})
+        watches = [key for key, field in (
+            ("new", CONF_PROFILE_INCLUDE_NEW), ("deals", CONF_PROFILE_INCLUDE_DEALS)
+        ) if draft.get(field, True)]
+        schema = vol.Schema({
+            vol.Optional(CONF_PROFILE_KEYWORDS, default=draft.get(CONF_PROFILE_KEYWORDS, "")): str,
+            vol.Optional(CONF_PROFILE_CATEGORIES, default=current): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[{"value": key, "label": label} for key, label in sorted(options.items(), key=lambda x: x[1].casefold())],
+                    multiple=True, mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required("product_watch", default=watches): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=["new", "deals"], multiple=True,
+                    mode=selector.SelectSelectorMode.LIST, translation_key="product_watch")
+            ),
+            vol.Optional("auto_notify", default=draft.get("auto_notify", True)): bool,
+        })
+        return self.async_show_form(step_id="profile_watch", data_schema=schema)
+
+    async def async_step_profile_weeks(self, user_input=None):
+        draft = self._profile_draft
+        if user_input is not None:
+            weeks = set(user_input["deal_weeks"])
+            if not weeks:
+                return self.async_show_form(step_id="profile_weeks", data_schema=self._week_schema([]),
+                                            errors={"deal_weeks": "week_required"})
+            draft[CONF_PROFILE_DEAL_SCOPE] = (
+                DEAL_SCOPE_CURRENT_AND_NEXT if weeks == {"current_week", "next_week"}
+                else next(iter(weeks))
+            )
+            return await self._finish_profile()
+        scope = draft.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT_AND_NEXT)
+        weeks = ["current_week", "next_week"] if scope == DEAL_SCOPE_CURRENT_AND_NEXT else [scope]
+        return self.async_show_form(step_id="profile_weeks", data_schema=self._week_schema(weeks))
+
+    @staticmethod
+    def _week_schema(weeks):
+        return vol.Schema({
+            vol.Required("deal_weeks", default=weeks): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=["current_week", "next_week"], multiple=True,
+                    mode=selector.SelectSelectorMode.LIST, translation_key="deal_weeks")
+            )
+        })
+
+    async def _finish_profile(self):
+        draft = self._profile_draft
+        if not draft.get(CONF_PROFILE_ID):
+            draft[CONF_PROFILE_ID] = uuid.uuid4().hex
+        self._profiles, errors = _commit_profile(draft, self._profiles)
+        if errors:
+            return await self.async_step_add_profile()
+        self._profile_draft = {}
+        return await self._profile_saved()
+
+
+class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, domain=DOMAIN):
     """Handle the guided setup flow for Action Discounter."""
 
     VERSION = 2
@@ -243,6 +385,7 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._profiles: list[dict[str, Any]] = []
+        self._profile_draft: dict[str, Any] = {}
 
     @staticmethod
     @callback
@@ -268,6 +411,7 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 CONF_USERNAME: "",
                 CONF_SESSION_COOKIE: "",
                 CONF_USER_PROFILES: [],
+                "setup_product_alerts": user_input.get("setup_product_alerts", False),
             }
             return await self.async_step_account()
 
@@ -280,6 +424,7 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
                 ),
+                vol.Optional("setup_product_alerts", default=False): bool,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema)
@@ -344,7 +489,9 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._data[CONF_STORE_RADIUS_KM] = float(user_input[CONF_STORE_RADIUS_KM])
             self._data[CONF_MAX_STORES] = int(user_input[CONF_MAX_STORES])
-            return await self.async_step_add_profile()
+            if self._data.pop("setup_product_alerts", False):
+                return await self.async_step_add_profile()
+            return self._create_action_entry()
 
         schema = vol.Schema(
             {
@@ -359,37 +506,25 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="settings", data_schema=schema)
 
     # ------------------------------ Step 5+: profile loop ------------------------------
-    async def async_step_add_profile(
-        self,
-        user_input: dict[str, Any] | None = None,
-    ) -> FlowResult:
-        """Append one alert profile per invocation; the user can loop or finish."""
-        errors: dict[str, str] | None = None
+    def _profile_locale(self):
+        return self._data[CONF_HREFLANG]
+
+    async def _profile_saved(self):
+        return await self.async_step_profile_more()
+
+    async def async_step_profile_more(self, user_input=None):
         if user_input is not None:
-            if any(user_input.get(key) for key in (
-                CONF_PROFILE_NICKNAME, CONF_PROFILE_PERSON,
-                CONF_PROFILE_KEYWORDS, CONF_PROFILE_CATEGORIES,
-            )):
-                self._profiles, errors = _commit_profile(user_input, self._profiles)
-                if errors:
-                    return self.async_show_form(
-                        step_id="add_profile",
-                        data_schema=_profile_schema(defaults=user_input),
-                        errors=errors,
-                    )
             if user_input.get("add_another"):
                 return await self.async_step_add_profile()
-            self._data[CONF_USER_PROFILES] = self._profiles
-            locale = get_locale(self._data[CONF_HREFLANG])
-            return self.async_create_entry(
-                title=f"Action ({locale.hreflang})",
-                data=self._data,
-            )
+            return self._create_action_entry()
+        return self.async_show_form(step_id="profile_more", data_schema=vol.Schema({
+            vol.Optional("add_another", default=False): bool,
+        }))
 
-        return self.async_show_form(
-            step_id="add_profile",
-            data_schema=_profile_schema(),
-        )
+    def _create_action_entry(self):
+        self._data[CONF_USER_PROFILES] = self._profiles
+        locale = get_locale(self._data[CONF_HREFLANG])
+        return self.async_create_entry(title=f"Action ({locale.hreflang})", data=self._data)
 
     # ------------------------------ helpers ------------------------------
     def _suggested_hreflang(self) -> str:
@@ -412,11 +547,12 @@ class ActionDiscounterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
 
-class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
+class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
     """Manage general settings, account re-login, and the 1..n profile list."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._entry = config_entry
+        self._profile_draft: dict[str, Any] = {}
         self._profiles: list[dict[str, Any]] = list(
             config_entry.options.get(
                 CONF_USER_PROFILES,
@@ -504,28 +640,13 @@ class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
             },
         )
 
-    async def async_step_add_profile(
-        self,
-        user_input: dict[str, Any] | None = None,
-    ) -> FlowResult:
-        if user_input is not None:
-            self._profiles, errors = _commit_profile(user_input, self._profiles)
-            if errors:
-                return self.async_show_form(
-                    step_id="add_profile",
-                    data_schema=_profile_schema(
-                        defaults=user_input, allow_add_another=False
-                    ),
-                    errors=errors,
-                )
-            merged = dict(self._entry.options)
-            merged[CONF_USER_PROFILES] = self._profiles
-            return self.async_create_entry(title="", data=merged)
+    def _profile_locale(self):
+        return self._entry.data.get(CONF_HREFLANG, "de-de")
 
-        return self.async_show_form(
-            step_id="add_profile",
-            data_schema=_profile_schema(allow_add_another=False),
-        )
+    async def _profile_saved(self):
+        merged = dict(self._entry.options)
+        merged[CONF_USER_PROFILES] = self._profiles
+        return self.async_create_entry(title="", data=merged)
 
     async def async_step_edit_profile(
         self,
@@ -550,20 +671,12 @@ class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
         )
         if current is None:
             return self.async_abort(reason="no_profiles")
-        defaults = {
+        self._profile_draft = {
             **current,
             CONF_PROFILE_KEYWORDS: ",".join(current.get(CONF_PROFILE_KEYWORDS, [])),
-            CONF_PROFILE_CATEGORIES: ",".join(current.get(CONF_PROFILE_CATEGORIES, [])),
-            CONF_PROFILE_NOTIFY_DATA: yaml.safe_dump(
-                current.get(CONF_PROFILE_NOTIFY_DATA, {}), sort_keys=True
-            ).strip()
-            if current.get(CONF_PROFILE_NOTIFY_DATA)
-            else "",
+            CONF_PROFILE_NOTIFY_DATA: yaml.safe_dump(current.get(CONF_PROFILE_NOTIFY_DATA, {})),
         }
-        return self.async_show_form(
-            step_id="add_profile",
-            data_schema=_profile_schema(defaults=defaults, allow_add_another=False),
-        )
+        return await self.async_step_add_profile()
 
     async def async_step_remove_profile(
         self,
@@ -592,7 +705,7 @@ class ActionDiscounterOptionsFlow(config_entries.OptionsFlow):
         return [
             selector.SelectOptionDict(
                 value=p[CONF_PROFILE_ID],
-                label=p.get(CONF_PROFILE_NICKNAME) or p[CONF_PROFILE_ID],
+                label=p.get(CONF_PROFILE_NICKNAME) or p.get(CONF_PROFILE_PERSON) or p[CONF_PROFILE_ID],
             )
             for p in self._profiles
             if p.get(CONF_PROFILE_ID)

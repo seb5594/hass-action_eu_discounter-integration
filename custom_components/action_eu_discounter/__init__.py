@@ -4,10 +4,16 @@ from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
+import asyncio
+import logging
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import ActionDataUpdateCoordinator
-from .services import async_register_services
+from .services import async_register_services, async_dispatch_product_alert
+from .domain.services import render_match_digest
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -20,6 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async_register_services(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await _setup_product_alerts(hass, entry, coordinator)
     return True
 
 
@@ -35,3 +42,42 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Reload entry when options change."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def _setup_product_alerts(hass, entry, coordinator):
+    """Send new matches once across refreshes and restarts for explicitly opted-in profiles."""
+    store = Store(hass, 1, f"{DOMAIN}.alerts.{entry.entry_id}")
+    sent = await store.async_load() or {}
+    lock = asyncio.Lock()
+
+    async def dispatch():
+        async with lock:
+            if not coordinator.last_update_success or not coordinator.data:
+                return
+            for profile in coordinator.get_user_profiles():
+                if not profile.auto_notify:
+                    continue
+                matches = coordinator.data.user_matches.get(profile.profile_id, [])
+                previous = set(sent.get(profile.profile_id, []))
+                def key(match):
+                    product = match.product
+                    return "|".join((product.article_code or product.url,
+                        product.deal_week_scope if product.is_weekly_deal else "new",
+                        str(product.valid_from or (coordinator.data.deal_period.valid_from
+                            if product.is_weekly_deal else ""))))
+                fresh = [match for match in matches if key(match) not in previous]
+                if fresh:
+                    try:
+                        await async_dispatch_product_alert(hass, profile, render_match_digest(
+                            profile, fresh, locale_country_name=coordinator.locale.country_name))
+                    except Exception:
+                        _LOGGER.exception("Product alert delivery failed for %s", profile.profile_id)
+                        continue
+                sent[profile.profile_id] = sorted({key(match) for match in matches})
+            await store.async_save(sent)
+
+    def schedule():
+        entry.async_create_background_task(hass, dispatch(), "Action product alerts")
+
+    entry.async_on_unload(coordinator.async_add_listener(schedule))
+    schedule()

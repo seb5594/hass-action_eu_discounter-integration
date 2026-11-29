@@ -5,7 +5,11 @@
         "title": "🛒 Action storefront",
         "description": "Pick the regional Action storefront. This is auto-detected from your Home Assistant zone, country and time zone — adjust it only if the preselection is wrong.",
         "data": {
-          "hreflang": "Regional storefront"
+          "hreflang": "Regional storefront",
+          "setup_product_alerts": "Set up product alerts"
+        },
+        "data_description": {
+          "setup_product_alerts": "Optional: create personal product watches during setup."
         }
       },
       "account": {
@@ -33,26 +37,62 @@
         }
       },
       "add_profile": {
-        "title": "👤 Add an alert profile",
-        "description": "Create one profile per person you want to watch products for. You can create **as many profiles as you like** — each one has its own matches sensor, binary alert sensor, and an optional **custom notification channel** (any Home Assistant service: `notify.mobile_app_alex`, `script.notify_partner`, `telegram_bot.send_message`, …).\n\n**Templates:** the data template is YAML. Use `{{ title }}` and `{{ message }}` to inject the generated digest. Example for a personal notify script:\n\n```yaml\ntitle: \"{{ title }}\"\nmessage: \"{{ message }}\"\ndata:\n  tag: action-alert\n  priority: high\n```",
+        "title": "Product alert: recipient",
+        "description": "Choose a Home Assistant person for automatic companion-app routing. Leave empty for an external recipient.",
         "data": {
-          "nickname": "✨ Nickname (e.g. Alex, Partner, Dad)",
-          "person_entity_id": "🏠 Home Assistant person (optional)",
+          "person_entity_id": "Home Assistant person (optional)"
+        },
+        "data_description": {
+          "person_entity_id": "The associated account determines the notification devices."
+        }
+      },
+      "profile_external": {
+        "title": "Product alert: external recipient",
+        "description": "Choose an action in the visual editor. The digest is available as the variables title and message.",
+        "data": {
+          "nickname": "Nickname",
+          "notification_actions": "Notification actions"
+        },
+        "data_description": {
+          "nickname": "Name of the recipient without a Home Assistant account.",
+          "notification_actions": "Select the service and its recipient and message fields."
+        }
+      },
+      "profile_watch": {
+        "title": "Product alert: product watch",
+        "description": "Choose keywords or permanent categories. An empty watch list does not match every product.",
+        "data": {
           "keywords": "🔎 Keywords (comma-separated)",
-          "categories": "🗂️ Category slugs or names (comma-separated)",
-          "include_new_arrivals": "🆕 Watch new arrivals",
-          "include_weekly_deals": "🏷️ Watch weekly deals",
-          "deal_scope": "📅 Weekly deal scope",
-          "notify_service": "📣 Notification service (optional)",
-          "notify_data_template": "⚙️ Notification data template (YAML, optional)",
-          "add_another": "➕ Add another profile"
+          "categories": "Categories",
+          "product_watch": "Product watch",
+          "auto_notify": "Send notifications automatically"
+        },
+        "data_description": {
+          "keywords": "Separate search terms with commas.",
+          "categories": "Permanent categories of the selected storefront.",
+          "product_watch": "Choose which product lists to watch.",
+          "auto_notify": "Notify on newly matching products."
+        }
+      },
+      "profile_weeks": {
+        "title": "Product alert: offer period",
+        "description": "Upcoming offers are included only when Action makes their data available.",
+        "data": {
+          "deal_weeks": "Weeks to watch"
+        }
+      },
+      "profile_more": {
+        "title": "Product alert saved",
+        "data": {
+          "add_another": "Add another product alert"
         }
       }
     },
     "error": {
       "cookie_required": "Please paste the session cookie header to continue the sign-in.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
-      "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person."
+      "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
+      "week_required": "Select at least one week."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured."
@@ -65,9 +105,9 @@
         "menu_options": {
           "settings": "📍 Store search",
           "login": "🔑 Replace session cookie",
-          "add_profile": "➕ Add a profile",
-          "edit_profile": "✏️ Edit a profile",
-          "remove_profile": "🗑️ Remove a profile"
+          "add_profile": "Add product alert",
+          "edit_profile": "Edit product alert",
+          "remove_profile": "Remove product alert"
         }
       },
       "settings": {
@@ -86,17 +126,13 @@
         }
       },
       "add_profile": {
-        "title": "👤 Add or update a profile",
+        "title": "Product alert: recipient",
+        "description": "Choose a Home Assistant person for automatic companion-app routing. Leave empty for an external recipient.",
         "data": {
-          "nickname": "✨ Nickname",
-          "person_entity_id": "🏠 Home Assistant person (optional)",
-          "keywords": "🔎 Keywords (comma-separated)",
-          "categories": "🗂️ Categories (comma-separated)",
-          "include_new_arrivals": "🆕 Watch new arrivals",
-          "include_weekly_deals": "🏷️ Watch weekly deals",
-          "deal_scope": "📅 Weekly deal scope",
-          "notify_service": "📣 Notification service (optional)",
-          "notify_data_template": "⚙️ Notification data template (YAML, optional)"
+          "person_entity_id": "Home Assistant person (optional)"
+        },
+        "data_description": {
+          "person_entity_id": "The associated account determines the notification devices."
         }
       },
       "edit_profile": {
@@ -110,12 +146,48 @@
         "data": {
           "profile_id": "Profile to remove"
         }
+      },
+      "profile_external": {
+        "title": "Product alert: external recipient",
+        "description": "Choose an action in the visual editor. The digest is available as the variables title and message.",
+        "data": {
+          "nickname": "Nickname",
+          "notification_actions": "Notification actions"
+        },
+        "data_description": {
+          "nickname": "Name of the recipient without a Home Assistant account.",
+          "notification_actions": "Select the service and its recipient and message fields."
+        }
+      },
+      "profile_watch": {
+        "title": "Product alert: product watch",
+        "description": "Choose keywords or permanent categories. An empty watch list does not match every product.",
+        "data": {
+          "keywords": "🔎 Keywords (comma-separated)",
+          "categories": "Categories",
+          "product_watch": "Product watch",
+          "auto_notify": "Send notifications automatically"
+        },
+        "data_description": {
+          "keywords": "Separate search terms with commas.",
+          "categories": "Permanent categories of the selected storefront.",
+          "product_watch": "Choose which product lists to watch.",
+          "auto_notify": "Notify on newly matching products."
+        }
+      },
+      "profile_weeks": {
+        "title": "Product alert: offer period",
+        "description": "Upcoming offers are included only when Action makes their data available.",
+        "data": {
+          "deal_weeks": "Weeks to watch"
+        }
       }
     },
     "error": {
       "cookie_required": "Please paste the session cookie header to continue the sign-in.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
-      "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person."
+      "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
+      "week_required": "Select at least one week."
     },
     "abort": {
       "no_profiles": "No profiles are configured yet."
@@ -152,6 +224,20 @@
           "name": "Force",
           "description": "Send even when the profile currently has zero matches."
         }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "New arrivals",
+        "deals": "Weekly deals"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Current week",
+        "next_week": "Next week"
       }
     }
   }

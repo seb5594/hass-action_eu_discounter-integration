@@ -235,6 +235,7 @@ class ActionApiHealthSensor(_BaseActionSensor):
     """
 
     _attr_icon = "mdi:cloud-check-outline"
+    _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
         super().__init__(

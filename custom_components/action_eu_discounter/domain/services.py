@@ -196,8 +196,8 @@ def _product_in_profile_scope(product: ProductItem, profile: UserAlertProfile) -
 
     if product.is_weekly_deal and profile.include_weekly_deals:
         if profile.deal_scope == "current_and_next_week":
-            return True
-        return product.deal_week_scope == "current_week"
+            return product.deal_week_scope in ("current_week", "next_week")
+        return product.deal_week_scope == profile.deal_scope
 
     return False
 

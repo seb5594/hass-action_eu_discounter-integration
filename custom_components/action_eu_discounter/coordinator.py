@@ -161,6 +161,8 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                     include_weekly_deals=bool(raw.get(CONF_PROFILE_INCLUDE_DEALS, True)),
                     deal_scope=raw.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT),
                     channel=channel,
+                    notification_actions=tuple(raw.get("notification_actions") or ()),
+                    auto_notify=bool(raw.get("auto_notify", False)),
                 )
             )
         return profiles

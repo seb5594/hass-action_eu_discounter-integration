@@ -39,7 +39,9 @@ class ActionRecallAlertBinarySensor(
     """Turns ON when active product recalls are listed."""
 
     _attr_has_entity_name = True
-    _attr_device_class = BinarySensorDeviceClass.SAFETY
+    # SAFETY renders an active recall as "Unsafe"; PROBLEM renders it as a warning.
+    # _attr_device_class = BinarySensorDeviceClass.SAFETY
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
@@ -86,7 +88,7 @@ class ActionUserMatchBinarySensor(
         super().__init__(coordinator)
         self._profile = profile
         self._attr_unique_id = f"{entry.entry_id}_alert_{profile.entity_slug}"
-        self._attr_name = f"Alert {profile.display_name}"
+        self._attr_name = f"Product alert {profile.display_name}"
 
     @property
     def is_on(self) -> bool:

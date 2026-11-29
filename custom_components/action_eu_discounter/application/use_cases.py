@@ -78,7 +78,8 @@ class SyncCatalogAndDealsUseCase:
     ) -> CatalogSnapshot:
         """Run a full synchronization cycle."""
         include_next_week = any(
-            p.deal_scope == "current_and_next_week" for p in profiles
+            p.include_weekly_deals and p.deal_scope in ("current_and_next_week", "next_week")
+            for p in profiles
         )
         deal_period = compute_weekly_deal_window(now)
 
@@ -113,7 +114,7 @@ class SyncCatalogAndDealsUseCase:
         combined_products = [*new_arrivals, *weekly_deals]
         user_matches: dict[str, list[AlertMatch]] = {}
         for profile in profiles:
-            user_matches[profile.person_entity_id] = match_products_for_profile(
+            user_matches[profile.profile_id] = match_products_for_profile(
                 combined_products,
                 profile,
             )

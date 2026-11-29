@@ -132,6 +132,8 @@ class UserAlertProfile:
     include_weekly_deals: bool = True
     deal_scope: str = "current_week"
     channel: NotificationChannel | None = None
+    notification_actions: tuple[dict, ...] = ()
+    auto_notify: bool = False
 
     @property
     def display_name(self) -> str:

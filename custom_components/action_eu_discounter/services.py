@@ -19,6 +19,9 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.template import Template
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.script import Script
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 
 from .const import (
     ATTR_FORCE,
@@ -151,7 +154,7 @@ def _build_notify_profile_handler(hass: HomeAssistant):
 
         profile = _find_profile(coordinator, profile_id)
         channel = profile.channel
-        if channel is None:
+        if channel is None and not profile.person_entity_id and not profile.notification_actions:
             raise HomeAssistantError(
                 f"Profile {profile_id!r} has no notification channel configured."
             )
@@ -161,10 +164,14 @@ def _build_notify_profile_handler(hass: HomeAssistant):
         )
         if not matches and not force:
             # Silent skip so a routine automation call stays quiet when nothing matched.
-            return {"dispatched": False, "match_count": 0, "service": channel.service}
+            return {"dispatched": False, "match_count": 0, "service": channel.service if channel else "automatic"}
 
         locale_name = coordinator.locale.country_name
         digest = render_match_digest(profile, matches, locale_country_name=locale_name)
+        if profile.notification_actions or (profile.person_entity_id and channel is None):
+            await async_dispatch_product_alert(hass, profile, digest, context=call.context)
+            return {"dispatched": True, "match_count": len(matches), "service": "product_alert",
+                    "title": digest.title, "message": digest.message}
         payload = _render_channel_payload(hass, channel.data_template, digest)
 
         domain, _, service = channel.service.partition(".")
@@ -241,3 +248,54 @@ def _render_channel_payload(
     rendered.setdefault("title", digest.title)
     rendered.setdefault("message", digest.message)
     return rendered
+
+
+async def async_dispatch_product_alert(hass, profile, digest, *, context=None):
+    """Dispatch a configured action or route only to the person's own mobile devices."""
+    if profile.notification_actions:
+        script = Script(hass, list(profile.notification_actions), "Action product alert", DOMAIN)
+        await script.async_run(run_variables={
+            "title": digest.title, "message": digest.message,
+            "markdown": digest.markdown, "matches": list(digest.matches),
+        }, context=context)
+        return
+    person = hass.states.get(profile.person_entity_id) if profile.person_entity_id else None
+    user_id = person.attributes.get("user_id") if person else None
+    if not user_id:
+        raise HomeAssistantError("The selected person has no associated Home Assistant user.")
+    registry = er.async_get(hass)
+    targets = []
+    for entry in hass.config_entries.async_entries("mobile_app"):
+        if entry.data.get("user_id") != user_id:
+            continue
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if entity.domain != "notify" or entity.disabled_by is not None:
+                continue
+            state = hass.states.get(entity.entity_id)
+            if state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                targets.append(entity.entity_id)
+    if targets:
+        await hass.services.async_call("notify", "send_message", {
+            "entity_id": sorted(set(targets)), "title": digest.title, "message": digest.message,
+        }, blocking=True, context=context)
+        return
+    # Legacy mobile_app installations expose individual services rather than notify entities.
+    from homeassistant.components.mobile_app.util import get_notify_service
+    services = set()
+    for entry in hass.config_entries.async_entries("mobile_app"):
+        if entry.data.get("user_id") != user_id or not entry.data.get("webhook_id"):
+            continue
+        try:
+            service = get_notify_service(hass, entry.data["webhook_id"])
+        except (KeyError, AttributeError):
+            continue
+        if service:
+            name = service.removeprefix("notify.")
+            if hass.services.has_service("notify", name):
+                services.add(name)
+    if not services:
+        raise HomeAssistantError("No notification-enabled Companion App device belongs to this person.")
+    for service in sorted(services):
+        await hass.services.async_call("notify", service, {
+            "title": digest.title, "message": digest.message,
+        }, blocking=True, context=context)
