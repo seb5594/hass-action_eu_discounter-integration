@@ -1,20 +1,23 @@
+<!-- header:begin (generated from project metadata) -->
 <div align="center">
 
 <img src="custom_components/action_eu_discounter/brand/logo.png" alt="Action" width="320" />
 
 # Action (European Discounter) for Home Assistant
 
-🇬🇧 English · [🇩🇪 Deutsch](README.de.md)
-
 [![HACS · Marketplace](https://img.shields.io/badge/HACS-Marketplace-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&repository=hass-action_eu_discounter-integration&category=integration)
 [![Minimum Home Assistant](https://img.shields.io/badge/HA-%E2%89%A5%202025.8-03a9f4?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
-[![action.com API](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/api_status_badge.json)](.github/api_status.json)
 [![Tests](https://img.shields.io/badge/tests-32%20passing-157F71)](tests/)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Buy me a Beer](https://img.shields.io/badge/Support-Buy%20me%20a%20B̶e̶e̶r̶-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/seb5594)
 [![PayPal](https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=QMQPNRENXDN26)
 
 </div>
+<!-- header:end -->
+
+🇬🇧 English · [🇩🇪 Deutsch](README.de.md)
+
+[![action.com API](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/api_status_badge.json)](.github/api_status.json)
 
 > **⚠️ Disclaimer / Unofficial project.** This integration is **not** affiliated with,
 > sponsored by, or endorsed by Action. All Action trademarks, logos and brand names
