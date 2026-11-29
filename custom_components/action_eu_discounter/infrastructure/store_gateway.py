@@ -6,9 +6,10 @@ import logging
 
 from ..domain.interfaces import ActionStoreLocatorGateway
 from ..domain.models import LocaleInfo, StoreLocation
-from .html_discovery import discover_storefront_endpoints, parse_store_coordinates
+from .html_discovery import parse_store_coordinates
 from .http_client import ActionHttpClient
 from .locale_registry import country_for_coordinates
+from .sitemap_discovery import SitemapDiscovery
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -23,9 +24,9 @@ USE_STORE_LOCATOR_API = False
 class ActionWebStoreGateway(ActionStoreLocatorGateway):
     """Retrieves Action store locations for a locale from the embedded coordinate set."""
 
-    def __init__(self, http_client: ActionHttpClient) -> None:
+    def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None) -> None:
         self._http = http_client
-        self._stores_url_cache: dict[str, str] = {}
+        self._discovery = discovery or SitemapDiscovery(http_client)
 
     async def fetch_stores_near(
         self,
@@ -71,16 +72,11 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
         return stores
 
     async def _resolve_stores_url(self, locale: LocaleInfo) -> str:
-        """Discover the locale's store-locator URL from its homepage, caching the result."""
-        if locale.hreflang not in self._stores_url_cache:
-            home_html = await self._http.get_text(locale.base_url)
-            endpoints = discover_storefront_endpoints(locale, home_html)
-            # Fall back to the common ``/laden/``-style path only if discovery fails; the
-            # discovered URL is always preferred because the slug is localized per market.
-            self._stores_url_cache[locale.hreflang] = endpoints.stores_url or (
-                f"{locale.base_url}laden/"
-            )
-        return self._stores_url_cache[locale.hreflang]
+        """Resolve the store locator from the shared sitemap-first discovery cache."""
+        endpoints = await self._discovery.get_endpoints(locale)
+        # Fall back to the common ``/laden/``-style path only if discovery fails; the
+        # discovered URL is always preferred because the slug is localized per market.
+        return endpoints.stores_url or f"{locale.base_url}laden/"
 
     async def _fetch_stores_via_api_branch(
         self,

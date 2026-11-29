@@ -51,6 +51,7 @@ from .infrastructure.auth_gateway import ActionWebAuthGateway
 from .infrastructure.catalog_gateway import ActionWebCatalogGateway
 from .infrastructure.http_client import ActionHttpClient, ActionHttpError
 from .infrastructure.locale_registry import get_locale
+from .infrastructure.sitemap_discovery import SitemapDiscovery
 from .infrastructure.store_gateway import ActionWebStoreGateway
 
 _LOGGER = logging.getLogger(__name__)
@@ -94,8 +95,9 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         )
         session = async_get_clientsession(hass)
         self._http_client = ActionHttpClient(session)
-        self._catalog_gateway = ActionWebCatalogGateway(self._http_client)
-        self._store_gateway = ActionWebStoreGateway(self._http_client)
+        discovery = SitemapDiscovery(self._http_client)
+        self._catalog_gateway = ActionWebCatalogGateway(self._http_client, discovery)
+        self._store_gateway = ActionWebStoreGateway(self._http_client, discovery)
         self._auth_gateway = ActionWebAuthGateway(self._http_client)
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(

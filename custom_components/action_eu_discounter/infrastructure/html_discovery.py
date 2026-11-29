@@ -66,7 +66,7 @@ class RawStoreCoordinate:
 
 @dataclass(frozen=True, slots=True)
 class StorefrontEndpoints:
-    """Locale-specific landing URLs discovered from the storefront homepage."""
+    """Locale-specific landing URLs discovered from XML or the storefront homepage."""
 
     categories: list[CategoryNode] = field(default_factory=list)
     moments: list[MomentCollection] = field(default_factory=list)
@@ -299,6 +299,21 @@ def discover_storefront_endpoints(locale: LocaleInfo, html: str) -> StorefrontEn
     multilingual URL patterns rather than the ``de-de`` wording.
     """
     soup = BeautifulSoup(html, "html.parser")
+    links = [
+        (urljoin(locale.base_url, str(anchor["href"]).strip()),
+         " ".join(anchor.get_text(" ", strip=True).split()))
+        for anchor in soup.find_all("a", href=True)
+        if isinstance(anchor, Tag)
+    ]
+    return discover_endpoints_from_links(locale, links, parse_top_level_categories(locale, html))
+
+
+def discover_endpoints_from_links(
+    locale: LocaleInfo,
+    links: list[tuple[str, str]],
+    categories: list[CategoryNode],
+) -> StorefrontEndpoints:
+    """Resolve localized landing pages from trusted storefront links."""
     prefix = f"/{locale.hreflang.lower()}/"
 
     moments: dict[str, MomentCollection] = {}
@@ -328,11 +343,7 @@ def discover_storefront_endpoints(locale: LocaleInfo, html: str) -> StorefrontEn
         re.IGNORECASE,
     )
 
-    for anchor in soup.find_all("a", href=True):
-        if not isinstance(anchor, Tag):
-            continue
-        href = str(anchor["href"]).strip()
-        abs_url = urljoin(locale.base_url, href)
+    for abs_url, label in links:
         lowered = abs_url.lower()
         if prefix not in lowered:
             continue
@@ -342,7 +353,6 @@ def discover_storefront_endpoints(locale: LocaleInfo, html: str) -> StorefrontEn
             parts = [part for part in rel_path.split("/") if part]
             if len(parts) >= 2:
                 slug = parts[1]
-                label = " ".join(anchor.get_text(" ", strip=True).split())
                 moments.setdefault(slug, MomentCollection(slug=slug, name=label, url=abs_url))
         elif recalls_url is None and recall_pattern.search(rel_path):
             recalls_url = abs_url
@@ -354,7 +364,7 @@ def discover_storefront_endpoints(locale: LocaleInfo, html: str) -> StorefrontEn
             new_arrivals_url = abs_url
 
     return StorefrontEndpoints(
-        categories=parse_top_level_categories(locale, html),
+        categories=categories,
         moments=list(moments.values()),
         new_arrivals_url=new_arrivals_url,
         weekly_deals_url=weekly_deals_url,

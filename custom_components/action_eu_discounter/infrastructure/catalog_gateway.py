@@ -14,11 +14,12 @@ from ..domain.models import (
 )
 from .html_discovery import (
     StorefrontEndpoints,
-    discover_storefront_endpoints,
+    # Homepage discovery is now handled centrally by SitemapDiscovery.
     parse_product_cards,
     parse_recall_cards,
 )
 from .http_client import ActionHttpClient
+from .sitemap_discovery import SitemapDiscovery
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,16 +34,13 @@ USE_GRAPHQL_OR_ALGOLIA_API = False
 class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
     """Fetches Action catalog, deals, moments and recalls from the SSR storefront."""
 
-    def __init__(self, http_client: ActionHttpClient) -> None:
+    def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None) -> None:
         self._http = http_client
-        self._endpoints_cache: dict[str, StorefrontEndpoints] = {}
+        self._discovery = discovery or SitemapDiscovery(http_client)
 
     async def _ensure_endpoints(self, locale: LocaleInfo) -> StorefrontEndpoints:
-        """Discover and cache the locale's landing URLs from its homepage once."""
-        if locale.hreflang not in self._endpoints_cache:
-            html = await self._http.get_text(locale.base_url)
-            self._endpoints_cache[locale.hreflang] = discover_storefront_endpoints(locale, html)
-        return self._endpoints_cache[locale.hreflang]
+        """Prefer cached sitemap URLs; use homepage discovery only as a fallback."""
+        return await self._discovery.get_endpoints(locale)
 
     async def fetch_categories(self, locale: LocaleInfo) -> list[CategoryNode]:
         endpoints = await self._ensure_endpoints(locale)
