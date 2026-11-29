@@ -262,3 +262,7 @@ If you like one of my projects or it makes your everyday life a little easier, a
 
 Published under the [MIT License](LICENSE).
 <!-- license:end -->
+
+### Native store zones
+
+Nearby stores are also synchronized to native Home Assistant `zone.*` entities (75 m, active, store icon) within the configured radius and store limit. Existing geolocation entities remain available. The integration updates and removes only its own unmodified zones; an empty upstream result preserves existing zones. Zones remain across reloads and are removed on integration removal unless edited by the user.

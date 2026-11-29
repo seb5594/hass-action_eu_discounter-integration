@@ -243,3 +243,7 @@ max_receipts: 0
 ```
 
 Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA-Administratoren vorgesehen; private Bons werden nicht in Sensorattributen gespeichert.
+
+### Native Filialzonen
+
+Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entitäten `zone.*` angelegt (75 m, aktiv, Filialsymbol), entsprechend Suchradius und Filiallimit. Die bisherigen Geolocation-Entitäten bleiben erhalten. Nur unveränderte, selbst erzeugte Zonen werden aktualisiert oder entfernt; bei einer leeren API-Antwort bleiben sie erhalten. Nach einem Neuladen bleiben Zonen erhalten, beim Entfernen der Integration werden unveränderte Zonen gelöscht.

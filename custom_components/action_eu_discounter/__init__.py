@@ -12,6 +12,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.frontend import add_extra_js_url
 
 from .const import DOMAIN, PLATFORMS
+from .store_zones import async_setup_store_zones, async_remove_store_zones
 from .coordinator import ActionDataUpdateCoordinator
 from .services import async_register_services, async_dispatch_product_alert
 from .domain.services import render_match_digest
@@ -41,6 +42,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async_register_services(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await async_setup_store_zones(hass, entry, coordinator)
     await _setup_product_alerts(hass, entry, coordinator)
     return True
 
@@ -52,6 +54,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         for service in ("receipt_search", "refresh_data", "notify_profile", "receipt_list", "receipt_detail", "weekly_deals_list"):
             hass.services.async_remove(DOMAIN, service)
     return unload_ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remove only the native zones created by this integration entry."""
+    await async_remove_store_zones(hass, entry)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:

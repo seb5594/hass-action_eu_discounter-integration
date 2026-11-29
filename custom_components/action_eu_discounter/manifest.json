@@ -12,9 +12,10 @@
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
-  "version": "2026.11.29.12",
+  "version": "2026.11.29.13",
   "dependencies": [
     "http",
-    "frontend"
+    "frontend",
+    "zone"
   ]
 }
