@@ -185,6 +185,11 @@ def write_badge_endpoint(status: dict) -> None:
 def main() -> int:
     STATUS_PATH.parent.mkdir(parents=True, exist_ok=True)
     status = run_checks()
+    # The undocumented app API is diagnostic only until its live contract is verified.
+    # Do not let an unavailable preview invalidate the established website checks.
+    import runpy
+    probe = runpy.run_path(str(REPO_ROOT / "tests" / "live_app_api_probe.py"))
+    status["app_api_probe"] = probe["run_probe"]()
     STATUS_PATH.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     write_badge_endpoint(status)
     print(json.dumps(status, indent=2))
