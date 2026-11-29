@@ -74,6 +74,7 @@ class StorefrontEndpoints:
     weekly_deals_url: str | None = None
     recalls_url: str | None = None
     stores_url: str | None = None
+    preview_url: str | None = None
 
 
 def extract_flight_payload(html: str) -> str:

@@ -265,6 +265,10 @@ class ProductAlertFlow:
         """Configure an external recipient using Home Assistant's native action editor."""
         draft = self._profile_draft
         if user_input is not None:
+            if not user_input.get("notification_actions"):
+                return self.async_show_form(step_id="profile_external",
+                    data_schema=self._external_schema(user_input),
+                    errors={"notification_actions": "action_required"})
             if not user_input.get(CONF_PROFILE_NICKNAME, "").strip():
                 return self.async_show_form(
                     step_id="profile_external", data_schema=self._external_schema(user_input),

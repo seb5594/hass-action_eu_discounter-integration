@@ -55,6 +55,7 @@ class ProductItem:
     valid_from: date | None = None
     valid_to: date | None = None
     image_url: str | None = None
+    category_slugs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

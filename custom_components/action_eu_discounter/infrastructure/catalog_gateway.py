@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
+from datetime import datetime
+from time import monotonic
+from zoneinfo import ZoneInfo
 
 from ..domain.interfaces import ActionCatalogGateway, ActionRecallGateway
 from ..domain.models import (
@@ -18,8 +22,10 @@ from .html_discovery import (
     parse_product_cards,
     parse_recall_cards,
 )
-from .http_client import ActionHttpClient
+from .http_client import ActionHttpClient, ActionHttpError
 from .sitemap_discovery import SitemapDiscovery
+from .structured_details import parse_dated_preview
+from ..domain.services import compute_weekly_deal_window
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,6 +43,7 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
     def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None) -> None:
         self._http = http_client
         self._discovery = discovery or SitemapDiscovery(http_client)
+        self._category_members = {}
 
     async def _ensure_endpoints(self, locale: LocaleInfo) -> StorefrontEndpoints:
         """Prefer cached sitemap URLs; use homepage discovery only as a fallback."""
@@ -45,6 +52,34 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
     async def fetch_categories(self, locale: LocaleInfo) -> list[CategoryNode]:
         endpoints = await self._ensure_endpoints(locale)
         return endpoints.categories
+
+    async def enrich_categories(self, locale, products, selected):
+        """Match only article codes actually listed in selected, sitemap-discovered categories."""
+        if not selected or not products:
+            return products
+        endpoints = await self._ensure_endpoints(locale)
+        membership = {}
+        for category in endpoints.categories:
+            if not ({category.slug.casefold(), category.name.casefold()} & selected):
+                continue
+            key = (locale.hreflang, category.slug)
+            cached = self._category_members.get(key)
+            if cached and cached[0] > monotonic():
+                codes = cached[1]
+            else:
+                try:
+                    html = await self._http.get_text(category.url)
+                except ActionHttpError as err:
+                    if err.retry_after is not None:
+                        break
+                    continue
+                codes = {item.article_code for item in parse_product_cards(locale, html)
+                         if item.article_code}
+                self._category_members[key] = (monotonic() + 6 * 3600, codes)
+            for code in codes:
+                membership.setdefault(code, []).append(category.slug)
+        return [replace(item, category_slugs=tuple(sorted(set(item.category_slugs) |
+                        set(membership.get(item.article_code, []))))) for item in products]
 
     async def fetch_moments(self, locale: LocaleInfo) -> list[MomentCollection]:
         endpoints = await self._ensure_endpoints(locale)
@@ -124,8 +159,14 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
         TODO(next-entity): If the mobile app's upcoming-deals endpoint is discovered,
         query it here and set ``ProductItem.deal_week_scope = "next_week"``.
         """
-        _LOGGER.debug(
-            "Next-week deals requested for %s, but the mobile-app branch is not configured.",
-            locale.hreflang,
-        )
-        return []
+        # Only probe the official preview landing page, never guess private API routes.
+        endpoints = await self._ensure_endpoints(locale)
+        if not endpoints.preview_url:
+            return []
+        try:
+            html = await self._http.get_text(endpoints.preview_url)
+        except ActionHttpError:
+            return []
+        now = datetime.now(ZoneInfo("Europe/Berlin"))
+        period = compute_weekly_deal_window(now)
+        return parse_dated_preview(locale, html, period.valid_from)

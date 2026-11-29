@@ -81,6 +81,7 @@ def endpoints_from_sitemaps(
     """Resolve landing pages and categories without requesting HTML."""
     categories: list[CategoryNode] = []
     links: list[tuple[str, str]] = []
+    preview_url = None
     for entry in documents.get("category-sitemap.xml", []):
         parts = locale_path(locale, entry.url)
         if parts and len(parts) >= 2 and parts[0] == "c":
@@ -90,6 +91,9 @@ def endpoints_from_sitemaps(
     for entry in documents.get("content-sitemap.xml", []):
         parts = locale_path(locale, entry.url)
         if not parts:
+            continue
+        if parts == ("app", "kommende-wochenangebote"):
+            preview_url = entry.url
             continue
         # A brochure, app preview, or seasonal subpage is not a weekly-deals feed.
         if len(parts) == 1 and parts[0] not in ("prospekt", "folder"):
@@ -112,6 +116,7 @@ def endpoints_from_sitemaps(
     for key in ("weekly_deals_url", "new_arrivals_url"):
         if values[key] and len(locale_path(locale, values[key]) or ()) != 1:
             values[key] = None
+    values["preview_url"] = preview_url
     return StorefrontEndpoints(**values)
 
 
@@ -158,7 +163,8 @@ class SitemapDiscovery:
                 result = StorefrontEndpoints()
             except (ET.ParseError, ValueError):
                 result = StorefrontEndpoints()
-            missing = [field.name for field in fields(result) if not getattr(result, field.name)]
+            missing = [field.name for field in fields(result)
+                       if field.name != "preview_url" and not getattr(result, field.name)]
             if missing:
                 # Do not replace good XML values with HTML-derived guesses.
                 try:

@@ -64,7 +64,7 @@ class ActionWeeklyDealsSensor(_BaseActionSensor):
     def native_value(self) -> int:
         if not self.coordinator.data:
             return 0
-        return len(self.coordinator.data.weekly_deals)
+        return sum(item.deal_week_scope == "current_week" for item in self.coordinator.data.weekly_deals)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -77,6 +77,8 @@ class ActionWeeklyDealsSensor(_BaseActionSensor):
             "valid_from": period.valid_from.isoformat(),
             "valid_to": period.valid_to.isoformat(),
             "changeover_window": period.is_changeover_window,
+            "offer_counts_by_week": {scope: sum(item.deal_week_scope == scope for item in self.coordinator.data.weekly_deals)
+                                     for scope in ("current_week", "next_week", "week_3", "week_4")},
             "items": [
                 {
                     "title": item.title,

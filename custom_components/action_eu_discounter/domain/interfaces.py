@@ -22,6 +22,11 @@ class ActionCatalogGateway(Protocol):
     async def fetch_categories(self, locale: LocaleInfo) -> list[CategoryNode]:
         """Fetch top-level product categories for the given storefront."""
 
+    async def enrich_categories(self, locale: LocaleInfo, products: list[ProductItem],
+                                selected: set[str]) -> list[ProductItem]:
+        """Associate products with verified category listings."""
+        return products
+
     async def fetch_moments(self, locale: LocaleInfo) -> list[MomentCollection]:
         """Fetch seasonal/thematic collections."""
 

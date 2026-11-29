@@ -111,6 +111,12 @@ class SyncCatalogAndDealsUseCase:
         if self._auth.is_authenticated:
             favorites = await self._account.fetch_favorites(locale)
 
+        selected = {category.strip().casefold() for profile in profiles
+                    for category in profile.categories if category.strip()}
+        if selected:
+            combined = await self._catalog.enrich_categories(locale, [*new_arrivals, *weekly_deals], selected)
+            new_arrivals = combined[:len(new_arrivals)]
+            weekly_deals = combined[len(new_arrivals):]
         combined_products = [*new_arrivals, *weekly_deals]
         user_matches: dict[str, list[AlertMatch]] = {}
         for profile in profiles:

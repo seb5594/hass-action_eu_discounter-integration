@@ -175,6 +175,9 @@ def match_products_for_profile(
             matched_cat = product.category_slug
         elif prod_cat_name in normalized_categories:
             matched_cat = product.category_name
+        else:
+            matched_cat = next((slug for slug in product.category_slugs
+                                if slug.lower() in normalized_categories), None)
 
         if matched_kws or matched_cat is not None:
             matches.append(

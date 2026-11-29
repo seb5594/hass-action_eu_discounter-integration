@@ -7,9 +7,12 @@ import logging
 from ..domain.interfaces import ActionStoreLocatorGateway
 from ..domain.models import LocaleInfo, StoreLocation
 from .html_discovery import parse_store_coordinates
-from .http_client import ActionHttpClient
+from .http_client import ActionHttpClient, ActionHttpError
 from .locale_registry import country_for_coordinates
-from .sitemap_discovery import SitemapDiscovery
+from .sitemap_discovery import SitemapDiscovery, locale_path
+from .structured_details import enrich_store_from_jsonld
+from ..domain.services import sort_stores_by_distance
+from time import monotonic
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,6 +30,7 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
     def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None) -> None:
         self._http = http_client
         self._discovery = discovery or SitemapDiscovery(http_client)
+        self._details_cache = {}
 
     async def fetch_stores_near(
         self,
@@ -69,7 +73,45 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
                 )
             )
         _LOGGER.debug("Parsed %d active Action stores for %s", len(stores), locale.hreflang)
-        return stores
+        nearby = sort_stores_by_distance(stores, home_lat=latitude, home_lon=longitude, radius_km=radius_km, limit=limit)
+        # Enrich only when the locator supplies a store-specific URL; never scan hundreds of pages.
+        from .html_discovery import extract_flight_payload, extract_json_array
+        from urllib.parse import urljoin
+        raw_items = extract_json_array(extract_flight_payload(html), "stores") or []
+        references = {}
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            ref = item.get("url") or item.get("storeUrl") or item.get("slug")
+            if not isinstance(ref, str) or not ref:
+                continue
+            candidate = urljoin(stores_url, ref)
+            path = locale_path(locale, candidate)
+            parent = locale_path(locale, stores_url)
+            if path and parent and path[:len(parent)] == parent and len(path) > len(parent):
+                references[str(item.get("id"))] = candidate
+        result = []
+        for store in nearby:
+            url = references.get(store.store_id)
+            if not url:
+                result.append(store)
+                continue
+            cache_key = (locale.hreflang, store.store_id, url)
+            cached = self._details_cache.get(cache_key)
+            if cached and cached[0] > monotonic():
+                result.append(cached[1])
+                continue
+            try:
+                detail = enrich_store_from_jsonld(store, url, await self._http.get_text(url))
+            except ActionHttpError as err:
+                result.append(store)
+                if err.retry_after is not None:
+                    result.extend(nearby[len(result):])
+                    break
+                continue
+            self._details_cache[cache_key] = (monotonic() + 24 * 3600, detail)
+            result.append(detail)
+        return result
 
     async def _resolve_stores_url(self, locale: LocaleInfo) -> str:
         """Resolve the store locator from the shared sitemap-first discovery cache."""

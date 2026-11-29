@@ -92,7 +92,8 @@
       "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
-      "week_required": "Wähle mindestens eine Woche."
+      "week_required": "Wähle mindestens eine Woche.",
+      "action_required": "Wähle mindestens eine Benachrichtigungsaktion."
     },
     "abort": {
       "already_configured": "Diese Action-Storefront ist bereits konfiguriert."
@@ -187,7 +188,8 @@
       "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
-      "week_required": "Wähle mindestens eine Woche."
+      "week_required": "Wähle mindestens eine Woche.",
+      "action_required": "Wähle mindestens eine Benachrichtigungsaktion."
     },
     "abort": {
       "no_profiles": "Es sind noch keine Profile konfiguriert."

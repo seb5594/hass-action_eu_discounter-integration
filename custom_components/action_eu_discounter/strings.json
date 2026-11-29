@@ -92,7 +92,8 @@
       "cookie_required": "Please paste the session cookie header to continue the sign-in.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
-      "week_required": "Select at least one week."
+      "week_required": "Select at least one week.",
+      "action_required": "Select at least one notification action."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured."
@@ -187,7 +188,8 @@
       "cookie_required": "Please paste the session cookie header to continue the sign-in.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
-      "week_required": "Select at least one week."
+      "week_required": "Select at least one week.",
+      "action_required": "Select at least one notification action."
     },
     "abort": {
       "no_profiles": "No profiles are configured yet."
