@@ -46,7 +46,8 @@ class ActionRecallAlertBinarySensor(
     def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_recall_alert"
-        self._attr_name = "Product recall active"
+        # self._attr_name = "Product recall active"
+        self._attr_translation_key = "recall_alert"
 
     @property
     def is_on(self) -> bool:
@@ -63,7 +64,8 @@ class ActionChangeoverWindowBinarySensor(
     def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_deal_changeover"
-        self._attr_name = "Weekly deal changeover"
+        # self._attr_name = "Weekly deal changeover"
+        self._attr_translation_key = "deal_changeover"
 
     @property
     def is_on(self) -> bool:
@@ -88,7 +90,9 @@ class ActionUserMatchBinarySensor(
         super().__init__(coordinator)
         self._profile = profile
         self._attr_unique_id = f"{entry.entry_id}_alert_{profile.entity_slug}"
-        self._attr_name = f"Product alert {profile.display_name}"
+        # self._attr_name = f"Product alert {profile.display_name}"
+        self._attr_translation_key = "product_alert"
+        self._attr_translation_placeholders = {"profile": profile.display_name}
 
     @property
     def is_on(self) -> bool:

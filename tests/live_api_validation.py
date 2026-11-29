@@ -192,6 +192,7 @@ def main() -> int:
     status["app_api_probe"] = probe["run_probe"]()
     # Keep the public leaflet diagnostic separate from authenticated customer data.
     status["leaflet_probe"] = probe["probe_public_leaflet"]()
+    status["oidc_metadata"] = probe["probe_oidc_metadata"]()
     STATUS_PATH.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     write_badge_endpoint(status)
     print(json.dumps(status, indent=2))

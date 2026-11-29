@@ -128,6 +128,25 @@ def run_probe():
     return out
 
 
+def probe_oidc_metadata():
+    """Check public issuer metadata only; do not attempt login or token exchange."""
+    results = []
+    for issuer in (
+        "https://fidm.eu1.gigya.com/oidc/op/v1.0/4_biN1HflUZMQEQFsg9m60VA",
+        "https://fidm.eu1.gigya.com/oidc/op/v1.0/4_vMxFLLzfMu6uQMqu8Ntqgg",
+    ):
+        try:
+            with urllib.request.urlopen(issuer + "/.well-known/openid-configuration", timeout=12) as response:
+                data = json.load(response)
+            results.append({"metadata_available": True,
+                "device_endpoint_advertised": bool(data.get("device_authorization_endpoint")),
+                "grant_types": data.get("grant_types_supported", []),
+                "pkce_methods": data.get("code_challenge_methods_supported", [])})
+        except (HTTPError, URLError, TimeoutError, ValueError):
+            results.append({"metadata_available": False})
+    return results
+
+
 def probe_public_leaflet():
     """Report the public viewer response shape, without publishing any account content."""
     try:

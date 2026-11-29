@@ -22,7 +22,7 @@
       },
       "login": {
         "title": "🔑 Guided sign-in",
-        "description": "Action's web login is protected by Google reCAPTCHA, so Home Assistant cannot sign in on your behalf — but it can **re-use the session from your own browser**.\n\n### 📱 From your phone (easiest)\n1. Open the **one-tap login helper**: {login_helper_url}\n2. Save the **📋 Copy Action cookie** button as a bookmark (iOS Safari: long-press → *Add to Bookmarks*; Android Chrome: bookmark the helper page, edit the entry and paste the bookmarklet URL).\n3. Open **{login_url}** in the same browser and sign in normally.\n4. Tap the *Action cookie* bookmark - the cookie is copied to your clipboard (or shown in a dialog you can long-press + copy).\n5. Paste it below.\n\n### 💻 From your computer (alternative)\nOpen **{login_url}**, sign in, then use the browser's **Developer Tools → Application → Cookies → `https://www.action.com`** and copy every `name=value` pair joined with `; ` into the field below.\n\n💡 The cookie expires after a while. When receipt search starts failing, come back to **Options → Replace session cookie**.",
+        "description": "Sign in at **{login_url}** in your own desktop browser. If using a session you have explicitly authorized, enter its cookie header below. The bookmark helper {login_helper_url} does not work reliably on Android Chrome. A provider-registered OAuth client is not yet available.",
         "data": {
           "username": "📧 Account label (optional, e.g. your e-mail)",
           "session_cookie": "🍪 Session cookie header"
@@ -120,7 +120,7 @@
       },
       "login": {
         "title": "🔑 Replace session cookie",
-        "description": "Paste a fresh session cookie copied from a logged-in browser tab on **{login_url}**. On a phone, use the one-tap helper: {login_helper_url}. Leave the field empty to log out.",
+        "description": "Replace the explicitly authorized web session for **{login_url}**. The optional helper {login_helper_url} is not reliable in Android Chrome. Leave the field empty to sign out.",
         "data": {
           "username": "📧 Account label (optional)",
           "session_cookie": "🍪 Session cookie header"
@@ -207,6 +207,10 @@
         "max_receipts": {
           "name": "Maximum receipts",
           "description": "Maximum receipts; 0 searches every available receipt."
+        },
+        "entry_id": {
+          "name": "Integration entry",
+          "description": "Select when more than one Action entry is loaded."
         }
       }
     },
@@ -243,10 +247,12 @@
       "description": "Returns product lines for a receipt from this account.",
       "fields": {
         "entry_id": {
-          "name": "Integration entry"
+          "name": "Integration entry",
+          "description": "Select when more than one Action entry is loaded."
         },
         "receipt_id": {
-          "name": "Receipt ID"
+          "name": "Receipt ID",
+          "description": "ID returned by the receipt list for this account."
         }
       }
     },
@@ -255,7 +261,8 @@
       "description": "Returns all loaded offers and their periods.",
       "fields": {
         "entry_id": {
-          "name": "Integration entry"
+          "name": "Integration entry",
+          "description": "Select when more than one Action entry is loaded."
         }
       }
     }
@@ -271,6 +278,39 @@
       "options": {
         "current_week": "Current week",
         "next_week": "Next week"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Weekly deals"
+      },
+      "new_arrivals": {
+        "name": "New arrivals"
+      },
+      "product_recalls": {
+        "name": "Product recalls"
+      },
+      "nearest_store": {
+        "name": "Nearest store"
+      },
+      "api_health": {
+        "name": "API health"
+      },
+      "product_matches": {
+        "name": "Product matches {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Product recall active"
+      },
+      "deal_changeover": {
+        "name": "Weekly deal changeover"
+      },
+      "product_alert": {
+        "name": "Product alert {profile}"
       }
     }
   }

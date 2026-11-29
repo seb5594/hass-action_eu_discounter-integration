@@ -125,6 +125,7 @@ def _build_receipt_search_handler(hass: HomeAssistant):
                     "weekday": hit.weekday_label,
                     "store_name": hit.store_name,
                     "total_amount": hit.total_amount,
+                    "currency": coordinator.locale.currency,
                     "matched_items": [
                         {
                             "description": item.description,

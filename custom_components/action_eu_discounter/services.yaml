@@ -4,6 +4,11 @@ receipt_search:
     Searches authenticated customer digital receipts by product keyword,
     7-digit article number, or EAN and returns matching receipt dates.
   fields:
+    entry_id:
+      name: Integration entry
+      description: Select when more than one Action entry is loaded.
+      selector:
+        text:
     query:
       name: Search query
       description: Product name keyword, 7-digit Action article number, or EAN barcode.
@@ -63,10 +68,12 @@ receipt_detail:
   fields:
     entry_id:
       name: Integration entry
+      description: Select when more than one Action entry is loaded.
       selector:
         text:
     receipt_id:
       name: Receipt ID
+      description: ID returned by the receipt list for this account.
       required: true
       selector:
         text:
@@ -77,5 +84,6 @@ weekly_deals_list:
   fields:
     entry_id:
       name: Integration entry
+      description: Select when more than one Action entry is loaded.
       selector:
         text:

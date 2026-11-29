@@ -22,7 +22,7 @@
       },
       "login": {
         "title": "🔑 Geführte Anmeldung",
-        "description": "Der Web-Login bei Action ist durch Google reCAPTCHA geschützt, deshalb kann Home Assistant sich nicht stellvertretend anmelden — es kann aber **die Session aus deinem eigenen Browser weiterverwenden**.\n\n### 📱 Vom Smartphone (am einfachsten)\n1. Öffne den **Ein-Tipp-Login-Helfer**: {login_helper_url}\n2. Speichere den Button **📋 Copy Action cookie** als Lesezeichen (iOS Safari: lange drücken → *Zu Lesezeichen hinzufügen*; Android Chrome: Helferseite als Lesezeichen anlegen, Eintrag bearbeiten und die Lesezeichen-URL einfügen).\n3. Öffne **{login_url}** im selben Browser und melde dich normal an.\n4. Tippe das Lesezeichen *Action cookie* an — der Cookie liegt danach in der Zwischenablage (oder erscheint in einem Dialog, aus dem du ihn lange-drücken + kopieren kannst).\n5. Unten einfügen.\n\n### 💻 Vom Computer (Alternative)\nÖffne **{login_url}**, melde dich an, dann in den Browser-**Entwicklertools → Application → Cookies → `https://www.action.com`** jedes `name=wert`-Paar mit `; ` verbinden und unten einfügen.\n\n💡 Der Cookie läuft nach einer Weile ab. Sollte die Bonsuche fehlschlagen, komm über **Optionen → Session-Cookie ersetzen** zurück.",
+        "description": "Melde dich im eigenen Desktop-Browser unter **{login_url}** an. Wenn du eine selbst autorisierte Sitzung verwendest, trage unten deren Cookie-Header ein. Der Lesezeichen-Helfer {login_helper_url} funktioniert in Chrome unter Android nicht zuverlässig. Ein vom Anbieter registrierter OAuth-Client steht noch nicht zur Verfügung.",
         "data": {
           "username": "📧 Konto-Bezeichnung (optional, z. B. deine E-Mail)",
           "session_cookie": "🍪 Session-Cookie-Header"
@@ -120,7 +120,7 @@
       },
       "login": {
         "title": "🔑 Session-Cookie ersetzen",
-        "description": "Füge einen frischen Session-Cookie ein, kopiert aus einem eingeloggten Browser-Tab auf **{login_url}**. Auf dem Smartphone nutze den Ein-Tipp-Helfer: {login_helper_url}. Leer lassen, um dich abzumelden.",
+        "description": "Ersetze die selbst autorisierte Web-Sitzung für **{login_url}**. Der optionale Helfer {login_helper_url} funktioniert in Android-Chrome nicht zuverlässig. Zum Abmelden leer lassen.",
         "data": {
           "username": "📧 Konto-Bezeichnung (optional)",
           "session_cookie": "🍪 Session-Cookie-Header"
@@ -207,6 +207,10 @@
         "max_receipts": {
           "name": "Maximale Kassenbon-Anzahl",
           "description": "Maximale Anzahl; 0 durchsucht alle verfügbaren Kassenbons."
+        },
+        "entry_id": {
+          "name": "Integrationseintrag",
+          "description": "Bei mehreren Action-Einträgen auswählen."
         }
       }
     },
@@ -243,10 +247,12 @@
       "description": "Liefert die Artikelpositionen eines Bons dieses Kontos.",
       "fields": {
         "entry_id": {
-          "name": "Integrationseintrag"
+          "name": "Integrationseintrag",
+          "description": "Bei mehreren Action-Einträgen auswählen."
         },
         "receipt_id": {
-          "name": "Kassenbon-ID"
+          "name": "Kassenbon-ID",
+          "description": "ID aus der Kassenbonliste dieses Kontos."
         }
       }
     },
@@ -255,7 +261,8 @@
       "description": "Liefert alle geladenen Angebote samt Zeiträumen.",
       "fields": {
         "entry_id": {
-          "name": "Integrationseintrag"
+          "name": "Integrationseintrag",
+          "description": "Bei mehreren Action-Einträgen auswählen."
         }
       }
     }
@@ -271,6 +278,39 @@
       "options": {
         "current_week": "Aktuelle Woche",
         "next_week": "Nächste Woche"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Wochenangebote"
+      },
+      "new_arrivals": {
+        "name": "Neuheiten"
+      },
+      "product_recalls": {
+        "name": "Produktrückrufe"
+      },
+      "nearest_store": {
+        "name": "Nächste Filiale"
+      },
+      "api_health": {
+        "name": "API-Status"
+      },
+      "product_matches": {
+        "name": "Produkttreffer {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Produktrückruf aktiv"
+      },
+      "deal_changeover": {
+        "name": "Angebotswechsel"
+      },
+      "product_alert": {
+        "name": "Produktalarm {profile}"
       }
     }
   }

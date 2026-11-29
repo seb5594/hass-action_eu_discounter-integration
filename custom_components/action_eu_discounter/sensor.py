@@ -50,7 +50,8 @@ class _BaseActionSensor(CoordinatorEntity[ActionDataUpdateCoordinator], SensorEn
     ) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
-        self._attr_name = name
+        # self._attr_name = name  # Former hard-coded English entity name.
+        self._attr_translation_key = "product_matches" if key.startswith("matches_") else key
         self._attr_icon = icon
 
 
@@ -200,6 +201,7 @@ class ActionUserMatchesSensor(_BaseActionSensor):
             "mdi:account-search",
         )
         self._profile = profile
+        self._attr_translation_placeholders = {"profile": profile.display_name}
 
     @property
     def native_value(self) -> int:
