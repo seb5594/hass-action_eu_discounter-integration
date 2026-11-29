@@ -241,3 +241,24 @@ If you like one of my projects or it makes your everyday life a little easier, a
 
 Published under the [MIT License](LICENSE).
 <!-- license:end -->
+
+## Lovelace cards
+
+Add `/action_eu_discounter/cards.js` as a JavaScript module in **Settings → Dashboards → Resources**. Use a manual card:
+
+```yaml
+type: custom:action-weekly-deals-card
+layout: grid
+show_images: true
+page_size: 30
+current: true
+next: true
+```
+
+```yaml
+type: custom:action-receipts-card
+page_size: 20
+max_receipts: 0
+```
+
+Set `entry_id` if multiple integration entries are loaded. Private receipts are only accessible to HA administrators and never stored in sensor attributes.

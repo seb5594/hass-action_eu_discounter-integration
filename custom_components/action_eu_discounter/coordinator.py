@@ -251,6 +251,14 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self.consecutive_failures = 0
         return snapshot
 
+    async def async_list_receipts(self):
+        """Load the customer's complete receipt index."""
+        return await self._auth_gateway.fetch_receipt_summaries(self.locale, 0)
+
+    async def async_get_receipt(self, summary):
+        """Load a receipt belonging to the current account."""
+        return await self._auth_gateway.fetch_receipt_detail(self.locale, summary)
+
     async def async_search_receipts(
         self,
         query: str,

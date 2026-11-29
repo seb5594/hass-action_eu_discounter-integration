@@ -206,7 +206,7 @@
         },
         "max_receipts": {
           "name": "Maximale Kassenbon-Anzahl",
-          "description": "Wie viele der jüngsten digitalen Kassenbons durchsucht werden sollen."
+          "description": "Maximale Anzahl; 0 durchsucht alle verfügbaren Kassenbons."
         }
       }
     },
@@ -220,11 +220,42 @@
       "fields": {
         "profile_id": {
           "name": "Profil",
-          "description": "ID oder Spitzname des zu benachrichtigenden Profils."
+          "description": "Optionale ID, Spitzname oder Personen-Entität; bei eindeutiger Zuordnung nicht erforderlich."
         },
         "force": {
           "name": "Erzwingen",
           "description": "Auch senden, wenn das Profil aktuell keine Matches hat."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Kassenbons auflisten",
+      "description": "Liefert die vollständige private Kassenbonliste.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationseintrag",
+          "description": "Bei mehreren Action-Einträgen auswählen."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Kassenbondetails",
+      "description": "Liefert die Artikelpositionen eines Bons dieses Kontos.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationseintrag"
+        },
+        "receipt_id": {
+          "name": "Kassenbon-ID"
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Wochenangebote auflisten",
+      "description": "Liefert alle geladenen Angebote samt Zeiträumen.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationseintrag"
         }
       }
     }

@@ -5,6 +5,7 @@ import asyncio
 import json
 import re
 from datetime import date
+from time import monotonic
 from urllib.parse import urlencode, urljoin, urlsplit
 
 from ..domain.models import ProductItem
@@ -81,7 +82,11 @@ def product_from_hotspot(locale, obj, base, promotion, scope):
             price = None
     except (TypeError, ValueError):
         price = None
-    return ProductItem(title, url, article_code=code, price=price, currency=locale.currency,
+    gtin = str(obj.get("gtin") or "")
+    ean = gtin if re.fullmatch(r"\d{8,14}", gtin) else None
+    photos = obj.get("photoUrls") or []
+    image = next((p for p in photos if isinstance(p, str) and p.startswith("https://")), None) if isinstance(photos, list) else None
+    return ProductItem(title, url, article_code=code, ean=ean, price=price, currency=locale.currency, image_url=image,
         is_weekly_deal=True, deal_week_scope=scope,
         valid_from=date.fromisoformat(promotion["valid_from"]),
         valid_to=date.fromisoformat(promotion["valid_to"]))
@@ -120,8 +125,8 @@ class LeafletGateway:
         if not isinstance(url, str):
             return []
         key = (locale.hreflang, promotion.get("week_id"), scope)
-        if key in self._cache:
-            return list(self._cache[key])
+        if key in self._cache and self._cache[key][0] > monotonic():
+            return list(self._cache[key][1])
         async with asyncio.timeout(110):
             html, final_url, _ = await self._http.get_public_page(url)
             base, pages, token, layout = publication_metadata(html, final_url, promotion)
@@ -155,7 +160,6 @@ class LeafletGateway:
                         if item:
                             items.setdefault(item.article_code or item.url, item)
             if items:
-                self._cache = {k: v for k, v in self._cache.items() if k[1] in (
-                    promotion.get("week_id"),)}
-                self._cache[key] = tuple(items.values())
+                self._cache = {k: v for k, v in self._cache.items() if v[0] > monotonic()}
+                self._cache[key] = (monotonic() + 6 * 3600, tuple(items.values()))
             return list(items.values())

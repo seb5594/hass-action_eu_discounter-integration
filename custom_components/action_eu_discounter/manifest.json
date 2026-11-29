@@ -1,7 +1,9 @@
 {
   "domain": "action_eu_discounter",
   "name": "Action (European Discounter)",
-  "codeowners": ["@seb5594"],
+  "codeowners": [
+    "@seb5594"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/seb5594/hass-action_eu_discounter-integration",
   "integration_type": "service",
@@ -10,5 +12,8 @@
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
-  "version": "2026.11.29.8"
+  "version": "2026.11.29.9",
+  "dependencies": [
+    "http"
+  ]
 }

@@ -46,3 +46,36 @@ notify_profile:
       default: false
       selector:
         boolean:
+
+receipt_list:
+  name: List receipts
+  description: Returns the complete receipt index for administrators.
+  fields:
+    entry_id:
+      name: Integration entry
+      description: Optional config entry ID when multiple Action accounts are configured.
+      selector:
+        text:
+
+receipt_detail:
+  name: Receipt details
+  description: Returns line items for a receipt belonging to the selected account.
+  fields:
+    entry_id:
+      name: Integration entry
+      selector:
+        text:
+    receipt_id:
+      name: Receipt ID
+      required: true
+      selector:
+        text:
+
+weekly_deals_list:
+  name: List weekly deals
+  description: Returns all loaded product records and available offer periods.
+  fields:
+    entry_id:
+      name: Integration entry
+      selector:
+        text:

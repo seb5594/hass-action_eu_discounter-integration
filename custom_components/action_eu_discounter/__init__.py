@@ -7,6 +7,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 import asyncio
 import logging
+from pathlib import Path
+from homeassistant.components.http import StaticPathConfig
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import ActionDataUpdateCoordinator
@@ -14,6 +16,15 @@ from .services import async_register_services, async_dispatch_product_alert
 from .domain.services import render_match_digest
 
 _LOGGER = logging.getLogger(__name__)
+
+
+async def async_setup(hass, config):
+    """Serve the integration's dependency-free dashboard cards."""
+    path = Path(__file__).parent / "frontend" / "action-cards.js"
+    await hass.http.async_register_static_paths([
+        StaticPathConfig("/action_eu_discounter/cards.js", str(path), False)
+    ])
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -34,7 +45,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok and not hass.config_entries.async_entries(DOMAIN):
-        for service in ("receipt_search", "refresh_data", "notify_profile"):
+        for service in ("receipt_search", "refresh_data", "notify_profile", "receipt_list", "receipt_detail", "weekly_deals_list"):
             hass.services.async_remove(DOMAIN, service)
     return unload_ok
 

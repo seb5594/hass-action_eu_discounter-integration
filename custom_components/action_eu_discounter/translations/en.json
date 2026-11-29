@@ -206,7 +206,7 @@
         },
         "max_receipts": {
           "name": "Maximum receipts",
-          "description": "How many of the most recent digital receipts to scan."
+          "description": "Maximum receipts; 0 searches every available receipt."
         }
       }
     },
@@ -220,11 +220,42 @@
       "fields": {
         "profile_id": {
           "name": "Profile",
-          "description": "ID or nickname of the profile to notify."
+          "description": "Optional ID, nickname or person entity; omitted when unambiguous."
         },
         "force": {
           "name": "Force",
           "description": "Send even when the profile currently has zero matches."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "List receipts",
+      "description": "Returns the complete private receipt index.",
+      "fields": {
+        "entry_id": {
+          "name": "Integration entry",
+          "description": "Select when more than one Action entry is loaded."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Receipt details",
+      "description": "Returns product lines for a receipt from this account.",
+      "fields": {
+        "entry_id": {
+          "name": "Integration entry"
+        },
+        "receipt_id": {
+          "name": "Receipt ID"
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "List weekly deals",
+      "description": "Returns all loaded offers and their periods.",
+      "fields": {
+        "entry_id": {
+          "name": "Integration entry"
         }
       }
     }

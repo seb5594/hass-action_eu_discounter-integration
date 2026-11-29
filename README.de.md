@@ -222,3 +222,24 @@ Rahmen des EU-Markenrechts — siehe [`DISCLAIMER.md`](DISCLAIMER.md).
 
 [MIT](LICENSE) — der Integrations-Code ist frei wie Bier 🍻 (ironisch, denn bei Action
 gibt's wirklich günstiges Bier 😉).
+
+## Lovelace-Karten
+
+Unter **Einstellungen → Dashboards → Ressourcen** `/action_eu_discounter/cards.js` als JavaScript-Modul hinzufügen. Anschließend im Dashboard eine manuelle Karte erstellen:
+
+```yaml
+type: custom:action-weekly-deals-card
+layout: grid
+show_images: true
+page_size: 30
+current: true
+next: true
+```
+
+```yaml
+type: custom:action-receipts-card
+page_size: 20
+max_receipts: 0
+```
+
+Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA-Administratoren vorgesehen; private Bons werden nicht in Sensorattributen gespeichert.

@@ -14,6 +14,7 @@ Three services are exposed:
 from __future__ import annotations
 
 from typing import Any
+from dataclasses import asdict
 
 import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
@@ -40,6 +41,7 @@ from .domain.services import build_android_intent_url, render_match_digest
 
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
     {
+        vol.Optional("entry_id"): str,
         vol.Required(ATTR_QUERY): vol.All(str, vol.Length(min=1)),
         vol.Optional(ATTR_MAX_RECEIPTS, default=0): vol.All(
             vol.Coerce(int), vol.Range(min=0)
@@ -59,6 +61,13 @@ def async_register_services(hass: HomeAssistant) -> None:
     """Register the integration's domain services exactly once."""
     if hass.services.has_service(DOMAIN, SERVICE_RECEIPT_SEARCH):
         return
+
+    for name in ("receipt_list", "receipt_detail", "weekly_deals_list"):
+        schema = vol.Schema({vol.Optional("entry_id"): str, **(
+            {vol.Required("receipt_id"): str} if name == "receipt_detail" else {}
+        )})
+        hass.services.async_register(DOMAIN, name, _build_data_handler(hass, name),
+            schema=schema, supports_response=SupportsResponse.ONLY)
 
     hass.services.async_register(
         DOMAIN,
@@ -83,7 +92,8 @@ def async_register_services(hass: HomeAssistant) -> None:
 
 def _first_coordinator(hass: HomeAssistant) -> ActionDataUpdateCoordinator:
     """Return the first loaded coordinator or raise a user-facing error."""
-    entries = hass.config_entries.async_entries(DOMAIN)
+    entries = [entry for entry in hass.config_entries.async_entries(DOMAIN)
+               if getattr(entry, "runtime_data", None) is not None]
     if not entries:
         raise HomeAssistantError("No Action Discounter config entry is loaded.")
     return entries[0].runtime_data
@@ -94,7 +104,8 @@ def _build_receipt_search_handler(hass: HomeAssistant):
 
     async def handle(call: ServiceCall) -> dict[str, Any]:
         """Search digital receipts by keyword or article code and return receipt dates."""
-        coordinator = _first_coordinator(hass)
+        await _require_account_access(hass, call)
+        coordinator = _select_coordinator(hass, call.data.get("entry_id"))
         try:
             hits = await coordinator.async_search_receipts(
                 query=call.data[ATTR_QUERY],
@@ -311,3 +322,56 @@ async def async_dispatch_product_alert(hass, profile, digest, *, context=None):
         await hass.services.async_call("notify", service, {
             "title": digest.title, "message": digest.message,
         }, blocking=True, context=context)
+
+
+async def _require_account_access(hass, call):
+    """Protect private purchase data from other household users."""
+    if call.context.user_id is not None:
+        user = await hass.auth.async_get_user(call.context.user_id)
+        if user is None or not user.is_admin:
+            raise HomeAssistantError("Only Home Assistant administrators can access Action receipts.")
+
+
+def _select_coordinator(hass, entry_id=None):
+    entries = [entry for entry in hass.config_entries.async_entries(DOMAIN)
+               if getattr(entry, "runtime_data", None) is not None]
+    if entry_id:
+        entries = [entry for entry in entries if entry.entry_id == entry_id]
+    if len(entries) != 1:
+        raise HomeAssistantError("Select a unique loaded Action integration entry.")
+    return entries[0].runtime_data
+
+
+def _serialize_product(item):
+    return {
+        "title": item.title, "article_code": item.article_code, "ean": item.ean,
+        "url": item.url, "price": item.price, "currency": item.currency,
+        "image_url": item.image_url, "scope": item.deal_week_scope,
+        "valid_from": item.valid_from.isoformat() if item.valid_from else None,
+        "valid_to": item.valid_to.isoformat() if item.valid_to else None,
+    }
+
+
+def _build_data_handler(hass, name):
+    async def handle(call):
+        coordinator = _select_coordinator(hass, call.data.get("entry_id"))
+        if name == "weekly_deals_list":
+            if not coordinator.data:
+                raise HomeAssistantError("Action catalog has not loaded yet.")
+            return {"items": [_serialize_product(i) for i in coordinator.data.weekly_deals],
+                    "periods": coordinator.offer_periods, "sources": coordinator.offer_sources}
+        await _require_account_access(hass, call)
+        try:
+            summaries = await coordinator.async_list_receipts()
+            if name == "receipt_list":
+                return {"receipts": [{**asdict(item),
+                    "purchase_date": item.purchase_date.isoformat()} for item in summaries]}
+            summary = next((i for i in summaries if i.receipt_id == call.data["receipt_id"]), None)
+            if summary is None:
+                raise HomeAssistantError("Receipt not found in this account.")
+            detail = await coordinator.async_get_receipt(summary)
+            return {"receipt_id": summary.receipt_id,
+                    "items": [asdict(item) for item in detail.line_items]}
+        except (PermissionError, ActionHttpError) as err:
+            raise HomeAssistantError(str(err)) from err
+    return handle

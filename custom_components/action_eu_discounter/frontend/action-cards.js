@@ -1,0 +1,105 @@
+/* Dependency-free Home Assistant cards. Data is rendered as text, not HTML. */
+const DOMAIN = "action_eu_discounter";
+const labels = {
+  en: ["Weekly deals","Current week","Next week","Search products","Refresh","Receipts","Search receipts","All receipts","Search","No records","Loading…","Error","Details","List","Grid","No preview available","More","Search all receipts"],
+  de: ["Wochenangebote","Aktuelle Woche","Nächste Woche","Produkte suchen","Aktualisieren","Kassenbons","Bonsuche","Alle Kassenbons","Suchen","Keine Einträge","Laden…","Fehler","Details","Liste","Raster","Keine Vorschau verfügbar","Mehr anzeigen","Alle Kassenbons durchsuchen"],
+  cs: ["Týdenní nabídky","Tento týden","Příští týden","Hledat produkty","Obnovit","Účtenky","Hledat účtenky","Všechny účtenky","Hledat","Žádné záznamy","Načítání…","Chyba","Podrobnosti","Seznam","Mřížka","Náhled není dostupný","Více","Prohledat všechny účtenky"],
+  es: ["Ofertas semanales","Esta semana","Próxima semana","Buscar productos","Actualizar","Recibos","Buscar recibos","Todos los recibos","Buscar","Sin registros","Cargando…","Error","Detalles","Lista","Cuadrícula","Vista previa no disponible","Más","Buscar en todos los recibos"],
+  fr: ["Offres de la semaine","Cette semaine","Semaine prochaine","Rechercher des produits","Actualiser","Tickets de caisse","Rechercher des tickets","Tous les tickets","Rechercher","Aucun résultat","Chargement…","Erreur","Détails","Liste","Grille","Aperçu indisponible","Afficher plus","Rechercher dans tous les tickets"],
+  it: ["Offerte settimanali","Questa settimana","Prossima settimana","Cerca prodotti","Aggiorna","Scontrini","Cerca scontrini","Tutti gli scontrini","Cerca","Nessun risultato","Caricamento…","Errore","Dettagli","Elenco","Griglia","Anteprima non disponibile","Mostra altro","Cerca in tutti gli scontrini"],
+  nl: ["Weekacties","Deze week","Volgende week","Producten zoeken","Vernieuwen","Kassabonnen","Bonnen zoeken","Alle bonnen","Zoeken","Geen resultaten","Laden…","Fout","Details","Lijst","Raster","Geen voorbeeld beschikbaar","Meer","Alle kassabonnen doorzoeken"],
+  pl: ["Oferty tygodnia","Ten tydzień","Następny tydzień","Szukaj produktów","Odśwież","Paragony","Szukaj paragonów","Wszystkie paragony","Szukaj","Brak wyników","Ładowanie…","Błąd","Szczegóły","Lista","Siatka","Podgląd niedostępny","Więcej","Przeszukaj wszystkie paragony"],
+  pt: ["Ofertas semanais","Esta semana","Próxima semana","Pesquisar produtos","Atualizar","Recibos","Pesquisar recibos","Todos os recibos","Pesquisar","Sem resultados","A carregar…","Erro","Detalhes","Lista","Grelha","Pré-visualização indisponível","Mais","Pesquisar todos os recibos"],
+  ro: ["Oferte săptămânale","Săptămâna aceasta","Săptămâna viitoare","Caută produse","Actualizează","Bonuri","Caută bonuri","Toate bonurile","Caută","Niciun rezultat","Se încarcă…","Eroare","Detalii","Listă","Grilă","Previzualizare indisponibilă","Mai multe","Caută în toate bonurile"],
+  sk: ["Týždenné ponuky","Tento týždeň","Budúci týždeň","Hľadať produkty","Obnoviť","Pokladničné doklady","Hľadať doklady","Všetky doklady","Hľadať","Žiadne výsledky","Načítava sa…","Chyba","Podrobnosti","Zoznam","Mriežka","Náhľad nie je dostupný","Viac","Prehľadať všetky doklady"],
+  hr: ["Tjedne ponude","Ovaj tjedan","Sljedeći tjedan","Pretraži proizvode","Osvježi","Računi","Pretraži račune","Svi računi","Pretraži","Nema rezultata","Učitavanje…","Pogreška","Detalji","Popis","Mreža","Pregled nije dostupan","Više","Pretraži sve račune"],
+  sl: ["Tedenske ponudbe","Ta teden","Naslednji teden","Iskanje izdelkov","Osveži","Računi","Iskanje računov","Vsi računi","Išči","Ni rezultatov","Nalaganje…","Napaka","Podrobnosti","Seznam","Mreža","Predogled ni na voljo","Več","Preišči vse račune"],
+  bg: ["Седмични оферти","Тази седмица","Следваща седмица","Търсене на продукти","Обнови","Касови бележки","Търсене на бележки","Всички бележки","Търси","Няма резултати","Зареждане…","Грешка","Подробности","Списък","Мрежа","Няма преглед","Още","Търси във всички бележки"]
+};
+const css = `
+  :host {display:block; color:var(--primary-text-color); font-family:inherit;}
+  ha-card {overflow:hidden; border-radius:var(--ha-card-border-radius,24px);}
+  .body {padding:16px; display:grid; gap:12px;}
+  .header {display:flex; align-items:center; gap:12px; justify-content:space-between;flex-wrap:wrap}
+  h2 {font-size:1.35rem; margin:0; font-weight:600}
+  .toolbar {display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .chip,button {font:inherit;color:inherit;background:var(--secondary-background-color);
+    border:1px solid var(--divider-color); border-radius:20px;padding:9px 13px;cursor:pointer}
+  button.primary,.chip.active {background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:transparent}
+  button:disabled {opacity:.55;cursor:default}
+  input[type=search] {font:inherit;flex:1;min-width:100px;box-sizing:border-box;
+    padding:12px 14px;border:1px solid var(--divider-color);border-radius:18px;
+    background:var(--secondary-background-color);color:var(--primary-text-color)}
+  .records {display:grid;gap:9px;grid-template-columns:1fr}
+  .grid {grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+  .item {padding:12px;border-radius:16px;background:var(--secondary-background-color);display:grid;gap:6px;overflow-wrap:anywhere}
+  .item img {width:100%;height:110px;object-fit:contain;border-radius:10px;background:var(--card-background-color)}
+  .row {display:flex;gap:10px;justify-content:space-between;align-items:start}
+  .small {font-size:.84rem;color:var(--secondary-text-color)}
+  a {color:var(--primary-color);text-decoration:none}
+  .error {color:var(--error-color);white-space:pre-wrap}
+  .price {font-size:1.2rem;font-weight:700;white-space:nowrap}
+  .period {padding:9px 12px;border-radius:15px;background:var(--secondary-background-color)}
+  .footer {display:flex;justify-content:center}
+`;
+const node = (tag, text, cls) => { const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e; };
+const button = (title, fn, cls) => {const b=node("button",title,cls);b.type="button";b.addEventListener("click",fn);return b;};
+function safeLink(url) {try {const u=new URL(url);return u.protocol==="https:" && (u.hostname==="www.action.com" || u.hostname.endsWith(".publications.action.com")) ? u.href:null;}catch{return null;}}
+class BaseActionCard extends HTMLElement {
+  constructor(){super();this.attachShadow({mode:"open"});this._rows=[];this._limit=30;this._loading=false;this._error="";}
+  get t(){return labels[(this._hass?.language||"en").split("-")[0]]||labels.en}
+  set hass(h){this._hass=h;if(!this._ready&&this._config){this._ready=true;this.render();}}
+  setConfig(config){this._config={...config};this._limit=Math.max(1,Number(config.page_size)||30);if(this._hass){this._ready=true;this.render();}}
+  getCardSize(){return 5;}
+  async service(name,data={}) {
+    if(!this._hass)throw Error("Home Assistant unavailable");
+    const response=await this._hass.callWS({type:"call_service",domain:DOMAIN,service:name,return_response:true,
+      service_data:{...data,...(this._config.entry_id?{entry_id:this._config.entry_id}:{})}});
+    return response.response ?? response;
+  }
+  money(v,c){if(v===null||v===undefined||v==="")return "";try{return new Intl.NumberFormat(this._hass.language,{style:"currency",currency:c||"EUR"}).format(v)}catch{return String(v)}}
+  date(v){if(!v)return "";try{return new Intl.DateTimeFormat(this._hass.language,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(v))}catch{return v}}
+  frame(title){this.shadowRoot.replaceChildren();const st=node("style",css),card=node("ha-card"),body=node("div",undefined,"body"),header=node("div",undefined,"header");header.append(node("h2",title));body.append(header);card.append(body);this.shadowRoot.append(st,card);return {body,header}}
+  error(body){if(this._loading)body.append(node("div",this.t[10],"small"));if(this._error)body.append(node("div",this.t[11]+": "+this._error,"error"));}
+  async run(fn){if(this._loading)return;this._loading=true;this._error="";this.render();try{await fn()}catch(e){this._error=e.message||String(e)}finally{this._loading=false;this.render()}}
+  more(body,total){if(total>this._limit){const row=node("div",undefined,"footer");row.append(button(this.t[16]+" ("+this._limit+"/"+total+")",()=>{this._limit+=Number(this._config.page_size)||30;this.render()}));body.append(row)}}
+}
+class ActionDealsCard extends BaseActionCard {
+  static getStubConfig(){return {type:"custom:action-weekly-deals-card",show_images:true,page_size:30,layout:"grid"};}
+  setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout||"grid";super.setConfig(c)}
+  set hass(h){super.hass=h;if(this._ready&&!this._started){this._started=true;this.load()}}
+  load(){return this.run(async()=>{const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{}})}
+  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||t[0]);header.append(button(t[4],()=>this.load()));
+    const toolbar=node("div",undefined,"toolbar");
+    const chip=(text,active,fn)=>{const b=button(text,fn,"chip"+(active?" active":""));b.setAttribute("aria-pressed",String(active));return b};
+    toolbar.append(chip(t[1],this._current,()=>{this._current=!this._current;this.render()}),chip(t[2],this._next,()=>{this._next=!this._next;this.render()}),
+      chip(this._layout==="grid"?t[13]:t[14],false,()=>{this._layout=this._layout==="grid"?"list":"grid";this.render()}));
+    body.append(toolbar);const input=node("input");input.type="search";input.placeholder=t[3];input.value=this._query||"";input.addEventListener("input",()=>{this._query=input.value;draw()});body.append(input);
+    for(const key of ["current","next"]){if((key==="current"&&!this._current)||(key==="next"&&!this._next))continue;const p=this._periods?.[key];if(p){const line=node("div",undefined,"period");line.append(node("strong",key==="current"?t[1]:t[2]),node("div",this.date(p.valid_from)+" – "+this.date(p.valid_to),"small"));const url=safeLink(p.leaflet_url);if(url){const a=node("a",t[12]);a.href=url;a.target="_blank";a.rel="noopener noreferrer";line.append(a)}body.append(line)}}
+    this.error(body);if(this._next&&this._sources&&this._sources.next_week!=="leaflet"&&!this._rows.some(x=>x.scope==="next_week"))body.append(node("div",t[15],"small"));
+    const results=node("div");body.append(results);const draw=()=>{results.replaceChildren();const q=(this._query||"").toLocaleLowerCase();const rows=this._rows.filter(x=>(x.scope==="current_week"?this._current:x.scope==="next_week"?this._next:false)&&[x.title,x.article_code,x.ean].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
+      const grid=node("div",undefined,"records"+(this._layout==="grid"?" grid":""));for(const x of rows.slice(0,this._limit)){const item=node("div",undefined,"item");if(this._config.show_images!==false&&x.image_url){try{const url=new URL(x.image_url);if(url.protocol==="https:"){const img=node("img");img.src=url.href;img.loading="lazy";img.alt="";item.append(img)}}catch{}}
+        const a=safeLink(x.url);if(a){const link=node("a",x.title);link.href=a;link.target="_blank";link.rel="noopener noreferrer";item.append(link)}else item.append(node("strong",x.title));item.append(node("div",x.scope==="current_week"?t[1]:t[2],"small"));if(x.article_code)item.append(node("div","#"+x.article_code,"small"));if(x.price!==null&&x.price!==undefined)item.append(node("div",this.money(x.price,x.currency),"price"));grid.append(item)}
+      if(!rows.length&&!this._loading)grid.append(node("div",t[9],"small"));results.append(grid);this.more(results,rows.length)};draw();
+  }
+}
+class ActionReceiptsCard extends BaseActionCard {
+  static getStubConfig(){return {type:"custom:action-receipts-card",page_size:20};}
+  load(){return this.run(async()=>{const r=await this.service("receipt_list");this._rows=r.receipts||[];this._mode="list";this._detail=null})}
+  search(){const q=this._query?.trim();if(!q)return;return this.run(async()=>{const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._detail=null})}
+  detail(row){return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id});this._detail={id:row.receipt_id,items:r.items||[]}})}
+  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
+    if(this._mode){body.append(node("strong",String(this._rows.length)+" · "+(this._mode==="search"?t[6]:t[7])))}
+    const list=node("div",undefined,"records");for(const row of this._rows.slice(0,this._limit)){const item=node("div",undefined,"item"),head=node("div",undefined,"row"),left=node("div");left.append(node("strong",this.date(row.purchase_date)),node("div",row.store_name,"small"));head.append(left,node("div",this.money(row.total_amount,row.currency),"price"));item.append(head);
+      const lines=this._detail?.id===row.receipt_id?this._detail.items:row.matched_items||[];
+      for(const line of lines){const r=node("div",undefined,"row");r.append(node("span",(line.quantity??1)+" × "+line.description),node("span",line.total_price===null||line.total_price===undefined?(line.article_code||""):this.money(line.total_price,row.currency),"small"));item.append(r)}
+      item.append(button(t[12],()=>this.detail(row)));list.append(item)}
+    if(this._mode&&!this._rows.length&&!this._loading)list.append(node("div",t[9],"small"));body.append(list);this.more(body,this._rows.length)
+  }
+}
+if(!customElements.get("action-weekly-deals-card"))customElements.define("action-weekly-deals-card",ActionDealsCard);
+if(!customElements.get("action-receipts-card"))customElements.define("action-receipts-card",ActionReceiptsCard);
+window.customCards=window.customCards||[];
+for(const [type,name,description] of [["action-weekly-deals-card","Action Weekly Deals","Current and upcoming offers"],["action-receipts-card","Action Receipts","Private receipt search and details"]]){
+  if(!window.customCards.some(c=>c.type===type))window.customCards.push({type,name,description,preview:true});
+}
