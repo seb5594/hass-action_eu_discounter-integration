@@ -257,9 +257,10 @@ class ProductAlertFlow:
         """Select the recipient before displaying recipient-specific inputs."""
         if user_input is not None:
             self._profile_draft[CONF_PROFILE_PERSON] = user_input.get(CONF_PROFILE_PERSON)
+            self._profile_draft["notification_actions"] = user_input.get("notification_actions", [])
             if self._profile_draft[CONF_PROFILE_PERSON]:
                 self._profile_draft[CONF_PROFILE_NICKNAME] = ""
-                self._profile_draft["notification_actions"] = []
+                # self._profile_draft["notification_actions"] = []  # Former automatic-only routing.
                 self._profile_draft[CONF_PROFILE_NOTIFY_SERVICE] = ""
                 self._profile_draft[CONF_PROFILE_NOTIFY_DATA] = ""
                 return await self.async_step_profile_watch()
@@ -269,6 +270,9 @@ class ProductAlertFlow:
                else vol.Optional(CONF_PROFILE_PERSON))
         return self.async_show_form(step_id="add_profile", data_schema=vol.Schema({
             key: selector.EntitySelector(selector.EntitySelectorConfig(domain="person")),
+            vol.Optional("notification_actions", default=self._profile_draft.get(
+                "notification_actions", []
+            )): selector.ActionSelector(),
         }))
 
     async def async_step_profile_external(self, user_input=None):

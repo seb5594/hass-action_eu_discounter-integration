@@ -40,10 +40,12 @@
         "title": "Avviso prodotto: destinatario",
         "description": "Scegli una persona HA per le notifiche automatiche. Lascia vuoto per un destinatario esterno.",
         "data": {
-          "person_entity_id": "Persona Home Assistant (facoltativa)"
+          "person_entity_id": "Persona Home Assistant (facoltativa)",
+          "notification_actions": "Azioni di notifica"
         },
         "data_description": {
-          "person_entity_id": "L’account associato determina i dispositivi di notifica."
+          "person_entity_id": "L’account associato determina i dispositivi di notifica.",
+          "notification_actions": "Facoltativo: usa un'azione di notifica esplicita invece della selezione automatica del dispositivo."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Avviso prodotto: destinatario",
         "description": "Scegli una persona HA per le notifiche automatiche. Lascia vuoto per un destinatario esterno.",
         "data": {
-          "person_entity_id": "Persona Home Assistant (facoltativa)"
+          "person_entity_id": "Persona Home Assistant (facoltativa)",
+          "notification_actions": "Azioni di notifica"
         },
         "data_description": {
-          "person_entity_id": "L’account associato determina i dispositivi di notifica."
+          "person_entity_id": "L’account associato determina i dispositivi di notifica.",
+          "notification_actions": "Facoltativo: usa un'azione di notifica esplicita invece della selezione automatica del dispositivo."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Richiesta API degli scontrini non riuscita. Controlla la sessione e riprova."
+    },
+    "notify_person_without_user": {
+      "message": "La persona selezionata non è associata a un utente Home Assistant."
+    },
+    "notify_no_companion_device": {
+      "message": "Nessun dispositivo Companion App abilitato alle notifiche trovato per questa persona. Modifica il profilo o verifica la registrazione dell'app."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Seleziona un avviso prodotto univoco."
+    },
+    "notify_channel_missing": {
+      "message": "Questo profilo non ha un canale di notifica configurato."
     }
   }
 }

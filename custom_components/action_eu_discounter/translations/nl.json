@@ -40,10 +40,12 @@
         "title": "Productmelding: ontvanger",
         "description": "Kies een HA-persoon voor automatische meldingen. Laat leeg voor een externe ontvanger.",
         "data": {
-          "person_entity_id": "Home Assistant-persoon (optioneel)"
+          "person_entity_id": "Home Assistant-persoon (optioneel)",
+          "notification_actions": "Meldingsacties"
         },
         "data_description": {
-          "person_entity_id": "Het gekoppelde account bepaalt de meldingsapparaten."
+          "person_entity_id": "Het gekoppelde account bepaalt de meldingsapparaten.",
+          "notification_actions": "Optioneel: gebruik een expliciete meldingsactie in plaats van automatische apparaatselectie."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Productmelding: ontvanger",
         "description": "Kies een HA-persoon voor automatische meldingen. Laat leeg voor een externe ontvanger.",
         "data": {
-          "person_entity_id": "Home Assistant-persoon (optioneel)"
+          "person_entity_id": "Home Assistant-persoon (optioneel)",
+          "notification_actions": "Meldingsacties"
         },
         "data_description": {
-          "person_entity_id": "Het gekoppelde account bepaalt de meldingsapparaten."
+          "person_entity_id": "Het gekoppelde account bepaalt de meldingsapparaten.",
+          "notification_actions": "Optioneel: gebruik een expliciete meldingsactie in plaats van automatische apparaatselectie."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Het verzoek aan de kassabonnen-API is mislukt. Controleer de sessie en probeer opnieuw."
+    },
+    "notify_person_without_user": {
+      "message": "De geselecteerde persoon is niet gekoppeld aan een Home Assistant-gebruiker."
+    },
+    "notify_no_companion_device": {
+      "message": "Geen Companion App-apparaat met meldingen gevonden voor deze persoon. Bewerk het profiel of controleer de appregistratie."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Selecteer een eenduidige productmelding."
+    },
+    "notify_channel_missing": {
+      "message": "Dit profiel heeft geen meldingskanaal."
     }
   }
 }

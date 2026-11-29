@@ -40,10 +40,12 @@
         "title": "Alerta de producto: destinatario",
         "description": "Selecciona una persona HA para avisos automáticos. Deja vacío para un destinatario externo.",
         "data": {
-          "person_entity_id": "Persona Home Assistant (opcional)"
+          "person_entity_id": "Persona Home Assistant (opcional)",
+          "notification_actions": "Acciones de notificación"
         },
         "data_description": {
-          "person_entity_id": "La cuenta asociada determina los dispositivos de notificación."
+          "person_entity_id": "La cuenta asociada determina los dispositivos de notificación.",
+          "notification_actions": "Opcional: utiliza una acción de notificación explícita en lugar de la selección automática del dispositivo."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Alerta de producto: destinatario",
         "description": "Selecciona una persona HA para avisos automáticos. Deja vacío para un destinatario externo.",
         "data": {
-          "person_entity_id": "Persona Home Assistant (opcional)"
+          "person_entity_id": "Persona Home Assistant (opcional)",
+          "notification_actions": "Acciones de notificación"
         },
         "data_description": {
-          "person_entity_id": "La cuenta asociada determina los dispositivos de notificación."
+          "person_entity_id": "La cuenta asociada determina los dispositivos de notificación.",
+          "notification_actions": "Opcional: utiliza una acción de notificación explícita en lugar de la selección automática del dispositivo."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Falló la consulta a la API de recibos. Comprueba la sesión y vuelve a intentarlo."
+    },
+    "notify_person_without_user": {
+      "message": "La persona seleccionada no está vinculada a un usuario de Home Assistant."
+    },
+    "notify_no_companion_device": {
+      "message": "No se encontró un dispositivo Companion App con notificaciones para esta persona. Edita el perfil o comprueba el registro de la aplicación."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Selecciona una alerta de productos inequívoca."
+    },
+    "notify_channel_missing": {
+      "message": "Este perfil no tiene un canal de notificaciones configurado."
     }
   }
 }

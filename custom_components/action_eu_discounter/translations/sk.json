@@ -40,10 +40,12 @@
         "title": "Upozornenie na produkt: príjemca",
         "description": "Vyberte osobu HA pre automatické upozornenia. Pre externého príjemcu nechajte prázdne.",
         "data": {
-          "person_entity_id": "Osoba Home Assistant (voliteľné)"
+          "person_entity_id": "Osoba Home Assistant (voliteľné)",
+          "notification_actions": "Akcie upozornení"
         },
         "data_description": {
-          "person_entity_id": "Priradený účet určuje zariadenia pre upozornenia."
+          "person_entity_id": "Priradený účet určuje zariadenia pre upozornenia.",
+          "notification_actions": "Voliteľné: použite vlastnú akciu oznámenia namiesto automatického výberu zariadenia."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Upozornenie na produkt: príjemca",
         "description": "Vyberte osobu HA pre automatické upozornenia. Pre externého príjemcu nechajte prázdne.",
         "data": {
-          "person_entity_id": "Osoba Home Assistant (voliteľné)"
+          "person_entity_id": "Osoba Home Assistant (voliteľné)",
+          "notification_actions": "Akcie upozornení"
         },
         "data_description": {
-          "person_entity_id": "Priradený účet určuje zariadenia pre upozornenia."
+          "person_entity_id": "Priradený účet určuje zariadenia pre upozornenia.",
+          "notification_actions": "Voliteľné: použite vlastnú akciu oznámenia namiesto automatického výberu zariadenia."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Požiadavka na API dokladov zlyhala. Skontrolujte reláciu a skúste to znova."
+    },
+    "notify_person_without_user": {
+      "message": "Vybraná osoba nie je priradená k používateľovi Home Assistant."
+    },
+    "notify_no_companion_device": {
+      "message": "Pre túto osobu sa nenašlo zariadenie Companion App s podporou oznámení. Upravte profil alebo skontrolujte registráciu aplikácie."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Vyberte jednoznačné upozornenie na produkty."
+    },
+    "notify_channel_missing": {
+      "message": "Profil nemá nastavený kanál oznámení."
     }
   }
 }

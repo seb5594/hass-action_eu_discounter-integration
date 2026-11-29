@@ -40,10 +40,12 @@
         "title": "Obvestilo o izdelku: prejemnik",
         "description": "Izberite osebo HA za samodejna obvestila. Pustite prazno za zunanjega prejemnika.",
         "data": {
-          "person_entity_id": "Oseba Home Assistant (neobvezno)"
+          "person_entity_id": "Oseba Home Assistant (neobvezno)",
+          "notification_actions": "Dejanja obveščanja"
         },
         "data_description": {
-          "person_entity_id": "Povezani račun določa naprave za obveščanje."
+          "person_entity_id": "Povezani račun določa naprave za obveščanje.",
+          "notification_actions": "Izbirno: uporabite dejanje obveščanja namesto samodejne izbire naprave."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Obvestilo o izdelku: prejemnik",
         "description": "Izberite osebo HA za samodejna obvestila. Pustite prazno za zunanjega prejemnika.",
         "data": {
-          "person_entity_id": "Oseba Home Assistant (neobvezno)"
+          "person_entity_id": "Oseba Home Assistant (neobvezno)",
+          "notification_actions": "Dejanja obveščanja"
         },
         "data_description": {
-          "person_entity_id": "Povezani račun določa naprave za obveščanje."
+          "person_entity_id": "Povezani račun določa naprave za obveščanje.",
+          "notification_actions": "Izbirno: uporabite dejanje obveščanja namesto samodejne izbire naprave."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Zahteva API za račune ni uspela. Preverite sejo in poskusite znova."
+    },
+    "notify_person_without_user": {
+      "message": "Izbrana oseba ni povezana z uporabnikom Home Assistant."
+    },
+    "notify_no_companion_device": {
+      "message": "Za to osebo ni najdena naprava Companion App s podporo za obvestila. Uredite profil ali preverite registracijo aplikacije."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Izberite nedvoumno opozorilo o izdelkih."
+    },
+    "notify_channel_missing": {
+      "message": "Ta profil nima nastavljenega kanala za obvestila."
     }
   }
 }

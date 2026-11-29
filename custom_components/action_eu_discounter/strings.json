@@ -40,10 +40,12 @@
         "title": "Product alert: recipient",
         "description": "Choose a Home Assistant person for automatic companion-app routing. Leave empty for an external recipient.",
         "data": {
-          "person_entity_id": "Home Assistant person (optional)"
+          "person_entity_id": "Home Assistant person (optional)",
+          "notification_actions": "Notification actions"
         },
         "data_description": {
-          "person_entity_id": "The associated account determines the notification devices."
+          "person_entity_id": "The associated account determines the notification devices.",
+          "notification_actions": "Optional: use an explicit notification action instead of automatic device routing."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Product alert: recipient",
         "description": "Choose a Home Assistant person for automatic companion-app routing. Leave empty for an external recipient.",
         "data": {
-          "person_entity_id": "Home Assistant person (optional)"
+          "person_entity_id": "Home Assistant person (optional)",
+          "notification_actions": "Notification actions"
         },
         "data_description": {
-          "person_entity_id": "The associated account determines the notification devices."
+          "person_entity_id": "The associated account determines the notification devices.",
+          "notification_actions": "Optional: use an explicit notification action instead of automatic device routing."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Action receipt API request failed. Check the session and try again."
+    },
+    "notify_person_without_user": {
+      "message": "The selected person has no associated Home Assistant user."
+    },
+    "notify_no_companion_device": {
+      "message": "No notification-enabled Companion App device belongs to this person. Edit the profile to select an explicit notification action or check the Companion App registration."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Select a product alert when no unique profile can be determined."
+    },
+    "notify_channel_missing": {
+      "message": "This profile has no notification channel configured."
     }
   }
 }

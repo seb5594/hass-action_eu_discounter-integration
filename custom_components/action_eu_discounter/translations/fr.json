@@ -40,10 +40,12 @@
         "title": "Alerte produit : destinataire",
         "description": "Choisissez une personne HA pour les notifications automatiques. Laissez vide pour un destinataire externe.",
         "data": {
-          "person_entity_id": "Personne Home Assistant (facultatif)"
+          "person_entity_id": "Personne Home Assistant (facultatif)",
+          "notification_actions": "Actions de notification"
         },
         "data_description": {
-          "person_entity_id": "Le compte associé détermine les appareils de notification."
+          "person_entity_id": "Le compte associé détermine les appareils de notification.",
+          "notification_actions": "Facultatif : utilisez une action de notification explicite au lieu du routage automatique."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Alerte produit : destinataire",
         "description": "Choisissez une personne HA pour les notifications automatiques. Laissez vide pour un destinataire externe.",
         "data": {
-          "person_entity_id": "Personne Home Assistant (facultatif)"
+          "person_entity_id": "Personne Home Assistant (facultatif)",
+          "notification_actions": "Actions de notification"
         },
         "data_description": {
-          "person_entity_id": "Le compte associé détermine les appareils de notification."
+          "person_entity_id": "Le compte associé détermine les appareils de notification.",
+          "notification_actions": "Facultatif : utilisez une action de notification explicite au lieu du routage automatique."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "La requête API des tickets a échoué. Vérifiez la session et réessayez."
+    },
+    "notify_person_without_user": {
+      "message": "La personne sélectionnée n'est pas associée à un utilisateur Home Assistant."
+    },
+    "notify_no_companion_device": {
+      "message": "Aucun appareil Companion App compatible avec les notifications n'a été trouvé pour cette personne. Modifiez le profil ou vérifiez l'enregistrement de l'application."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Sélectionnez une alerte produit sans ambiguïté."
+    },
+    "notify_channel_missing": {
+      "message": "Ce profil n'a pas de canal de notification configuré."
     }
   }
 }

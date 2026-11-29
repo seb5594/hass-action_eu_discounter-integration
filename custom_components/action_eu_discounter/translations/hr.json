@@ -40,10 +40,12 @@
         "title": "Upozorenje za proizvod: primatelj",
         "description": "Odaberite HA osobu za automatske obavijesti. Ostavite prazno za vanjskog primatelja.",
         "data": {
-          "person_entity_id": "Osoba Home Assistant (neobavezno)"
+          "person_entity_id": "Osoba Home Assistant (neobavezno)",
+          "notification_actions": "Radnje obavijesti"
         },
         "data_description": {
-          "person_entity_id": "Povezani račun određuje uređaje za obavijesti."
+          "person_entity_id": "Povezani račun određuje uređaje za obavijesti.",
+          "notification_actions": "Neobavezno: odaberite radnju obavijesti umjesto automatskog odabira uređaja."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Upozorenje za proizvod: primatelj",
         "description": "Odaberite HA osobu za automatske obavijesti. Ostavite prazno za vanjskog primatelja.",
         "data": {
-          "person_entity_id": "Osoba Home Assistant (neobavezno)"
+          "person_entity_id": "Osoba Home Assistant (neobavezno)",
+          "notification_actions": "Radnje obavijesti"
         },
         "data_description": {
-          "person_entity_id": "Povezani račun određuje uređaje za obavijesti."
+          "person_entity_id": "Povezani račun određuje uređaje za obavijesti.",
+          "notification_actions": "Neobavezno: odaberite radnju obavijesti umjesto automatskog odabira uređaja."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Zahtjev API-ju računa nije uspio. Provjerite sesiju i pokušajte ponovno."
+    },
+    "notify_person_without_user": {
+      "message": "Odabrana osoba nije povezana s korisnikom Home Assistanta."
+    },
+    "notify_no_companion_device": {
+      "message": "Za ovu osobu nije pronađen uređaj Companion App s podrškom za obavijesti. Uredite profil ili provjerite registraciju aplikacije."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Odaberite jednoznačno upozorenje o proizvodima."
+    },
+    "notify_channel_missing": {
+      "message": "Ovaj profil nema konfiguriran kanal obavijesti."
     }
   }
 }

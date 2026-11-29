@@ -40,10 +40,12 @@
         "title": "Alert produktowy: odbiorca",
         "description": "Wybierz osobę HA do powiadomień automatycznych. Zostaw puste dla odbiorcy zewnętrznego.",
         "data": {
-          "person_entity_id": "Osoba Home Assistant (opcjonalnie)"
+          "person_entity_id": "Osoba Home Assistant (opcjonalnie)",
+          "notification_actions": "Akcje powiadomień"
         },
         "data_description": {
-          "person_entity_id": "Powiązane konto określa urządzenia powiadomień."
+          "person_entity_id": "Powiązane konto określa urządzenia powiadomień.",
+          "notification_actions": "Opcjonalnie: wybierz akcję powiadomienia zamiast automatycznego wyboru urządzenia."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Alert produktowy: odbiorca",
         "description": "Wybierz osobę HA do powiadomień automatycznych. Zostaw puste dla odbiorcy zewnętrznego.",
         "data": {
-          "person_entity_id": "Osoba Home Assistant (opcjonalnie)"
+          "person_entity_id": "Osoba Home Assistant (opcjonalnie)",
+          "notification_actions": "Akcje powiadomień"
         },
         "data_description": {
-          "person_entity_id": "Powiązane konto określa urządzenia powiadomień."
+          "person_entity_id": "Powiązane konto określa urządzenia powiadomień.",
+          "notification_actions": "Opcjonalnie: wybierz akcję powiadomienia zamiast automatycznego wyboru urządzenia."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Zapytanie do API paragonów nie powiodło się. Sprawdź sesję i spróbuj ponownie."
+    },
+    "notify_person_without_user": {
+      "message": "Wybrana osoba nie jest powiązana z użytkownikiem Home Assistant."
+    },
+    "notify_no_companion_device": {
+      "message": "Nie znaleziono urządzenia Companion App z powiadomieniami dla tej osoby. Edytuj profil lub sprawdź rejestrację aplikacji."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Wybierz jednoznaczny alert produktowy."
+    },
+    "notify_channel_missing": {
+      "message": "Ten profil nie ma skonfigurowanego kanału powiadomień."
     }
   }
 }

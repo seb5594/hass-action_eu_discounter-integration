@@ -40,10 +40,12 @@
         "title": "Produktalarm: Empfänger",
         "description": "Wähle eine Home-Assistant-Person für die automatische Companion-App-Zuordnung. Für externe Empfänger leer lassen.",
         "data": {
-          "person_entity_id": "Home-Assistant-Person (optional)"
+          "person_entity_id": "Home-Assistant-Person (optional)",
+          "notification_actions": "Benachrichtigungsaktionen"
         },
         "data_description": {
-          "person_entity_id": "Das zugeordnete Benutzerkonto bestimmt die Benachrichtigungsgeräte."
+          "person_entity_id": "Das zugeordnete Benutzerkonto bestimmt die Benachrichtigungsgeräte.",
+          "notification_actions": "Optional: eigene Benachrichtigungsaktion statt automatischer Gerätezuordnung."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Produktalarm: Empfänger",
         "description": "Wähle eine Home-Assistant-Person für die automatische Companion-App-Zuordnung. Für externe Empfänger leer lassen.",
         "data": {
-          "person_entity_id": "Home-Assistant-Person (optional)"
+          "person_entity_id": "Home-Assistant-Person (optional)",
+          "notification_actions": "Benachrichtigungsaktionen"
         },
         "data_description": {
-          "person_entity_id": "Das zugeordnete Benutzerkonto bestimmt die Benachrichtigungsgeräte."
+          "person_entity_id": "Das zugeordnete Benutzerkonto bestimmt die Benachrichtigungsgeräte.",
+          "notification_actions": "Optional: eigene Benachrichtigungsaktion statt automatischer Gerätezuordnung."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Die Kassenbon-API von Action konnte nicht abgefragt werden. Prüfe die Sitzung und versuche es erneut."
+    },
+    "notify_person_without_user": {
+      "message": "Die ausgewählte Person ist keinem Home-Assistant-Benutzerkonto zugeordnet."
+    },
+    "notify_no_companion_device": {
+      "message": "Für diese Person wurde kein benachrichtigungsfähiges Companion-App-Gerät gefunden. Bearbeite das Profil, um eine Benachrichtigungsaktion auszuwählen, oder prüfe die Registrierung der Companion-App."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Wähle einen Produktalarm aus, da kein eindeutiges Profil ermittelt werden konnte."
+    },
+    "notify_channel_missing": {
+      "message": "Für dieses Profil ist kein Benachrichtigungskanal eingerichtet."
     }
   }
 }

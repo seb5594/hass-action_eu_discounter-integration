@@ -40,10 +40,12 @@
         "title": "Alertă produs: destinatar",
         "description": "Alege o persoană HA pentru notificări automate. Lasă gol pentru un destinatar extern.",
         "data": {
-          "person_entity_id": "Persoană Home Assistant (opțional)"
+          "person_entity_id": "Persoană Home Assistant (opțional)",
+          "notification_actions": "Acțiuni de notificare"
         },
         "data_description": {
-          "person_entity_id": "Contul asociat determină dispozitivele de notificare."
+          "person_entity_id": "Contul asociat determină dispozitivele de notificare.",
+          "notification_actions": "Opțional: folosește o acțiune de notificare explicită în locul selectării automate a dispozitivului."
         }
       },
       "profile_external": {
@@ -131,10 +133,12 @@
         "title": "Alertă produs: destinatar",
         "description": "Alege o persoană HA pentru notificări automate. Lasă gol pentru un destinatar extern.",
         "data": {
-          "person_entity_id": "Persoană Home Assistant (opțional)"
+          "person_entity_id": "Persoană Home Assistant (opțional)",
+          "notification_actions": "Acțiuni de notificare"
         },
         "data_description": {
-          "person_entity_id": "Contul asociat determină dispozitivele de notificare."
+          "person_entity_id": "Contul asociat determină dispozitivele de notificare.",
+          "notification_actions": "Opțional: folosește o acțiune de notificare explicită în locul selectării automate a dispozitivului."
         }
       },
       "edit_profile": {
@@ -337,6 +341,18 @@
     },
     "receipt_api_failed": {
       "message": "Solicitarea API pentru bonuri a eșuat. Verifică sesiunea și încearcă din nou."
+    },
+    "notify_person_without_user": {
+      "message": "Persoana selectată nu este asociată unui utilizator Home Assistant."
+    },
+    "notify_no_companion_device": {
+      "message": "Nu a fost găsit niciun dispozitiv Companion App cu notificări pentru această persoană. Editează profilul sau verifică înregistrarea aplicației."
+    },
+    "notify_profile_ambiguous": {
+      "message": "Selectează o alertă de produse unică."
+    },
+    "notify_channel_missing": {
+      "message": "Acest profil nu are un canal de notificare configurat."
     }
   }
 }

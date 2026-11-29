@@ -22,7 +22,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.template import Template
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.script import Script
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+# from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE
+from .notification_targets import resolve_mobile_targets
 
 from .const import (
     ATTR_FORCE,
@@ -191,7 +193,10 @@ def _build_notify_profile_handler(hass: HomeAssistant):
                      and state.attributes.get("user_id") == call.context.user_id]
             candidates = owned or profiles
             if len(candidates) != 1:
-                raise HomeAssistantError("Select a product alert when no unique profile can be determined.")
+                raise HomeAssistantError(
+                    "Select a product alert when no unique profile can be determined.",
+                    translation_domain=DOMAIN, translation_key="notify_profile_ambiguous",
+                )
             profile = candidates[0]
             profile_id = profile.profile_id
         else:
@@ -199,7 +204,8 @@ def _build_notify_profile_handler(hass: HomeAssistant):
         channel = profile.channel
         if channel is None and not profile.person_entity_id and not profile.notification_actions:
             raise HomeAssistantError(
-                f"Profile {profile_id!r} has no notification channel configured."
+                f"Profile {profile_id!r} has no notification channel configured.",
+                translation_domain=DOMAIN, translation_key="notify_channel_missing",
             )
 
         matches = (
@@ -305,43 +311,78 @@ async def async_dispatch_product_alert(hass, profile, digest, *, context=None):
     person = hass.states.get(profile.person_entity_id) if profile.person_entity_id else None
     user_id = person.attributes.get("user_id") if person else None
     if not user_id:
-        raise HomeAssistantError("The selected person has no associated Home Assistant user.")
+        raise HomeAssistantError(
+            "The selected person has no associated Home Assistant user.",
+            translation_domain=DOMAIN, translation_key="notify_person_without_user",
+        )
+    # Resolve each owned registration independently, supporting both modern and legacy HA.
+    # An unknown notify state is normal before the first notification.
+    from homeassistant.components.mobile_app.util import get_notify_service, supports_push
+
     registry = er.async_get(hass)
-    targets = []
-    for entry in hass.config_entries.async_entries("mobile_app"):
-        if entry.data.get("user_id") != user_id:
-            continue
-        for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-            if entity.domain != "notify" or entity.disabled_by is not None:
-                continue
-            state = hass.states.get(entity.entity_id)
-            if state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-                targets.append(entity.entity_id)
+    targets, services = resolve_mobile_targets(
+        hass.config_entries.async_entries("mobile_app"), user_id,
+        lambda entry: er.async_entries_for_config_entry(registry, entry.entry_id),
+        lambda entity_id: (
+            (state := hass.states.get(entity_id)) is not None
+            and state.state != STATE_UNAVAILABLE
+        ),
+        lambda webhook: supports_push(hass, webhook),
+        lambda webhook: get_notify_service(hass, webhook),
+        lambda name: hass.services.has_service("notify", name),
+        hass.services.has_service("notify", "send_message"),
+    )
+    if not targets and not services:
+        raise HomeAssistantError(
+            "No notification-enabled Companion App device belongs to this person.",
+            translation_domain=DOMAIN, translation_key="notify_no_companion_device",
+        )
     if targets:
         await hass.services.async_call("notify", "send_message", {
-            "entity_id": sorted(set(targets)), "title": digest.title, "message": digest.message,
+            "entity_id": targets, "title": digest.title, "message": digest.message,
         }, blocking=True, context=context)
-        return
-    # Legacy mobile_app installations expose individual services rather than notify entities.
-    from homeassistant.components.mobile_app.util import get_notify_service
-    services = set()
-    for entry in hass.config_entries.async_entries("mobile_app"):
-        if entry.data.get("user_id") != user_id or not entry.data.get("webhook_id"):
-            continue
-        try:
-            service = get_notify_service(hass, entry.data["webhook_id"])
-        except (KeyError, AttributeError):
-            continue
-        if service:
-            name = service.removeprefix("notify.")
-            if hass.services.has_service("notify", name):
-                services.add(name)
-    if not services:
-        raise HomeAssistantError("No notification-enabled Companion App device belongs to this person.")
-    for service in sorted(services):
+    for service in services:
         await hass.services.async_call("notify", service, {
             "title": digest.title, "message": digest.message,
         }, blocking=True, context=context)
+
+    # Previous implementation (retained for reference):
+    # registry = er.async_get(hass)
+    # targets = []
+    # for entry in hass.config_entries.async_entries("mobile_app"):
+    #     if entry.data.get("user_id") != user_id:
+    #         continue
+    #     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+    #         if entity.domain != "notify" or entity.disabled_by is not None:
+    #             continue
+    #         state = hass.states.get(entity.entity_id)
+    #         if state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+    #             targets.append(entity.entity_id)
+    # if targets:
+    #     await hass.services.async_call("notify", "send_message", {
+    #         "entity_id": sorted(set(targets)), "title": digest.title, "message": digest.message,
+    #     }, blocking=True, context=context)
+    #     return
+    # # Legacy mobile_app installations expose individual services rather than notify entities.
+    # from homeassistant.components.mobile_app.util import get_notify_service
+    # services = set()
+    # for entry in hass.config_entries.async_entries("mobile_app"):
+    #     if entry.data.get("user_id") != user_id or not entry.data.get("webhook_id"):
+    #         continue
+    #     try:
+    #         service = get_notify_service(hass, entry.data["webhook_id"])
+    #     except (KeyError, AttributeError):
+    #         continue
+    #     if service:
+    #         name = service.removeprefix("notify.")
+    #         if hass.services.has_service("notify", name):
+    #             services.add(name)
+    # if not services:
+    #     raise HomeAssistantError("No notification-enabled Companion App device belongs to this person.")
+    # for service in sorted(services):
+    #     await hass.services.async_call("notify", service, {
+    #         "title": digest.title, "message": digest.message,
+    #     }, blocking=True, context=context)
 
 
 async def _require_account_access(hass, call):
