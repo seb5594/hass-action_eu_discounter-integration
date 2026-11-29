@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+from urllib.parse import urlsplit
 
 from aiohttp import ClientError, ClientSession
 
@@ -59,7 +60,8 @@ class ActionHttpClient:
             async with self._session.get(
                 url,
                 headers=req_headers,
-                cookies=self._cookies or None,
+                cookies=(self._cookies or None) if urlsplit(url).netloc == "www.action.com" else None,
+                allow_redirects=not bool(self._cookies),
                 timeout=20,
             ) as response:
                 if response.status == 429:

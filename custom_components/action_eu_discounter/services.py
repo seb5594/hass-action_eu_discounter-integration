@@ -34,21 +34,22 @@ from .const import (
     SERVICE_REFRESH_DATA,
 )
 from .coordinator import ActionDataUpdateCoordinator
+from .infrastructure.http_client import ActionHttpError
 from .domain.models import MatchDigest, UserAlertProfile
 from .domain.services import build_android_intent_url, render_match_digest
 
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_QUERY): vol.All(str, vol.Length(min=1)),
-        vol.Optional(ATTR_MAX_RECEIPTS, default=50): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=250)
+        vol.Optional(ATTR_MAX_RECEIPTS, default=0): vol.All(
+            vol.Coerce(int), vol.Range(min=0)
         ),
     }
 )
 
 NOTIFY_PROFILE_SCHEMA = vol.Schema(
     {
-        vol.Required(ATTR_PROFILE_ID): vol.All(str, vol.Length(min=1)),
+        vol.Optional(ATTR_PROFILE_ID): vol.All(str, vol.Length(min=1)),
         vol.Optional(ATTR_FORCE, default=False): bool,
     }
 )
@@ -99,7 +100,7 @@ def _build_receipt_search_handler(hass: HomeAssistant):
                 query=call.data[ATTR_QUERY],
                 max_receipts=call.data[ATTR_MAX_RECEIPTS],
             )
-        except PermissionError as err:
+        except (PermissionError, ActionHttpError) as err:
             raise HomeAssistantError(str(err)) from err
 
         return {
@@ -149,10 +150,21 @@ def _build_notify_profile_handler(hass: HomeAssistant):
     async def handle(call: ServiceCall) -> dict[str, Any]:
         """Dispatch a profile's current matches through its notification channel."""
         coordinator = _first_coordinator(hass)
-        profile_id: str = call.data[ATTR_PROFILE_ID]
+        profile_id = call.data.get(ATTR_PROFILE_ID)
         force: bool = call.data.get(ATTR_FORCE, False)
 
-        profile = _find_profile(coordinator, profile_id)
+        if profile_id is None:
+            profiles = coordinator.get_user_profiles()
+            owned = [p for p in profiles if p.person_entity_id and call.context.user_id
+                     and (state := hass.states.get(p.person_entity_id)) is not None
+                     and state.attributes.get("user_id") == call.context.user_id]
+            candidates = owned or profiles
+            if len(candidates) != 1:
+                raise HomeAssistantError("Select a product alert when no unique profile can be determined.")
+            profile = candidates[0]
+            profile_id = profile.profile_id
+        else:
+            profile = _find_profile(coordinator, profile_id)
         channel = profile.channel
         if channel is None and not profile.person_entity_id and not profile.notification_actions:
             raise HomeAssistantError(
@@ -196,7 +208,7 @@ def _find_profile(
 ) -> UserAlertProfile:
     """Return the profile matching ``profile_id`` or raise a user-facing error."""
     for profile in coordinator.get_user_profiles():
-        if profile.profile_id == profile_id or profile.nickname == profile_id:
+        if profile_id in (profile.profile_id, profile.nickname, profile.person_entity_id):
             return profile
     raise HomeAssistantError(f"Unknown Action profile: {profile_id!r}.")
 

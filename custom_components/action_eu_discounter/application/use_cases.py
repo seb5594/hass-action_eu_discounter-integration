@@ -77,10 +77,9 @@ class SyncCatalogAndDealsUseCase:
         now: datetime,
     ) -> CatalogSnapshot:
         """Run a full synchronization cycle."""
-        include_next_week = any(
-            p.include_weekly_deals and p.deal_scope in ("current_and_next_week", "next_week")
-            for p in profiles
-        )
+        # Preview availability is independent of alert-profile configuration.
+        # include_next_week = any(p.include_weekly_deals for p in profiles)
+        include_next_week = True
         deal_period = compute_weekly_deal_window(now)
 
         categories = await self._catalog.fetch_categories(locale)

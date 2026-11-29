@@ -13,13 +13,12 @@ receipt_search:
         text:
     max_receipts:
       name: Maximum receipts
-      description: Maximum number of recent digital receipts to scan.
+      description: Maximum number of digital receipts to scan; 0 searches all available receipts.
       required: false
-      default: 50
+      default: 0
       selector:
         number:
-          min: 1
-          max: 250
+          min: 0
           mode: box
 
 refresh_data:
@@ -35,8 +34,8 @@ notify_profile:
   fields:
     profile_id:
       name: Profile
-      description: ID or nickname of the profile to notify.
-      required: true
+      description: Optional profile ID, nickname or person entity. Omit if a unique profile can be determined.
+      required: false
       example: "partner"
       selector:
         text:

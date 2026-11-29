@@ -106,7 +106,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         lookup = StoreCoordinateLookup(ActionHttpClient(session),
             Store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
         self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup, self._app_gateway)
-        self._auth_gateway = ActionWebAuthGateway(self._http_client)
+        self._auth_gateway = ActionWebAuthGateway(ActionHttpClient(session))
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(
             catalog_gateway=self._catalog_gateway,

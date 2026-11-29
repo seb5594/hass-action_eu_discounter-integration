@@ -12,6 +12,7 @@ from ..domain.models import (
     ProductItem,
 )
 from .http_client import ActionHttpClient, ActionHttpError
+from .receipt_api import ReceiptAPI
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,6 +50,7 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
     def __init__(self, http_client: ActionHttpClient) -> None:
         self._http = http_client
         self._authenticated = False
+        self._receipts = ReceiptAPI(http_client)
 
     @property
     def is_authenticated(self) -> bool:
@@ -106,20 +108,13 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         serves the sign-in form. We check cheaply by looking for the common ``logout``
         /``abmelden``/``mijn-action``-style tokens plus the hub path itself in the response.
         """
-        hub_path = ACCOUNT_HUB_PATHS.get(locale.hreflang, "mein-action/")
-        hub_url = locale.base_url + hub_path
+        # A public account navigation link is not proof of a valid session.
+        # Verify access to the actual authenticated receipt API instead.
         try:
-            html = await self._http.get_text(hub_url)
-        except ActionHttpError as err:
-            _LOGGER.debug("Session verification request failed for %s: %s", hub_url, err)
+            await self._receipts.summaries(locale, 1)
+        except ActionHttpError:
             return False
-        # Localized "log out" / "my account" tokens we know appear on authenticated hubs.
-        markers = (
-            "logout", "abmelden", "uitlog", "deconnexion", "cerrar sesi",
-            "mein-action", "mijn-action", "mi-action",
-        )
-        lowered = html.lower()
-        return any(marker in lowered for marker in markers)
+        return True
 
     async def fetch_favorites(self, locale: LocaleInfo) -> list[ProductItem]:
         """Fetch customer saved favorites.
@@ -148,13 +143,8 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
            cursor until max_receipts is reached.
         """
         if not self._authenticated:
-            return []
-        _LOGGER.debug(
-            "Receipt list parser branch pending for %s (limit=%s)",
-            locale.hreflang,
-            max_receipts,
-        )
-        return []
+            raise PermissionError("Action account authentication is required")
+        return await self._receipts.summaries(locale, max_receipts)
 
     async def fetch_receipt_detail(
         self,
@@ -167,9 +157,6 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         Inspect '7. Meine digitalen Kassenbons Detail _ Action DE.htm' and 'Kassenbons 1.png'
         to extract article descriptions, 7-digit article codes, EANs, quantities, and prices.
         """
-        _LOGGER.debug(
-            "Receipt detail parser branch pending for receipt_id=%s (%s)",
-            summary.receipt_id,
-            locale.hreflang,
-        )
-        return DigitalReceiptDetail(summary=summary, line_items=())
+        if not self._authenticated:
+            raise PermissionError("Action account authentication is required")
+        return await self._receipts.detail(locale, summary)
