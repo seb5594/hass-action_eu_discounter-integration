@@ -93,7 +93,8 @@
       "invalid_yaml": "Šablona musí být platný YAML.",
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
-      "action_required": "Vyberte alespoň jednu akci upozornění."
+      "action_required": "Vyberte alespoň jednu akci upozornění.",
+      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
     },
     "abort": {
       "already_configured": "Tento obchod je již nastaven."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Šablona musí být platný YAML.",
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
-      "action_required": "Vyberte alespoň jednu akci upozornění."
+      "action_required": "Vyberte alespoň jednu akci upozornění.",
+      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
     },
     "abort": {
       "no_profiles": "Dosud nejsou nastaveny profily."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Upozornění na produkt {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "K účtenkám Action mají přístup pouze správci Home Assistant."
+    },
+    "select_entry": {
+      "message": "Vyberte jednu načtenou integraci Action."
+    },
+    "catalog_unavailable": {
+      "message": "Katalog Action ještě nebyl načten."
+    },
+    "receipt_not_found": {
+      "message": "Účtenka nebyla v tomto účtu nalezena."
+    },
+    "no_entry": {
+      "message": "Není načtena žádná integrace Action."
+    },
+    "receipt_auth_required": {
+      "message": "Pro přístup k účtenkám se přihlaste k účtu Action."
+    },
+    "receipt_api_failed": {
+      "message": "Požadavek na API účtenek selhal. Zkontrolujte relaci a zkuste to znovu."
     }
   }
 }

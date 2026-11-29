@@ -93,7 +93,8 @@
       "invalid_yaml": "Predložak mora biti valjan YAML.",
       "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
       "week_required": "Odaberite najmanje jedan tjedan.",
-      "action_required": "Odaberite najmanje jednu radnju obavijesti."
+      "action_required": "Odaberite najmanje jednu radnju obavijesti.",
+      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima."
     },
     "abort": {
       "already_configured": "Ova trgovina je već postavljena."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Predložak mora biti valjan YAML.",
       "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
       "week_required": "Odaberite najmanje jedan tjedan.",
-      "action_required": "Odaberite najmanje jednu radnju obavijesti."
+      "action_required": "Odaberite najmanje jednu radnju obavijesti.",
+      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima."
     },
     "abort": {
       "no_profiles": "Nema postavljenih profila."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Upozorenje za proizvod {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Samo administratori Home Assistanta mogu pristupiti računima Action."
+    },
+    "select_entry": {
+      "message": "Odaberite jednu učitanu integraciju Action."
+    },
+    "catalog_unavailable": {
+      "message": "Katalog Action još nije učitan."
+    },
+    "receipt_not_found": {
+      "message": "Račun nije pronađen na ovom korisničkom računu."
+    },
+    "no_entry": {
+      "message": "Nijedna integracija Action nije učitana."
+    },
+    "receipt_auth_required": {
+      "message": "Prijavite se na račun Action za pristup digitalnim računima."
+    },
+    "receipt_api_failed": {
+      "message": "Zahtjev API-ju računa nije uspio. Provjerite sesiju i pokušajte ponovno."
     }
   }
 }

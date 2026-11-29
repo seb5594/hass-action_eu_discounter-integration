@@ -93,7 +93,8 @@
       "invalid_yaml": "Szablon musi być prawidłowym YAML.",
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
-      "action_required": "Wybierz co najmniej jedną akcję powiadomień."
+      "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
+      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów."
     },
     "abort": {
       "already_configured": "Ten sklep jest już skonfigurowany."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Szablon musi być prawidłowym YAML.",
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
-      "action_required": "Wybierz co najmniej jedną akcję powiadomień."
+      "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
+      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów."
     },
     "abort": {
       "no_profiles": "Nie skonfigurowano profili."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Alert produktowy {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Tylko administratorzy Home Assistant mają dostęp do paragonów Action."
+    },
+    "select_entry": {
+      "message": "Wybierz jedną załadowaną integrację Action."
+    },
+    "catalog_unavailable": {
+      "message": "Katalog Action nie został jeszcze załadowany."
+    },
+    "receipt_not_found": {
+      "message": "Nie znaleziono paragonu na tym koncie."
+    },
+    "no_entry": {
+      "message": "Nie załadowano integracji Action."
+    },
+    "receipt_auth_required": {
+      "message": "Zaloguj się na konto Action, aby uzyskać dostęp do paragonów cyfrowych."
+    },
+    "receipt_api_failed": {
+      "message": "Zapytanie do API paragonów nie powiodło się. Sprawdź sesję i spróbuj ponownie."
     }
   }
 }

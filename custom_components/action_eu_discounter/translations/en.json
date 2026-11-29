@@ -93,7 +93,8 @@
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
-      "action_required": "Select at least one notification action."
+      "action_required": "Select at least one notification action.",
+      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured."
@@ -189,7 +190,8 @@
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
-      "action_required": "Select at least one notification action."
+      "action_required": "Select at least one notification action.",
+      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access."
     },
     "abort": {
       "no_profiles": "No profiles are configured yet."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Product alert {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Only Home Assistant administrators can access Action receipts."
+    },
+    "select_entry": {
+      "message": "Select a unique loaded Action integration entry."
+    },
+    "catalog_unavailable": {
+      "message": "Action catalog has not loaded yet."
+    },
+    "receipt_not_found": {
+      "message": "Receipt not found in this account."
+    },
+    "no_entry": {
+      "message": "No Action integration entry is loaded."
+    },
+    "receipt_auth_required": {
+      "message": "Sign in to your Action account to access digital receipts."
+    },
+    "receipt_api_failed": {
+      "message": "Action receipt API request failed. Check the session and try again."
     }
   }
 }

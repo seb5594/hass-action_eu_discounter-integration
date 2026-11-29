@@ -93,7 +93,8 @@
       "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
-      "action_required": "Alege cel puțin o acțiune de notificare."
+      "action_required": "Alege cel puțin o acțiune de notificare.",
+      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
     },
     "abort": {
       "already_configured": "Acest magazin este deja configurat."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
-      "action_required": "Alege cel puțin o acțiune de notificare."
+      "action_required": "Alege cel puțin o acțiune de notificare.",
+      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
     },
     "abort": {
       "no_profiles": "Nu există profiluri configurate."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Alertă produs {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Doar administratorii Home Assistant pot accesa bonurile Action."
+    },
+    "select_entry": {
+      "message": "Selectează o singură integrare Action încărcată."
+    },
+    "catalog_unavailable": {
+      "message": "Catalogul Action nu a fost încă încărcat."
+    },
+    "receipt_not_found": {
+      "message": "Bonul nu a fost găsit în acest cont."
+    },
+    "no_entry": {
+      "message": "Nicio integrare Action nu este încărcată."
+    },
+    "receipt_auth_required": {
+      "message": "Autentifică-te în contul Action pentru acces la bonurile digitale."
+    },
+    "receipt_api_failed": {
+      "message": "Solicitarea API pentru bonuri a eșuat. Verifică sesiunea și încearcă din nou."
     }
   }
 }

@@ -93,7 +93,8 @@
       "invalid_yaml": "La plantilla debe ser YAML válido.",
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
-      "action_required": "Selecciona al menos una acción de notificación."
+      "action_required": "Selecciona al menos una acción de notificación.",
+      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos."
     },
     "abort": {
       "already_configured": "Esta tienda ya está configurada."
@@ -189,7 +190,8 @@
       "invalid_yaml": "La plantilla debe ser YAML válido.",
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
-      "action_required": "Selecciona al menos una acción de notificación."
+      "action_required": "Selecciona al menos una acción de notificación.",
+      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos."
     },
     "abort": {
       "no_profiles": "No hay perfiles configurados."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Alerta de producto {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Solo los administradores de Home Assistant pueden acceder a los recibos de Action."
+    },
+    "select_entry": {
+      "message": "Selecciona una única integración Action cargada."
+    },
+    "catalog_unavailable": {
+      "message": "El catálogo de Action aún no se ha cargado."
+    },
+    "receipt_not_found": {
+      "message": "No se encontró el recibo en esta cuenta."
+    },
+    "no_entry": {
+      "message": "No hay ninguna integración Action cargada."
+    },
+    "receipt_auth_required": {
+      "message": "Inicia sesión en Action para acceder a los recibos digitales."
+    },
+    "receipt_api_failed": {
+      "message": "Falló la consulta a la API de recibos. Comprueba la sesión y vuelve a intentarlo."
     }
   }
 }

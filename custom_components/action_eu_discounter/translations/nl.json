@@ -93,7 +93,8 @@
       "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
-      "action_required": "Kies minstens één meldingsactie."
+      "action_required": "Kies minstens één meldingsactie.",
+      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
     },
     "abort": {
       "already_configured": "Deze webwinkel is al ingesteld."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
-      "action_required": "Kies minstens één meldingsactie."
+      "action_required": "Kies minstens één meldingsactie.",
+      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
     },
     "abort": {
       "no_profiles": "Er zijn nog geen profielen."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Productmelding {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Alleen Home Assistant-beheerders hebben toegang tot Action-kassabonnen."
+    },
+    "select_entry": {
+      "message": "Selecteer één geladen Action-integratie."
+    },
+    "catalog_unavailable": {
+      "message": "De Action-catalogus is nog niet geladen."
+    },
+    "receipt_not_found": {
+      "message": "Kassabon niet gevonden in dit account."
+    },
+    "no_entry": {
+      "message": "Er is geen Action-integratie geladen."
+    },
+    "receipt_auth_required": {
+      "message": "Log in bij Action om digitale kassabonnen te bekijken."
+    },
+    "receipt_api_failed": {
+      "message": "Het verzoek aan de kassabonnen-API is mislukt. Controleer de sessie en probeer opnieuw."
     }
   }
 }

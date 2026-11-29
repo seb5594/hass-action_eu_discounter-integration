@@ -93,7 +93,8 @@
       "invalid_yaml": "O modelo deve ser YAML válido.",
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",
-      "action_required": "Escolha pelo menos uma ação de notificação."
+      "action_required": "Escolha pelo menos uma ação de notificação.",
+      "invalid_session": "Não foi possível verificar a sessão Action. Inicia sessão novamente e verifica os recibos."
     },
     "abort": {
       "already_configured": "Esta loja já está configurada."
@@ -189,7 +190,8 @@
       "invalid_yaml": "O modelo deve ser YAML válido.",
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",
-      "action_required": "Escolha pelo menos uma ação de notificação."
+      "action_required": "Escolha pelo menos uma ação de notificação.",
+      "invalid_session": "Não foi possível verificar a sessão Action. Inicia sessão novamente e verifica os recibos."
     },
     "abort": {
       "no_profiles": "Ainda não há perfis configurados."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Alerta de produto {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Só os administradores do Home Assistant podem aceder aos recibos Action."
+    },
+    "select_entry": {
+      "message": "Seleciona uma única integração Action carregada."
+    },
+    "catalog_unavailable": {
+      "message": "O catálogo Action ainda não foi carregado."
+    },
+    "receipt_not_found": {
+      "message": "Recibo não encontrado nesta conta."
+    },
+    "no_entry": {
+      "message": "Nenhuma integração Action carregada."
+    },
+    "receipt_auth_required": {
+      "message": "Inicia sessão na tua conta Action para aceder aos recibos digitais."
+    },
+    "receipt_api_failed": {
+      "message": "O pedido à API de recibos falhou. Verifica a sessão e tenta novamente."
     }
   }
 }

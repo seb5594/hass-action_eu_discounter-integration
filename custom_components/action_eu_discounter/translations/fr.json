@@ -93,7 +93,8 @@
       "invalid_yaml": "Le modèle de notification doit être un YAML valide.",
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",
-      "action_required": "Choisissez au moins une action de notification."
+      "action_required": "Choisissez au moins une action de notification.",
+      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets."
     },
     "abort": {
       "already_configured": "Cette boutique est déjà configurée."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Le modèle de notification doit être un YAML valide.",
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",
-      "action_required": "Choisissez au moins une action de notification."
+      "action_required": "Choisissez au moins une action de notification.",
+      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets."
     },
     "abort": {
       "no_profiles": "Aucun profil configuré."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Alerte produit {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Seuls les administrateurs Home Assistant peuvent accéder aux tickets Action."
+    },
+    "select_entry": {
+      "message": "Sélectionnez une seule intégration Action chargée."
+    },
+    "catalog_unavailable": {
+      "message": "Le catalogue Action n’est pas encore chargé."
+    },
+    "receipt_not_found": {
+      "message": "Ticket introuvable dans ce compte."
+    },
+    "no_entry": {
+      "message": "Aucune intégration Action n’est chargée."
+    },
+    "receipt_auth_required": {
+      "message": "Connectez-vous à votre compte Action pour accéder aux tickets numériques."
+    },
+    "receipt_api_failed": {
+      "message": "La requête API des tickets a échoué. Vérifiez la session et réessayez."
     }
   }
 }

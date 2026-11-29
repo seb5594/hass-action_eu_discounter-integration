@@ -93,7 +93,8 @@
       "invalid_yaml": "Il modello deve essere YAML valido.",
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
-      "action_required": "Scegli almeno un’azione di notifica."
+      "action_required": "Scegli almeno un’azione di notifica.",
+      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini."
     },
     "abort": {
       "already_configured": "Questo negozio è già configurato."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Il modello deve essere YAML valido.",
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
-      "action_required": "Scegli almeno un’azione di notifica."
+      "action_required": "Scegli almeno un’azione di notifica.",
+      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini."
     },
     "abort": {
       "no_profiles": "Nessun profilo configurato."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Avviso prodotto {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Solo gli amministratori di Home Assistant possono accedere agli scontrini Action."
+    },
+    "select_entry": {
+      "message": "Seleziona una sola integrazione Action caricata."
+    },
+    "catalog_unavailable": {
+      "message": "Il catalogo Action non è ancora caricato."
+    },
+    "receipt_not_found": {
+      "message": "Scontrino non trovato in questo account."
+    },
+    "no_entry": {
+      "message": "Nessuna integrazione Action caricata."
+    },
+    "receipt_auth_required": {
+      "message": "Accedi al tuo account Action per consultare gli scontrini digitali."
+    },
+    "receipt_api_failed": {
+      "message": "Richiesta API degli scontrini non riuscita. Controlla la sessione e riprova."
     }
   }
 }

@@ -113,6 +113,16 @@ def _deal_scope_options() -> list[selector.SelectOptionDict]:
     ]
 
 
+async def _validate_cookie(hass, hreflang: str, cookie: str) -> bool:
+    """Check receipt access before persisting the explicitly supplied session."""
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+    from .infrastructure.auth_gateway import ActionWebAuthGateway
+    from .infrastructure.http_client import ActionHttpClient
+
+    gateway = ActionWebAuthGateway(ActionHttpClient(async_get_clientsession(hass)))
+    return await gateway.authenticate(get_locale(hreflang), None, None, cookie)
+
+
 def _login_url(hreflang: str) -> str:
     """Return the login URL for a storefront, using the localized path when known."""
     locale = get_locale(hreflang)
@@ -458,6 +468,8 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             cookie = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
             if not cookie:
                 errors[CONF_SESSION_COOKIE] = "cookie_required"
+            elif not await _validate_cookie(self.hass, self._data[CONF_HREFLANG], cookie):
+                errors[CONF_SESSION_COOKIE] = "invalid_session"
             else:
                 self._data[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
                 self._data[CONF_SESSION_COOKIE] = cookie
@@ -614,14 +626,19 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
         """Replace or remove the stored session cookie after it has expired."""
-        if user_input is not None:
-            merged = dict(self._entry.options)
-            merged[CONF_USER_PROFILES] = self._profiles
-            merged[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
-            merged[CONF_SESSION_COOKIE] = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
-            return self.async_create_entry(title="", data=merged)
-
         hreflang = self._entry.data.get(CONF_HREFLANG, "de-de")
+        errors = {}
+        if user_input is not None:
+            cookie = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
+            if cookie and not await _validate_cookie(self.hass, hreflang, cookie):
+                errors[CONF_SESSION_COOKIE] = "invalid_session"
+            else:
+                merged = dict(self._entry.options)
+                merged[CONF_USER_PROFILES] = self._profiles
+                merged[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
+                # merged[CONF_SESSION_COOKIE] = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
+                merged[CONF_SESSION_COOKIE] = cookie
+                return self.async_create_entry(title="", data=merged)
         schema = vol.Schema(
             {
                 vol.Optional(
@@ -638,6 +655,7 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         return self.async_show_form(
             step_id="login",
             data_schema=schema,
+            errors=errors,
             description_placeholders={
                 "login_url": _login_url(hreflang),
                 "login_helper_url": LOGIN_HELPER_URL,

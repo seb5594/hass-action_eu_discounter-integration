@@ -93,7 +93,8 @@
       "invalid_yaml": "Šablóna musí byť platný YAML.",
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
-      "action_required": "Vyberte aspoň jednu akciu upozornenia."
+      "action_required": "Vyberte aspoň jednu akciu upozornenia.",
+      "invalid_session": "Reláciu Action sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom."
     },
     "abort": {
       "already_configured": "Tento obchod je už nastavený."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Šablóna musí byť platný YAML.",
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
-      "action_required": "Vyberte aspoň jednu akciu upozornenia."
+      "action_required": "Vyberte aspoň jednu akciu upozornenia.",
+      "invalid_session": "Reláciu Action sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom."
     },
     "abort": {
       "no_profiles": "Zatiaľ nie sú nastavené profily."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Upozornenie na produkt {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "K dokladom Action majú prístup iba správcovia Home Assistant."
+    },
+    "select_entry": {
+      "message": "Vyberte jednu načítanú integráciu Action."
+    },
+    "catalog_unavailable": {
+      "message": "Katalóg Action ešte nebol načítaný."
+    },
+    "receipt_not_found": {
+      "message": "Doklad sa v tomto účte nenašiel."
+    },
+    "no_entry": {
+      "message": "Nie je načítaná žiadna integrácia Action."
+    },
+    "receipt_auth_required": {
+      "message": "Prihláste sa do účtu Action na prístup k digitálnym dokladom."
+    },
+    "receipt_api_failed": {
+      "message": "Požiadavka na API dokladov zlyhala. Skontrolujte reláciu a skúste to znova."
     }
   }
 }

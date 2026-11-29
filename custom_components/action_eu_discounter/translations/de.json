@@ -93,7 +93,8 @@
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
       "week_required": "Wähle mindestens eine Woche.",
-      "action_required": "Wähle mindestens eine Benachrichtigungsaktion."
+      "action_required": "Wähle mindestens eine Benachrichtigungsaktion.",
+      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert."
@@ -189,7 +190,8 @@
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
       "week_required": "Wähle mindestens eine Woche.",
-      "action_required": "Wähle mindestens eine Benachrichtigungsaktion."
+      "action_required": "Wähle mindestens eine Benachrichtigungsaktion.",
+      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons."
     },
     "abort": {
       "no_profiles": "Es sind noch keine Profile konfiguriert."
@@ -312,6 +314,29 @@
       "product_alert": {
         "name": "Produktalarm {profile}"
       }
+    }
+  },
+  "exceptions": {
+    "receipt_admin": {
+      "message": "Nur Home-Assistant-Administratoren dürfen Action-Kassenbons abrufen."
+    },
+    "select_entry": {
+      "message": "Wähle einen eindeutigen geladenen Action-Integrationseintrag."
+    },
+    "catalog_unavailable": {
+      "message": "Die Action-Produktdaten wurden noch nicht geladen."
+    },
+    "receipt_not_found": {
+      "message": "Der Kassenbon wurde in diesem Konto nicht gefunden."
+    },
+    "no_entry": {
+      "message": "Es ist kein Action-Integrationseintrag geladen."
+    },
+    "receipt_auth_required": {
+      "message": "Melde dich bei deinem Action-Konto an, um digitale Kassenbons abzurufen."
+    },
+    "receipt_api_failed": {
+      "message": "Die Kassenbon-API von Action konnte nicht abgefragt werden. Prüfe die Sitzung und versuche es erneut."
     }
   }
 }

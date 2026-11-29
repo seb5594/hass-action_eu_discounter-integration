@@ -96,7 +96,7 @@ def _first_coordinator(hass: HomeAssistant) -> ActionDataUpdateCoordinator:
     entries = [entry for entry in hass.config_entries.async_entries(DOMAIN)
                if getattr(entry, "runtime_data", None) is not None]
     if not entries:
-        raise HomeAssistantError("No Action Discounter config entry is loaded.")
+        raise HomeAssistantError("No Action Discounter config entry is loaded.", translation_domain=DOMAIN, translation_key="no_entry")
     return entries[0].runtime_data
 
 
@@ -113,8 +113,16 @@ def _build_receipt_search_handler(hass: HomeAssistant):
                 query=call.data[ATTR_QUERY],
                 max_receipts=call.data[ATTR_MAX_RECEIPTS],
             )
-        except (PermissionError, ActionHttpError) as err:
-            raise HomeAssistantError(str(err)) from err
+        except PermissionError as err:
+            raise HomeAssistantError(
+                "Action account authentication is required.",
+                translation_domain=DOMAIN, translation_key="receipt_auth_required",
+            ) from err
+        except ActionHttpError as err:
+            raise HomeAssistantError(
+                "Action receipt API request failed. Check the session and try again.",
+                translation_domain=DOMAIN, translation_key="receipt_api_failed",
+            ) from err
 
         hits = report.hits
         status = (
@@ -341,7 +349,7 @@ async def _require_account_access(hass, call):
     if call.context.user_id is not None:
         user = await hass.auth.async_get_user(call.context.user_id)
         if user is None or not user.is_admin:
-            raise HomeAssistantError("Only Home Assistant administrators can access Action receipts.")
+            raise HomeAssistantError("Only Home Assistant administrators can access Action receipts.", translation_domain=DOMAIN, translation_key="receipt_admin")
 
 
 def _select_coordinator(hass, entry_id=None):
@@ -350,7 +358,7 @@ def _select_coordinator(hass, entry_id=None):
     if entry_id:
         entries = [entry for entry in entries if entry.entry_id == entry_id]
     if len(entries) != 1:
-        raise HomeAssistantError("Select a unique loaded Action integration entry.")
+        raise HomeAssistantError("Select a unique loaded Action integration entry.", translation_domain=DOMAIN, translation_key="select_entry")
     return entries[0].runtime_data
 
 
@@ -369,7 +377,7 @@ def _build_data_handler(hass, name):
         coordinator = _select_coordinator(hass, call.data.get("entry_id"))
         if name == "weekly_deals_list":
             if not coordinator.data:
-                raise HomeAssistantError("Action catalog has not loaded yet.")
+                raise HomeAssistantError("Action catalog has not loaded yet.", translation_domain=DOMAIN, translation_key="catalog_unavailable")
             return {"items": [_serialize_product(i) for i in coordinator.data.weekly_deals],
                     "periods": coordinator.offer_periods, "sources": coordinator.offer_sources,
                     "offer_counts_by_week": {
@@ -384,10 +392,18 @@ def _build_data_handler(hass, name):
                     "purchase_date": item.purchase_date.isoformat()} for item in summaries]}
             summary = next((i for i in summaries if i.receipt_id == call.data["receipt_id"]), None)
             if summary is None:
-                raise HomeAssistantError("Receipt not found in this account.")
+                raise HomeAssistantError("Receipt not found in this account.", translation_domain=DOMAIN, translation_key="receipt_not_found")
             detail = await coordinator.async_get_receipt(summary)
             return {"receipt_id": summary.receipt_id,
                     "items": [asdict(item) for item in detail.line_items]}
-        except (PermissionError, ActionHttpError) as err:
-            raise HomeAssistantError(str(err)) from err
+        except PermissionError as err:
+            raise HomeAssistantError(
+                "Action account authentication is required.",
+                translation_domain=DOMAIN, translation_key="receipt_auth_required",
+            ) from err
+        except ActionHttpError as err:
+            raise HomeAssistantError(
+                "Action receipt API request failed. Check the session and try again.",
+                translation_domain=DOMAIN, translation_key="receipt_api_failed",
+            ) from err
     return handle
