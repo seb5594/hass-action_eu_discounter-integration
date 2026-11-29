@@ -17,7 +17,8 @@
         "description": "Javne funkcije ne zahtijevaju račun. Računi i favoriti zahtijevaju račun.",
         "menu_options": {
           "login": "🔑 Prijava u Action",
-          "settings": "➡️ Nastavi bez računa"
+          "settings": "➡️ Nastavi bez računa",
+          "oauth": "OAuth2 prijava uređaja (eksperimentalno)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Dodaj još jedno upozorenje"
         }
+      },
+      "oauth": {
+        "title": "OAuth2 prijava uređaja (eksperimentalno)",
+        "description": "Unesite javni ID klijenta koji je Action izričito odobrio za ovog pružatelja i dopuštenja.",
+        "data": {
+          "issuer": "Pružatelj OIDC",
+          "client_id": "Odobreni javni ID klijenta",
+          "scope": "OAuth dopuštenja"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Potvrdite na telefonu",
+        "description": "Otvorite [stranicu za autorizaciju]({verification_uri}) na telefonu i unesite kod **{user_code}**. Zatim potvrdite obrazac."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
       "week_required": "Odaberite najmanje jedan tjedan.",
       "action_required": "Odaberite najmanje jednu radnju obavijesti.",
-      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima."
+      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima.",
+      "oauth_pending": "Autorizacija je na čekanju. Dovršite prijavu na telefonu i pričekajte nekoliko sekundi.",
+      "oauth_failed": "Autorizacija nije uspjela ili klijent nije omogućen. Provjerite registraciju.",
+      "oauth_receipts_failed": "Prijava je uspjela, ali Action API računa nije prihvatio token."
     },
     "abort": {
       "already_configured": "Ova trgovina je već postavljena."
@@ -111,7 +128,8 @@
           "login": "🔑 Zamijeni kolačiće sesije",
           "add_profile": "Dodaj upozorenje",
           "edit_profile": "Uredi upozorenje",
-          "remove_profile": "Ukloni upozorenje"
+          "remove_profile": "Ukloni upozorenje",
+          "oauth": "OAuth2 prijava uređaja (eksperimentalno)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Tjedni za praćenje"
         }
+      },
+      "oauth": {
+        "title": "OAuth2 prijava uređaja (eksperimentalno)",
+        "description": "Unesite javni ID klijenta koji je Action izričito odobrio za ovog pružatelja i dopuštenja.",
+        "data": {
+          "issuer": "Pružatelj OIDC",
+          "client_id": "Odobreni javni ID klijenta",
+          "scope": "OAuth dopuštenja"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Potvrdite na telefonu",
+        "description": "Otvorite [stranicu za autorizaciju]({verification_uri}) na telefonu i unesite kod **{user_code}**. Zatim potvrdite obrazac."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
       "week_required": "Odaberite najmanje jedan tjedan.",
       "action_required": "Odaberite najmanje jednu radnju obavijesti.",
-      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima."
+      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima.",
+      "oauth_pending": "Autorizacija je na čekanju. Dovršite prijavu na telefonu i pričekajte nekoliko sekundi.",
+      "oauth_failed": "Autorizacija nije uspjela ili klijent nije omogućen. Provjerite registraciju.",
+      "oauth_receipts_failed": "Prijava je uspjela, ali Action API računa nije prihvatio token."
     },
     "abort": {
       "no_profiles": "Nema postavljenih profila."

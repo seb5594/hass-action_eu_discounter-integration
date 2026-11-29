@@ -17,7 +17,8 @@
         "description": "Alle öffentlichen Funktionen (Filialkarte, Wochenangebote, Neuheiten, Momente, Produktrückrufe, personalisierte Alarme und individuelle Benachrichtigungen) funktionieren **ohne** Konto. Melde dich nur an, wenn du zusätzlich die **digitale Kassenbonsuche** (\"Bonsuche\") oder deine **Favoriten** nutzen willst.",
         "menu_options": {
           "login": "🔑 Bei meinem Action-Konto anmelden (Bonsuche, Favoriten)",
-          "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)"
+          "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)",
+          "oauth": "OAuth2-Geräteanmeldung (experimentell)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Weiteren Produktalarm hinzufügen"
         }
+      },
+      "oauth": {
+        "title": "OAuth2-Geräteanmeldung (experimentell)",
+        "description": "Gib eine öffentliche Client-ID ein, die Action ausdrücklich für diesen Anbieter und diese Berechtigungen freigegeben hat. Ohne registrierten Client verwende die Session-Cookie-Anmeldung.",
+        "data": {
+          "issuer": "OIDC-Anbieter",
+          "client_id": "Autorisierte öffentliche Client-ID",
+          "scope": "OAuth-Berechtigungen"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Auf dem Smartphone bestätigen",
+        "description": "Öffne [die Anmeldeseite]({verification_uri}) auf deinem Smartphone und gib den Code **{user_code}** ein. Bestätige anschließend dieses Formular. Passwort und Bestätigungscode werden nicht an Home Assistant gesendet."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
       "week_required": "Wähle mindestens eine Woche.",
       "action_required": "Wähle mindestens eine Benachrichtigungsaktion.",
-      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons."
+      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons.",
+      "oauth_pending": "Die Freigabe steht noch aus. Beende die Anmeldung auf dem Smartphone und warte vor dem erneuten Versuch einige Sekunden.",
+      "oauth_failed": "Die Anmeldung ist fehlgeschlagen oder der Client ist nicht freigegeben. Prüfe die Registrierung und versuche es erneut.",
+      "oauth_receipts_failed": "Die Anmeldung beim Identitätsanbieter war erfolgreich, aber die Action-Kassenbon-API akzeptiert das Token nicht."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert."
@@ -111,7 +128,8 @@
           "login": "🔑 Session-Cookie ersetzen",
           "add_profile": "Produktalarm hinzufügen",
           "edit_profile": "Produktalarm bearbeiten",
-          "remove_profile": "Produktalarm entfernen"
+          "remove_profile": "Produktalarm entfernen",
+          "oauth": "OAuth2-Geräteanmeldung (experimentell)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Zeitraum für Wochenangebote"
         }
+      },
+      "oauth": {
+        "title": "OAuth2-Geräteanmeldung (experimentell)",
+        "description": "Gib eine öffentliche Client-ID ein, die Action ausdrücklich für diesen Anbieter und diese Berechtigungen freigegeben hat. Ohne registrierten Client verwende die Session-Cookie-Anmeldung.",
+        "data": {
+          "issuer": "OIDC-Anbieter",
+          "client_id": "Autorisierte öffentliche Client-ID",
+          "scope": "OAuth-Berechtigungen"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Auf dem Smartphone bestätigen",
+        "description": "Öffne [die Anmeldeseite]({verification_uri}) auf deinem Smartphone und gib den Code **{user_code}** ein. Bestätige anschließend dieses Formular. Passwort und Bestätigungscode werden nicht an Home Assistant gesendet."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
       "week_required": "Wähle mindestens eine Woche.",
       "action_required": "Wähle mindestens eine Benachrichtigungsaktion.",
-      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons."
+      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons.",
+      "oauth_pending": "Die Freigabe steht noch aus. Beende die Anmeldung auf dem Smartphone und warte vor dem erneuten Versuch einige Sekunden.",
+      "oauth_failed": "Die Anmeldung ist fehlgeschlagen oder der Client ist nicht freigegeben. Prüfe die Registrierung und versuche es erneut.",
+      "oauth_receipts_failed": "Die Anmeldung beim Identitätsanbieter war erfolgreich, aber die Action-Kassenbon-API akzeptiert das Token nicht."
     },
     "abort": {
       "no_profiles": "Es sind noch keine Profile konfiguriert."

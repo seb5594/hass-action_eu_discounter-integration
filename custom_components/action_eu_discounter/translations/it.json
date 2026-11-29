@@ -17,7 +17,8 @@
         "description": "Le funzioni pubbliche non richiedono un account. Scontrini e preferiti sì.",
         "menu_options": {
           "login": "🔑 Accedi ad Action",
-          "settings": "➡️ Continua senza account"
+          "settings": "➡️ Continua senza account",
+          "oauth": "Accesso OAuth2 da dispositivo (sperimentale)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Aggiungi un altro avviso"
         }
+      },
+      "oauth": {
+        "title": "Accesso OAuth2 da dispositivo (sperimentale)",
+        "description": "Inserisci un ID client pubblico espressamente autorizzato da Action per questo provider e questi permessi.",
+        "data": {
+          "issuer": "Provider OIDC",
+          "client_id": "ID client pubblico autorizzato",
+          "scope": "Permessi OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Conferma sul telefono",
+        "description": "Apri [la pagina di autorizzazione]({verification_uri}) sul telefono e inserisci il codice **{user_code}**. Conferma poi questo modulo."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
       "action_required": "Scegli almeno un’azione di notifica.",
-      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini."
+      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini.",
+      "oauth_pending": "Autorizzazione in attesa. Completa l’accesso sul telefono e attendi qualche secondo.",
+      "oauth_failed": "Autorizzazione non riuscita o client non abilitato. Verifica la registrazione.",
+      "oauth_receipts_failed": "Accesso riuscito, ma l’API degli scontrini Action non ha accettato il token."
     },
     "abort": {
       "already_configured": "Questo negozio è già configurato."
@@ -111,7 +128,8 @@
           "login": "🔑 Sostituisci cookie di sessione",
           "add_profile": "Aggiungi avviso",
           "edit_profile": "Modifica avviso",
-          "remove_profile": "Rimuovi avviso"
+          "remove_profile": "Rimuovi avviso",
+          "oauth": "Accesso OAuth2 da dispositivo (sperimentale)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Settimane da monitorare"
         }
+      },
+      "oauth": {
+        "title": "Accesso OAuth2 da dispositivo (sperimentale)",
+        "description": "Inserisci un ID client pubblico espressamente autorizzato da Action per questo provider e questi permessi.",
+        "data": {
+          "issuer": "Provider OIDC",
+          "client_id": "ID client pubblico autorizzato",
+          "scope": "Permessi OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Conferma sul telefono",
+        "description": "Apri [la pagina di autorizzazione]({verification_uri}) sul telefono e inserisci il codice **{user_code}**. Conferma poi questo modulo."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
       "action_required": "Scegli almeno un’azione di notifica.",
-      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini."
+      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini.",
+      "oauth_pending": "Autorizzazione in attesa. Completa l’accesso sul telefono e attendi qualche secondo.",
+      "oauth_failed": "Autorizzazione non riuscita o client non abilitato. Verifica la registrazione.",
+      "oauth_receipts_failed": "Accesso riuscito, ma l’API degli scontrini Action non ha accettato il token."
     },
     "abort": {
       "no_profiles": "Nessun profilo configurato."

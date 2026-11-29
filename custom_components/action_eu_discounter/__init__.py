@@ -59,6 +59,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove only the native zones created by this integration entry."""
     await async_remove_store_zones(hass, entry)
+    await Store(hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True).async_remove()
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:

@@ -253,6 +253,65 @@ def _commit_profile(
 class ProductAlertFlow:
     """Shared conditional wizard for initial setup and options."""
 
+    async def async_step_oauth(self, user_input=None):
+        """Start an opt-in device grant for a separately authorized public client."""
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+        from .infrastructure.oauth_device import ISSUERS, OAuthDeviceClient, OAuthError
+
+        errors = {}
+        if user_input is not None:
+            try:
+                client = OAuthDeviceClient(async_get_clientsession(self.hass),
+                                           user_input["issuer"], user_input["client_id"])
+                challenge = await client.start(user_input.get("scope", "openid"))
+                self._oauth_client = client
+                self._oauth_challenge = challenge
+                return await self.async_step_oauth_confirm()
+            except OAuthError:
+                errors["base"] = "oauth_failed"
+        return self.async_show_form(step_id="oauth", errors=errors, data_schema=vol.Schema({
+            vol.Required("issuer", default=ISSUERS[0]): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=list(ISSUERS))),
+            vol.Required("client_id"): str,
+            vol.Optional("scope", default="openid"): str,
+        }))
+
+    async def async_step_oauth_confirm(self, user_input=None):
+        """Open the provider page on any phone, then submit to check authorization."""
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+        from .infrastructure.oauth_device import OAuthError
+        from .infrastructure.http_client import ActionHttpClient
+        from .infrastructure.auth_gateway import ActionWebAuthGateway
+
+        errors = {}
+        if user_input is not None:
+            try:
+                token = await self._oauth_client.poll(self._oauth_challenge)
+            except OAuthError as err:
+                if str(err) == "authorization_pending":
+                    errors["base"] = "oauth_pending"
+                else:
+                    return await self.async_step_oauth()
+            else:
+                gateway = ActionWebAuthGateway(ActionHttpClient(async_get_clientsession(self.hass)))
+                if await gateway.authenticate_bearer(get_locale(self._profile_locale()),
+                                                     token["access_token"]):
+                    return await self._oauth_finish(token)
+                errors["base"] = "oauth_receipts_failed"
+                # A consumed device code cannot be polled again.
+                self._oauth_challenge = None
+        challenge = self._oauth_challenge
+        if challenge is None:
+            return self.async_show_form(step_id="oauth", errors=errors, data_schema=vol.Schema({
+                vol.Required("issuer"): str,
+                vol.Required("client_id"): str,
+                vol.Optional("scope", default="openid"): str,
+            }))
+        return self.async_show_form(step_id="oauth_confirm", errors=errors,
+            data_schema=vol.Schema({}), description_placeholders={
+                "verification_uri": challenge.verification_uri, "user_code": challenge.user_code,
+            })
+
     async def async_step_add_profile(self, user_input=None):
         """Select the recipient before displaying recipient-specific inputs."""
         if user_input is not None:
@@ -458,8 +517,14 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             # Use translation keys rather than literal English menu labels.
             # menu_options={"login": "Sign in to my Action account (receipt search, favorites)",
             #               "settings": "Continue without an account (public features only)"},
-            menu_options=["login", "settings"],
+            # menu_options=["login", "settings"],
+            menu_options=["oauth", "login", "settings"],
         )
+
+    async def _oauth_finish(self, token):
+        self._data["oauth_token"] = token
+        self._data[CONF_SESSION_COOKIE] = ""
+        return await self.async_step_settings()
 
     # ------------------------------ Step 3: guided login ------------------------------
     async def async_step_login(
@@ -588,6 +653,7 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
             step_id="init",
             menu_options=[
                 "settings",
+                "oauth",
                 "login",
                 "add_profile",
                 "edit_profile",
@@ -625,6 +691,13 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         )
         return self.async_show_form(step_id="settings", data_schema=schema)
 
+    async def _oauth_finish(self, token):
+        merged = dict(self._entry.options)
+        merged["oauth_token"] = token
+        merged[CONF_SESSION_COOKIE] = ""
+        merged[CONF_USER_PROFILES] = self._profiles
+        return self.async_create_entry(title="", data=merged)
+
     async def async_step_login(
         self,
         user_input: dict[str, Any] | None = None,
@@ -642,6 +715,7 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                 merged[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
                 # merged[CONF_SESSION_COOKIE] = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
                 merged[CONF_SESSION_COOKIE] = cookie
+                merged["oauth_token"] = None
                 return self.async_create_entry(title="", data=merged)
         schema = vol.Schema(
             {

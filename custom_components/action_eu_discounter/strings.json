@@ -17,7 +17,8 @@
         "description": "All public features (store map, weekly deals, new arrivals, moments, product recalls, per-profile alerts and custom notifications) work **without** an account. Sign in only if you also want the **digital receipt search** (\"Bonsuche\") or your **favorites**.",
         "menu_options": {
           "login": "🔑 Sign in to my Action account (receipt search, favorites)",
-          "settings": "➡️ Continue without an account (public features only)"
+          "settings": "➡️ Continue without an account (public features only)",
+          "oauth": "OAuth2 device login (experimental)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Add another product alert"
         }
+      },
+      "oauth": {
+        "title": "OAuth2 device login (experimental)",
+        "description": "Enter a public client ID explicitly authorized by Action for this issuer and scopes. Without a registered client, use the session-cookie option.",
+        "data": {
+          "issuer": "OIDC issuer",
+          "client_id": "Authorized public client ID",
+          "scope": "OAuth scopes"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Confirm on your phone",
+        "description": "Open [the authorization page]({verification_uri}) on your phone and enter code **{user_code}**. After approving, submit this form. No password or code is sent to Home Assistant."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
       "action_required": "Select at least one notification action.",
-      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access."
+      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
+      "oauth_pending": "Authorization is pending. Finish on your phone and wait a few seconds before retrying.",
+      "oauth_failed": "Authorization failed or the client is not enabled. Check the registration and try again.",
+      "oauth_receipts_failed": "The identity provider accepted the login, but Action's receipt API did not accept the token."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured."
@@ -111,7 +128,8 @@
           "login": "🔑 Replace session cookie",
           "add_profile": "Add product alert",
           "edit_profile": "Edit product alert",
-          "remove_profile": "Remove product alert"
+          "remove_profile": "Remove product alert",
+          "oauth": "OAuth2 device login (experimental)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Weeks to watch"
         }
+      },
+      "oauth": {
+        "title": "OAuth2 device login (experimental)",
+        "description": "Enter a public client ID explicitly authorized by Action for this issuer and scopes. Without a registered client, use the session-cookie option.",
+        "data": {
+          "issuer": "OIDC issuer",
+          "client_id": "Authorized public client ID",
+          "scope": "OAuth scopes"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Confirm on your phone",
+        "description": "Open [the authorization page]({verification_uri}) on your phone and enter code **{user_code}**. After approving, submit this form. No password or code is sent to Home Assistant."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
       "action_required": "Select at least one notification action.",
-      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access."
+      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
+      "oauth_pending": "Authorization is pending. Finish on your phone and wait a few seconds before retrying.",
+      "oauth_failed": "Authorization failed or the client is not enabled. Check the registration and try again.",
+      "oauth_receipts_failed": "The identity provider accepted the login, but Action's receipt API did not accept the token."
     },
     "abort": {
       "no_profiles": "No profiles are configured yet."

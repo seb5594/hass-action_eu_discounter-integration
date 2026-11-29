@@ -266,3 +266,7 @@ If you like one of my projects or it makes your everyday life a little easier, a
 
 Published under the [MIT License](LICENSE).
 <!-- license:end -->
+
+### Experimental OAuth 2.0 device login
+
+Select the OAuth option during setup or in integration options. It requires a public client ID explicitly registered/authorized for Action's OIDC provider and the requested scopes. Open the verification page on your phone, enter the displayed code and confirm in Home Assistant. Discovery, polling limits, userinfo, receipt API validation and refresh are implemented. Action has not confirmed third-party client availability or bearer support at its web receipt endpoint; this is not a verified out-of-the-box login. No private app credentials are bundled. Cookie login and public features remain available.

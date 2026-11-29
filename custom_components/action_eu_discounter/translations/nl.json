@@ -17,7 +17,8 @@
         "description": "Openbare functies werken zonder account. Voor kassabonnen en favorieten is een account nodig.",
         "menu_options": {
           "login": "🔑 Inloggen bij Action",
-          "settings": "➡️ Doorgaan zonder account"
+          "settings": "➡️ Doorgaan zonder account",
+          "oauth": "OAuth2-apparaataanmelding (experimenteel)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Nog een productmelding toevoegen"
         }
+      },
+      "oauth": {
+        "title": "OAuth2-apparaataanmelding (experimenteel)",
+        "description": "Voer een openbare client-ID in die Action uitdrukkelijk voor deze provider en rechten heeft toegestaan.",
+        "data": {
+          "issuer": "OIDC-provider",
+          "client_id": "Geautoriseerde openbare client-ID",
+          "scope": "OAuth-rechten"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Bevestig op je telefoon",
+        "description": "Open [de autorisatiepagina]({verification_uri}) op je telefoon en voer code **{user_code}** in. Bevestig daarna dit formulier."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
       "action_required": "Kies minstens één meldingsactie.",
-      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
+      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen.",
+      "oauth_pending": "Autorisatie is in behandeling. Rond de aanmelding op je telefoon af en wacht enkele seconden.",
+      "oauth_failed": "Autorisatie mislukt of de client is niet ingeschakeld. Controleer de registratie.",
+      "oauth_receipts_failed": "Aanmelding gelukt, maar de Action-kassabonnen-API heeft het token niet geaccepteerd."
     },
     "abort": {
       "already_configured": "Deze webwinkel is al ingesteld."
@@ -111,7 +128,8 @@
           "login": "🔑 Sessiecookie vervangen",
           "add_profile": "Productmelding toevoegen",
           "edit_profile": "Productmelding bewerken",
-          "remove_profile": "Productmelding verwijderen"
+          "remove_profile": "Productmelding verwijderen",
+          "oauth": "OAuth2-apparaataanmelding (experimenteel)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Te volgen weken"
         }
+      },
+      "oauth": {
+        "title": "OAuth2-apparaataanmelding (experimenteel)",
+        "description": "Voer een openbare client-ID in die Action uitdrukkelijk voor deze provider en rechten heeft toegestaan.",
+        "data": {
+          "issuer": "OIDC-provider",
+          "client_id": "Geautoriseerde openbare client-ID",
+          "scope": "OAuth-rechten"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Bevestig op je telefoon",
+        "description": "Open [de autorisatiepagina]({verification_uri}) op je telefoon en voer code **{user_code}** in. Bevestig daarna dit formulier."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
       "action_required": "Kies minstens één meldingsactie.",
-      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
+      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen.",
+      "oauth_pending": "Autorisatie is in behandeling. Rond de aanmelding op je telefoon af en wacht enkele seconden.",
+      "oauth_failed": "Autorisatie mislukt of de client is niet ingeschakeld. Controleer de registratie.",
+      "oauth_receipts_failed": "Aanmelding gelukt, maar de Action-kassabonnen-API heeft het token niet geaccepteerd."
     },
     "abort": {
       "no_profiles": "Er zijn nog geen profielen."

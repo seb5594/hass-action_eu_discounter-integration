@@ -40,10 +40,17 @@ class ActionHttpClient:
     def __init__(self, session: ClientSession) -> None:
         self._session = session
         self._cookies: dict[str, str] = {}
+        self._bearer: str | None = None
+
+    def set_bearer(self, token: str | None) -> None:
+        """Set an explicitly authorized token for the private Action API only."""
+        self._cookies.clear()
+        self._bearer = token
 
     def set_cookie_header(self, raw_cookie: str | None) -> None:
         """Store raw session cookies for authenticated requests."""
         self._cookies.clear()
+        self._bearer = None
         if not raw_cookie:
             return
         for part in raw_cookie.split(";"):
@@ -89,6 +96,8 @@ class ActionHttpClient:
         }
         if headers:
             req_headers.update(headers)
+        if self._bearer and url == "https://www.action.com/api/graphql":
+            req_headers["Authorization"] = "Bearer " + self._bearer
         try:
             async with self._session.post(
                 url,

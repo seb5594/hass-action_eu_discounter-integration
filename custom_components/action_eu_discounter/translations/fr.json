@@ -17,7 +17,8 @@
         "description": "Les fonctions publiques sont disponibles sans compte. Les tickets et favoris nécessitent un compte.",
         "menu_options": {
           "login": "🔑 Se connecter à Action",
-          "settings": "➡️ Continuer sans compte"
+          "settings": "➡️ Continuer sans compte",
+          "oauth": "Connexion OAuth2 sur appareil (expérimentale)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Ajouter une autre alerte"
         }
+      },
+      "oauth": {
+        "title": "Connexion OAuth2 sur appareil (expérimentale)",
+        "description": "Saisissez un identifiant de client public expressément autorisé par Action pour ce fournisseur et ces permissions.",
+        "data": {
+          "issuer": "Fournisseur OIDC",
+          "client_id": "Identifiant de client public autorisé",
+          "scope": "Permissions OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Confirmer sur le téléphone",
+        "description": "Ouvrez [la page d’autorisation]({verification_uri}) sur votre téléphone et saisissez le code **{user_code}**. Confirmez ensuite ce formulaire."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",
       "action_required": "Choisissez au moins une action de notification.",
-      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets."
+      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets.",
+      "oauth_pending": "Autorisation en attente. Terminez sur le téléphone et attendez quelques secondes.",
+      "oauth_failed": "L’autorisation a échoué ou le client n’est pas activé. Vérifiez son enregistrement.",
+      "oauth_receipts_failed": "La connexion a réussi, mais l’API des tickets Action a refusé le jeton."
     },
     "abort": {
       "already_configured": "Cette boutique est déjà configurée."
@@ -111,7 +128,8 @@
           "login": "🔑 Remplacer les cookies de session",
           "add_profile": "Ajouter une alerte",
           "edit_profile": "Modifier une alerte",
-          "remove_profile": "Supprimer une alerte"
+          "remove_profile": "Supprimer une alerte",
+          "oauth": "Connexion OAuth2 sur appareil (expérimentale)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Semaines à surveiller"
         }
+      },
+      "oauth": {
+        "title": "Connexion OAuth2 sur appareil (expérimentale)",
+        "description": "Saisissez un identifiant de client public expressément autorisé par Action pour ce fournisseur et ces permissions.",
+        "data": {
+          "issuer": "Fournisseur OIDC",
+          "client_id": "Identifiant de client public autorisé",
+          "scope": "Permissions OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Confirmer sur le téléphone",
+        "description": "Ouvrez [la page d’autorisation]({verification_uri}) sur votre téléphone et saisissez le code **{user_code}**. Confirmez ensuite ce formulaire."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",
       "action_required": "Choisissez au moins une action de notification.",
-      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets."
+      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets.",
+      "oauth_pending": "Autorisation en attente. Terminez sur le téléphone et attendez quelques secondes.",
+      "oauth_failed": "L’autorisation a échoué ou le client n’est pas activé. Vérifiez son enregistrement.",
+      "oauth_receipts_failed": "La connexion a réussi, mais l’API des tickets Action a refusé le jeton."
     },
     "abort": {
       "no_profiles": "Aucun profil configuré."

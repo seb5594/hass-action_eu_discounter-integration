@@ -17,7 +17,8 @@
         "description": "Funkcje publiczne nie wymagają konta. Paragony i ulubione wymagają konta.",
         "menu_options": {
           "login": "🔑 Zaloguj się do Action",
-          "settings": "➡️ Kontynuuj bez konta"
+          "settings": "➡️ Kontynuuj bez konta",
+          "oauth": "Logowanie urządzenia OAuth2 (eksperymentalne)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Dodaj kolejny alert"
         }
+      },
+      "oauth": {
+        "title": "Logowanie urządzenia OAuth2 (eksperymentalne)",
+        "description": "Podaj publiczny identyfikator klienta wyraźnie autoryzowany przez Action dla tego dostawcy i zakresu uprawnień.",
+        "data": {
+          "issuer": "Dostawca OIDC",
+          "client_id": "Autoryzowany publiczny identyfikator klienta",
+          "scope": "Zakres uprawnień OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Potwierdź na telefonie",
+        "description": "Otwórz [stronę autoryzacji]({verification_uri}) na telefonie i wpisz kod **{user_code}**. Następnie potwierdź formularz."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
-      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów."
+      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
+      "oauth_pending": "Oczekiwanie na autoryzację. Zakończ logowanie na telefonie i odczekaj kilka sekund.",
+      "oauth_failed": "Autoryzacja nie powiodła się lub klient nie jest włączony. Sprawdź rejestrację.",
+      "oauth_receipts_failed": "Logowanie powiodło się, ale API paragonów Action odrzuciło token."
     },
     "abort": {
       "already_configured": "Ten sklep jest już skonfigurowany."
@@ -111,7 +128,8 @@
           "login": "🔑 Zastąp cookie sesji",
           "add_profile": "Dodaj alert",
           "edit_profile": "Edytuj alert",
-          "remove_profile": "Usuń alert"
+          "remove_profile": "Usuń alert",
+          "oauth": "Logowanie urządzenia OAuth2 (eksperymentalne)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Obserwowane tygodnie"
         }
+      },
+      "oauth": {
+        "title": "Logowanie urządzenia OAuth2 (eksperymentalne)",
+        "description": "Podaj publiczny identyfikator klienta wyraźnie autoryzowany przez Action dla tego dostawcy i zakresu uprawnień.",
+        "data": {
+          "issuer": "Dostawca OIDC",
+          "client_id": "Autoryzowany publiczny identyfikator klienta",
+          "scope": "Zakres uprawnień OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Potwierdź na telefonie",
+        "description": "Otwórz [stronę autoryzacji]({verification_uri}) na telefonie i wpisz kod **{user_code}**. Następnie potwierdź formularz."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
-      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów."
+      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
+      "oauth_pending": "Oczekiwanie na autoryzację. Zakończ logowanie na telefonie i odczekaj kilka sekund.",
+      "oauth_failed": "Autoryzacja nie powiodła się lub klient nie jest włączony. Sprawdź rejestrację.",
+      "oauth_receipts_failed": "Logowanie powiodło się, ale API paragonów Action odrzuciło token."
     },
     "abort": {
       "no_profiles": "Nie skonfigurowano profili."

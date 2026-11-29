@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from time import time
 from datetime import datetime
 from typing import Any
 
@@ -49,6 +51,7 @@ from .domain.models import (
     UserAlertProfile,
 )
 from .infrastructure.auth_gateway import ActionWebAuthGateway
+from .infrastructure.oauth_device import OAuthDeviceClient, OAuthError
 from .infrastructure.app_gateway import ActionAppGateway
 from .infrastructure.catalog_gateway import ActionWebCatalogGateway
 from .infrastructure.http_client import ActionHttpClient, ActionHttpError
@@ -107,6 +110,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             Store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
         self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup, self._app_gateway)
         self._auth_gateway = ActionWebAuthGateway(ActionHttpClient(session))
+        self._oauth_session = session
+        self._oauth_storage = Store(hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True)
+        self._oauth_token = None
+        self._oauth_lock = asyncio.Lock()
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(
             catalog_gateway=self._catalog_gateway,
@@ -187,6 +194,19 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
 
     async def _async_setup(self) -> None:
         """Initialize optional customer authentication before first refresh."""
+        initial = self.config_entry.options.get(
+            "oauth_token", self.config_entry.data.get("oauth_token"))
+        if initial:
+            saved = await self._oauth_storage.async_load()
+            self._oauth_token = (saved if isinstance(saved, dict)
+                                 and saved.get("grant_id") == initial.get("grant_id") else initial)
+            try:
+                await self._ensure_oauth()
+            except (OAuthError, ActionHttpError):
+                self._auth_gateway.clear_authentication()
+                _LOGGER.warning("Action OAuth authorization could not be verified; public features remain enabled")
+            return
+        await self._oauth_storage.async_remove()
         username = self.config_entry.options.get(
             CONF_USERNAME,
             self.config_entry.data.get(CONF_USERNAME),
@@ -206,6 +226,28 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 password=password,
                 session_cookie=session_cookie,
             )
+
+    async def _ensure_oauth(self):
+        """Refresh OAuth credentials without causing config-entry reloads."""
+        if self._oauth_token is None:
+            return
+        async with self._oauth_lock:
+            token = self._oauth_token
+            try:
+                client = OAuthDeviceClient(self._oauth_session, token["issuer"], token["client_id"])
+                if token["expires_at"] <= time() + 60:
+                    token = await client.refresh(token)
+                    self._oauth_token = token
+                    await self._oauth_storage.async_save(token)
+                elif not self._auth_gateway.is_authenticated:
+                    await client.verify_user(token["access_token"])
+                else:
+                    return
+                if not await self._auth_gateway.authenticate_bearer(self.locale, token["access_token"]):
+                    raise OAuthError("receipt_api_rejected")
+            except (OAuthError, ActionHttpError, KeyError, TypeError) as err:
+                self._auth_gateway.clear_authentication()
+                raise ActionHttpError("Action OAuth session needs reauthorization") from err
 
     async def _async_update_data(self) -> CatalogSnapshot:
         """Fetch latest Action storefront snapshot."""
@@ -253,10 +295,12 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
 
     async def async_list_receipts(self):
         """Load the customer's complete receipt index."""
+        await self._ensure_oauth()
         return await self._auth_gateway.fetch_receipt_summaries(self.locale, 0)
 
     async def async_get_receipt(self, summary):
         """Load a receipt belonging to the current account."""
+        await self._ensure_oauth()
         return await self._auth_gateway.fetch_receipt_detail(self.locale, summary)
 
     async def async_search_receipts(
@@ -265,6 +309,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         max_receipts: int = 50,
     ) -> list[ReceiptSearchHit]:
         """Execute digital receipt search for authenticated customers."""
+        await self._ensure_oauth()
         return await self._receipt_search_use_case.execute(
             locale=self.locale,
             query=query,
@@ -273,6 +318,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
 
     async def async_search_receipts_report(self, query: str, max_receipts: int = 0):
         """Return receipt matches and scan diagnostics for the response service."""
+        await self._ensure_oauth()
         return await self._receipt_search_use_case.execute_report(
             self.locale, query, max_receipts
         )

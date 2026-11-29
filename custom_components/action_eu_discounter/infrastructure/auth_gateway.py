@@ -100,6 +100,19 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         self._authenticated = False
         return False
 
+    async def authenticate_bearer(self, locale: LocaleInfo, token: str) -> bool:
+        """Verify the authorized bearer against the existing receipt API."""
+        self._http.set_bearer(token)
+        self._authenticated = await self._verify_session_cookie(locale)
+        if not self._authenticated:
+            self._http.set_bearer(None)
+        return self._authenticated
+
+    def clear_authentication(self) -> None:
+        """Invalidate runtime credentials without touching public storefront data."""
+        self._http.set_bearer(None)
+        self._authenticated = False
+
     async def _verify_session_cookie(self, locale: LocaleInfo) -> bool:
         """Probe the localized account hub to confirm the cookie is authenticated.
 

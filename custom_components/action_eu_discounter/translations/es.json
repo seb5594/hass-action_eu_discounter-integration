@@ -17,7 +17,8 @@
         "description": "Las funciones públicas no requieren cuenta. Los recibos y favoritos sí.",
         "menu_options": {
           "login": "🔑 Iniciar sesión en Action",
-          "settings": "➡️ Continuar sin cuenta"
+          "settings": "➡️ Continuar sin cuenta",
+          "oauth": "Inicio de sesión OAuth2 para dispositivos (experimental)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Añadir otra alerta"
         }
+      },
+      "oauth": {
+        "title": "Inicio de sesión OAuth2 para dispositivos (experimental)",
+        "description": "Introduce un ID de cliente público autorizado expresamente por Action para este proveedor y permisos.",
+        "data": {
+          "issuer": "Proveedor OIDC",
+          "client_id": "ID de cliente público autorizado",
+          "scope": "Permisos OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Confirmar en el teléfono",
+        "description": "Abre [la página de autorización]({verification_uri}) en el teléfono e introduce el código **{user_code}**. Después confirma este formulario."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
       "action_required": "Selecciona al menos una acción de notificación.",
-      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos."
+      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos.",
+      "oauth_pending": "Autorización pendiente. Termina en el teléfono y espera unos segundos.",
+      "oauth_failed": "Falló la autorización o el cliente no está habilitado. Comprueba el registro.",
+      "oauth_receipts_failed": "El inicio de sesión se completó, pero la API de recibos de Action no aceptó el token."
     },
     "abort": {
       "already_configured": "Esta tienda ya está configurada."
@@ -111,7 +128,8 @@
           "login": "🔑 Reemplazar cookies de sesión",
           "add_profile": "Añadir alerta",
           "edit_profile": "Editar alerta",
-          "remove_profile": "Eliminar alerta"
+          "remove_profile": "Eliminar alerta",
+          "oauth": "Inicio de sesión OAuth2 para dispositivos (experimental)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Semanas a seguir"
         }
+      },
+      "oauth": {
+        "title": "Inicio de sesión OAuth2 para dispositivos (experimental)",
+        "description": "Introduce un ID de cliente público autorizado expresamente por Action para este proveedor y permisos.",
+        "data": {
+          "issuer": "Proveedor OIDC",
+          "client_id": "ID de cliente público autorizado",
+          "scope": "Permisos OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Confirmar en el teléfono",
+        "description": "Abre [la página de autorización]({verification_uri}) en el teléfono e introduce el código **{user_code}**. Después confirma este formulario."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
       "action_required": "Selecciona al menos una acción de notificación.",
-      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos."
+      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos.",
+      "oauth_pending": "Autorización pendiente. Termina en el teléfono y espera unos segundos.",
+      "oauth_failed": "Falló la autorización o el cliente no está habilitado. Comprueba el registro.",
+      "oauth_receipts_failed": "El inicio de sesión se completó, pero la API de recibos de Action no aceptó el token."
     },
     "abort": {
       "no_profiles": "No hay perfiles configurados."

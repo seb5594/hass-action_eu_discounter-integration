@@ -247,3 +247,7 @@ Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA
 ### Native Filialzonen
 
 Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entitäten `zone.*` angelegt (75 m, aktiv, Filialsymbol), entsprechend Suchradius und Filiallimit. Die bisherigen Geolocation-Entitäten bleiben erhalten. Nur unveränderte, selbst erzeugte Zonen werden aktualisiert oder entfernt; bei einer leeren API-Antwort bleiben sie erhalten. Nach einem Neuladen bleiben Zonen erhalten, beim Entfernen der Integration werden unveränderte Zonen gelöscht.
+
+### Experimentelle OAuth2-Geräteanmeldung
+
+Wähle bei der Einrichtung oder in den Integrationsoptionen die OAuth-Option. Voraussetzung ist eine ausdrücklich für Actions OIDC-Anbieter registrierte öffentliche Client-ID mit den benötigten Berechtigungen. Öffne die Bestätigungsseite auf dem Smartphone, gib den angezeigten Code ein und bestätige in Home Assistant. Discovery, Abfrageintervalle, Benutzerprüfung, Kassenbon-API-Prüfung und Token-Erneuerung sind implementiert. Eine Drittanbieter-Client-Freigabe und Bearer-Unterstützung an der Web-Kassenbon-API sind nicht bestätigt; der Login ist daher experimentell. Es werden keine privaten App-Zugangsdaten mitgeliefert. Cookie-Anmeldung und öffentliche Funktionen bleiben verfügbar.

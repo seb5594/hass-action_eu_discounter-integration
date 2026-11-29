@@ -17,7 +17,8 @@
         "description": "Javne funkcije ne zahtevajo računa. Računi in priljubljeni izdelki ga zahtevajo.",
         "menu_options": {
           "login": "🔑 Prijava v Action",
-          "settings": "➡️ Nadaljuj brez računa"
+          "settings": "➡️ Nadaljuj brez računa",
+          "oauth": "Prijava naprave OAuth2 (poskusno)"
         }
       },
       "login": {
@@ -88,6 +89,19 @@
         "data": {
           "add_another": "Dodaj še eno obvestilo"
         }
+      },
+      "oauth": {
+        "title": "Prijava naprave OAuth2 (poskusno)",
+        "description": "Vnesite javni ID odjemalca, ki ga je Action izrecno odobril za tega ponudnika in dovoljenja.",
+        "data": {
+          "issuer": "Ponudnik OIDC",
+          "client_id": "Odobren javni ID odjemalca",
+          "scope": "Dovoljenja OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Potrdite na telefonu",
+        "description": "Odprite [stran za avtorizacijo]({verification_uri}) na telefonu in vnesite kodo **{user_code}**. Nato potrdite obrazec."
       }
     },
     "error": {
@@ -96,7 +110,10 @@
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
-      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov."
+      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
+      "oauth_pending": "Čakanje na avtorizacijo. Dokončajte prijavo na telefonu in počakajte nekaj sekund.",
+      "oauth_failed": "Avtorizacija ni uspela ali odjemalec ni omogočen. Preverite registracijo.",
+      "oauth_receipts_failed": "Prijava je uspela, vendar Action API računov ni sprejel žetona."
     },
     "abort": {
       "already_configured": "Ta trgovina je že nastavljena."
@@ -111,7 +128,8 @@
           "login": "🔑 Zamenjaj piškotke seje",
           "add_profile": "Dodaj obvestilo",
           "edit_profile": "Uredi obvestilo",
-          "remove_profile": "Odstrani obvestilo"
+          "remove_profile": "Odstrani obvestilo",
+          "oauth": "Prijava naprave OAuth2 (poskusno)"
         }
       },
       "settings": {
@@ -187,6 +205,19 @@
         "data": {
           "deal_weeks": "Tedni za spremljanje"
         }
+      },
+      "oauth": {
+        "title": "Prijava naprave OAuth2 (poskusno)",
+        "description": "Vnesite javni ID odjemalca, ki ga je Action izrecno odobril za tega ponudnika in dovoljenja.",
+        "data": {
+          "issuer": "Ponudnik OIDC",
+          "client_id": "Odobren javni ID odjemalca",
+          "scope": "Dovoljenja OAuth"
+        }
+      },
+      "oauth_confirm": {
+        "title": "Potrdite na telefonu",
+        "description": "Odprite [stran za avtorizacijo]({verification_uri}) na telefonu in vnesite kodo **{user_code}**. Nato potrdite obrazec."
       }
     },
     "error": {
@@ -195,7 +226,10 @@
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
-      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov."
+      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
+      "oauth_pending": "Čakanje na avtorizacijo. Dokončajte prijavo na telefonu in počakajte nekaj sekund.",
+      "oauth_failed": "Avtorizacija ni uspela ali odjemalec ni omogočen. Preverite registracijo.",
+      "oauth_receipts_failed": "Prijava je uspela, vendar Action API računov ni sprejel žetona."
     },
     "abort": {
       "no_profiles": "Ni nastavljenih profilov."
