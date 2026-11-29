@@ -1,6 +1,6 @@
 <!-- header:begin (generated from project metadata) -->
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/custom_components/action_eu_discounter/brand/logo@2x.png" alt="Action (European Discounter)" width="360" height="68">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/custom_components/action_eu_discounter/brand/logo@2x.png" alt="Action (European Discounter)" width="128" height="128">
   <br>
   Action (European Discounter)
 </h1>
