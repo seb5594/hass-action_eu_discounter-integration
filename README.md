@@ -226,7 +226,7 @@ has really cheap beer 😉).
 
 ## Lovelace cards
 
-Add `/action_eu_discounter/cards.js` as a JavaScript module in **Settings → Dashboards → Resources**. Use a manual card:
+Both cards are registered automatically by the integration when Home Assistant starts. No manual dashboard resource is required. Reload the browser or Companion App after updating; choose an Action card in the card picker, or use YAML:
 
 ```yaml
 type: custom:action-weekly-deals-card

@@ -9,6 +9,7 @@ import asyncio
 import logging
 from pathlib import Path
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.frontend import add_extra_js_url
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import ActionDataUpdateCoordinator
@@ -24,6 +25,9 @@ async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
         StaticPathConfig("/action_eu_discounter/cards.js", str(path), False)
     ])
+    # Register the module for every frontend, including storage and YAML dashboards.
+    # One module registers both custom cards; no dashboard or resource file is modified.
+    add_extra_js_url(hass, "/action_eu_discounter/cards.js")
     return True
 
 

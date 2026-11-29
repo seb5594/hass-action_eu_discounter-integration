@@ -441,10 +441,10 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         """Offer a guided login or skip to the basic (no-account) setup."""
         return self.async_show_menu(
             step_id="account",
-            menu_options={
-                "login": "Sign in to my Action account (receipt search, favorites)",
-                "settings": "Continue without an account (public features only)",
-            },
+            # Use translation keys rather than literal English menu labels.
+            # menu_options={"login": "Sign in to my Action account (receipt search, favorites)",
+            #               "settings": "Continue without an account (public features only)"},
+            menu_options=["login", "settings"],
         )
 
     # ------------------------------ Step 3: guided login ------------------------------

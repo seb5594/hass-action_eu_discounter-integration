@@ -2,10 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Action-Storefront",
-        "description": "Wähle die regionale Action-Storefront. Sie wird automatisch aus deiner Home-Assistant-Zone, dem Land und der Zeitzone ermittelt — passe sie nur an, wenn die Vorauswahl nicht stimmt.",
+        "title": "🛒 Action-Ländershop",
+        "description": "Wähle die regionale Action-Ländershop. Sie wird automatisch aus deiner Home-Assistant-Zone, dem Land und der Zeitzone ermittelt — passe sie nur an, wenn die Vorauswahl nicht stimmt.",
         "data": {
-          "hreflang": "Regionale Storefront",
+          "hreflang": "Regionaler Ländershop",
           "setup_product_alerts": "Produktalarme einrichten"
         },
         "data_description": {
@@ -14,7 +14,7 @@
       },
       "account": {
         "title": "🔐 Mit deinem Action-Konto anmelden?",
-        "description": "Alle öffentlichen Funktionen (Filialkarte, Wochenangebote, Neuheiten, Momente, Produktrückrufe, personalisierte Alarme und individuelle Benachrichtigungen) funktionieren **ohne** Konto. Melde dich nur an, wenn du zusätzlich die **digitale Kassenbon-Suche** (\"Bonsuche\") oder deine **Favoriten** nutzen willst.",
+        "description": "Alle öffentlichen Funktionen (Filialkarte, Wochenangebote, Neuheiten, Momente, Produktrückrufe, personalisierte Alarme und individuelle Benachrichtigungen) funktionieren **ohne** Konto. Melde dich nur an, wenn du zusätzlich die **digitale Kassenbonsuche** (\"Bonsuche\") oder deine **Favoriten** nutzen willst.",
         "menu_options": {
           "login": "🔑 Bei meinem Action-Konto anmelden (Bonsuche, Favoriten)",
           "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)"
@@ -62,14 +62,14 @@
         "title": "Produktalarm: Produktwächter",
         "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
         "data": {
-          "keywords": "🔎 Stichworte (kommagetrennt)",
+          "keywords": "🔎 Stichwörter (kommagetrennt)",
           "categories": "Kategorien",
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden"
         },
         "data_description": {
           "keywords": "Trenne Suchbegriffe durch Kommas.",
-          "categories": "Feste Kategorien der ausgewählten Storefront.",
+          "categories": "Feste Kategorien der ausgewählten Ländershops.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Bei neuen passenden Produkten benachrichtigen."
         }
@@ -96,7 +96,7 @@
       "action_required": "Wähle mindestens eine Benachrichtigungsaktion."
     },
     "abort": {
-      "already_configured": "Diese Action-Storefront ist bereits konfiguriert."
+      "already_configured": "Diese Action-Ländershop ist bereits konfiguriert."
     }
   },
   "options": {
@@ -164,14 +164,14 @@
         "title": "Produktalarm: Produktwächter",
         "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
         "data": {
-          "keywords": "🔎 Stichworte (kommagetrennt)",
+          "keywords": "🔎 Stichwörter (kommagetrennt)",
           "categories": "Kategorien",
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden"
         },
         "data_description": {
           "keywords": "Trenne Suchbegriffe durch Kommas.",
-          "categories": "Feste Kategorien der ausgewählten Storefront.",
+          "categories": "Feste Kategorien der ausgewählten Ländershops.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Bei neuen passenden Produkten benachrichtigen."
         }
@@ -202,7 +202,7 @@
       "fields": {
         "query": {
           "name": "Suchbegriff",
-          "description": "Produkt-Stichwort, 7-stellige Action-Artikelnummer oder EAN-Barcode."
+          "description": "Produktstichwort, 7-stellige Action-Artikelnummer oder EAN-Barcode."
         },
         "max_receipts": {
           "name": "Maximale Kassenbon-Anzahl",
@@ -215,12 +215,12 @@
       }
     },
     "refresh_data": {
-      "name": "Storefront-Daten aktualisieren",
+      "name": "Shopdaten aktualisieren",
       "description": "Löst eine sofortige Aktualisierung von Wochenangeboten, Neuheiten, Filialen und Rückrufen aus."
     },
     "notify_profile": {
       "name": "Profil benachrichtigen",
-      "description": "Sendet die aktuellen Matches eines Profils über seinen individuell konfigurierten Benachrichtigungskanal.",
+      "description": "Sendet die aktuellen Treffer eines Profils über seinen individuell konfigurierten Benachrichtigungskanal.",
       "fields": {
         "profile_id": {
           "name": "Profil",
@@ -228,7 +228,7 @@
         },
         "force": {
           "name": "Erzwingen",
-          "description": "Auch senden, wenn das Profil aktuell keine Matches hat."
+          "description": "Auch senden, wenn das Profil aktuell keine Treffer hat."
         }
       }
     },

@@ -225,7 +225,7 @@ gibt's wirklich günstiges Bier 😉).
 
 ## Lovelace-Karten
 
-Unter **Einstellungen → Dashboards → Ressourcen** `/action_eu_discounter/cards.js` als JavaScript-Modul hinzufügen. Anschließend im Dashboard eine manuelle Karte erstellen:
+Beide Karten werden beim Start von Home Assistant automatisch durch die Integration registriert. Eine manuelle Dashboard-Ressource ist nicht notwendig. Nach einem Update Browser bzw. Companion-App neu laden und eine Action-Karte über die Kartenauswahl hinzufügen oder YAML verwenden:
 
 ```yaml
 type: custom:action-weekly-deals-card

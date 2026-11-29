@@ -112,6 +112,15 @@ class ActionReceiptsCard extends BaseActionCard {
 if(!customElements.get("action-weekly-deals-card"))customElements.define("action-weekly-deals-card",ActionDealsCard);
 if(!customElements.get("action-receipts-card"))customElements.define("action-receipts-card",ActionReceiptsCard);
 window.customCards=window.customCards||[];
-for(const [type,name,description] of [["action-weekly-deals-card","Action Weekly Deals","Current and upcoming offers"],["action-receipts-card","Action Receipts","Private receipt search and details"]]){
+// The picker uses the browser language before a card receives the HA language.
+const pickerLang=(document.documentElement.lang||navigator.language||"en").split("-")[0];
+const pickerLabels=labels[pickerLang]||labels.en;
+// Former literal English card names are retained as reference:
+// ["action-weekly-deals-card","Action Weekly Deals","Current and upcoming offers"]
+// ["action-receipts-card","Action Receipts","Private receipt search and details"]
+for(const [type,name,description] of [
+  ["action-weekly-deals-card","Action · "+pickerLabels[0],pickerLabels[1]+" / "+pickerLabels[2]],
+  ["action-receipts-card","Action · "+pickerLabels[5],pickerLabels[6]+" / "+pickerLabels[12]]
+]){
   if(!window.customCards.some(c=>c.type===type))window.customCards.push({type,name,description,preview:true});
 }
