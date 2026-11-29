@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-11-29T04:22:01Z",
+  "last_checked_utc": "2026-11-29T05:22:24Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -79,6 +79,44 @@
       "graphql_errors": 0,
       "field_present": true,
       "next_available": true
+    }
+  },
+  "leaflet_probe": {
+    "pages": 36,
+    "publication": "action-pia-week-49-2026",
+    "spreads": {
+      "1": {
+        "hotspots": 0,
+        "products": 0,
+        "product_keys": [],
+        "next_page": false
+      },
+      "4-5": {
+        "hotspots": 2,
+        "products": 2,
+        "product_keys": [
+          "availability",
+          "customLabel0",
+          "customLabel1",
+          "customLabel4",
+          "customLabel6",
+          "customLabel9",
+          "description",
+          "discountedPrice",
+          "gtin",
+          "hotspotId",
+          "id",
+          "itemGroupId",
+          "photoSharingUrl",
+          "photoUrls",
+          "price",
+          "productType",
+          "removedFromFeed",
+          "title",
+          "webshopIdentifier"
+        ],
+        "next_page": false
+      }
     }
   }
 }
