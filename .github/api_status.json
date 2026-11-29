@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-11-29T03:08:12Z",
+  "last_checked_utc": "2026-11-29T04:22:01Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -27,6 +27,58 @@
     "stores.coordinates": {
       "ok": true,
       "note": "3698 store coordinates"
+    }
+  },
+  "app_api_probe": {
+    "store": {
+      "http_status": 200,
+      "error_type": null,
+      "graphql_errors": 0,
+      "field_present": true,
+      "id_matches": true,
+      "address_complete": true,
+      "opening_days": 7
+    },
+    "weeks": {
+      "http_status": 200,
+      "error_type": null,
+      "graphql_errors": 0,
+      "field_present": true,
+      "current": {
+        "promotion": {
+          "name": "Promo2026Week48",
+          "label": "25.11. bis 01.12.",
+          "startDate": "2026-11-25",
+          "endDate": "2026-12-01"
+        },
+        "login_prompt": false,
+        "content_types": [
+          "CmsWeekdealsProductsGridContent",
+          "CmsMobileAppTeaserContent",
+          "CmsActionMarkdownContent"
+        ],
+        "has_leaflet": true
+      },
+      "next": {
+        "promotion": {
+          "name": "Promo2026Week49",
+          "label": "02.12. bis 08.12.",
+          "startDate": "2026-12-02",
+          "endDate": "2026-12-08"
+        },
+        "login_prompt": true,
+        "content_types": [
+          "CmsWeekdealsProductsGridContent"
+        ],
+        "has_leaflet": true
+      }
+    },
+    "leaflets": {
+      "http_status": 200,
+      "error_type": null,
+      "graphql_errors": 0,
+      "field_present": true,
+      "next_available": true
     }
   }
 }
