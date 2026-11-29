@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Action-webwinkel",
+        "description": "Kies de regionale webwinkel. De voorselectie gebruikt je Home Assistant-zone, land en tijdzone.",
+        "data": {
+          "hreflang": "Regionale webwinkel",
+          "setup_product_alerts": "Productmeldingen instellen"
+        },
+        "data_description": {
+          "setup_product_alerts": "Optioneel: stel persoonlijke productmeldingen in."
+        }
+      },
+      "account": {
+        "title": "🔐 Inloggen bij Action?",
+        "description": "Openbare functies werken zonder account. Voor kassabonnen en favorieten is een account nodig.",
+        "menu_options": {
+          "login": "🔑 Inloggen bij Action",
+          "settings": "➡️ Doorgaan zonder account"
+        }
+      },
+      "login": {
+        "title": "🔑 Begeleide aanmelding",
+        "description": "Log in via **{login_url}** in je eigen desktopbrowser en voer de cookieheader van je geautoriseerde sessie in. De helper {login_helper_url} werkt niet betrouwbaar in Android Chrome. Een geregistreerde OAuth-client ontbreekt nog.",
+        "data": {
+          "username": "Accountnaam (optioneel, bijvoorbeeld e-mail)",
+          "session_cookie": "Sessiecookieheader"
+        }
+      },
+      "settings": {
+        "title": "📍 Winkels zoeken",
+        "description": "Kies de afstand rond je thuiszone en het aantal winkels op de kaart.",
+        "data": {
+          "store_radius_km": "Zoekradius (km)",
+          "max_stores": "Maximumaantal winkels"
+        }
+      },
+      "add_profile": {
+        "title": "Productmelding: ontvanger",
+        "description": "Kies een HA-persoon voor automatische meldingen. Laat leeg voor een externe ontvanger.",
+        "data": {
+          "person_entity_id": "Home Assistant-persoon (optioneel)"
+        },
+        "data_description": {
+          "person_entity_id": "Het gekoppelde account bepaalt de meldingsapparaten."
+        }
+      },
+      "profile_external": {
+        "title": "Productmelding: externe ontvanger",
+        "description": "Kies een actie in de visuele editor. De variabelen title en message bevatten de melding.",
+        "data": {
+          "nickname": "Bijnaam",
+          "notification_actions": "Meldingsacties"
+        },
+        "data_description": {
+          "nickname": "Naam van de ontvanger zonder HA-account.",
+          "notification_actions": "Kies de actie, ontvanger en berichtvelden."
+        }
+      },
+      "profile_watch": {
+        "title": "Productmelding: productbewaking",
+        "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
+        "data": {
+          "keywords": "Zoekwoorden (komma-gescheiden)",
+          "categories": "Categorieën",
+          "product_watch": "Productbewaking",
+          "auto_notify": "Automatisch meldingen versturen"
+        },
+        "data_description": {
+          "keywords": "Scheid zoekwoorden met komma’s.",
+          "categories": "Vaste categorieën van de gekozen webwinkel.",
+          "product_watch": "Kies de te volgen productlijsten.",
+          "auto_notify": "Meld nieuwe passende producten."
+        }
+      },
+      "profile_weeks": {
+        "title": "Productmelding: aanbiedingsperiode",
+        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.",
+        "data": {
+          "deal_weeks": "Te volgen weken"
+        }
+      },
+      "profile_more": {
+        "title": "Productmelding opgeslagen",
+        "data": {
+          "add_another": "Nog een productmelding toevoegen"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Voer de sessiecookieheader in.",
+      "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
+      "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
+      "week_required": "Kies minstens één week.",
+      "action_required": "Kies minstens één meldingsactie."
+    },
+    "abort": {
+      "already_configured": "Deze webwinkel is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Action-opties",
+        "menu_options": {
+          "settings": "📍 Winkels zoeken",
+          "login": "🔑 Sessiecookie vervangen",
+          "add_profile": "Productmelding toevoegen",
+          "edit_profile": "Productmelding bewerken",
+          "remove_profile": "Productmelding verwijderen"
+        }
+      },
+      "settings": {
+        "title": "📍 Winkels zoeken",
+        "data": {
+          "store_radius_km": "Zoekradius (km)",
+          "max_stores": "Maximumaantal winkels"
+        }
+      },
+      "login": {
+        "title": "🔑 Sessiecookie vervangen",
+        "description": "Vervang je geautoriseerde sessie voor **{login_url}**. Helper {login_helper_url} werkt niet betrouwbaar in Android Chrome. Laat leeg om uit te loggen.",
+        "data": {
+          "username": "Accountnaam (optioneel)",
+          "session_cookie": "Sessiecookieheader"
+        }
+      },
+      "add_profile": {
+        "title": "Productmelding: ontvanger",
+        "description": "Kies een HA-persoon voor automatische meldingen. Laat leeg voor een externe ontvanger.",
+        "data": {
+          "person_entity_id": "Home Assistant-persoon (optioneel)"
+        },
+        "data_description": {
+          "person_entity_id": "Het gekoppelde account bepaalt de meldingsapparaten."
+        }
+      },
+      "edit_profile": {
+        "title": "Profiel bewerken",
+        "data": {
+          "profile_id": "Te bewerken profiel"
+        }
+      },
+      "remove_profile": {
+        "title": "Profiel verwijderen",
+        "data": {
+          "profile_id": "Te verwijderen profiel"
+        }
+      },
+      "profile_external": {
+        "title": "Productmelding: externe ontvanger",
+        "description": "Kies een actie in de visuele editor. De variabelen title en message bevatten de melding.",
+        "data": {
+          "nickname": "Bijnaam",
+          "notification_actions": "Meldingsacties"
+        },
+        "data_description": {
+          "nickname": "Naam van de ontvanger zonder HA-account.",
+          "notification_actions": "Kies de actie, ontvanger en berichtvelden."
+        }
+      },
+      "profile_watch": {
+        "title": "Productmelding: productbewaking",
+        "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
+        "data": {
+          "keywords": "Zoekwoorden (komma-gescheiden)",
+          "categories": "Categorieën",
+          "product_watch": "Productbewaking",
+          "auto_notify": "Automatisch meldingen versturen"
+        },
+        "data_description": {
+          "keywords": "Scheid zoekwoorden met komma’s.",
+          "categories": "Vaste categorieën van de gekozen webwinkel.",
+          "product_watch": "Kies de te volgen productlijsten.",
+          "auto_notify": "Meld nieuwe passende producten."
+        }
+      },
+      "profile_weeks": {
+        "title": "Productmelding: aanbiedingsperiode",
+        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.",
+        "data": {
+          "deal_weeks": "Te volgen weken"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Voer de sessiecookieheader in.",
+      "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
+      "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
+      "week_required": "Kies minstens één week.",
+      "action_required": "Kies minstens één meldingsactie."
+    },
+    "abort": {
+      "no_profiles": "Er zijn nog geen profielen."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Kassabonnen zoeken",
+      "description": "Zoek in kassabonnen van je account op zoekwoord, artikelnummer of EAN indien beschikbaar.",
+      "fields": {
+        "query": {
+          "name": "Zoekopdracht",
+          "description": "Productnaam, artikelnummer of EAN indien beschikbaar."
+        },
+        "max_receipts": {
+          "name": "Maximumaantal bonnen",
+          "description": "0 doorzoekt alle beschikbare bonnen."
+        },
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "Kies bij meerdere Action-items."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Webwinkelgegevens vernieuwen",
+      "description": "Vernieuw aanbiedingen, nieuwe producten, winkels en terugroepacties."
+    },
+    "notify_profile": {
+      "name": "Profiel melden",
+      "description": "Verstuur producttreffers via de ingestelde actie.",
+      "fields": {
+        "profile_id": {
+          "name": "Profiel",
+          "description": "Optionele ID, bijnaam of persoon; niet nodig bij eenduidige selectie."
+        },
+        "force": {
+          "name": "Forceren",
+          "description": "Ook versturen zonder treffers."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Kassabonnen weergeven",
+      "description": "Geeft de volledige privébonnenlijst.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "Kies bij meerdere Action-items."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Bondetails",
+      "description": "Geeft de artikelen van een bon uit dit account.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "Kies bij meerdere Action-items."
+        },
+        "receipt_id": {
+          "name": "Bon-ID",
+          "description": "ID uit de bonnenlijst van dit account."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Weekacties weergeven",
+      "description": "Geeft alle geladen aanbiedingen en perioden.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "Kies bij meerdere Action-items."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Nieuw binnen",
+        "deals": "Weekacties"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Deze week",
+        "next_week": "Volgende week"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Weekacties"
+      },
+      "new_arrivals": {
+        "name": "Nieuw binnen"
+      },
+      "product_recalls": {
+        "name": "Terugroepacties"
+      },
+      "nearest_store": {
+        "name": "Dichtstbijzijnde winkel"
+      },
+      "api_health": {
+        "name": "API-status"
+      },
+      "product_matches": {
+        "name": "Producttreffers {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Terugroepactie actief"
+      },
+      "deal_changeover": {
+        "name": "Wisseling weekacties"
+      },
+      "product_alert": {
+        "name": "Productmelding {profile}"
+      }
+    }
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Sklep Action",
+        "description": "Wybierz sklep regionalny wykryty na podstawie strefy, kraju i strefy czasowej Home Assistant.",
+        "data": {
+          "hreflang": "Sklep regionalny",
+          "setup_product_alerts": "Konfiguruj alerty produktowe"
+        },
+        "data_description": {
+          "setup_product_alerts": "Opcjonalnie utwórz osobiste alerty."
+        }
+      },
+      "account": {
+        "title": "🔐 Zalogować się do Action?",
+        "description": "Funkcje publiczne nie wymagają konta. Paragony i ulubione wymagają konta.",
+        "menu_options": {
+          "login": "🔑 Zaloguj się do Action",
+          "settings": "➡️ Kontynuuj bez konta"
+        }
+      },
+      "login": {
+        "title": "🔑 Logowanie z instrukcją",
+        "description": "Zaloguj się w **{login_url}** we własnej przeglądarce komputerowej i podaj nagłówek cookie autoryzowanej sesji. Narzędzie {login_helper_url} nie działa niezawodnie w Chrome Android. Brak zarejestrowanego klienta OAuth.",
+        "data": {
+          "username": "Nazwa konta (opcjonalnie, np. e-mail)",
+          "session_cookie": "Nagłówek cookie sesji"
+        }
+      },
+      "settings": {
+        "title": "📍 Wyszukiwanie sklepów",
+        "description": "Wybierz promień wokół domu i liczbę sklepów na mapie.",
+        "data": {
+          "store_radius_km": "Promień (km)",
+          "max_stores": "Maksymalna liczba sklepów"
+        }
+      },
+      "add_profile": {
+        "title": "Alert produktowy: odbiorca",
+        "description": "Wybierz osobę HA do powiadomień automatycznych. Zostaw puste dla odbiorcy zewnętrznego.",
+        "data": {
+          "person_entity_id": "Osoba Home Assistant (opcjonalnie)"
+        },
+        "data_description": {
+          "person_entity_id": "Powiązane konto określa urządzenia powiadomień."
+        }
+      },
+      "profile_external": {
+        "title": "Alert produktowy: odbiorca zewnętrzny",
+        "description": "Wybierz akcję w edytorze. Zmienne title i message zawierają powiadomienie.",
+        "data": {
+          "nickname": "Pseudonim",
+          "notification_actions": "Akcje powiadomień"
+        },
+        "data_description": {
+          "nickname": "Nazwa odbiorcy bez konta HA.",
+          "notification_actions": "Wybierz akcję, odbiorcę i wiadomość."
+        }
+      },
+      "profile_watch": {
+        "title": "Alert produktowy: obserwowanie",
+        "description": "Wybierz słowa kluczowe lub stałe kategorie. Pusta lista nie daje wyników.",
+        "data": {
+          "keywords": "Słowa kluczowe (oddzielone przecinkami)",
+          "categories": "Kategorie",
+          "product_watch": "Obserwowane produkty",
+          "auto_notify": "Wysyłaj powiadomienia automatycznie"
+        },
+        "data_description": {
+          "keywords": "Oddziel słowa przecinkami.",
+          "categories": "Stałe kategorie wybranego sklepu.",
+          "product_watch": "Wybierz listy do obserwowania.",
+          "auto_notify": "Powiadamiaj o nowych pasujących produktach."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alert produktowy: okres",
+        "description": "Przyszłe oferty tylko gdy Action je udostępnia.",
+        "data": {
+          "deal_weeks": "Obserwowane tygodnie"
+        }
+      },
+      "profile_more": {
+        "title": "Zapisano alert",
+        "data": {
+          "add_another": "Dodaj kolejny alert"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Podaj nagłówek cookie sesji.",
+      "invalid_yaml": "Szablon musi być prawidłowym YAML.",
+      "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
+      "week_required": "Wybierz co najmniej jeden tydzień.",
+      "action_required": "Wybierz co najmniej jedną akcję powiadomień."
+    },
+    "abort": {
+      "already_configured": "Ten sklep jest już skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Opcje Action",
+        "menu_options": {
+          "settings": "📍 Wyszukiwanie sklepów",
+          "login": "🔑 Zastąp cookie sesji",
+          "add_profile": "Dodaj alert",
+          "edit_profile": "Edytuj alert",
+          "remove_profile": "Usuń alert"
+        }
+      },
+      "settings": {
+        "title": "📍 Wyszukiwanie sklepów",
+        "data": {
+          "store_radius_km": "Promień (km)",
+          "max_stores": "Maksymalna liczba sklepów"
+        }
+      },
+      "login": {
+        "title": "🔑 Zastąp cookie sesji",
+        "description": "Zastąp autoryzowaną sesję **{login_url}**. Narzędzie {login_helper_url} nie działa niezawodnie w Chrome Android. Pozostaw puste, aby się wylogować.",
+        "data": {
+          "username": "Nazwa konta (opcjonalnie)",
+          "session_cookie": "Nagłówek cookie sesji"
+        }
+      },
+      "add_profile": {
+        "title": "Alert produktowy: odbiorca",
+        "description": "Wybierz osobę HA do powiadomień automatycznych. Zostaw puste dla odbiorcy zewnętrznego.",
+        "data": {
+          "person_entity_id": "Osoba Home Assistant (opcjonalnie)"
+        },
+        "data_description": {
+          "person_entity_id": "Powiązane konto określa urządzenia powiadomień."
+        }
+      },
+      "edit_profile": {
+        "title": "Edytuj profil",
+        "data": {
+          "profile_id": "Profil do edycji"
+        }
+      },
+      "remove_profile": {
+        "title": "Usuń profil",
+        "data": {
+          "profile_id": "Profil do usunięcia"
+        }
+      },
+      "profile_external": {
+        "title": "Alert produktowy: odbiorca zewnętrzny",
+        "description": "Wybierz akcję w edytorze. Zmienne title i message zawierają powiadomienie.",
+        "data": {
+          "nickname": "Pseudonim",
+          "notification_actions": "Akcje powiadomień"
+        },
+        "data_description": {
+          "nickname": "Nazwa odbiorcy bez konta HA.",
+          "notification_actions": "Wybierz akcję, odbiorcę i wiadomość."
+        }
+      },
+      "profile_watch": {
+        "title": "Alert produktowy: obserwowanie",
+        "description": "Wybierz słowa kluczowe lub stałe kategorie. Pusta lista nie daje wyników.",
+        "data": {
+          "keywords": "Słowa kluczowe (oddzielone przecinkami)",
+          "categories": "Kategorie",
+          "product_watch": "Obserwowane produkty",
+          "auto_notify": "Wysyłaj powiadomienia automatycznie"
+        },
+        "data_description": {
+          "keywords": "Oddziel słowa przecinkami.",
+          "categories": "Stałe kategorie wybranego sklepu.",
+          "product_watch": "Wybierz listy do obserwowania.",
+          "auto_notify": "Powiadamiaj o nowych pasujących produktach."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alert produktowy: okres",
+        "description": "Przyszłe oferty tylko gdy Action je udostępnia.",
+        "data": {
+          "deal_weeks": "Obserwowane tygodnie"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Podaj nagłówek cookie sesji.",
+      "invalid_yaml": "Szablon musi być prawidłowym YAML.",
+      "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
+      "week_required": "Wybierz co najmniej jeden tydzień.",
+      "action_required": "Wybierz co najmniej jedną akcję powiadomień."
+    },
+    "abort": {
+      "no_profiles": "Nie skonfigurowano profili."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Szukaj paragonów",
+      "description": "Przeszukaj paragony konta według słowa, numeru artykułu lub EAN, jeśli dostępny.",
+      "fields": {
+        "query": {
+          "name": "Zapytanie",
+          "description": "Nazwa produktu, numer artykułu lub EAN, jeśli dostępny."
+        },
+        "max_receipts": {
+          "name": "Maksymalna liczba paragonów",
+          "description": "0 przeszukuje wszystkie dostępne paragony."
+        },
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wybierz przy wielu wpisach Action."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Odśwież dane sklepu",
+      "description": "Odświeża oferty, nowości, sklepy i wycofania produktów."
+    },
+    "notify_profile": {
+      "name": "Powiadom profil",
+      "description": "Wyślij dopasowania przez skonfigurowaną akcję.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "Opcjonalny ID, pseudonim lub osoba przy jednoznacznym wyborze."
+        },
+        "force": {
+          "name": "Wymuś",
+          "description": "Wyślij nawet bez dopasowań."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Lista paragonów",
+      "description": "Zwraca pełną prywatną listę paragonów.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wybierz przy wielu wpisach Action."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Szczegóły paragonu",
+      "description": "Zwraca pozycje paragonu z tego konta.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wybierz przy wielu wpisach Action."
+        },
+        "receipt_id": {
+          "name": "ID paragonu",
+          "description": "ID z listy paragonów tego konta."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Lista ofert tygodnia",
+      "description": "Zwraca załadowane oferty i okresy.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wybierz przy wielu wpisach Action."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Nowości",
+        "deals": "Oferty tygodnia"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Ten tydzień",
+        "next_week": "Następny tydzień"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Oferty tygodnia"
+      },
+      "new_arrivals": {
+        "name": "Nowości"
+      },
+      "product_recalls": {
+        "name": "Wycofania produktów"
+      },
+      "nearest_store": {
+        "name": "Najbliższy sklep"
+      },
+      "api_health": {
+        "name": "Stan API"
+      },
+      "product_matches": {
+        "name": "Dopasowane produkty {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Aktywne wycofanie produktu"
+      },
+      "deal_changeover": {
+        "name": "Zmiana ofert tygodnia"
+      },
+      "product_alert": {
+        "name": "Alert produktowy {profile}"
+      }
+    }
+  }
+}

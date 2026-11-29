@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Trgovina Action",
+        "description": "Odaberite regionalnu trgovinu prema zoni, državi i vremenskoj zoni Home Assistanta.",
+        "data": {
+          "hreflang": "Regionalna trgovina",
+          "setup_product_alerts": "Postavi upozorenja za proizvode"
+        },
+        "data_description": {
+          "setup_product_alerts": "Neobavezno: izradite osobna upozorenja."
+        }
+      },
+      "account": {
+        "title": "🔐 Prijava u Action?",
+        "description": "Javne funkcije ne zahtijevaju račun. Računi i favoriti zahtijevaju račun.",
+        "menu_options": {
+          "login": "🔑 Prijava u Action",
+          "settings": "➡️ Nastavi bez računa"
+        }
+      },
+      "login": {
+        "title": "🔑 Vođena prijava",
+        "description": "Prijavite se na **{login_url}** u vlastitom pregledniku na računalu i unesite zaglavlje kolačića odobrene sesije. Alat {login_helper_url} nije pouzdan u Chromeu za Android. Registrirani OAuth klijent još nije dostupan.",
+        "data": {
+          "username": "Naziv računa (neobavezno, npr. e-pošta)",
+          "session_cookie": "Zaglavlje kolačića sesije"
+        }
+      },
+      "settings": {
+        "title": "📍 Pretraži trgovine",
+        "description": "Odaberite radijus oko doma i broj trgovina na karti.",
+        "data": {
+          "store_radius_km": "Radijus (km)",
+          "max_stores": "Najveći broj trgovina"
+        }
+      },
+      "add_profile": {
+        "title": "Upozorenje za proizvod: primatelj",
+        "description": "Odaberite HA osobu za automatske obavijesti. Ostavite prazno za vanjskog primatelja.",
+        "data": {
+          "person_entity_id": "Osoba Home Assistant (neobavezno)"
+        },
+        "data_description": {
+          "person_entity_id": "Povezani račun određuje uređaje za obavijesti."
+        }
+      },
+      "profile_external": {
+        "title": "Upozorenje za proizvod: vanjski primatelj",
+        "description": "Odaberite radnju u vizualnom uređivaču. Varijable title i message sadrže poruku.",
+        "data": {
+          "nickname": "Nadimak",
+          "notification_actions": "Radnje obavijesti"
+        },
+        "data_description": {
+          "nickname": "Ime primatelja bez HA računa.",
+          "notification_actions": "Odaberite radnju, primatelja i poruku."
+        }
+      },
+      "profile_watch": {
+        "title": "Upozorenje za proizvod: praćenje",
+        "description": "Odaberite ključne riječi ili stalne kategorije. Prazan popis ne daje rezultate.",
+        "data": {
+          "keywords": "Ključne riječi (odvojene zarezima)",
+          "categories": "Kategorije",
+          "product_watch": "Praćenje proizvoda",
+          "auto_notify": "Automatski šalji obavijesti"
+        },
+        "data_description": {
+          "keywords": "Odvojite riječi zarezima.",
+          "categories": "Stalne kategorije odabrane trgovine.",
+          "product_watch": "Odaberite popise za praćenje.",
+          "auto_notify": "Obavijesti o novim odgovarajućim proizvodima."
+        }
+      },
+      "profile_weeks": {
+        "title": "Upozorenje za proizvod: razdoblje",
+        "description": "Buduće ponude samo kad ih Action objavi.",
+        "data": {
+          "deal_weeks": "Tjedni za praćenje"
+        }
+      },
+      "profile_more": {
+        "title": "Upozorenje spremljeno",
+        "data": {
+          "add_another": "Dodaj još jedno upozorenje"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Unesite zaglavlje kolačića sesije.",
+      "invalid_yaml": "Predložak mora biti valjan YAML.",
+      "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
+      "week_required": "Odaberite najmanje jedan tjedan.",
+      "action_required": "Odaberite najmanje jednu radnju obavijesti."
+    },
+    "abort": {
+      "already_configured": "Ova trgovina je već postavljena."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Opcije Action",
+        "menu_options": {
+          "settings": "📍 Pretraži trgovine",
+          "login": "🔑 Zamijeni kolačiće sesije",
+          "add_profile": "Dodaj upozorenje",
+          "edit_profile": "Uredi upozorenje",
+          "remove_profile": "Ukloni upozorenje"
+        }
+      },
+      "settings": {
+        "title": "📍 Pretraži trgovine",
+        "data": {
+          "store_radius_km": "Radijus (km)",
+          "max_stores": "Najveći broj trgovina"
+        }
+      },
+      "login": {
+        "title": "🔑 Zamijeni kolačiće sesije",
+        "description": "Zamijenite odobrenu sesiju za **{login_url}**. Alat {login_helper_url} nije pouzdan u Chromeu za Android. Ostavite prazno za odjavu.",
+        "data": {
+          "username": "Naziv računa (neobavezno)",
+          "session_cookie": "Zaglavlje kolačića sesije"
+        }
+      },
+      "add_profile": {
+        "title": "Upozorenje za proizvod: primatelj",
+        "description": "Odaberite HA osobu za automatske obavijesti. Ostavite prazno za vanjskog primatelja.",
+        "data": {
+          "person_entity_id": "Osoba Home Assistant (neobavezno)"
+        },
+        "data_description": {
+          "person_entity_id": "Povezani račun određuje uređaje za obavijesti."
+        }
+      },
+      "edit_profile": {
+        "title": "Uredi profil",
+        "data": {
+          "profile_id": "Profil za uređivanje"
+        }
+      },
+      "remove_profile": {
+        "title": "Ukloni profil",
+        "data": {
+          "profile_id": "Profil za uklanjanje"
+        }
+      },
+      "profile_external": {
+        "title": "Upozorenje za proizvod: vanjski primatelj",
+        "description": "Odaberite radnju u vizualnom uređivaču. Varijable title i message sadrže poruku.",
+        "data": {
+          "nickname": "Nadimak",
+          "notification_actions": "Radnje obavijesti"
+        },
+        "data_description": {
+          "nickname": "Ime primatelja bez HA računa.",
+          "notification_actions": "Odaberite radnju, primatelja i poruku."
+        }
+      },
+      "profile_watch": {
+        "title": "Upozorenje za proizvod: praćenje",
+        "description": "Odaberite ključne riječi ili stalne kategorije. Prazan popis ne daje rezultate.",
+        "data": {
+          "keywords": "Ključne riječi (odvojene zarezima)",
+          "categories": "Kategorije",
+          "product_watch": "Praćenje proizvoda",
+          "auto_notify": "Automatski šalji obavijesti"
+        },
+        "data_description": {
+          "keywords": "Odvojite riječi zarezima.",
+          "categories": "Stalne kategorije odabrane trgovine.",
+          "product_watch": "Odaberite popise za praćenje.",
+          "auto_notify": "Obavijesti o novim odgovarajućim proizvodima."
+        }
+      },
+      "profile_weeks": {
+        "title": "Upozorenje za proizvod: razdoblje",
+        "description": "Buduće ponude samo kad ih Action objavi.",
+        "data": {
+          "deal_weeks": "Tjedni za praćenje"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Unesite zaglavlje kolačića sesije.",
+      "invalid_yaml": "Predložak mora biti valjan YAML.",
+      "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
+      "week_required": "Odaberite najmanje jedan tjedan.",
+      "action_required": "Odaberite najmanje jednu radnju obavijesti."
+    },
+    "abort": {
+      "no_profiles": "Nema postavljenih profila."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Pretraži račune",
+      "description": "Pretražite račune po riječi, broju artikla ili EAN-u ako je dostupan.",
+      "fields": {
+        "query": {
+          "name": "Pretraga",
+          "description": "Naziv proizvoda, broj artikla ili EAN ako je dostupan."
+        },
+        "max_receipts": {
+          "name": "Najveći broj računa",
+          "description": "0 pretražuje sve dostupne račune."
+        },
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Odaberite ako postoji više Action unosa."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Osvježi podatke trgovine",
+      "description": "Osvježava ponude, novosti, trgovine i povlačenja proizvoda."
+    },
+    "notify_profile": {
+      "name": "Obavijesti profil",
+      "description": "Pošalji odgovarajuće proizvode postavljenom radnjom.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "Neobavezan ID, nadimak ili osoba ako je izbor jednoznačan."
+        },
+        "force": {
+          "name": "Prisilno",
+          "description": "Pošalji i bez rezultata."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Prikaži račune",
+      "description": "Vraća potpuni privatni popis računa.",
+      "fields": {
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Odaberite ako postoji više Action unosa."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Detalji računa",
+      "description": "Vraća stavke računa ovog korisničkog računa.",
+      "fields": {
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Odaberite ako postoji više Action unosa."
+        },
+        "receipt_id": {
+          "name": "ID računa",
+          "description": "ID s popisa računa ovog korisničkog računa."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Prikaži tjedne ponude",
+      "description": "Vraća učitane ponude i razdoblja.",
+      "fields": {
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Odaberite ako postoji više Action unosa."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Novosti",
+        "deals": "Tjedne ponude"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Ovaj tjedan",
+        "next_week": "Sljedeći tjedan"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Tjedne ponude"
+      },
+      "new_arrivals": {
+        "name": "Novosti"
+      },
+      "product_recalls": {
+        "name": "Povlačenja proizvoda"
+      },
+      "nearest_store": {
+        "name": "Najbliža trgovina"
+      },
+      "api_health": {
+        "name": "Status API-ja"
+      },
+      "product_matches": {
+        "name": "Odgovarajući proizvodi {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Aktivno povlačenje proizvoda"
+      },
+      "deal_changeover": {
+        "name": "Promjena tjednih ponuda"
+      },
+      "product_alert": {
+        "name": "Upozorenje za proizvod {profile}"
+      }
+    }
+  }
+}

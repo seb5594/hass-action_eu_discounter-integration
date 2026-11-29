@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Obchod Action",
+        "description": "Vyberte regionální obchod zjištěný podle zóny, země a časového pásma Home Assistant.",
+        "data": {
+          "hreflang": "Regionální obchod",
+          "setup_product_alerts": "Nastavit upozornění na produkty"
+        },
+        "data_description": {
+          "setup_product_alerts": "Volitelně vytvořte osobní upozornění."
+        }
+      },
+      "account": {
+        "title": "🔐 Přihlásit se k Action?",
+        "description": "Veřejné funkce nevyžadují účet. Účtenky a oblíbené položky ano.",
+        "menu_options": {
+          "login": "🔑 Přihlásit se k Action",
+          "settings": "➡️ Pokračovat bez účtu"
+        }
+      },
+      "login": {
+        "title": "🔑 Přihlášení s průvodcem",
+        "description": "Přihlaste se na **{login_url}** ve vlastním počítačovém prohlížeči a zadejte hlavičku cookies autorizované relace. Nástroj {login_helper_url} není v Chrome Android spolehlivý. Registrovaný klient OAuth zatím není k dispozici.",
+        "data": {
+          "username": "Název účtu (volitelné, např. e-mail)",
+          "session_cookie": "Hlavička cookies relace"
+        }
+      },
+      "settings": {
+        "title": "📍 Hledání prodejen",
+        "description": "Zvolte okruh kolem domova a počet prodejen na mapě.",
+        "data": {
+          "store_radius_km": "Okruh (km)",
+          "max_stores": "Maximální počet prodejen"
+        }
+      },
+      "add_profile": {
+        "title": "Upozornění na produkt: příjemce",
+        "description": "Vyberte osobu HA pro automatická upozornění. Pro externího příjemce nechte prázdné.",
+        "data": {
+          "person_entity_id": "Osoba Home Assistant (volitelné)"
+        },
+        "data_description": {
+          "person_entity_id": "Přidružený účet určuje zařízení pro upozornění."
+        }
+      },
+      "profile_external": {
+        "title": "Upozornění na produkt: externí příjemce",
+        "description": "Vyberte akci ve vizuálním editoru. Proměnné title a message obsahují zprávu.",
+        "data": {
+          "nickname": "Přezdívka",
+          "notification_actions": "Akce upozornění"
+        },
+        "data_description": {
+          "nickname": "Jméno příjemce bez účtu HA.",
+          "notification_actions": "Vyberte akci, příjemce a zprávu."
+        }
+      },
+      "profile_watch": {
+        "title": "Upozornění na produkt: sledování",
+        "description": "Vyberte klíčová slova nebo stálé kategorie. Prázdný seznam nenajde nic.",
+        "data": {
+          "keywords": "Klíčová slova (oddělená čárkami)",
+          "categories": "Kategorie",
+          "product_watch": "Sledování produktů",
+          "auto_notify": "Odesílat upozornění automaticky"
+        },
+        "data_description": {
+          "keywords": "Oddělte výrazy čárkami.",
+          "categories": "Stálé kategorie vybraného obchodu.",
+          "product_watch": "Vyberte sledované seznamy.",
+          "auto_notify": "Upozornit na nové odpovídající produkty."
+        }
+      },
+      "profile_weeks": {
+        "title": "Upozornění na produkt: období",
+        "description": "Budoucí nabídky pouze pokud je Action zveřejní.",
+        "data": {
+          "deal_weeks": "Sledované týdny"
+        }
+      },
+      "profile_more": {
+        "title": "Upozornění uloženo",
+        "data": {
+          "add_another": "Přidat další upozornění"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Zadejte hlavičku cookies relace.",
+      "invalid_yaml": "Šablona musí být platný YAML.",
+      "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
+      "week_required": "Vyberte alespoň jeden týden.",
+      "action_required": "Vyberte alespoň jednu akci upozornění."
+    },
+    "abort": {
+      "already_configured": "Tento obchod je již nastaven."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Možnosti Action",
+        "menu_options": {
+          "settings": "📍 Hledání prodejen",
+          "login": "🔑 Nahradit cookies relace",
+          "add_profile": "Přidat upozornění",
+          "edit_profile": "Upravit upozornění",
+          "remove_profile": "Odstranit upozornění"
+        }
+      },
+      "settings": {
+        "title": "📍 Hledání prodejen",
+        "data": {
+          "store_radius_km": "Okruh (km)",
+          "max_stores": "Maximální počet prodejen"
+        }
+      },
+      "login": {
+        "title": "🔑 Nahradit cookies relace",
+        "description": "Nahraďte autorizovanou relaci pro **{login_url}**. Nástroj {login_helper_url} není spolehlivý v Chrome Android. Pro odhlášení nechte prázdné.",
+        "data": {
+          "username": "Název účtu (volitelné)",
+          "session_cookie": "Hlavička cookies relace"
+        }
+      },
+      "add_profile": {
+        "title": "Upozornění na produkt: příjemce",
+        "description": "Vyberte osobu HA pro automatická upozornění. Pro externího příjemce nechte prázdné.",
+        "data": {
+          "person_entity_id": "Osoba Home Assistant (volitelné)"
+        },
+        "data_description": {
+          "person_entity_id": "Přidružený účet určuje zařízení pro upozornění."
+        }
+      },
+      "edit_profile": {
+        "title": "Upravit profil",
+        "data": {
+          "profile_id": "Profil k úpravě"
+        }
+      },
+      "remove_profile": {
+        "title": "Odstranit profil",
+        "data": {
+          "profile_id": "Profil k odstranění"
+        }
+      },
+      "profile_external": {
+        "title": "Upozornění na produkt: externí příjemce",
+        "description": "Vyberte akci ve vizuálním editoru. Proměnné title a message obsahují zprávu.",
+        "data": {
+          "nickname": "Přezdívka",
+          "notification_actions": "Akce upozornění"
+        },
+        "data_description": {
+          "nickname": "Jméno příjemce bez účtu HA.",
+          "notification_actions": "Vyberte akci, příjemce a zprávu."
+        }
+      },
+      "profile_watch": {
+        "title": "Upozornění na produkt: sledování",
+        "description": "Vyberte klíčová slova nebo stálé kategorie. Prázdný seznam nenajde nic.",
+        "data": {
+          "keywords": "Klíčová slova (oddělená čárkami)",
+          "categories": "Kategorie",
+          "product_watch": "Sledování produktů",
+          "auto_notify": "Odesílat upozornění automaticky"
+        },
+        "data_description": {
+          "keywords": "Oddělte výrazy čárkami.",
+          "categories": "Stálé kategorie vybraného obchodu.",
+          "product_watch": "Vyberte sledované seznamy.",
+          "auto_notify": "Upozornit na nové odpovídající produkty."
+        }
+      },
+      "profile_weeks": {
+        "title": "Upozornění na produkt: období",
+        "description": "Budoucí nabídky pouze pokud je Action zveřejní.",
+        "data": {
+          "deal_weeks": "Sledované týdny"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Zadejte hlavičku cookies relace.",
+      "invalid_yaml": "Šablona musí být platný YAML.",
+      "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
+      "week_required": "Vyberte alespoň jeden týden.",
+      "action_required": "Vyberte alespoň jednu akci upozornění."
+    },
+    "abort": {
+      "no_profiles": "Dosud nejsou nastaveny profily."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Hledání účtenek",
+      "description": "Hledejte v účtenkách účtu podle slova, čísla výrobku nebo dostupného EAN.",
+      "fields": {
+        "query": {
+          "name": "Dotaz",
+          "description": "Název produktu, číslo výrobku nebo dostupný EAN."
+        },
+        "max_receipts": {
+          "name": "Maximální počet účtenek",
+          "description": "0 prohledá všechny dostupné účtenky."
+        },
+        "entry_id": {
+          "name": "Položka integrace",
+          "description": "Vyberte při více položkách Action."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Obnovit údaje obchodu",
+      "description": "Obnoví nabídky, novinky, prodejny a stažené výrobky."
+    },
+    "notify_profile": {
+      "name": "Upozornit profil",
+      "description": "Odešle odpovídající produkty nastavenou akcí.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "Volitelné ID, přezdívka nebo osoba při jednoznačném výběru."
+        },
+        "force": {
+          "name": "Vynutit",
+          "description": "Odeslat i bez výsledků."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Seznam účtenek",
+      "description": "Vrátí úplný soukromý seznam účtenek.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrace",
+          "description": "Vyberte při více položkách Action."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Podrobnosti účtenky",
+      "description": "Vrátí položky účtenky tohoto účtu.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrace",
+          "description": "Vyberte při více položkách Action."
+        },
+        "receipt_id": {
+          "name": "ID účtenky",
+          "description": "ID ze seznamu účtenek tohoto účtu."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Seznam týdenních nabídek",
+      "description": "Vrátí načtené nabídky a období.",
+      "fields": {
+        "entry_id": {
+          "name": "Položka integrace",
+          "description": "Vyberte při více položkách Action."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Novinky",
+        "deals": "Týdenní nabídky"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Tento týden",
+        "next_week": "Příští týden"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Týdenní nabídky"
+      },
+      "new_arrivals": {
+        "name": "Novinky"
+      },
+      "product_recalls": {
+        "name": "Stažené výrobky"
+      },
+      "nearest_store": {
+        "name": "Nejbližší prodejna"
+      },
+      "api_health": {
+        "name": "Stav API"
+      },
+      "product_matches": {
+        "name": "Odpovídající produkty {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Aktivní stažení výrobku"
+      },
+      "deal_changeover": {
+        "name": "Změna týdenních nabídek"
+      },
+      "product_alert": {
+        "name": "Upozornění na produkt {profile}"
+      }
+    }
+  }
+}

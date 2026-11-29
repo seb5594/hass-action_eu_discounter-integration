@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Boutique Action",
+        "description": "Choisissez la boutique régionale détectée via la zone, le pays et le fuseau horaire de Home Assistant.",
+        "data": {
+          "hreflang": "Boutique régionale",
+          "setup_product_alerts": "Configurer les alertes produits"
+        },
+        "data_description": {
+          "setup_product_alerts": "Facultatif : créer des alertes personnalisées."
+        }
+      },
+      "account": {
+        "title": "🔐 Se connecter à Action ?",
+        "description": "Les fonctions publiques sont disponibles sans compte. Les tickets et favoris nécessitent un compte.",
+        "menu_options": {
+          "login": "🔑 Se connecter à Action",
+          "settings": "➡️ Continuer sans compte"
+        }
+      },
+      "login": {
+        "title": "🔑 Connexion guidée",
+        "description": "Connectez-vous à **{login_url}** dans votre navigateur sur ordinateur et saisissez l’en-tête des cookies de votre session autorisée. L’outil {login_helper_url} est peu fiable dans Chrome Android. Aucun client OAuth enregistré n’est encore disponible.",
+        "data": {
+          "username": "Nom du compte (facultatif, par exemple e-mail)",
+          "session_cookie": "En-tête des cookies de session"
+        }
+      },
+      "settings": {
+        "title": "📍 Recherche de magasins",
+        "description": "Choisissez le rayon autour du domicile et le nombre de magasins à afficher.",
+        "data": {
+          "store_radius_km": "Rayon (km)",
+          "max_stores": "Nombre maximal de magasins"
+        }
+      },
+      "add_profile": {
+        "title": "Alerte produit : destinataire",
+        "description": "Choisissez une personne HA pour les notifications automatiques. Laissez vide pour un destinataire externe.",
+        "data": {
+          "person_entity_id": "Personne Home Assistant (facultatif)"
+        },
+        "data_description": {
+          "person_entity_id": "Le compte associé détermine les appareils de notification."
+        }
+      },
+      "profile_external": {
+        "title": "Alerte produit : destinataire externe",
+        "description": "Choisissez une action visuellement. Les variables title et message contiennent le rapport.",
+        "data": {
+          "nickname": "Surnom",
+          "notification_actions": "Actions de notification"
+        },
+        "data_description": {
+          "nickname": "Nom du destinataire sans compte HA.",
+          "notification_actions": "Choisissez l’action, le destinataire et le message."
+        }
+      },
+      "profile_watch": {
+        "title": "Alerte produit : surveillance",
+        "description": "Choisissez des mots-clés ou catégories permanentes. Une liste vide ne donne aucun résultat.",
+        "data": {
+          "keywords": "Mots-clés (séparés par des virgules)",
+          "categories": "Catégories",
+          "product_watch": "Surveillance des produits",
+          "auto_notify": "Envoyer automatiquement les notifications"
+        },
+        "data_description": {
+          "keywords": "Séparez les termes par des virgules.",
+          "categories": "Catégories permanentes de la boutique choisie.",
+          "product_watch": "Choisissez les listes à surveiller.",
+          "auto_notify": "Notifier les nouveaux produits correspondants."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alerte produit : période",
+        "description": "Les offres futures sont incluses uniquement si Action les publie.",
+        "data": {
+          "deal_weeks": "Semaines à surveiller"
+        }
+      },
+      "profile_more": {
+        "title": "Alerte enregistrée",
+        "data": {
+          "add_another": "Ajouter une autre alerte"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Saisissez l’en-tête des cookies de session.",
+      "invalid_yaml": "Le modèle de notification doit être un YAML valide.",
+      "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
+      "week_required": "Choisissez au moins une semaine.",
+      "action_required": "Choisissez au moins une action de notification."
+    },
+    "abort": {
+      "already_configured": "Cette boutique est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Options Action",
+        "menu_options": {
+          "settings": "📍 Recherche de magasins",
+          "login": "🔑 Remplacer les cookies de session",
+          "add_profile": "Ajouter une alerte",
+          "edit_profile": "Modifier une alerte",
+          "remove_profile": "Supprimer une alerte"
+        }
+      },
+      "settings": {
+        "title": "📍 Recherche de magasins",
+        "data": {
+          "store_radius_km": "Rayon (km)",
+          "max_stores": "Nombre maximal de magasins"
+        }
+      },
+      "login": {
+        "title": "🔑 Remplacer les cookies de session",
+        "description": "Remplacez votre session autorisée pour **{login_url}**. L’outil {login_helper_url} est peu fiable dans Chrome Android. Laissez vide pour vous déconnecter.",
+        "data": {
+          "username": "Nom du compte (facultatif)",
+          "session_cookie": "En-tête des cookies de session"
+        }
+      },
+      "add_profile": {
+        "title": "Alerte produit : destinataire",
+        "description": "Choisissez une personne HA pour les notifications automatiques. Laissez vide pour un destinataire externe.",
+        "data": {
+          "person_entity_id": "Personne Home Assistant (facultatif)"
+        },
+        "data_description": {
+          "person_entity_id": "Le compte associé détermine les appareils de notification."
+        }
+      },
+      "edit_profile": {
+        "title": "Modifier un profil",
+        "data": {
+          "profile_id": "Profil à modifier"
+        }
+      },
+      "remove_profile": {
+        "title": "Supprimer un profil",
+        "data": {
+          "profile_id": "Profil à supprimer"
+        }
+      },
+      "profile_external": {
+        "title": "Alerte produit : destinataire externe",
+        "description": "Choisissez une action visuellement. Les variables title et message contiennent le rapport.",
+        "data": {
+          "nickname": "Surnom",
+          "notification_actions": "Actions de notification"
+        },
+        "data_description": {
+          "nickname": "Nom du destinataire sans compte HA.",
+          "notification_actions": "Choisissez l’action, le destinataire et le message."
+        }
+      },
+      "profile_watch": {
+        "title": "Alerte produit : surveillance",
+        "description": "Choisissez des mots-clés ou catégories permanentes. Une liste vide ne donne aucun résultat.",
+        "data": {
+          "keywords": "Mots-clés (séparés par des virgules)",
+          "categories": "Catégories",
+          "product_watch": "Surveillance des produits",
+          "auto_notify": "Envoyer automatiquement les notifications"
+        },
+        "data_description": {
+          "keywords": "Séparez les termes par des virgules.",
+          "categories": "Catégories permanentes de la boutique choisie.",
+          "product_watch": "Choisissez les listes à surveiller.",
+          "auto_notify": "Notifier les nouveaux produits correspondants."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alerte produit : période",
+        "description": "Les offres futures sont incluses uniquement si Action les publie.",
+        "data": {
+          "deal_weeks": "Semaines à surveiller"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Saisissez l’en-tête des cookies de session.",
+      "invalid_yaml": "Le modèle de notification doit être un YAML valide.",
+      "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
+      "week_required": "Choisissez au moins une semaine.",
+      "action_required": "Choisissez au moins une action de notification."
+    },
+    "abort": {
+      "no_profiles": "Aucun profil configuré."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Recherche de tickets",
+      "description": "Rechercher dans les tickets du compte par mot-clé, numéro d’article ou EAN si disponible.",
+      "fields": {
+        "query": {
+          "name": "Recherche",
+          "description": "Nom du produit, numéro d’article ou EAN si disponible."
+        },
+        "max_receipts": {
+          "name": "Nombre maximal de tickets",
+          "description": "0 recherche dans tous les tickets disponibles."
+        },
+        "entry_id": {
+          "name": "Entrée d’intégration",
+          "description": "Choisissez si plusieurs entrées Action sont chargées."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Actualiser les données",
+      "description": "Actualise les offres, nouveautés, magasins et rappels."
+    },
+    "notify_profile": {
+      "name": "Notifier un profil",
+      "description": "Envoie les produits correspondants via l’action configurée.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "ID, surnom ou personne facultatifs si le choix est univoque."
+        },
+        "force": {
+          "name": "Forcer",
+          "description": "Envoyer même sans résultat."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Lister les tickets",
+      "description": "Renvoie la liste complète des tickets privés.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée d’intégration",
+          "description": "Choisissez si plusieurs entrées Action sont chargées."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Détails du ticket",
+      "description": "Renvoie les articles d’un ticket de ce compte.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée d’intégration",
+          "description": "Choisissez si plusieurs entrées Action sont chargées."
+        },
+        "receipt_id": {
+          "name": "ID du ticket",
+          "description": "ID issu de la liste des tickets de ce compte."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Lister les offres de la semaine",
+      "description": "Renvoie les offres chargées et leurs périodes.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée d’intégration",
+          "description": "Choisissez si plusieurs entrées Action sont chargées."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Nouveautés",
+        "deals": "Offres de la semaine"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Cette semaine",
+        "next_week": "Semaine prochaine"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Offres de la semaine"
+      },
+      "new_arrivals": {
+        "name": "Nouveautés"
+      },
+      "product_recalls": {
+        "name": "Rappels de produits"
+      },
+      "nearest_store": {
+        "name": "Magasin le plus proche"
+      },
+      "api_health": {
+        "name": "État de l’API"
+      },
+      "product_matches": {
+        "name": "Produits correspondants {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Rappel produit actif"
+      },
+      "deal_changeover": {
+        "name": "Changement des offres"
+      },
+      "product_alert": {
+        "name": "Alerte produit {profile}"
+      }
+    }
+  }
+}

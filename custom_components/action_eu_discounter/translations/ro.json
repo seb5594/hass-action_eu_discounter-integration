@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Magazin Action",
+        "description": "Alege magazinul regional detectat din zonă, țară și fusul orar Home Assistant.",
+        "data": {
+          "hreflang": "Magazin regional",
+          "setup_product_alerts": "Configurează alerte de produse"
+        },
+        "data_description": {
+          "setup_product_alerts": "Opțional: creează alerte personale."
+        }
+      },
+      "account": {
+        "title": "🔐 Te conectezi la Action?",
+        "description": "Funcțiile publice nu necesită cont. Bonurile și favoritele necesită cont.",
+        "menu_options": {
+          "login": "🔑 Conectare la Action",
+          "settings": "➡️ Continuă fără cont"
+        }
+      },
+      "login": {
+        "title": "🔑 Conectare ghidată",
+        "description": "Conectează-te la **{login_url}** în propriul browser de pe calculator și introdu antetul cookie al sesiunii autorizate. Instrumentul {login_helper_url} nu este fiabil în Chrome Android. Nu există încă un client OAuth înregistrat.",
+        "data": {
+          "username": "Nume cont (opțional, de ex. e-mail)",
+          "session_cookie": "Antet cookie de sesiune"
+        }
+      },
+      "settings": {
+        "title": "📍 Caută magazine",
+        "description": "Alege raza din jurul locuinței și numărul magazinelor pe hartă.",
+        "data": {
+          "store_radius_km": "Rază (km)",
+          "max_stores": "Număr maxim de magazine"
+        }
+      },
+      "add_profile": {
+        "title": "Alertă produs: destinatar",
+        "description": "Alege o persoană HA pentru notificări automate. Lasă gol pentru un destinatar extern.",
+        "data": {
+          "person_entity_id": "Persoană Home Assistant (opțional)"
+        },
+        "data_description": {
+          "person_entity_id": "Contul asociat determină dispozitivele de notificare."
+        }
+      },
+      "profile_external": {
+        "title": "Alertă produs: destinatar extern",
+        "description": "Alege o acțiune în editorul vizual. Variabilele title și message conțin mesajul.",
+        "data": {
+          "nickname": "Pseudonim",
+          "notification_actions": "Acțiuni de notificare"
+        },
+        "data_description": {
+          "nickname": "Numele destinatarului fără cont HA.",
+          "notification_actions": "Alege acțiunea, destinatarul și mesajul."
+        }
+      },
+      "profile_watch": {
+        "title": "Alertă produs: monitorizare",
+        "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
+        "data": {
+          "keywords": "Cuvinte-cheie (separate prin virgulă)",
+          "categories": "Categorii",
+          "product_watch": "Monitorizare produse",
+          "auto_notify": "Trimite automat notificări"
+        },
+        "data_description": {
+          "keywords": "Separă termenii prin virgule.",
+          "categories": "Categorii fixe ale magazinului ales.",
+          "product_watch": "Alege listele de urmărit.",
+          "auto_notify": "Notifică despre produse noi potrivite."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alertă produs: perioadă",
+        "description": "Ofertele viitoare sunt incluse numai dacă Action le publică.",
+        "data": {
+          "deal_weeks": "Săptămâni de urmărit"
+        }
+      },
+      "profile_more": {
+        "title": "Alertă salvată",
+        "data": {
+          "add_another": "Adaugă altă alertă"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Introdu antetul cookie de sesiune.",
+      "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
+      "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
+      "week_required": "Alege cel puțin o săptămână.",
+      "action_required": "Alege cel puțin o acțiune de notificare."
+    },
+    "abort": {
+      "already_configured": "Acest magazin este deja configurat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Opțiuni Action",
+        "menu_options": {
+          "settings": "📍 Caută magazine",
+          "login": "🔑 Înlocuiește cookie-urile de sesiune",
+          "add_profile": "Adaugă alertă",
+          "edit_profile": "Editează alerta",
+          "remove_profile": "Elimină alerta"
+        }
+      },
+      "settings": {
+        "title": "📍 Caută magazine",
+        "data": {
+          "store_radius_km": "Rază (km)",
+          "max_stores": "Număr maxim de magazine"
+        }
+      },
+      "login": {
+        "title": "🔑 Înlocuiește cookie-urile de sesiune",
+        "description": "Înlocuiește sesiunea autorizată pentru **{login_url}**. Instrumentul {login_helper_url} nu este fiabil în Chrome Android. Lasă gol pentru deconectare.",
+        "data": {
+          "username": "Nume cont (opțional)",
+          "session_cookie": "Antet cookie de sesiune"
+        }
+      },
+      "add_profile": {
+        "title": "Alertă produs: destinatar",
+        "description": "Alege o persoană HA pentru notificări automate. Lasă gol pentru un destinatar extern.",
+        "data": {
+          "person_entity_id": "Persoană Home Assistant (opțional)"
+        },
+        "data_description": {
+          "person_entity_id": "Contul asociat determină dispozitivele de notificare."
+        }
+      },
+      "edit_profile": {
+        "title": "Editează profilul",
+        "data": {
+          "profile_id": "Profil de editat"
+        }
+      },
+      "remove_profile": {
+        "title": "Elimină profilul",
+        "data": {
+          "profile_id": "Profil de eliminat"
+        }
+      },
+      "profile_external": {
+        "title": "Alertă produs: destinatar extern",
+        "description": "Alege o acțiune în editorul vizual. Variabilele title și message conțin mesajul.",
+        "data": {
+          "nickname": "Pseudonim",
+          "notification_actions": "Acțiuni de notificare"
+        },
+        "data_description": {
+          "nickname": "Numele destinatarului fără cont HA.",
+          "notification_actions": "Alege acțiunea, destinatarul și mesajul."
+        }
+      },
+      "profile_watch": {
+        "title": "Alertă produs: monitorizare",
+        "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
+        "data": {
+          "keywords": "Cuvinte-cheie (separate prin virgulă)",
+          "categories": "Categorii",
+          "product_watch": "Monitorizare produse",
+          "auto_notify": "Trimite automat notificări"
+        },
+        "data_description": {
+          "keywords": "Separă termenii prin virgule.",
+          "categories": "Categorii fixe ale magazinului ales.",
+          "product_watch": "Alege listele de urmărit.",
+          "auto_notify": "Notifică despre produse noi potrivite."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alertă produs: perioadă",
+        "description": "Ofertele viitoare sunt incluse numai dacă Action le publică.",
+        "data": {
+          "deal_weeks": "Săptămâni de urmărit"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Introdu antetul cookie de sesiune.",
+      "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
+      "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
+      "week_required": "Alege cel puțin o săptămână.",
+      "action_required": "Alege cel puțin o acțiune de notificare."
+    },
+    "abort": {
+      "no_profiles": "Nu există profiluri configurate."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Caută bonuri",
+      "description": "Caută în bonurile contului după cuvânt, cod de articol sau EAN dacă este disponibil.",
+      "fields": {
+        "query": {
+          "name": "Căutare",
+          "description": "Nume produs, cod de articol sau EAN dacă este disponibil."
+        },
+        "max_receipts": {
+          "name": "Număr maxim de bonuri",
+          "description": "0 caută în toate bonurile disponibile."
+        },
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Alege dacă sunt mai multe intrări Action."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Actualizează datele magazinului",
+      "description": "Actualizează oferte, noutăți, magazine și retrageri."
+    },
+    "notify_profile": {
+      "name": "Notifică profilul",
+      "description": "Trimite produsele potrivite prin acțiunea configurată.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil",
+          "description": "ID, pseudonim sau persoană opționale dacă selecția este unică."
+        },
+        "force": {
+          "name": "Forțează",
+          "description": "Trimite chiar și fără rezultate."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Listează bonurile",
+      "description": "Returnează lista privată completă a bonurilor.",
+      "fields": {
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Alege dacă sunt mai multe intrări Action."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Detalii bon",
+      "description": "Returnează articolele unui bon din acest cont.",
+      "fields": {
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Alege dacă sunt mai multe intrări Action."
+        },
+        "receipt_id": {
+          "name": "ID bon",
+          "description": "ID din lista de bonuri a acestui cont."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Listează ofertele săptămânale",
+      "description": "Returnează ofertele încărcate și perioadele.",
+      "fields": {
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Alege dacă sunt mai multe intrări Action."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Noutăți",
+        "deals": "Oferte săptămânale"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Săptămâna aceasta",
+        "next_week": "Săptămâna viitoare"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Oferte săptămânale"
+      },
+      "new_arrivals": {
+        "name": "Noutăți"
+      },
+      "product_recalls": {
+        "name": "Retrageri de produse"
+      },
+      "nearest_store": {
+        "name": "Cel mai apropiat magazin"
+      },
+      "api_health": {
+        "name": "Stare API"
+      },
+      "product_matches": {
+        "name": "Produse potrivite {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Retragere activă"
+      },
+      "deal_changeover": {
+        "name": "Schimbarea ofertelor săptămânale"
+      },
+      "product_alert": {
+        "name": "Alertă produs {profile}"
+      }
+    }
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Tienda Action",
+        "description": "Elige la tienda regional detectada según la zona, el país y la zona horaria de Home Assistant.",
+        "data": {
+          "hreflang": "Tienda regional",
+          "setup_product_alerts": "Configurar alertas de productos"
+        },
+        "data_description": {
+          "setup_product_alerts": "Opcional: crear alertas personales."
+        }
+      },
+      "account": {
+        "title": "🔐 ¿Iniciar sesión en Action?",
+        "description": "Las funciones públicas no requieren cuenta. Los recibos y favoritos sí.",
+        "menu_options": {
+          "login": "🔑 Iniciar sesión en Action",
+          "settings": "➡️ Continuar sin cuenta"
+        }
+      },
+      "login": {
+        "title": "🔑 Inicio de sesión guiado",
+        "description": "Inicia sesión en **{login_url}** con tu navegador de escritorio e introduce la cabecera de cookies de tu sesión autorizada. La herramienta {login_helper_url} no es fiable en Chrome para Android. Todavía no hay un cliente OAuth registrado.",
+        "data": {
+          "username": "Nombre de cuenta (opcional, p. ej. correo)",
+          "session_cookie": "Cabecera de cookies de sesión"
+        }
+      },
+      "settings": {
+        "title": "📍 Buscar tiendas",
+        "description": "Elige el radio alrededor de tu casa y cuántas tiendas mostrar.",
+        "data": {
+          "store_radius_km": "Radio (km)",
+          "max_stores": "Máximo de tiendas"
+        }
+      },
+      "add_profile": {
+        "title": "Alerta de producto: destinatario",
+        "description": "Selecciona una persona HA para avisos automáticos. Deja vacío para un destinatario externo.",
+        "data": {
+          "person_entity_id": "Persona Home Assistant (opcional)"
+        },
+        "data_description": {
+          "person_entity_id": "La cuenta asociada determina los dispositivos de notificación."
+        }
+      },
+      "profile_external": {
+        "title": "Alerta de producto: destinatario externo",
+        "description": "Elige una acción en el editor visual. Las variables title y message contienen el aviso.",
+        "data": {
+          "nickname": "Apodo",
+          "notification_actions": "Acciones de notificación"
+        },
+        "data_description": {
+          "nickname": "Nombre del destinatario sin cuenta HA.",
+          "notification_actions": "Selecciona la acción, destinatario y mensaje."
+        }
+      },
+      "profile_watch": {
+        "title": "Alerta de producto: seguimiento",
+        "description": "Elige palabras clave o categorías fijas. Una lista vacía no da resultados.",
+        "data": {
+          "keywords": "Palabras clave (separadas por comas)",
+          "categories": "Categorías",
+          "product_watch": "Seguimiento de productos",
+          "auto_notify": "Enviar notificaciones automáticamente"
+        },
+        "data_description": {
+          "keywords": "Separa las palabras con comas.",
+          "categories": "Categorías fijas de la tienda elegida.",
+          "product_watch": "Elige las listas de productos que deseas seguir.",
+          "auto_notify": "Avisar de nuevos productos coincidentes."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alerta de producto: periodo",
+        "description": "Las próximas ofertas solo se incluyen si Action las publica.",
+        "data": {
+          "deal_weeks": "Semanas a seguir"
+        }
+      },
+      "profile_more": {
+        "title": "Alerta guardada",
+        "data": {
+          "add_another": "Añadir otra alerta"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Introduce la cabecera de cookies de sesión.",
+      "invalid_yaml": "La plantilla debe ser YAML válido.",
+      "profile_needs_identity": "Selecciona un apodo o una persona HA.",
+      "week_required": "Selecciona al menos una semana.",
+      "action_required": "Selecciona al menos una acción de notificación."
+    },
+    "abort": {
+      "already_configured": "Esta tienda ya está configurada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Opciones de Action",
+        "menu_options": {
+          "settings": "📍 Buscar tiendas",
+          "login": "🔑 Reemplazar cookies de sesión",
+          "add_profile": "Añadir alerta",
+          "edit_profile": "Editar alerta",
+          "remove_profile": "Eliminar alerta"
+        }
+      },
+      "settings": {
+        "title": "📍 Buscar tiendas",
+        "data": {
+          "store_radius_km": "Radio (km)",
+          "max_stores": "Máximo de tiendas"
+        }
+      },
+      "login": {
+        "title": "🔑 Reemplazar cookies de sesión",
+        "description": "Reemplaza tu sesión autorizada de **{login_url}**. La herramienta {login_helper_url} no es fiable en Chrome Android. Deja vacío para cerrar sesión.",
+        "data": {
+          "username": "Nombre de cuenta (opcional)",
+          "session_cookie": "Cabecera de cookies de sesión"
+        }
+      },
+      "add_profile": {
+        "title": "Alerta de producto: destinatario",
+        "description": "Selecciona una persona HA para avisos automáticos. Deja vacío para un destinatario externo.",
+        "data": {
+          "person_entity_id": "Persona Home Assistant (opcional)"
+        },
+        "data_description": {
+          "person_entity_id": "La cuenta asociada determina los dispositivos de notificación."
+        }
+      },
+      "edit_profile": {
+        "title": "Editar perfil",
+        "data": {
+          "profile_id": "Perfil a editar"
+        }
+      },
+      "remove_profile": {
+        "title": "Eliminar perfil",
+        "data": {
+          "profile_id": "Perfil a eliminar"
+        }
+      },
+      "profile_external": {
+        "title": "Alerta de producto: destinatario externo",
+        "description": "Elige una acción en el editor visual. Las variables title y message contienen el aviso.",
+        "data": {
+          "nickname": "Apodo",
+          "notification_actions": "Acciones de notificación"
+        },
+        "data_description": {
+          "nickname": "Nombre del destinatario sin cuenta HA.",
+          "notification_actions": "Selecciona la acción, destinatario y mensaje."
+        }
+      },
+      "profile_watch": {
+        "title": "Alerta de producto: seguimiento",
+        "description": "Elige palabras clave o categorías fijas. Una lista vacía no da resultados.",
+        "data": {
+          "keywords": "Palabras clave (separadas por comas)",
+          "categories": "Categorías",
+          "product_watch": "Seguimiento de productos",
+          "auto_notify": "Enviar notificaciones automáticamente"
+        },
+        "data_description": {
+          "keywords": "Separa las palabras con comas.",
+          "categories": "Categorías fijas de la tienda elegida.",
+          "product_watch": "Elige las listas de productos que deseas seguir.",
+          "auto_notify": "Avisar de nuevos productos coincidentes."
+        }
+      },
+      "profile_weeks": {
+        "title": "Alerta de producto: periodo",
+        "description": "Las próximas ofertas solo se incluyen si Action las publica.",
+        "data": {
+          "deal_weeks": "Semanas a seguir"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Introduce la cabecera de cookies de sesión.",
+      "invalid_yaml": "La plantilla debe ser YAML válido.",
+      "profile_needs_identity": "Selecciona un apodo o una persona HA.",
+      "week_required": "Selecciona al menos una semana.",
+      "action_required": "Selecciona al menos una acción de notificación."
+    },
+    "abort": {
+      "no_profiles": "No hay perfiles configurados."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Buscar recibos",
+      "description": "Busca en los recibos de la cuenta por palabra, número de artículo o EAN si está disponible.",
+      "fields": {
+        "query": {
+          "name": "Consulta",
+          "description": "Nombre del producto, número de artículo o EAN si está disponible."
+        },
+        "max_receipts": {
+          "name": "Máximo de recibos",
+          "description": "0 busca en todos los recibos disponibles."
+        },
+        "entry_id": {
+          "name": "Entrada de integración",
+          "description": "Selecciona si hay varias entradas de Action."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Actualizar datos de tienda",
+      "description": "Actualiza ofertas, novedades, tiendas y retiradas de productos."
+    },
+    "notify_profile": {
+      "name": "Notificar perfil",
+      "description": "Envía las coincidencias mediante la acción configurada.",
+      "fields": {
+        "profile_id": {
+          "name": "Perfil",
+          "description": "ID, apodo o persona opcional si se puede elegir sin ambigüedad."
+        },
+        "force": {
+          "name": "Forzar",
+          "description": "Enviar incluso sin coincidencias."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Listar recibos",
+      "description": "Devuelve la lista privada completa de recibos.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrada de integración",
+          "description": "Selecciona si hay varias entradas de Action."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Detalles del recibo",
+      "description": "Devuelve los artículos de un recibo de esta cuenta.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrada de integración",
+          "description": "Selecciona si hay varias entradas de Action."
+        },
+        "receipt_id": {
+          "name": "ID de recibo",
+          "description": "ID de la lista de recibos de esta cuenta."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Listar ofertas semanales",
+      "description": "Devuelve las ofertas cargadas y sus periodos.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrada de integración",
+          "description": "Selecciona si hay varias entradas de Action."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Novedades",
+        "deals": "Ofertas semanales"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Esta semana",
+        "next_week": "Próxima semana"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Ofertas semanales"
+      },
+      "new_arrivals": {
+        "name": "Novedades"
+      },
+      "product_recalls": {
+        "name": "Retiradas de productos"
+      },
+      "nearest_store": {
+        "name": "Tienda más cercana"
+      },
+      "api_health": {
+        "name": "Estado de API"
+      },
+      "product_matches": {
+        "name": "Coincidencias de productos {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Retirada activa"
+      },
+      "deal_changeover": {
+        "name": "Cambio de ofertas semanales"
+      },
+      "product_alert": {
+        "name": "Alerta de producto {profile}"
+      }
+    }
+  }
+}

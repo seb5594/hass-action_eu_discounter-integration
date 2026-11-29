@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "🛒 Negozio Action",
+        "description": "Scegli il negozio regionale rilevato tramite zona, paese e fuso orario di Home Assistant.",
+        "data": {
+          "hreflang": "Negozio regionale",
+          "setup_product_alerts": "Configurare avvisi prodotti"
+        },
+        "data_description": {
+          "setup_product_alerts": "Facoltativo: crea avvisi personali."
+        }
+      },
+      "account": {
+        "title": "🔐 Accedere ad Action?",
+        "description": "Le funzioni pubbliche non richiedono un account. Scontrini e preferiti sì.",
+        "menu_options": {
+          "login": "🔑 Accedi ad Action",
+          "settings": "➡️ Continua senza account"
+        }
+      },
+      "login": {
+        "title": "🔑 Accesso guidato",
+        "description": "Accedi a **{login_url}** dal tuo browser desktop e inserisci l’intestazione dei cookie della sessione autorizzata. Lo strumento {login_helper_url} non è affidabile in Chrome Android. Non è ancora disponibile un client OAuth registrato.",
+        "data": {
+          "username": "Nome account (facoltativo, ad es. e-mail)",
+          "session_cookie": "Intestazione cookie di sessione"
+        }
+      },
+      "settings": {
+        "title": "📍 Ricerca negozi",
+        "description": "Scegli il raggio da casa e il numero di negozi sulla mappa.",
+        "data": {
+          "store_radius_km": "Raggio (km)",
+          "max_stores": "Numero massimo di negozi"
+        }
+      },
+      "add_profile": {
+        "title": "Avviso prodotto: destinatario",
+        "description": "Scegli una persona HA per le notifiche automatiche. Lascia vuoto per un destinatario esterno.",
+        "data": {
+          "person_entity_id": "Persona Home Assistant (facoltativa)"
+        },
+        "data_description": {
+          "person_entity_id": "L’account associato determina i dispositivi di notifica."
+        }
+      },
+      "profile_external": {
+        "title": "Avviso prodotto: destinatario esterno",
+        "description": "Scegli un’azione nell’editor visuale. Le variabili title e message contengono il riepilogo.",
+        "data": {
+          "nickname": "Soprannome",
+          "notification_actions": "Azioni di notifica"
+        },
+        "data_description": {
+          "nickname": "Nome del destinatario senza account HA.",
+          "notification_actions": "Scegli azione, destinatario e messaggio."
+        }
+      },
+      "profile_watch": {
+        "title": "Avviso prodotto: monitoraggio",
+        "description": "Scegli parole chiave o categorie fisse. Una lista vuota non produce risultati.",
+        "data": {
+          "keywords": "Parole chiave (separate da virgole)",
+          "categories": "Categorie",
+          "product_watch": "Monitoraggio prodotti",
+          "auto_notify": "Invia notifiche automaticamente"
+        },
+        "data_description": {
+          "keywords": "Separa i termini con virgole.",
+          "categories": "Categorie fisse del negozio scelto.",
+          "product_watch": "Scegli le liste da monitorare.",
+          "auto_notify": "Notifica nuovi prodotti corrispondenti."
+        }
+      },
+      "profile_weeks": {
+        "title": "Avviso prodotto: periodo",
+        "description": "Le offerte future sono incluse solo se pubblicate da Action.",
+        "data": {
+          "deal_weeks": "Settimane da monitorare"
+        }
+      },
+      "profile_more": {
+        "title": "Avviso salvato",
+        "data": {
+          "add_another": "Aggiungi un altro avviso"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Inserisci l’intestazione dei cookie di sessione.",
+      "invalid_yaml": "Il modello deve essere YAML valido.",
+      "profile_needs_identity": "Scegli un soprannome o una persona HA.",
+      "week_required": "Scegli almeno una settimana.",
+      "action_required": "Scegli almeno un’azione di notifica."
+    },
+    "abort": {
+      "already_configured": "Questo negozio è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "⚙️ Opzioni Action",
+        "menu_options": {
+          "settings": "📍 Ricerca negozi",
+          "login": "🔑 Sostituisci cookie di sessione",
+          "add_profile": "Aggiungi avviso",
+          "edit_profile": "Modifica avviso",
+          "remove_profile": "Rimuovi avviso"
+        }
+      },
+      "settings": {
+        "title": "📍 Ricerca negozi",
+        "data": {
+          "store_radius_km": "Raggio (km)",
+          "max_stores": "Numero massimo di negozi"
+        }
+      },
+      "login": {
+        "title": "🔑 Sostituisci cookie di sessione",
+        "description": "Sostituisci la sessione autorizzata per **{login_url}**. Lo strumento {login_helper_url} non è affidabile in Chrome Android. Lascia vuoto per uscire.",
+        "data": {
+          "username": "Nome account (facoltativo)",
+          "session_cookie": "Intestazione cookie di sessione"
+        }
+      },
+      "add_profile": {
+        "title": "Avviso prodotto: destinatario",
+        "description": "Scegli una persona HA per le notifiche automatiche. Lascia vuoto per un destinatario esterno.",
+        "data": {
+          "person_entity_id": "Persona Home Assistant (facoltativa)"
+        },
+        "data_description": {
+          "person_entity_id": "L’account associato determina i dispositivi di notifica."
+        }
+      },
+      "edit_profile": {
+        "title": "Modifica profilo",
+        "data": {
+          "profile_id": "Profilo da modificare"
+        }
+      },
+      "remove_profile": {
+        "title": "Rimuovi profilo",
+        "data": {
+          "profile_id": "Profilo da rimuovere"
+        }
+      },
+      "profile_external": {
+        "title": "Avviso prodotto: destinatario esterno",
+        "description": "Scegli un’azione nell’editor visuale. Le variabili title e message contengono il riepilogo.",
+        "data": {
+          "nickname": "Soprannome",
+          "notification_actions": "Azioni di notifica"
+        },
+        "data_description": {
+          "nickname": "Nome del destinatario senza account HA.",
+          "notification_actions": "Scegli azione, destinatario e messaggio."
+        }
+      },
+      "profile_watch": {
+        "title": "Avviso prodotto: monitoraggio",
+        "description": "Scegli parole chiave o categorie fisse. Una lista vuota non produce risultati.",
+        "data": {
+          "keywords": "Parole chiave (separate da virgole)",
+          "categories": "Categorie",
+          "product_watch": "Monitoraggio prodotti",
+          "auto_notify": "Invia notifiche automaticamente"
+        },
+        "data_description": {
+          "keywords": "Separa i termini con virgole.",
+          "categories": "Categorie fisse del negozio scelto.",
+          "product_watch": "Scegli le liste da monitorare.",
+          "auto_notify": "Notifica nuovi prodotti corrispondenti."
+        }
+      },
+      "profile_weeks": {
+        "title": "Avviso prodotto: periodo",
+        "description": "Le offerte future sono incluse solo se pubblicate da Action.",
+        "data": {
+          "deal_weeks": "Settimane da monitorare"
+        }
+      }
+    },
+    "error": {
+      "cookie_required": "Inserisci l’intestazione dei cookie di sessione.",
+      "invalid_yaml": "Il modello deve essere YAML valido.",
+      "profile_needs_identity": "Scegli un soprannome o una persona HA.",
+      "week_required": "Scegli almeno una settimana.",
+      "action_required": "Scegli almeno un’azione di notifica."
+    },
+    "abort": {
+      "no_profiles": "Nessun profilo configurato."
+    }
+  },
+  "services": {
+    "receipt_search": {
+      "name": "Cerca scontrini",
+      "description": "Cerca negli scontrini dell’account per parola, codice articolo o EAN se disponibile.",
+      "fields": {
+        "query": {
+          "name": "Ricerca",
+          "description": "Nome prodotto, codice articolo o EAN se disponibile."
+        },
+        "max_receipts": {
+          "name": "Numero massimo di scontrini",
+          "description": "0 cerca in tutti gli scontrini disponibili."
+        },
+        "entry_id": {
+          "name": "Voce integrazione",
+          "description": "Scegli se ci sono più voci Action."
+        }
+      }
+    },
+    "refresh_data": {
+      "name": "Aggiorna dati negozio",
+      "description": "Aggiorna offerte, novità, negozi e richiami."
+    },
+    "notify_profile": {
+      "name": "Notifica profilo",
+      "description": "Invia le corrispondenze tramite l’azione configurata.",
+      "fields": {
+        "profile_id": {
+          "name": "Profilo",
+          "description": "ID, soprannome o persona facoltativi se la scelta è univoca."
+        },
+        "force": {
+          "name": "Forza",
+          "description": "Invia anche senza risultati."
+        }
+      }
+    },
+    "receipt_list": {
+      "name": "Elenca scontrini",
+      "description": "Restituisce l’elenco completo degli scontrini privati.",
+      "fields": {
+        "entry_id": {
+          "name": "Voce integrazione",
+          "description": "Scegli se ci sono più voci Action."
+        }
+      }
+    },
+    "receipt_detail": {
+      "name": "Dettagli scontrino",
+      "description": "Restituisce gli articoli di uno scontrino di questo account.",
+      "fields": {
+        "entry_id": {
+          "name": "Voce integrazione",
+          "description": "Scegli se ci sono più voci Action."
+        },
+        "receipt_id": {
+          "name": "ID scontrino",
+          "description": "ID dall’elenco scontrini di questo account."
+        }
+      }
+    },
+    "weekly_deals_list": {
+      "name": "Elenca offerte settimanali",
+      "description": "Restituisce le offerte caricate e i periodi.",
+      "fields": {
+        "entry_id": {
+          "name": "Voce integrazione",
+          "description": "Scegli se ci sono più voci Action."
+        }
+      }
+    }
+  },
+  "selector": {
+    "product_watch": {
+      "options": {
+        "new": "Novità",
+        "deals": "Offerte settimanali"
+      }
+    },
+    "deal_weeks": {
+      "options": {
+        "current_week": "Questa settimana",
+        "next_week": "Prossima settimana"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weekly_deals": {
+        "name": "Offerte settimanali"
+      },
+      "new_arrivals": {
+        "name": "Novità"
+      },
+      "product_recalls": {
+        "name": "Richiami prodotti"
+      },
+      "nearest_store": {
+        "name": "Negozio più vicino"
+      },
+      "api_health": {
+        "name": "Stato API"
+      },
+      "product_matches": {
+        "name": "Prodotti corrispondenti {profile}"
+      }
+    },
+    "binary_sensor": {
+      "recall_alert": {
+        "name": "Richiamo attivo"
+      },
+      "deal_changeover": {
+        "name": "Cambio offerte settimanali"
+      },
+      "product_alert": {
+        "name": "Avviso prodotto {profile}"
+      }
+    }
+  }
+}

@@ -41,3 +41,9 @@ def test_every_translation_uses_the_english_key_set() -> None:
         extra = keys - english_keys
         assert not missing, f"{translation.name} is missing keys: {sorted(missing)}"
         assert not extra, f"{translation.name} has keys not in English: {sorted(extra)}"
+
+
+def test_all_storefront_languages_are_translated():
+    from custom_components.action_eu_discounter.infrastructure.locale_registry import LOCALE_REGISTRY
+    for locale in LOCALE_REGISTRY.values():
+        assert (TRANSLATIONS_DIR / f"{locale.language_code}.json").is_file()
