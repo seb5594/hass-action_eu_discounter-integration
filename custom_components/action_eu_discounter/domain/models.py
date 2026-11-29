@@ -190,6 +190,23 @@ class DigitalReceiptDetail:
 
 
 @dataclass(frozen=True, slots=True)
+class MatchDigest:
+    """Human-readable + structured rendering of a profile's current matches.
+
+    The default ``message`` is plain text with one line per match, URL appended, which
+    stays readable in any channel (SMS, e-mail, push). ``markdown`` offers the same list
+    as inline links for Markdown-aware destinations (Telegram, Discord, Matrix, Slack).
+    ``matches`` keeps the structured data so a user's own template can lay the digest
+    out differently.
+    """
+
+    title: str
+    message: str
+    markdown: str
+    matches: tuple[dict[str, str | None], ...]
+
+
+@dataclass(frozen=True, slots=True)
 class ReceiptSearchHit:
     """Result item returned by the digital receipt search service."""
 

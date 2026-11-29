@@ -80,11 +80,14 @@ Die geführte Einrichtung dauert unter einer Minute:
 3. **🔑 Geführte Anmeldung (optional).** Der Web-Login bei Action ist durch reCAPTCHA
    geschützt, daher kann HA sich nicht stellvertretend anmelden — es kann aber
    **die Session aus deinem eigenen Browser weiterverwenden**:
-   - Öffne `https://www.action.com/<dein-markt>/anmelden/` und melde dich normal an.
-   - Browser-**Entwickler-Tools → Application → Cookies → `https://www.action.com`**.
-   - Kopiere alle `name=wert`-Paare mit `; ` getrennt (oder Rechtsklick auf eine Zeile
-     → *Als cURL kopieren* und den Inhalt nach `-H 'Cookie: …'` übernehmen).
-   - Ins Integrations-Formular einfügen. Fertig.
+   - **📱 Vom Smartphone (am einfachsten, ohne Entwickler-Tools):** Öffne die
+     [Ein-Tipp-Login-Helfer-Seite](https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/),
+     speichere den Button *Copy Action cookie* als Lesezeichen, melde dich bei
+     action.com an, tippe das Lesezeichen — der Cookie liegt in der Zwischenablage.
+     In HA einfügen. Fertig.
+   - **💻 Vom Computer (Alternative):** Öffne `https://www.action.com/<dein-markt>/anmelden/`,
+     melde dich an, dann in den **Entwickler-Tools → Application → Cookies → `https://www.action.com`**
+     alle `name=wert`-Paare mit `; ` verbinden und ins Integrations-Formular einfügen.
    - 💡 Wenn der Cookie irgendwann abläuft: **Optionen → Session-Cookie ersetzen**.
 4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
 5. **👤 Profile.** Pro Person ein Profil anlegen (siehe unten).
@@ -108,6 +111,27 @@ Jedes Profil hat:
 | 📣 **Benachrichtigungs-Service** *(optional)* | JEDER Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, `notify.familien_gruppe`, … |
 | ⚙️ **Benachrichtigungs-Daten-Template** *(YAML, optional)* | Freies YAML als Service-Payload. Immer verfügbar: `{{ title }}` und `{{ message }}` |
 
+### 📨 Template-Variablen im Benachrichtigungskanal
+
+Die Integration rendert die Matches einmal und stellt das Ergebnis als Variablen für
+dein YAML-Daten-Template bereit:
+
+| Variable | Form | Verwenden wenn |
+| --- | --- | --- |
+| `{{ title }}` | reiner String | jeder Kanal (Überschrift / Push-Titel) |
+| `{{ message }}` | mehrzeiliger Klartext, **eine Zeile pro Match mit angehängter action.com-URL** (`• Smarte Deckenleuchte [3226886] (new) — https://www.action.com/de-de/p/3226886/…`) | SMS, Push, E-Mail, generische Notify-Services |
+| `{{ markdown }}` | dieselbe Liste als `[Titel](url)` Inline-Links | Telegram, Discord, Matrix, Slack |
+| `{{ matches }}` | Liste von Dicts (`title`, `url`, `article_code`, `kind`, `android_intent_url`) | eigene Jinja-Layouts |
+| `{{ match_count }}` | Ganzzahl | Schwellen, Logik |
+
+Jede Produkt-URL ist ein normaler `https://www.action.com/{hreflang}/p/{code}/{slug}/`-Link.
+Das **ist** bereits ein Smart-Link: Action veröffentlicht ein [Android-App-Links-Manifest](https://www.action.com/.well-known/assetlinks.json)
+(Paket `com.action.consumerapp`) sowie ein [iOS-Universal-Links-Manifest](https://www.action.com/.well-known/apple-app-site-association),
+daher öffnet dieselbe URL auf **Smartphones direkt die Action-App (falls installiert)**
+und sonst **den Browser** — kein Custom-Scheme nötig. Für den seltenen Fall, dass eine
+Android-Messenger-App den Link kapert und nicht weiterreicht, enthält jedes Match
+zusätzlich einen expliziten `android_intent_url`-Fallback.
+
 ### 💡 Beispiel: Partnerin über Stich / Grinch / Lern-Produkte benachrichtigen
 
 Profil-Felder:
@@ -119,17 +143,20 @@ Profil-Felder:
 - **Benachrichtigungs-Daten-Template:**
 
   ```yaml
-  title: "Neue Action-Treffer für dich 💙"
+  title: "Neue Action-Treffer für dich 💙 ({{ match_count }})"
   message: "{{ message }}"
   data:
     tag: action-partnerin
     priority: high
+    # Telegram / Discord / Matrix: stattdessen die Markdown-Variante, dann sind die Titel klickbar.
+    # message: "{{ markdown }}"
   ```
 
 Das war's. Sobald ein passendes Produkt im Katalog-Zyklus erscheint, feuert die
 Integration `script.benachrichtige_partnerin` mit dem gerenderten Titel, dem
-Match-Digest als `message` und allem, was du unter `data:` ergänzt hast. Kombiniert
-mit der mitgelieferten Automation-Blueprint
+Match-Digest als `message` (jede Produktzeile ist auf dem Empfänger-Smartphone
+klickbar und öffnet die Action-App) und allem, was du unter `data:` ergänzt hast.
+Kombiniert mit der mitgelieferten Automation-Blueprint
 ([`blueprints/automation/action_notify_profile.yaml`](blueprints/automation/action_notify_profile.yaml))
 wird eine Nachricht nur bei *neuen* Matches ausgelöst.
 

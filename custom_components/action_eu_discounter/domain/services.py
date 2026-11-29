@@ -8,6 +8,7 @@ from datetime import date, datetime, time, timedelta
 from .models import (
     AlertMatch,
     DigitalReceiptDetail,
+    MatchDigest,
     ProductItem,
     ReceiptSearchHit,
     StoreLocation,
@@ -16,6 +17,35 @@ from .models import (
 )
 
 MAX_PREVIEW_LINES = 10
+
+# Action's Android app package name, published at
+# https://www.action.com/.well-known/assetlinks.json as the handler for
+# ``delegate_permission/common.handle_all_urls``. iOS Universal Links are declared in
+# ``/.well-known/apple-app-site-association`` under team ``J7UJY46V6B`` and cover every
+# ``/{hreflang}/p/*``, ``/{hreflang}/c/*``, ``/{hreflang}/laden/*``, etc. path.
+ANDROID_APP_PACKAGE = "com.action.consumerapp"
+
+
+def build_android_intent_url(https_url: str) -> str:
+    """Return an ``intent://`` URL that targets the Action Android app with a web fallback.
+
+    A plain ``https://www.action.com/…`` link is already the right answer on every
+    device: Android resolves it through the registered **App Link**, iOS through its
+    **Universal Link**, so the native app opens when installed and the browser opens
+    otherwise - with **no custom URL scheme**. Use this helper only for Android
+    recipients where the standard https link has been hijacked by another app and never
+    reaches the Action app (rare edge case for e.g. link-preview rewriters). The URL
+    carries an explicit ``S.browser_fallback_url`` so devices without the app still
+    reach the web version.
+    """
+    if not https_url.startswith("https://"):
+        raise ValueError("build_android_intent_url expects an https:// URL")
+    scheme_stripped = https_url[len("https://") :]
+    return (
+        f"intent://{scheme_stripped}#Intent;scheme=https;"
+        f"package={ANDROID_APP_PACKAGE};"
+        f"S.browser_fallback_url={https_url};end"
+    )
 
 EARTH_RADIUS_KM = 6371.0088
 
@@ -215,30 +245,68 @@ def render_match_digest(
     matches: list[AlertMatch],
     *,
     locale_country_name: str = "",
-) -> tuple[str, str]:
-    """Build a human-readable ``(title, message)`` pair for a profile's notification.
+) -> MatchDigest:
+    """Build a notification-ready digest for a profile's current matches.
 
-    The title identifies the profile ("Action alert for Alex"); the message lists up to
-    :data:`MAX_PREVIEW_LINES` matched products as ``• Title (article code)``. This is the
-    default rendering used when the profile's :class:`NotificationChannel` leaves the
-    title/message templates empty.
+    Each matched product carries its action.com URL - the same URL that Action's Android
+    App Links and iOS Universal Links are registered for, so a user tapping the link on
+    a phone jumps straight into the Action app when installed, or the browser otherwise.
+    No custom URL scheme is needed for that.
+
+    The returned :class:`MatchDigest` carries three ready-to-use shapes:
+
+    * ``message`` - plain text, one line per match, URL appended with an em dash.
+      Safe for every channel (SMS, push, e-mail, generic notify services).
+    * ``markdown`` - the same list as inline Markdown links ``[Title](url)``.
+      Use for Telegram / Discord / Matrix / Slack destinations.
+    * ``matches`` - a tuple of plain dicts (``title``, ``url``, ``article_code``,
+      ``kind``) so a user's own Jinja template can lay the digest out differently.
     """
     label = profile.display_name
     scope_hint = f" · {locale_country_name}" if locale_country_name else ""
-    if not matches:
-        return (
-            f"No new Action matches for {label}",
-            "Nothing matched your watch list in this update cycle.",
-        )
-    title = f"Action alert for {label}{scope_hint}"
 
-    lines: list[str] = []
-    for match in matches[:MAX_PREVIEW_LINES]:
+    if not matches:
+        return MatchDigest(
+            title=f"No new Action matches for {label}",
+            message="Nothing matched your watch list in this update cycle.",
+            markdown="_Nothing matched your watch list in this update cycle._",
+            matches=(),
+        )
+
+    title = f"Action alert for {label}{scope_hint}"
+    preview = matches[:MAX_PREVIEW_LINES]
+    overflow = len(matches) - len(preview)
+
+    plain_lines: list[str] = []
+    markdown_lines: list[str] = []
+    structured: list[dict[str, str | None]] = []
+    for match in preview:
         product = match.product
         kind = "deal" if product.is_weekly_deal else "new" if product.is_new else "match"
         tag = f" [{product.article_code}]" if product.article_code else ""
-        lines.append(f"• {product.title}{tag} ({kind})")
+        plain_lines.append(
+            f"• {product.title}{tag} ({kind}) — {product.url}"
+        )
+        markdown_lines.append(
+            f"• [{product.title}{tag}]({product.url}) ({kind})"
+        )
+        structured.append(
+            {
+                "title": product.title,
+                "url": product.url,
+                "article_code": product.article_code,
+                "kind": kind,
+            }
+        )
 
-    if len(matches) > MAX_PREVIEW_LINES:
-        lines.append(f"… and {len(matches) - MAX_PREVIEW_LINES} more.")
-    return title, "\n".join(lines)
+    if overflow > 0:
+        tail = f"… and {overflow} more."
+        plain_lines.append(tail)
+        markdown_lines.append(f"_… and {overflow} more._")
+
+    return MatchDigest(
+        title=title,
+        message="\n".join(plain_lines),
+        markdown="\n".join(markdown_lines),
+        matches=tuple(structured),
+    )

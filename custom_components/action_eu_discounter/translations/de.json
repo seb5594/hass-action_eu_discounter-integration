@@ -18,7 +18,7 @@
       },
       "login": {
         "title": "🔑 Geführte Anmeldung",
-        "description": "Der Web-Login bei Action ist durch Google reCAPTCHA geschützt, deshalb kann Home Assistant sich nicht stellvertretend anmelden — es kann aber **die Session aus deinem eigenen Browser weiterverwenden**. So geht's einmalig:\n\n1. Öffne **{login_url}** im Browser und melde dich normal an.\n2. Öffne die **Entwickler-Tools** → **Application** (Chromium / Edge) bzw. **Speicher** (Firefox) → **Cookies** → `https://www.action.com`.\n3. Kopiere den **kompletten** Cookie-Header (Rechtsklick auf eine Zeile → *Als cURL kopieren* und den Wert nach `-H 'Cookie: …'` einfügen; oder alle name=wert-Paare mit `; ` getrennt).\n4. Füge den Cookie-String unten ein. Die E-Mail kannst du leer lassen — sie dient nur als menschliche Bezeichnung in den Optionen.\n\n💡 Der Cookie läuft nach einer Weile ab. Sollte die Bonsuche fehlschlagen, komm über **Optionen → Session-Cookie ersetzen** zurück.",
+        "description": "Der Web-Login bei Action ist durch Google reCAPTCHA geschützt, deshalb kann Home Assistant sich nicht stellvertretend anmelden — es kann aber **die Session aus deinem eigenen Browser weiterverwenden**.\n\n### 📱 Vom Smartphone (am einfachsten)\n1. Öffne den **Ein-Tipp-Login-Helfer**: {login_helper_url}\n2. Speichere den Button **📋 Copy Action cookie** als Lesezeichen (iOS Safari: lange drücken → *Zu Lesezeichen hinzufügen*; Android Chrome: Helferseite als Lesezeichen anlegen, Eintrag bearbeiten und die Lesezeichen-URL einfügen).\n3. Öffne **{login_url}** im selben Browser und melde dich normal an.\n4. Tippe das Lesezeichen *Action cookie* an — der Cookie liegt danach in der Zwischenablage (oder erscheint in einem Dialog, aus dem du ihn lange-drücken + kopieren kannst).\n5. Unten einfügen.\n\n### 💻 Vom Computer (Alternative)\nÖffne **{login_url}**, melde dich an, dann in den Browser-**Entwicklertools → Application → Cookies → `https://www.action.com`** jedes `name=wert`-Paar mit `; ` verbinden und unten einfügen.\n\n💡 Der Cookie läuft nach einer Weile ab. Sollte die Bonsuche fehlschlagen, komm über **Optionen → Session-Cookie ersetzen** zurück.",
         "data": {
           "username": "📧 Konto-Bezeichnung (optional, z. B. deine E-Mail)",
           "session_cookie": "🍪 Session-Cookie-Header"
@@ -79,7 +79,7 @@
       },
       "login": {
         "title": "🔑 Session-Cookie ersetzen",
-        "description": "Füge einen frischen Session-Cookie ein, kopiert aus einem eingeloggten Browser-Tab auf **{login_url}**. Leer lassen, um dich abzumelden.",
+        "description": "Füge einen frischen Session-Cookie ein, kopiert aus einem eingeloggten Browser-Tab auf **{login_url}**. Auf dem Smartphone nutze den Ein-Tipp-Helfer: {login_helper_url}. Leer lassen, um dich abzumelden.",
         "data": {
           "username": "📧 Konto-Bezeichnung (optional)",
           "session_cookie": "🍪 Session-Cookie-Header"

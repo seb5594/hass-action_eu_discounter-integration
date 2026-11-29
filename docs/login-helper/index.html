@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Action Discounter · Login helper</title>
+<!--
+  Static companion page for the Action Discounter Home Assistant integration.
+  Hosts the "Copy Action cookie" bookmarklet and a smartphone-friendly walkthrough.
+  Deployed via GitHub Pages at:
+    https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/
+
+  Everything runs client-side in the viewer's own browser - no telemetry, no network
+  requests. The bookmarklet reads only document.cookie of whichever page the viewer
+  activates it on (so it must be the one that holds the authenticated action.com
+  session) and writes the value either to the clipboard or into a native prompt()
+  dialog the viewer can long-press + "Copy" on any phone.
+-->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --accent: #001489;
+    --accent-ink: #ffffff;
+    --ink: #1a1f36;
+    --muted: #4a5578;
+    --border: #d9deee;
+    --code-bg: #0e1024;
+    --code-ink: #e8ecff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f1a;
+      --card: #141a2a;
+      --ink: #eef1fb;
+      --muted: #9aa5c7;
+      --border: #273253;
+      --accent: #4a6dff;
+      --code-bg: #0a0d18;
+      --code-ink: #cfd4ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    padding: 24px 16px 64px;
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  header {
+    text-align: center;
+    padding: 12px 0 4px;
+  }
+  header h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  header p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.1rem;
+  }
+  ol, ul {
+    padding-left: 22px;
+    margin: 0;
+  }
+  ol li, ul li { margin: 6px 0; }
+  .bookmark {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    text-align: center;
+  }
+  .bookmark:hover { opacity: 0.92; }
+  .ios-callout, .android-callout {
+    display: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+    border: 1px dashed var(--border);
+    background: rgba(0, 20, 137, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    .ios-callout, .android-callout {
+      background: rgba(74, 109, 255, 0.08);
+    }
+  }
+  html.is-ios .ios-callout { display: block; }
+  html.is-android .android-callout { display: block; }
+  code, pre {
+    font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.85rem;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 12px;
+    border-radius: 8px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 10px 0 0;
+  }
+  button.copy {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  button.copy:hover { background: rgba(0, 0, 0, 0.04); }
+  .lang-toggle { text-align: center; font-size: 0.85rem; color: var(--muted); }
+  .lang-toggle a { color: inherit; }
+  [lang="de"] { display: none; }
+  html.lang-de [lang="en"] { display: none; }
+  html.lang-de [lang="de"] { display: block; }
+  footer {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding-top: 12px;
+  }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Action Discounter · Login helper</h1>
+    <p lang="en">Copy your action.com session cookie without developer tools.</p>
+    <p lang="de">Kopiere deinen action.com-Session-Cookie ohne Entwickler-Tools.</p>
+    <p class="lang-toggle">
+      <a href="#" id="toggle-lang">🇩🇪 Deutsch</a>
+    </p>
+  </header>
+
+  <section class="card">
+    <h2 lang="en">1. Grab the bookmarklet</h2>
+    <h2 lang="de">1. Lesezeichen holen</h2>
+    <p lang="en">
+      Drag this button onto your bookmarks bar (desktop) or save it as a bookmark
+      (mobile). It copies the session cookie of whichever page it runs on.
+    </p>
+    <p lang="de">
+      Zieh diesen Button auf deine Lesezeichenleiste (Desktop) oder speichere ihn als
+      Lesezeichen (mobil). Er kopiert den Session-Cookie der Seite, auf der er
+      ausgeführt wird.
+    </p>
+    <p style="text-align:center; margin: 18px 0 8px;">
+      <a id="bookmarklet"
+         class="bookmark"
+         title="Copy Action cookie">📋 Copy Action cookie</a>
+    </p>
+    <div class="ios-callout" lang="en">
+      <strong>📱 iOS Safari:</strong> Long-press the button → <em>Add to Bookmarks</em>,
+      then rename it to <code>Action cookie</code>.
+    </div>
+    <div class="ios-callout" lang="de">
+      <strong>📱 iOS Safari:</strong> Lange auf den Button drücken → <em>Zu Lesezeichen
+      hinzufügen</em>, Name auf <code>Action-Cookie</code> setzen.
+    </div>
+    <div class="android-callout" lang="en">
+      <strong>📱 Android Chrome:</strong> You cannot drag this button on Android. Instead:
+      bookmark <em>this page</em> first (⋮ → ⭐), then open bookmarks, edit the entry,
+      and replace its URL with the one below (long-press the box → <em>Copy</em>).
+    </div>
+    <div class="android-callout" lang="de">
+      <strong>📱 Android Chrome:</strong> Auf Android lässt sich der Button nicht ziehen.
+      Stattdessen: Speichere <em>diese Seite</em> als Lesezeichen (⋮ → ⭐), öffne die
+      Lesezeichen, bearbeite den Eintrag und ersetze die URL durch die unten
+      stehende (lange tippen → <em>Kopieren</em>).
+    </div>
+    <pre id="code-view"></pre>
+    <p style="text-align:center; margin: 10px 0 0;">
+      <button class="copy" id="copy-code" lang="en">Copy bookmarklet URL</button>
+      <button class="copy" id="copy-code" lang="de">Lesezeichen-URL kopieren</button>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2 lang="en">2. Log in to Action and run the bookmarklet</h2>
+    <h2 lang="de">2. Bei Action anmelden und Lesezeichen ausführen</h2>
+    <ol lang="en">
+      <li>Open <a href="https://www.action.com/">action.com</a>, choose your country and
+        tap <strong>Sign in</strong> (<em>Anmelden</em>, <em>Inloggen</em>,
+        <em>Connexion</em>, …).</li>
+      <li>Complete the normal login - reCAPTCHA included.</li>
+      <li>Once you land on <em>My Action</em>, tap your <em>Action cookie</em> bookmark.</li>
+      <li>On modern browsers the cookie is now in your clipboard. On older ones a
+        dialog shows the cookie - long-press the text, choose <em>Select all</em>, then
+        <em>Copy</em>.</li>
+    </ol>
+    <ol lang="de">
+      <li>Öffne <a href="https://www.action.com/">action.com</a>, wähle dein Land und
+        tippe auf <strong>Anmelden</strong>.</li>
+      <li>Melde dich normal an - reCAPTCHA inklusive.</li>
+      <li>Sobald du bei <em>Mein Action</em> gelandet bist, tippe dein
+        <em>Action-Cookie</em>-Lesezeichen an.</li>
+      <li>In modernen Browsern liegt der Cookie jetzt in der Zwischenablage. In älteren
+        Browsern zeigt ein Dialog den Cookie - lange auf den Text tippen,
+        <em>Alles auswählen</em>, <em>Kopieren</em>.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2 lang="en">3. Paste it into Home Assistant</h2>
+    <h2 lang="de">3. In Home Assistant einfügen</h2>
+    <p lang="en">
+      Back in Home Assistant, open the Action Discounter config entry's
+      <em>Sign in</em> step and paste the clipboard contents into
+      <em>Session cookie header</em>. You're done. 🎉
+    </p>
+    <p lang="de">
+      Zurück in Home Assistant: Öffne den Schritt <em>Anmelden</em> der
+      Action-Discounter-Integration und füge den Zwischenablage-Inhalt in
+      <em>Session-Cookie-Header</em> ein. Fertig. 🎉
+    </p>
+  </section>
+
+  <section class="card">
+    <h2 lang="en">Privacy notice</h2>
+    <h2 lang="de">Datenschutzhinweis</h2>
+    <p lang="en">
+      This page is a single static HTML file hosted on GitHub Pages. It has no backend,
+      no analytics and no third-party scripts. The bookmarklet only reads
+      <code>document.cookie</code> on the page you activate it on and writes it to your
+      own clipboard - the cookie <strong>never</strong> leaves your device.
+    </p>
+    <p lang="de">
+      Diese Seite ist eine einzelne statische HTML-Datei auf GitHub Pages. Kein Backend,
+      keine Analytics, keine Drittanbieter-Skripte. Das Lesezeichen liest ausschließlich
+      <code>document.cookie</code> auf der Seite, auf der du es auslöst, und schreibt
+      ihn in deine eigene Zwischenablage - der Cookie verlässt dein Gerät
+      <strong>nicht</strong>.
+    </p>
+  </section>
+
+  <footer>
+    <a href="https://github.com/seb5594/hass-action_eu_discounter-integration">GitHub
+    repository</a> · <a href="../../DISCLAIMER.md">Disclaimer</a>
+  </footer>
+</main>
+
+<script>
+  // The bookmarklet source - kept readable here, URL-encoded into the <a> href below.
+  const BOOKMARKLET_BODY = `(function(){
+    var c = document.cookie || "";
+    if (!c) {
+      alert("No cookies found. Make sure you are on www.action.com and signed in.");
+      return;
+    }
+    var finish = function () {
+      alert("Action cookie copied (" + c.length + " chars). Paste it into Home Assistant.");
+    };
+    var fallback = function () {
+      window.prompt("Long-press to select, then Copy:", c);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(c).then(finish, fallback);
+    } else {
+      fallback();
+    }
+  })();`.replace(/\\s+/g, " ").trim();
+  const BOOKMARKLET_HREF = "javascript:" + encodeURIComponent(BOOKMARKLET_BODY);
+  document.getElementById("bookmarklet").href = BOOKMARKLET_HREF;
+  document.getElementById("code-view").textContent = BOOKMARKLET_HREF;
+
+  // Simple platform sniffing so the iOS/Android call-outs only appear where relevant.
+  const ua = navigator.userAgent || "";
+  const root = document.documentElement;
+  if (/iPad|iPhone|iPod/i.test(ua)) root.classList.add("is-ios");
+  else if (/Android/i.test(ua)) root.classList.add("is-android");
+
+  // Copy-URL helper - resilient to missing clipboard API.
+  document.querySelectorAll("#copy-code").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const value = document.getElementById("code-view").textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(value).then(
+          function () { btn.textContent = "✓ " + btn.textContent; },
+          function () { window.prompt("Copy:", value); }
+        );
+      } else {
+        window.prompt("Copy:", value);
+      }
+    });
+  });
+
+  // Tiny language toggle (no routing, no reload).
+  const toggle = document.getElementById("toggle-lang");
+  toggle.addEventListener("click", function (event) {
+    event.preventDefault();
+    root.classList.toggle("lang-de");
+    toggle.textContent = root.classList.contains("lang-de")
+      ? "🇬🇧 English"
+      : "🇩🇪 Deutsch";
+  });
+</script>
+</body>
+</html>

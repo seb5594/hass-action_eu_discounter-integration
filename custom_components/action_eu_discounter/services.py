@@ -31,8 +31,8 @@ from .const import (
     SERVICE_REFRESH_DATA,
 )
 from .coordinator import ActionDataUpdateCoordinator
-from .domain.models import UserAlertProfile
-from .domain.services import render_match_digest
+from .domain.models import MatchDigest, UserAlertProfile
+from .domain.services import build_android_intent_url, render_match_digest
 
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
     {
@@ -164,8 +164,8 @@ def _build_notify_profile_handler(hass: HomeAssistant):
             return {"dispatched": False, "match_count": 0, "service": channel.service}
 
         locale_name = coordinator.locale.country_name
-        title, message = render_match_digest(profile, matches, locale_country_name=locale_name)
-        payload = _render_channel_payload(hass, channel.data_template, title, message)
+        digest = render_match_digest(profile, matches, locale_country_name=locale_name)
+        payload = _render_channel_payload(hass, channel.data_template, digest)
 
         domain, _, service = channel.service.partition(".")
         if not domain or not service:
@@ -177,8 +177,8 @@ def _build_notify_profile_handler(hass: HomeAssistant):
             "dispatched": True,
             "match_count": len(matches),
             "service": channel.service,
-            "title": title,
-            "message": message,
+            "title": digest.title,
+            "message": digest.message,
         }
 
     return handle
@@ -197,15 +197,40 @@ def _find_profile(
 def _render_channel_payload(
     hass: HomeAssistant,
     data_template: dict[str, str],
-    title: str,
-    message: str,
+    digest: MatchDigest,
 ) -> dict[str, Any]:
-    """Render the profile's data template with ``title``/``message`` as variables.
+    """Render the profile's data template with digest variables.
 
-    If the template provides no explicit ``title`` or ``message`` key, the rendered digest
+    Available template variables:
+
+    * ``{{ title }}`` - the digest title (e.g. "Action alert for Partner · Germany")
+    * ``{{ message }}`` - plain-text match list, one line per product with the URL
+      appended; safe for every channel
+    * ``{{ markdown }}`` - same list as Markdown ``[Title](url)`` links; use for
+      Telegram / Discord / Matrix / Slack
+    * ``{{ matches }}`` - structured list of dicts (``title``, ``url``, ``article_code``,
+      ``kind``) for custom layouts
+    * ``{{ match_count }}`` - integer count of all matches (not only the preview)
+
+    If the template provides no explicit ``title`` or ``message`` key, the plain digest
     values are added so generic notify-style services still receive them.
     """
-    variables = {"title": title, "message": message}
+    enriched_matches = [
+        {
+            **match,
+            "android_intent_url": (
+                build_android_intent_url(match["url"]) if match.get("url") else None
+            ),
+        }
+        for match in digest.matches
+    ]
+    variables: dict[str, Any] = {
+        "title": digest.title,
+        "message": digest.message,
+        "markdown": digest.markdown,
+        "matches": enriched_matches,
+        "match_count": len(digest.matches),
+    }
     rendered: dict[str, Any] = {}
     for key, raw_value in (data_template or {}).items():
         if isinstance(raw_value, str) and ("{{" in raw_value or "{%" in raw_value):
@@ -213,6 +238,6 @@ def _render_channel_payload(
         else:
             rendered[key] = raw_value
 
-    rendered.setdefault("title", title)
-    rendered.setdefault("message", message)
+    rendered.setdefault("title", digest.title)
+    rendered.setdefault("message", digest.message)
     return rendered
