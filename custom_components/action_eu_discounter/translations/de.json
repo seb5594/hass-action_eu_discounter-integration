@@ -147,7 +147,7 @@
       "action_required": "Wähle mindestens eine Benachrichtigungsaktion.",
       "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
-      "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren.",
+      "oauth_missing_credentials": "Hinterlege einen von Action freigegebenen OAuth-Client unter Einstellungen → Geräte & Dienste → Anwendungszugangsdaten.",
       "browser_addon_missing": "Das Chromium-Add-on fehlt oder ist gestoppt.",
       "browser_unavailable": "Home Assistant konnte Chromium nicht erreichen. Prüfe das Add-on und versuche es erneut.",
       "browser_busy": "Eine Action-Anmeldung im Browser läuft bereits. Schließe sie ab oder warte, bis sie abläuft.",
@@ -157,18 +157,18 @@
       "browser_addon_port": "Deaktiviere die Zuordnung für 9222/tcp unter Chromium → Netzwerk und starte das Add-on neu.",
       "browser_addon_ingress": "In Chromium muss die Home-Assistant-Weboberfläche aktiviert sein.",
       "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons.",
-      "browser_helper_unavailable": "Dynamic Browser Helper ist nicht verfügbar. Prüfe das Action-Profil und beende gegebenenfalls eine offene Anfrage.",
+      "browser_helper_unavailable": "Installiere und konfiguriere Dynamic Browser Helper mit einem Action-Profil. Schließe eine offene Anfrage gegebenenfalls zuerst ab.",
       "browser_helper_incomplete": "Die Anfrage ist abgelaufen oder wurde abgebrochen. Starte die Einrichtung oder Neukonfiguration erneut.",
       "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert.",
-      "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren.",
+      "oauth_missing_credentials": "Hinterlege einen von Action freigegebenen OAuth-Client unter Einstellungen → Geräte & Dienste → Anwendungszugangsdaten.",
       "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
       "reconfigure_successful": "Das Action-Konto wurde aktualisiert.",
       "oauth_setup_disabled": "Die Einrichtung neuer OAuth2-Verbindungen ist pausiert. Wähle die Anmeldung per Session-Cookie.",
-      "browser_helper_unavailable": "Dynamic Browser Helper ist nicht verfügbar. Prüfe das Action-Profil und beende gegebenenfalls eine offene Anfrage.",
+      "browser_helper_unavailable": "Installiere und konfiguriere Dynamic Browser Helper mit einem Action-Profil. Schließe eine offene Anfrage gegebenenfalls zuerst ab.",
       "browser_helper_incomplete": "Die Anfrage ist abgelaufen oder wurde abgebrochen. Starte die Einrichtung oder Neukonfiguration erneut.",
       "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
     }

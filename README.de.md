@@ -296,6 +296,6 @@ Melde dich auf der Action-Website an. Kopiere in den Browser-Entwicklertools unt
 unter **Neu konfigurieren** die Option **Session-Cookie verwenden**. Home Assistant
 prüft den Kassenbonzugriff, bevor es den Cookie speichert.
 
-Die direkte OAuth-Anmeldung ist pausiert. Mit einem freigegebenen Action-Client und
-konfiguriertem Profil ist die Anmeldung über Dynamic Browser Helper verfügbar. Bereits
+Dynamic Browser Helper steht im Anmeldemenü an erster Stelle. Für die Anmeldung brauchst
+du einen freigegebenen Action-Client und ein konfiguriertes Helper-Profil. Bereits
 verknüpfte OAuth-Konten können ihre Sitzung weiterhin erneuern.
