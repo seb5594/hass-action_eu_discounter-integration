@@ -17,6 +17,7 @@ The UI walks the user through four steps:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from typing import Any
@@ -51,6 +52,12 @@ from .const import (
     DEFAULT_MAX_STORES,
     DEFAULT_STORE_RADIUS_KM,
     DOMAIN,
+)
+from .infrastructure.browser_login import (
+    ADDON_REPOSITORY_URL,
+    ADDON_URL,
+    BrowserLogin,
+    BrowserLoginError,
 )
 from .infrastructure.locale_registry import (
     LOCALE_REGISTRY,
@@ -451,15 +458,112 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
-        """Offer browser login when Action application credentials are available."""
+        """Offer the account login methods available on this installation."""
+        menu_options = await self._async_account_methods()
+        step_id = "account" if menu_options else "account_unavailable"
+        return self.async_show_menu(step_id=step_id, menu_options=[*menu_options, "settings"])
+
+    async def _async_account_methods(self):
+        menu_options = []
+        if "hassio" in self.hass.config.components:
+            menu_options.append("browser")
         if await self._async_oauth_implementations():
-            return self.async_show_menu(step_id="account", menu_options=["oauth", "settings"])
-        return self.async_show_menu(step_id="account_unavailable", menu_options=["settings"])
+            menu_options.append("oauth")
+        return menu_options
 
     async def async_step_reconfigure(self, user_input=None):
-        """Open the same browser login for an existing integration entry."""
+        """Offer account renewal for an existing integration entry."""
         self._data = dict(self._get_reconfigure_entry().data)
-        return await self.async_step_oauth()
+        if "hassio" not in self.hass.config.components:
+            return await self.async_step_oauth()
+        return self.async_show_menu(
+            step_id="reconfigure", menu_options=await self._async_account_methods()
+        )
+
+    async def _async_chromium_addon(self):
+        """Return the official Mincka Chromium app found by Supervisor."""
+        from aiohasupervisor import SupervisorError
+        from homeassistant.components.hassio.handler import get_supervisor_client
+
+        client = get_supervisor_client(self.hass)
+        try:
+            async with asyncio.timeout(8):
+                for candidate in await client.addons.list():
+                    if candidate.slug.endswith("_chromium") and candidate.url == ADDON_URL:
+                        return await client.addons.addon_info(candidate.slug)
+        except (SupervisorError, TimeoutError) as err:
+            raise BrowserLoginError from err
+        return None
+
+    async def async_step_browser(self, user_input=None):
+        """Open an isolated browser window for the official Action login."""
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+        error = "browser_unavailable"
+        try:
+            addon = await self._async_chromium_addon()
+            if addon is None or addon.state != "started":
+                error = "browser_addon_missing"
+            elif (
+                addon.options.get("CHROMIUM_REMOTE_DEBUGGING") != "1"
+                or addon.options.get("WEB_AUTHENTICATION") != "1"
+                or not addon.options.get("WEB_AUTHENTICATION_USERNAME")
+                or not addon.options.get("WEB_AUTHENTICATION_PASSWORD")
+                or (addon.network or {}).get("9222/tcp") is not None
+                or not addon.ingress
+            ):
+                error = "browser_addon_configuration"
+            else:
+                port = int(addon.options.get("CHROMIUM_REMOTE_DEBUGGING_PORT", "9222"))
+                if not 1 <= port <= 65535:
+                    raise ValueError
+                state = self.hass.data.setdefault(f"{DOMAIN}_browser_login", {})
+                lock = state.setdefault("lock", asyncio.Lock())
+                async with lock:
+                    active = state.get("active")
+                    if active is not None and not active.closed:
+                        error = "browser_busy"
+                    else:
+                        self._browser_login = await BrowserLogin.open(
+                            async_get_clientsession(self.hass),
+                            f"http://{addon.ip_address}:{port}",
+                            _login_url(self._data[CONF_HREFLANG]),
+                        )
+                        state["active"] = self._browser_login
+                        self._browser_url = f"/hassio/ingress/{addon.slug}"
+                        return await self.async_step_browser_finish()
+        except (BrowserLoginError, TypeError, ValueError):
+            pass
+        return self.async_show_form(
+            step_id="browser",
+            data_schema=vol.Schema({}),
+            errors={"base": error},
+            description_placeholders={"addon_repository": ADDON_REPOSITORY_URL},
+        )
+
+    async def async_step_browser_finish(self, user_input=None):
+        """Verify and save only the session from the interactive browser window."""
+        errors = {}
+        if user_input is not None:
+            browser = self._browser_login
+            if browser.closed:
+                return await self.async_step_browser()
+            try:
+                cookie = await browser.receipt_cookies()
+            except BrowserLoginError:
+                await browser.close()
+                return await self.async_step_browser()
+
+            if cookie and await _validate_cookie(self.hass, self._data[CONF_HREFLANG], cookie):
+                await browser.close()
+                return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
+            errors["base"] = "browser_session_invalid"
+        return self.async_show_form(
+            step_id="browser_finish",
+            data_schema=vol.Schema({}),
+            errors=errors,
+            description_placeholders={"browser_url": self._browser_url},
+        )
 
     async def _async_oauth_implementations(self):
         from homeassistant.helpers.config_entry_oauth2_flow import async_get_implementations
@@ -535,18 +639,24 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         ):
             return self._oauth_problem("oauth_receipts_failed")
 
-        account_data = {
+        return await self._async_save_account({
             "oauth_token": token,
             "auth_implementation": implementation.domain,
             CONF_SESSION_COOKIE: "",
-        }
+        })
+
+    async def _async_save_account(self, account_data):
+        """Save the validated account without keeping credentials from the prior method."""
         if self.source == config_entries.SOURCE_RECONFIGURE:
             entry = self._get_reconfigure_entry()
             options = dict(entry.options)
             for key in ("oauth_token", CONF_SESSION_COOKIE):
                 options.pop(key, None)
+            data = dict(entry.data)
+            data.pop("oauth_token", None)
+            data.pop("auth_implementation", None)
             self.hass.config_entries.async_update_entry(
-                entry, data={**entry.data, **account_data}, options=options
+                entry, data={**data, **account_data}, options=options
             )
             return self.async_abort(reason="reconfigure_successful")
         self._data.update(account_data)

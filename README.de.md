@@ -80,9 +80,11 @@ Die geführte Einrichtung dauert unter einer Minute:
 2. **🔐 Kontowahl.** Du kannst den Login komplett überspringen — **alle öffentlichen
    Funktionen** (Filialkarte, Angebote, Neuheiten, Rückrufe, Profil-Alarme)
    funktionieren **ohne** Action-Konto. Nur Bonsuche und Favoriten brauchen eins.
-3. **🔑 Anmeldung (optional).** Wenn die [Browser-Anmeldung verfügbar](#action-browser-anmeldung)
-   ist, wähle **Bei Action anmelden (Browser)**. Gib deine Login-Daten auf der Action-Website
-   ein. Nach der Rückleitung geht die Einrichtung in Home Assistant automatisch weiter.
+3. **🔑 Anmeldung (optional).** Wähle auf Home Assistant mit Supervisor
+   **Im Chromium-Add-on anmelden** und melde dich auf der Action-Website an.
+   Folge bei Bedarf der [Chromium-Einrichtung](#interaktive-action-anmeldung-über-das-chromium-add-on).
+   Mit einem freigegebenen Action-OAuth-Client ist auch die
+   [OAuth-Anmeldung](#action-browser-anmeldung) verfügbar.
 4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
 5. **👤 Profile.** Pro Person ein Profil anlegen (siehe unten).
 
@@ -238,6 +240,28 @@ Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA
 ### Native Filialzonen
 
 Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entitäten `zone.*` angelegt (75 m, aktiv, Filialsymbol), entsprechend Suchradius und Filiallimit. Die bisherigen Geolocation-Entitäten bleiben erhalten. Nur unveränderte, selbst erzeugte Zonen werden aktualisiert oder entfernt; bei einer leeren API-Antwort bleiben sie erhalten. Nach einem Neuladen bleiben Zonen erhalten, beim Entfernen der Integration werden unveränderte Zonen gelöscht.
+
+### Interaktive Action-Anmeldung über das Chromium-Add-on
+
+Dieser Weg nutzt die reguläre Action-Webseite und setzt Home Assistant mit Supervisor
+voraus. Füge das [Add-on-Repository von Mincka](https://github.com/mincka/ha-addons)
+im Home-Assistant-App-Store hinzu und installiere **Chromium**. Setze in der
+Add-on-Konfiguration `CHROMIUM_REMOTE_DEBUGGING` und `WEB_AUTHENTICATION` auf `"1"`.
+Lege unter `WEB_AUTHENTICATION_USERNAME` und `WEB_AUTHENTICATION_PASSWORD` die
+Zugangsdaten für die Chromium-Oberfläche fest. Lasse den Debugging-Port unter
+**Netzwerk** deaktiviert. Home Assistant verwendet die interne Add-on-Adresse.
+Starte Chromium oder starte das Add-on nach einer Konfigurationsänderung neu.
+
+Wähle beim Hinzufügen der Integration **Im Chromium-Add-on anmelden**. Bei einer
+bestehenden Integration findest du den Punkt unter **Neu konfigurieren**. Öffne das
+Add-on in einem neuen Tab und melde dich im neuen Chromium-Fenster bei Action an.
+Action verarbeitet dein Passwort und eine gegebenenfalls angezeigte Prüfung. Kehre
+danach zum Home-Assistant-Dialog zurück und wähle **Absenden**, um den Zugriff auf
+deine Kassenbons freizugeben und prüfen zu lassen.
+
+Für jeden Anmeldeversuch steht das Browserfenster bis zu zehn Minuten offen.
+Home Assistant verwendet die bestätigte Action-Sitzung für deine Kassenbons.
+Wenn Action die Sitzung beendet, kannst du sie über **Neu konfigurieren** erneuern.
 
 ### Action-Browser-Anmeldung
 

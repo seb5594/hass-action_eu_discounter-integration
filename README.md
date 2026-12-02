@@ -85,9 +85,11 @@ The guided setup takes under a minute:
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
    Action account. Only receipt search and favorites need one.
-3. **🔑 Sign in (optional).** If [browser sign-in is available](#action-browser-login),
-   choose **Sign in with Action (browser)**. Enter your Action credentials on Action’s
-   website. Setup resumes automatically when Action sends you back to Home Assistant.
+3. **🔑 Sign in (optional).** On Home Assistant with Supervisor, choose
+   **Sign in using the Chromium add-on** and complete the login on Action’s website.
+   Follow the [Chromium setup instructions](#interactive-action-login-with-the-chromium-add-on)
+   if needed. Installations with an approved Action OAuth client can also use
+   [Action browser login](#action-browser-login).
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
 
@@ -241,6 +243,26 @@ Set `entry_id` if multiple integration entries are loaded. Private receipts are 
 ### Native store zones
 
 Nearby stores are also synchronized to native Home Assistant `zone.*` entities (75 m, active, store icon) within the configured radius and store limit. Existing geolocation entities remain available. The integration updates and removes only its own unmodified zones; an empty upstream result preserves existing zones. Zones remain across reloads and are removed on integration removal unless edited by the user.
+
+### Interactive Action login with the Chromium add-on
+
+This route uses the regular Action website and works on Home Assistant installations
+with Supervisor. Add the [Mincka add-on repository](https://github.com/mincka/ha-addons)
+in the Home Assistant app store and install **Chromium**. In the add-on configuration,
+set `CHROMIUM_REMOTE_DEBUGGING` and `WEB_AUTHENTICATION` to `"1"` and set
+`WEB_AUTHENTICATION_USERNAME` and `WEB_AUTHENTICATION_PASSWORD` for the add-on.
+Keep the remote debugging port disabled under **Network**. Home Assistant uses the
+internal add-on address. Start Chromium or restart it after changing its configuration.
+
+Choose **Sign in using the Chromium add-on** when adding Action, or select
+**Reconfigure** on an existing entry and choose the same option. Open the add-on in
+a new tab and sign in in the new Chromium window. Action handles both the password
+and any verification challenge. Return to the Home Assistant dialog and select
+**Submit** to authorize and verify access to digital receipts.
+
+Each attempt opens an isolated window for up to 10 minutes. Home Assistant uses the
+validated Action session for receipts. If Action expires the session, reconnect through
+**Reconfigure**.
 
 ### Action browser login
 

@@ -17,7 +17,8 @@
         "description": "Публичните функции не изискват акаунт. Касовите бележки и любимите продукти изискват акаунт.",
         "menu_options": {
           "settings": "➡️ Продължи без акаунт",
-          "oauth": "🔑 Вход в Action (браузър)"
+          "oauth": "🔑 Вход в Action (браузър)",
+          "browser": "🌐 Sign in using the Chromium add-on"
         }
       },
       "settings": {
@@ -101,6 +102,21 @@
       "oauth_callback": {
         "title": "🔑 Вход в Action (браузър)",
         "description": "Влезте в сайта на Action. Настройването ще продължи автоматично тук, когато се върнете."
+      },
+      "reconfigure": {
+        "title": "🔐 Reconnect your Action account",
+        "menu_options": {
+          "browser": "🌐 Sign in using the Chromium add-on",
+          "oauth": "🔑 Вход в Action (браузър)"
+        }
+      },
+      "browser": {
+        "title": "🌐 Set up Chromium",
+        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
+      },
+      "browser_finish": {
+        "title": "🔑 Sign in on the Action website",
+        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       }
     },
     "error": {
@@ -110,7 +126,12 @@
       "action_required": "Изберете поне едно действие за известяване.",
       "oauth_failed": "Входът в Action не завърши успешно. Опитайте отново.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "За вход през браузъра е необходимо Action да разреши тази интеграция. Можете да продължите без акаунт."
+      "oauth_missing_credentials": "За вход през браузъра е необходимо Action да разреши тази интеграция. Можете да продължите без акаунт.",
+      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
+      "browser_addon_configuration": "Enable remote debugging and web authentication. Leave the host debugging port disabled, then restart Chromium.",
+      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
+      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
+      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again."
     },
     "abort": {
       "already_configured": "Този магазин вече е конфигуриран.",

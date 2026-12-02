@@ -17,7 +17,8 @@
         "description": "Alle öffentlichen Funktionen (Filialkarte, Wochenangebote, Neuheiten, Momente, Produktrückrufe, personalisierte Alarme und individuelle Benachrichtigungen) funktionieren **ohne** Konto. Melde dich nur an, wenn du zusätzlich die **digitale Kassenbonsuche** (\"Bonsuche\") oder deine **Favoriten** nutzen willst.",
         "menu_options": {
           "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)",
-          "oauth": "🔑 Bei Action anmelden (Browser)"
+          "oauth": "🔑 Bei Action anmelden (Browser)",
+          "browser": "🌐 Im Chromium-Add-on anmelden"
         }
       },
       "settings": {
@@ -101,6 +102,21 @@
       "oauth_callback": {
         "title": "🔑 Bei Action anmelden (Browser)",
         "description": "Melde dich auf der Action-Website an. Nach der Rückleitung geht die Einrichtung hier automatisch weiter."
+      },
+      "reconfigure": {
+        "title": "🔐 Action-Konto erneut verbinden",
+        "menu_options": {
+          "browser": "🌐 Im Chromium-Add-on anmelden",
+          "oauth": "🔑 Bei Action anmelden (Browser)"
+        }
+      },
+      "browser": {
+        "title": "🌐 Chromium einrichten",
+        "description": "Installiere Chromium aus dem [Add-on-Repository]({addon_repository}). Aktiviere in der Konfiguration Remote-Debugging und die Web-Authentifizierung, setze einen Web-Benutzernamen und ein Passwort und lasse den Debugging-Port unveröffentlicht. Starte das Add-on und fahre hier fort."
+      },
+      "browser_finish": {
+        "title": "🔑 Auf der Action-Website anmelden",
+        "description": "Öffne das [Chromium-Add-on]({browser_url}) in einem neuen Tab. Melde dich im neuen Chromium-Fenster auf der Action-Website an und bestätige gegebenenfalls die angezeigte Prüfung. Kehre innerhalb von 10 Minuten hierher zurück und wähle **Absenden**, damit Home Assistant diese Sitzung für deine Kassenbons verwenden darf."
       }
     },
     "error": {
@@ -110,7 +126,12 @@
       "action_required": "Wähle mindestens eine Benachrichtigungsaktion.",
       "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
-      "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren."
+      "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren.",
+      "browser_addon_missing": "Das Chromium-Add-on fehlt oder ist gestoppt.",
+      "browser_addon_configuration": "Aktiviere Remote-Debugging und die Web-Authentifizierung. Lasse den Debugging-Port am Host deaktiviert und starte Chromium neu.",
+      "browser_unavailable": "Home Assistant konnte Chromium nicht erreichen. Prüfe das Add-on und versuche es erneut.",
+      "browser_busy": "Eine Action-Anmeldung im Browser läuft bereits. Schließe sie ab oder warte, bis sie abläuft.",
+      "browser_session_invalid": "Der Kassenbonzugriff konnte nicht bestätigt werden. Schließe die Anmeldung im Chromium-Fenster ab und versuche es erneut."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert.",
