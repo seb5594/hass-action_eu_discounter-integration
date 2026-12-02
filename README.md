@@ -88,8 +88,7 @@ The guided setup takes under a minute:
 3. **🔑 Sign in (optional).** On Home Assistant with Supervisor, choose
    **Sign in using the Chromium add-on** and complete the login on Action’s website.
    Follow the [Chromium setup instructions](#interactive-action-login-with-the-chromium-add-on)
-   if needed. Installations with an approved Action OAuth client can also use
-   [Action browser login](#action-browser-login).
+   if needed. Any installation can also use a [session cookie](#session-cookie).
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
 
@@ -264,23 +263,15 @@ Each attempt opens an isolated window for up to 10 minutes. Home Assistant uses 
 validated Action session for receipts. If Action expires the session, reconnect through
 **Reconfigure**.
 
-### Action browser login
+### Session cookie
 
-Register an OAuth client with Action for the production provider at `https://login.action.com/`.
-The client needs authorization-code access with PKCE (S256), the `openid offline_access`
-scopes, and access to the receipt API. Use
-`https://my.home-assistant.io/redirect/oauth` as the callback when My Home Assistant is
-enabled. Otherwise register your Home Assistant frontend URL plus `/auth/external/callback`.
+Sign in on the Action website. In the browser developer tools, open **Network** and
+copy the **Cookie** request header from an authenticated request to `www.action.com`.
+Choose **Use a session cookie** during setup or under **Reconfigure**. Home Assistant
+verifies access to receipts before saving the cookie.
 
-Add the issued client ID and secret once in Home Assistant under **Settings → Devices &
-services → ⋮ → Application credentials**. Then choose **Sign in with Action (browser)** during
-setup. For an existing entry, open its menu and choose **Reconfigure**. Sign in on Action's
-website. Home Assistant receives the callback and checks receipt access before saving the
-account.
-
-Action has disabled automatic OAuth client registration. If this integration has no
-compatible client, the setup dialog offers to continue without an account. Entries with a
-saved session cookie can still replace or remove it in **Options**.
+New OAuth2 enrollment is paused. Existing OAuth2 connections can still renew their
+sessions.
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

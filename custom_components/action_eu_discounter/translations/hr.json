@@ -18,7 +18,8 @@
         "menu_options": {
           "settings": "➡️ Nastavi bez računa",
           "oauth": "🔑 Prijava na Action (preglednik)",
-          "browser": "🌐 Sign in using the Chromium add-on"
+          "browser": "🌐 Sign in using the Chromium add-on",
+          "login": "🍪 Use a session cookie"
         }
       },
       "settings": {
@@ -107,7 +108,8 @@
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Prijava na Action (preglednik)"
+          "oauth": "🔑 Prijava na Action (preglednik)",
+          "login": "🍪 Use a session cookie"
         }
       },
       "browser": {
@@ -117,6 +119,13 @@
       "browser_finish": {
         "title": "🔑 Sign in on the Action website",
         "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
+      },
+      "login": {
+        "title": "🍪 Use a session cookie",
+        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "data": {
+          "session_cookie": "Zaglavlje kolačića sesije"
+        }
       }
     },
     "error": {
@@ -134,14 +143,16 @@
       "browser_addon_debugging": "Set CHROMIUM_REMOTE_DEBUGGING to 1 in the Chromium configuration, then restart the add-on.",
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
-      "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled."
+      "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
+      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima."
     },
     "abort": {
       "already_configured": "Ova trgovina je već postavljena.",
       "oauth_missing_credentials": "Za prijavu u pregledniku Action mora odobriti ovu integraciju. Možete nastaviti bez računa.",
       "oauth_failed": "Prijava na Action nije dovršena. Pokušajte ponovno.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action account was updated.",
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
     }
   },
   "options": {

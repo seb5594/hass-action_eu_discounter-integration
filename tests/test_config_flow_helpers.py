@@ -70,6 +70,9 @@ def helpers() -> types.ModuleType:
         def __init__(self, *_args, **_kwargs):
             pass
 
+        def __call__(self, value):
+            return value
+
     for attr in (
         "SelectOptionDict",
         "SelectSelector",
@@ -192,18 +195,14 @@ def test_login_url_falls_back_to_default_path(helpers: types.ModuleType) -> None
 
 
 @pytest.mark.parametrize(
-    ("supervised", "oauth", "step_id", "menu_options"),
+    ("supervised", "menu_options"),
     [
-        (True, False, "account", ["browser", "settings"]),
-        (True, True, "account", ["browser", "oauth", "settings"]),
-        (False, True, "account", ["oauth", "settings"]),
-        (False, False, "account_unavailable", ["settings"]),
+        (True, ["login", "browser", "settings"]),
+        (False, ["login", "settings"]),
     ],
 )
-def test_account_menu_offers_browser_login_only_when_available(
-    helpers, supervised, oauth, step_id, menu_options
-):
-    """Offer the add-on route on Supervisor and keep the other entry points."""
+def test_account_menu_offers_cookie_login(helpers, supervised, menu_options):
+    """Offer cookies on all installations while OAuth enrollment is paused."""
     import asyncio
     from unittest.mock import AsyncMock, Mock
 
@@ -211,17 +210,42 @@ def test_account_menu_offers_browser_login_only_when_available(
     flow.hass = types.SimpleNamespace(
         config=types.SimpleNamespace(components={"hassio"} if supervised else set())
     )
-    flow._async_oauth_implementations = AsyncMock(return_value={"action": object()} if oauth else {})
+    flow._async_oauth_implementations = AsyncMock(return_value={"action": object()})
     flow._async_config_translations = AsyncMock(return_value={})
     flow.async_show_menu = Mock()
 
     asyncio.run(flow.async_step_account())
 
     result = flow.async_show_menu.call_args.kwargs
-    assert result["step_id"] == step_id
+    assert result["step_id"] == "account"
     assert list(result["menu_options"]) == menu_options
-    if supervised:
-        assert result["menu_options"]["browser"] == "🌐 Chromium"
+    assert result["menu_options"]["login"] == "🍪 Session cookie"
+    flow._async_oauth_implementations.assert_not_awaited()
+
+
+@pytest.mark.parametrize("valid", [False, True])
+def test_session_cookie_setup_verifies_receipt_access(helpers, monkeypatch, valid):
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    monkeypatch.setattr(helpers.selector.TextSelectorType, "PASSWORD", "password", raising=False)
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow.hass = object()
+    flow._data = {"hreflang": "de-de"}
+    flow._async_save_account = AsyncMock()
+    flow._async_config_translations = AsyncMock(return_value={})
+    flow.async_show_form = Mock()
+    verify = AsyncMock(return_value=valid)
+    monkeypatch.setattr(helpers, "_validate_cookie", verify)
+
+    asyncio.run(flow.async_step_login({"session_cookie": "  test=value  "}))
+
+    verify.assert_awaited_once_with(flow.hass, "de-de", "test=value")
+    if valid:
+        flow._async_save_account.assert_awaited_once_with({"session_cookie": "test=value"})
+    else:
+        flow._async_save_account.assert_not_awaited()
+        assert flow.async_show_form.call_args.kwargs["errors"]["base"]
 
 
 @pytest.mark.parametrize("cookie", ["", "legacy-session"])

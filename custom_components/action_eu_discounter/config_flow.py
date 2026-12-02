@@ -6,8 +6,8 @@ The UI walks the user through four steps:
    from ``zone.home`` coordinates / HA core country / time zone.
 2. **Account** (``async_step_account``) - branch into a guided login or continue without an
    account (basic features remain fully functional without one).
-3. **Login** (``async_step_oauth``) - Home Assistant opens the Action login and
-   resumes setup when Action redirects back. One account per config entry.
+3. **Login** (``async_step_login`` or ``async_step_browser``) - verify an Action web
+   session before connecting one account per config entry.
 4. **Settings & profiles** (``async_step_settings`` -> ``async_step_add_profile``) - radius,
    max stores, then an iterative profile loop. Each profile has a nickname, optional
    ``person`` entity, keyword / category watch list and an optional custom notification
@@ -66,6 +66,9 @@ from .infrastructure.locale_registry import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Pause new OAuth enrollment while retaining refresh support for existing accounts.
+_OAUTH_SETUP_ENABLED = False
 
 LOGIN_HELPER_URL = (
     "https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/"
@@ -137,7 +140,8 @@ def _chromium_configuration_error(addon) -> str | None:
     return None
 
 
-_BROWSER_ERROR_FALLBACK = {
+_ACCOUNT_ERROR_FALLBACK = {
+    "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
     "browser_addon_missing": "Install and start Mincka's Chromium add-on.",
     "browser_addon_debugging": "Set CHROMIUM_REMOTE_DEBUGGING to 1 and restart Chromium.",
     "browser_addon_web_auth": (
@@ -493,26 +497,20 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
     ) -> FlowResult:
         """Offer the account login methods available on this installation."""
         menu_options = await self._async_account_methods()
-        step_id = "account" if menu_options else "account_unavailable"
-        options = [*menu_options, "settings"]
-        if "browser" in menu_options:
-            return await self._async_show_browser_menu(step_id, options)
-        return self.async_show_menu(step_id=step_id, menu_options=options)
+        return await self._async_show_account_menu("account", [*menu_options, "settings"])
 
     async def _async_account_methods(self):
-        menu_options = []
+        menu_options = ["login"]
         if "hassio" in self.hass.config.components:
             menu_options.append("browser")
-        if await self._async_oauth_implementations():
+        if _OAUTH_SETUP_ENABLED and await self._async_oauth_implementations():
             menu_options.append("oauth")
         return menu_options
 
     async def async_step_reconfigure(self, user_input=None):
         """Offer account renewal for an existing integration entry."""
         self._data = dict(self._get_reconfigure_entry().data)
-        if "hassio" not in self.hass.config.components:
-            return await self.async_step_oauth()
-        return await self._async_show_browser_menu(
+        return await self._async_show_account_menu(
             "reconfigure", await self._async_account_methods()
         )
 
@@ -521,11 +519,12 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
         return await async_get_translations(self.hass, self.hass.config.language, "config", {DOMAIN})
 
-    async def _async_show_browser_menu(self, step_id, options):
+    async def _async_show_account_menu(self, step_id, options):
         """Keep the menu readable when the frontend has older translations cached."""
         translations = await self._async_config_translations()
         prefix = f"component.{DOMAIN}.config.step.{step_id}.menu_options"
         fallback = {
+            "login": "🍪 Session cookie",
             "browser": "🌐 Chromium",
             "oauth": "🔑 Action (OAuth)",
             "settings": "➡️ Continue without an account",
@@ -535,10 +534,34 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             menu_options={key: translations.get(f"{prefix}.{key}") or fallback[key] for key in options},
         )
 
-    async def _async_browser_error(self, key):
+    async def _async_account_error(self, key):
         """Send a readable error even when the frontend has no translation for it."""
         translations = await self._async_config_translations()
-        return translations.get(f"component.{DOMAIN}.config.error.{key}") or _BROWSER_ERROR_FALLBACK[key]
+        return translations.get(f"component.{DOMAIN}.config.error.{key}") or _ACCOUNT_ERROR_FALLBACK[key]
+
+    async def async_step_login(self, user_input=None):
+        """Connect a session the user obtained by signing in on the Action website."""
+        hreflang = self._data[CONF_HREFLANG]
+        errors = {}
+        if user_input is not None:
+            cookie = str(user_input[CONF_SESSION_COOKIE]).strip()
+            if cookie and await _validate_cookie(self.hass, hreflang, cookie):
+                return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
+            errors["base"] = await self._async_account_error("invalid_session")
+
+        return self.async_show_form(
+            step_id="login",
+            data_schema=vol.Schema({
+                vol.Required(CONF_SESSION_COOKIE): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
+            }),
+            errors=errors,
+            description_placeholders={
+                "login_url": _login_url(hreflang),
+                "login_helper_url": LOGIN_HELPER_URL,
+            },
+        )
 
     async def _async_chromium_addon(self):
         """Return the official Mincka Chromium app found by Supervisor."""
@@ -590,7 +613,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return self.async_show_form(
             step_id="browser",
             data_schema=vol.Schema({}),
-            errors={"base": await self._async_browser_error(error)},
+            errors={"base": await self._async_account_error(error)},
             description_placeholders={"addon_repository": ADDON_REPOSITORY_URL},
         )
 
@@ -610,7 +633,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             if cookie and await _validate_cookie(self.hass, self._data[CONF_HREFLANG], cookie):
                 await browser.close()
                 return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
-            errors["base"] = await self._async_browser_error("browser_session_invalid")
+            errors["base"] = await self._async_account_error("browser_session_invalid")
         return self.async_show_form(
             step_id="browser_finish",
             data_schema=vol.Schema({}),
@@ -630,6 +653,8 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
     async def async_step_oauth(self, user_input=None):
         """Start the provider's browser login with an authorized application."""
+        if not _OAUTH_SETUP_ENABLED:
+            return self.async_abort(reason="oauth_setup_disabled")
         implementations = await self._async_oauth_implementations()
         if not implementations:
             return self._oauth_problem("oauth_missing_credentials")
