@@ -17,7 +17,7 @@ HELPER_DOMAIN = "dynamic_browser_helper"
 HELPER_API_VERSION = 1
 
 
-def get_browser_helper(hass, *, start_url=AUTHORIZE_URL):
+def get_browser_helper(hass):
     """Return the versioned helper and authenticated operator when usable."""
     if not any(
         entry.state is ConfigEntryState.LOADED
@@ -44,33 +44,11 @@ def get_browser_helper(hass, *, start_url=AUTHORIZE_URL):
     profile = api.profile
     if (
         profile.caller_domain != DOMAIN
-        or profile.start_url != start_url
+        or profile.start_url != AUTHORIZE_URL
         or not (user.is_admin or user.id == profile.recipient_user_id)
     ):
         return None
     return api, models.Principal(user.id, user.is_admin)
-
-
-def open_action_website(hass, url):
-    """Offer the helper panel for a profile approved for the exact storefront URL."""
-    context = get_browser_helper(hass, start_url=url)
-    if context is None:
-        return None
-
-    from custom_components.dynamic_browser_helper.const import PANEL_PATH
-    from custom_components.dynamic_browser_helper.domain.models import InteractionError
-
-    api, principal = context
-    try:
-        request = api.start(api.profile.profile_id, principal)
-    except InteractionError:
-        return None
-
-    def close():
-        with suppress(InteractionError):
-            api.cancel(request.request_id, principal)
-
-    return f"/{PANEL_PATH}", close
 
 
 class BrowserHelperUnavailable(Exception):

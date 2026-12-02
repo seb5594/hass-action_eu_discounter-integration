@@ -247,13 +247,13 @@ Nearby stores are also synchronized to native Home Assistant `zone.*` entities (
 
 ### Sign in on action.com
 
-The first choice during setup and reconfiguration opens the regular Action website for your
-selected storefront. Complete sign-in and any verification on Action. Return to Home
-Assistant and provide the [session cookie](#session-cookie) so it can verify receipt access.
+The first choice during setup and reconfiguration opens the regular Action website using
+the [Action desktop companion](worker/README.md). Run the companion on your computer, paste
+the temporary pairing URL from Home Assistant and sign in in the Chromium window. Home
+Assistant checks access to digital receipts and continues automatically. This path requires
+a reachable HTTPS URL for Home Assistant when it runs on another computer.
 
-If you use Dynamic Browser Helper, a profile with caller domain `action_eu_discounter` and
-the exact sign-in URL for the selected storefront can open the same website from the
-helper panel. The flow opens the website directly when that profile is unavailable.
+The separate **Use a session cookie** option accepts an existing session manually.
 
 ### Action OAuth login with Dynamic Browser Helper
 
@@ -304,8 +304,7 @@ copy the **Cookie** request header from an authenticated request to `www.action.
 Choose **Use a session cookie** during setup or under **Reconfigure**. Home Assistant
 verifies access to receipts before saving the cookie.
 
-The regular Action sign-in also uses this session transfer. Existing OAuth connections
-can still renew their sessions.
+Existing OAuth connections can still renew their sessions.
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

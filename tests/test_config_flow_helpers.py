@@ -351,23 +351,38 @@ def test_browser_helper_prerequisite_returns_to_reconfigure(
     flow.async_step_reconfigure.assert_awaited_once()
 
 
-def test_first_login_opens_normal_action_website_without_helper(helpers, monkeypatch):
-    """The first option uses the localized website without OAuth or a browser add-on."""
+def test_first_login_waits_for_a_paired_browser(helpers, monkeypatch):
+    """The first option shows progress instead of requesting a cookie or OAuth credentials."""
     import asyncio
     from unittest.mock import AsyncMock, Mock
 
-    monkeypatch.setattr(helpers.selector.TextSelectorType, "PASSWORD", "password", raising=False)
+    paired = Mock(url="https://ha.example.test/api/webhook/test#key", wait=AsyncMock())
+    task = Mock()
+    task.done.return_value = False
+
+    def create_background_task(coro, _name):
+        coro.close()
+        return task
+
+    session_module = types.ModuleType("custom_components.action_eu_discounter.infrastructure.website_session")
+    session_module.PairingURLUnavailable = type("PairingURLUnavailable", (Exception,), {})
+    session_module.WebsiteSession = Mock(return_value=paired)
+    monkeypatch.setitem(sys.modules, session_module.__name__, session_module)
     flow = helpers.ActionDiscounterConfigFlow()
-    flow.hass = types.SimpleNamespace(config=types.SimpleNamespace(components=set()))
+    flow.hass = types.SimpleNamespace(async_create_background_task=create_background_task)
     flow._data = {"hreflang": "de-de"}
     flow._async_oauth_implementations = AsyncMock()
-    flow.async_show_form = Mock()
+    flow.async_show_progress = Mock()
 
     asyncio.run(flow.async_step_dynamic_browser_helper())
+    asyncio.run(flow.async_step_dynamic_browser_helper())
 
-    form = flow.async_show_form.call_args.kwargs
+    form = flow.async_show_progress.call_args.kwargs
     assert form["step_id"] == "dynamic_browser_helper"
-    assert form["description_placeholders"]["browser_url"] == "https://www.action.com/de-de/anmelden/"
+    assert form["description_placeholders"] == {"pairing_url": paired.url}
+    assert form["progress_task"] is task
+    session_module.WebsiteSession.assert_called_once()
+    assert session_module.WebsiteSession.call_args.args[1] == "https://www.action.com/de-de/anmelden/"
     flow._async_oauth_implementations.assert_not_awaited()
 
 

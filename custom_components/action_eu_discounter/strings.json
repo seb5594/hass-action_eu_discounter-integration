@@ -130,11 +130,7 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Sign in on action.com",
-        "description": "Open the [Action sign-in]({browser_url}) and sign in with your regular Action account. If Browser Helper opens, choose **Open provider**. Return here and paste the Cookie header from your Action session. [Session transfer instructions]({login_helper_url}).",
-        "data": {
-          "session_cookie": "🍪 Session cookie header"
-        }
+        "title": "Sign in on action.com"
       },
       "dynamic_browser_callback": {
         "title": "Sign in with Dynamic Browser Helper",
@@ -160,7 +156,9 @@
       "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
       "browser_helper_unavailable": "Install and set up Dynamic Browser Helper with an Action profile, or finish any pending request.",
       "browser_helper_incomplete": "The Browser Helper request expired or was cancelled. Start setup or reconfiguration again to retry this method.",
-      "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected."
+      "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected.",
+      "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
+      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured.",
@@ -172,6 +170,9 @@
       "browser_helper_unavailable": "Install and set up Dynamic Browser Helper with an Action profile, or finish any pending request.",
       "browser_helper_incomplete": "The Browser Helper request expired or was cancelled. Start setup or reconfiguration again to retry this method.",
       "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected."
+    },
+    "progress": {
+      "website_session": "Start the [Action desktop companion](https://github.com/seb5594/hass-action_eu_discounter-integration/tree/main/worker) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access."
     }
   },
   "options": {

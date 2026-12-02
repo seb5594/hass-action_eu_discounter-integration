@@ -453,7 +453,8 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._profiles: list[dict[str, Any]] = []
         self._profile_draft: dict[str, Any] = {}
         self._browser_helper_attempt = None
-        self._website_interaction = None
+        self._website_session = None
+        self._website_task = None
         self._browser_helper_issued = False
         self._oauth_callback = None
 
@@ -537,7 +538,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             "login": "🍪 Session cookie",
             "browser": "🌐 Chromium",
             "oauth": "🔑 Action (OAuth)",
-            "dynamic_browser_helper": "Sign in on action.com",
+            "dynamic_browser_helper": "Sign in on action.com (automatic session transfer)",
             "settings": "➡️ Continue without an account",
         }
         return self.async_show_menu(
@@ -552,37 +553,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
     async def async_step_login(self, user_input=None):
         """Connect a session the user obtained by signing in on the Action website."""
-        return await self._async_website_session("login", user_input)
-
-    async def async_step_dynamic_browser_helper(self, user_input=None):
-        """Open the normal Action website and accept the user's website session."""
-        login_url = _login_url(self._data[CONF_HREFLANG])
-        if (
-            user_input is None
-            and self._website_interaction is None
-            and "dynamic_browser_helper" in self.hass.config.components
-        ):
-            from .browser_helper import open_action_website
-
-            self._website_interaction = open_action_website(self.hass, login_url)
-        browser_url = self._website_interaction[0] if self._website_interaction else login_url
-        return await self._async_website_session(
-            "dynamic_browser_helper", user_input, browser_url=browser_url
-        )
-
-    async def _async_website_session(self, step_id, user_input, *, browser_url=None):
         hreflang = self._data[CONF_HREFLANG]
         errors = {}
         if user_input is not None:
             cookie = str(user_input[CONF_SESSION_COOKIE]).strip()
             if cookie and await _validate_cookie(self.hass, hreflang, cookie):
-                self._close_website_interaction()
                 return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
             errors["base"] = await self._async_account_error("invalid_session")
 
-        login_url = _login_url(hreflang)
         return self.async_show_form(
-            step_id=step_id,
+            step_id="login",
             data_schema=vol.Schema({
                 vol.Required(CONF_SESSION_COOKIE): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
@@ -590,22 +570,58 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             }),
             errors=errors,
             description_placeholders={
-                "login_url": login_url,
+                "login_url": _login_url(hreflang),
                 "login_helper_url": LOGIN_HELPER_URL,
-                **({"browser_url": browser_url} if browser_url is not None else {}),
             },
         )
 
+    async def async_step_dynamic_browser_helper(self, user_input=None):
+        """Wait for the independent browser's verified Action session."""
+        from .infrastructure.website_session import PairingURLUnavailable, WebsiteSession
+
+        if self._website_task is None:
+            hreflang = self._data[CONF_HREFLANG]
+
+            async def validate(session):
+                return await _validate_cookie(self.hass, hreflang, session)
+
+            try:
+                self._website_session = WebsiteSession(
+                    self.hass, _login_url(hreflang), validate
+                )
+            except PairingURLUnavailable:
+                return self._oauth_problem("website_session_requires_https", return_to_menu=True)
+            self._website_task = self.hass.async_create_background_task(
+                self._website_session.wait(), "Action website session"
+            )
+
+        if self._website_task.done():
+            return self.async_show_progress_done(next_step_id="website_session_complete")
+
+        return self.async_show_progress(
+            step_id="dynamic_browser_helper",
+            progress_action="website_session",
+            progress_task=self._website_task,
+            description_placeholders={"pairing_url": self._website_session.url},
+        )
+
+    async def async_step_website_session_complete(self, user_input=None):
+        """Persist the validated session once the progress step has completed."""
+        task = self._website_task
+        self._website_task = None
+        self._website_session = None
+        cookie = task.result()
+        if cookie is None:
+            return self._oauth_problem("website_session_expired", return_to_menu=True)
+        return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
+
     @callback
     def async_remove(self):
-        """Release any ordinary browser request when Home Assistant removes the flow."""
-        self._close_website_interaction()
-
-    def _close_website_interaction(self):
-        if self._website_interaction is not None:
-            _, close = self._website_interaction
-            self._website_interaction = None
-            close()
+        """Revoke any outstanding browser pairing when the flow is closed."""
+        if self._website_session is not None:
+            self._website_session.close()
+        if self._website_task is not None and not self._website_task.done():
+            self._website_task.cancel()
 
     async def _async_chromium_addon(self):
         """Return the official Mincka Chromium app found by Supervisor."""
