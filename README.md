@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-action_eu_discounter-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.8.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"><br>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.11.29.8"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.11.29.8&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.11.29.8/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.11.29.14"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.11.29.14&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.11.29.14/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-action_eu_discounter-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=98%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-action_eu_discounter-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -85,8 +85,10 @@ The guided setup takes under a minute:
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
    Action account. Only receipt search and favorites need one.
-3. **🔑 Guided sign-in (optional).** Action's web login is reCAPTCHA-protected, so HA
-   can't log in for you — but it can **reuse the session from your own browser**:
+3. **🔑 Sign in (optional).** Choose **Sign in with Action (browser)** to sign in on
+   Action's website and return automatically to Home Assistant. This requires
+   [one-time application registration](#action-browser-login).
+   If you use **Use a session cookie**, you can transfer your existing browser session:
    - **📱 From your phone (easiest, no developer tools):** open the one-tap
      [login helper page](https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/),
      save the *Copy Action cookie* button as a bookmark, sign in to action.com, tap
@@ -249,9 +251,23 @@ Set `entry_id` if multiple integration entries are loaded. Private receipts are 
 
 Nearby stores are also synchronized to native Home Assistant `zone.*` entities (75 m, active, store icon) within the configured radius and store limit. Existing geolocation entities remain available. The integration updates and removes only its own unmodified zones; an empty upstream result preserves existing zones. Zones remain across reloads and are removed on integration removal unless edited by the user.
 
-### Experimental OAuth 2.0 device login
+### Action browser login
 
-Select the OAuth option during setup or in integration options. It requires a public client ID explicitly registered/authorized for Action's OIDC provider and the requested scopes. Open the verification page on your phone, enter the displayed code and confirm in Home Assistant. Discovery, polling limits, userinfo, receipt API validation and refresh are implemented. Action has not confirmed third-party client availability or bearer support at its web receipt endpoint; this is not a verified out-of-the-box login. No private app credentials are bundled. Cookie login and public features remain available.
+Register an OAuth client with Action for the production provider at `https://login.action.com/`.
+The client needs authorization-code access with PKCE (S256), the `openid offline_access`
+scopes, and access to the receipt API. Use
+`https://my.home-assistant.io/redirect/oauth` as the callback when My Home Assistant is
+enabled. Otherwise register your Home Assistant frontend URL plus `/auth/external/callback`.
+
+Add the issued client ID and secret once in Home Assistant under **Settings → Devices &
+services → ⋮ → Application credentials**. Then choose **Sign in with Action (browser)** during
+setup. For an existing entry, open its menu and choose **Reconfigure**. Sign in on Action's
+website. Home Assistant receives the callback and checks receipt access before saving the
+account.
+
+Availability depends on Action issuing compatible third-party credentials and accepting
+the token at the receipt API. The session-cookie option is available if you lack those
+credentials.
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

@@ -16,9 +16,9 @@
         "title": "🔐 Te conectezi la Action?",
         "description": "Funcțiile publice nu necesită cont. Bonurile și favoritele necesită cont.",
         "menu_options": {
-          "login": "🔑 Conectare la Action",
+          "login": "Folosește un cookie de sesiune",
           "settings": "➡️ Continuă fără cont",
-          "oauth": "Autentificare OAuth2 pentru dispozitive (experimentală)"
+          "oauth": "Autentificare în Action (browser)"
         }
       },
       "login": {
@@ -91,17 +91,14 @@
         }
       },
       "oauth": {
-        "title": "Autentificare OAuth2 pentru dispozitive (experimentală)",
-        "description": "Introdu un ID de client public autorizat explicit de Action pentru acest furnizor și aceste permisiuni.",
+        "title": "Choose Action application credentials",
         "data": {
-          "issuer": "Furnizor OIDC",
-          "client_id": "ID de client public autorizat",
-          "scope": "Permisiuni OAuth"
+          "implementation": "Application credentials"
         }
       },
-      "oauth_confirm": {
-        "title": "Confirmă pe telefon",
-        "description": "Deschide [pagina de autorizare]({verification_uri}) pe telefon și introdu codul **{user_code}**. Apoi confirmă formularul."
+      "oauth_problem": {
+        "title": "Action sign-in",
+        "description": "Continue to return to the account options."
       }
     },
     "error": {
@@ -111,12 +108,16 @@
       "week_required": "Alege cel puțin o săptămână.",
       "action_required": "Alege cel puțin o acțiune de notificare.",
       "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri.",
-      "oauth_pending": "Autorizare în așteptare. Finalizează pe telefon și așteaptă câteva secunde.",
-      "oauth_failed": "Autorizarea a eșuat sau clientul nu este activat. Verifică înregistrarea.",
-      "oauth_receipts_failed": "Autentificarea a reușit, dar API-ul de bonuri Action a respins tokenul."
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
     },
     "abort": {
-      "already_configured": "Acest magazin este deja configurat."
+      "already_configured": "Acest magazin este deja configurat.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "reconfigure_successful": "The Action account was updated."
     }
   },
   "options": {
@@ -128,8 +129,7 @@
           "login": "🔑 Înlocuiește cookie-urile de sesiune",
           "add_profile": "Adaugă alertă",
           "edit_profile": "Editează alerta",
-          "remove_profile": "Elimină alerta",
-          "oauth": "Autentificare OAuth2 pentru dispozitive (experimentală)"
+          "remove_profile": "Elimină alerta"
         }
       },
       "settings": {
@@ -205,19 +205,6 @@
         "data": {
           "deal_weeks": "Săptămâni de urmărit"
         }
-      },
-      "oauth": {
-        "title": "Autentificare OAuth2 pentru dispozitive (experimentală)",
-        "description": "Introdu un ID de client public autorizat explicit de Action pentru acest furnizor și aceste permisiuni.",
-        "data": {
-          "issuer": "Furnizor OIDC",
-          "client_id": "ID de client public autorizat",
-          "scope": "Permisiuni OAuth"
-        }
-      },
-      "oauth_confirm": {
-        "title": "Confirmă pe telefon",
-        "description": "Deschide [pagina de autorizare]({verification_uri}) pe telefon și introdu codul **{user_code}**. Apoi confirmă formularul."
       }
     },
     "error": {
@@ -226,13 +213,11 @@
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
       "action_required": "Alege cel puțin o acțiune de notificare.",
-      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri.",
-      "oauth_pending": "Autorizare în așteptare. Finalizează pe telefon și așteaptă câteva secunde.",
-      "oauth_failed": "Autorizarea a eșuat sau clientul nu este activat. Verifică înregistrarea.",
-      "oauth_receipts_failed": "Autentificarea a reușit, dar API-ul de bonuri Action a respins tokenul."
+      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
     },
     "abort": {
-      "no_profiles": "Nu există profiluri configurate."
+      "no_profiles": "Nu există profiluri configurate.",
+      "login_updated": "The Action sign-in settings were updated."
     }
   },
   "services": {

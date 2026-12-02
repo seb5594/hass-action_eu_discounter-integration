@@ -16,9 +16,9 @@
         "title": "🔐 Вход в Action?",
         "description": "Публичните функции не изискват акаунт. Касовите бележки и любимите продукти изискват акаунт.",
         "menu_options": {
-          "login": "🔑 Вход в Action",
+          "login": "Използване на сесийна бисквитка",
           "settings": "➡️ Продължи без акаунт",
-          "oauth": "Вход за устройство с OAuth2 (експериментален)"
+          "oauth": "Вход в Action (браузър)"
         }
       },
       "login": {
@@ -91,17 +91,14 @@
         }
       },
       "oauth": {
-        "title": "Вход за устройство с OAuth2 (експериментален)",
-        "description": "Въведете публичен идентификатор на клиент, изрично разрешен от Action за този доставчик и права.",
+        "title": "Choose Action application credentials",
         "data": {
-          "issuer": "OIDC доставчик",
-          "client_id": "Разрешен публичен идентификатор на клиент",
-          "scope": "OAuth права"
+          "implementation": "Application credentials"
         }
       },
-      "oauth_confirm": {
-        "title": "Потвърдете на телефона",
-        "description": "Отворете [страницата за упълномощаване]({verification_uri}) на телефона и въведете кода **{user_code}**. След това потвърдете формуляра."
+      "oauth_problem": {
+        "title": "Action sign-in",
+        "description": "Continue to return to the account options."
       }
     },
     "error": {
@@ -111,12 +108,16 @@
       "week_required": "Изберете поне една седмица.",
       "action_required": "Изберете поне едно действие за известяване.",
       "invalid_session": "Сесията на Action не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки.",
-      "oauth_pending": "Очаква се упълномощаване. Завършете входа на телефона и изчакайте няколко секунди.",
-      "oauth_failed": "Упълномощаването е неуспешно или клиентът не е активиран. Проверете регистрацията.",
-      "oauth_receipts_failed": "Входът е успешен, но API за касови бележки на Action отхвърли токена."
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
     },
     "abort": {
-      "already_configured": "Този магазин вече е конфигуриран."
+      "already_configured": "Този магазин вече е конфигуриран.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "reconfigure_successful": "The Action account was updated."
     }
   },
   "options": {
@@ -128,8 +129,7 @@
           "login": "🔑 Подмяна на бисквитките на сесията",
           "add_profile": "Добавяне на известие",
           "edit_profile": "Редактиране на известие",
-          "remove_profile": "Премахване на известие",
-          "oauth": "Вход за устройство с OAuth2 (експериментален)"
+          "remove_profile": "Премахване на известие"
         }
       },
       "settings": {
@@ -205,19 +205,6 @@
         "data": {
           "deal_weeks": "Седмици за наблюдение"
         }
-      },
-      "oauth": {
-        "title": "Вход за устройство с OAuth2 (експериментален)",
-        "description": "Въведете публичен идентификатор на клиент, изрично разрешен от Action за този доставчик и права.",
-        "data": {
-          "issuer": "OIDC доставчик",
-          "client_id": "Разрешен публичен идентификатор на клиент",
-          "scope": "OAuth права"
-        }
-      },
-      "oauth_confirm": {
-        "title": "Потвърдете на телефона",
-        "description": "Отворете [страницата за упълномощаване]({verification_uri}) на телефона и въведете кода **{user_code}**. След това потвърдете формуляра."
       }
     },
     "error": {
@@ -226,13 +213,11 @@
       "profile_needs_identity": "Изберете псевдоним или лице в HA.",
       "week_required": "Изберете поне една седмица.",
       "action_required": "Изберете поне едно действие за известяване.",
-      "invalid_session": "Сесията на Action не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки.",
-      "oauth_pending": "Очаква се упълномощаване. Завършете входа на телефона и изчакайте няколко секунди.",
-      "oauth_failed": "Упълномощаването е неуспешно или клиентът не е активиран. Проверете регистрацията.",
-      "oauth_receipts_failed": "Входът е успешен, но API за касови бележки на Action отхвърли токена."
+      "invalid_session": "Сесията на Action не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки."
     },
     "abort": {
-      "no_profiles": "Няма конфигурирани профили."
+      "no_profiles": "Няма конфигурирани профили.",
+      "login_updated": "The Action sign-in settings were updated."
     }
   },
   "services": {

@@ -16,9 +16,9 @@
         "title": "🔐 Se connecter à Action ?",
         "description": "Les fonctions publiques sont disponibles sans compte. Les tickets et favoris nécessitent un compte.",
         "menu_options": {
-          "login": "🔑 Se connecter à Action",
+          "login": "Utiliser un cookie de session",
           "settings": "➡️ Continuer sans compte",
-          "oauth": "Connexion OAuth2 sur appareil (expérimentale)"
+          "oauth": "Se connecter à Action (navigateur)"
         }
       },
       "login": {
@@ -91,17 +91,14 @@
         }
       },
       "oauth": {
-        "title": "Connexion OAuth2 sur appareil (expérimentale)",
-        "description": "Saisissez un identifiant de client public expressément autorisé par Action pour ce fournisseur et ces permissions.",
+        "title": "Choose Action application credentials",
         "data": {
-          "issuer": "Fournisseur OIDC",
-          "client_id": "Identifiant de client public autorisé",
-          "scope": "Permissions OAuth"
+          "implementation": "Application credentials"
         }
       },
-      "oauth_confirm": {
-        "title": "Confirmer sur le téléphone",
-        "description": "Ouvrez [la page d’autorisation]({verification_uri}) sur votre téléphone et saisissez le code **{user_code}**. Confirmez ensuite ce formulaire."
+      "oauth_problem": {
+        "title": "Action sign-in",
+        "description": "Continue to return to the account options."
       }
     },
     "error": {
@@ -111,12 +108,16 @@
       "week_required": "Choisissez au moins une semaine.",
       "action_required": "Choisissez au moins une action de notification.",
       "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets.",
-      "oauth_pending": "Autorisation en attente. Terminez sur le téléphone et attendez quelques secondes.",
-      "oauth_failed": "L’autorisation a échoué ou le client n’est pas activé. Vérifiez son enregistrement.",
-      "oauth_receipts_failed": "La connexion a réussi, mais l’API des tickets Action a refusé le jeton."
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
     },
     "abort": {
-      "already_configured": "Cette boutique est déjà configurée."
+      "already_configured": "Cette boutique est déjà configurée.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "reconfigure_successful": "The Action account was updated."
     }
   },
   "options": {
@@ -128,8 +129,7 @@
           "login": "🔑 Remplacer les cookies de session",
           "add_profile": "Ajouter une alerte",
           "edit_profile": "Modifier une alerte",
-          "remove_profile": "Supprimer une alerte",
-          "oauth": "Connexion OAuth2 sur appareil (expérimentale)"
+          "remove_profile": "Supprimer une alerte"
         }
       },
       "settings": {
@@ -205,19 +205,6 @@
         "data": {
           "deal_weeks": "Semaines à surveiller"
         }
-      },
-      "oauth": {
-        "title": "Connexion OAuth2 sur appareil (expérimentale)",
-        "description": "Saisissez un identifiant de client public expressément autorisé par Action pour ce fournisseur et ces permissions.",
-        "data": {
-          "issuer": "Fournisseur OIDC",
-          "client_id": "Identifiant de client public autorisé",
-          "scope": "Permissions OAuth"
-        }
-      },
-      "oauth_confirm": {
-        "title": "Confirmer sur le téléphone",
-        "description": "Ouvrez [la page d’autorisation]({verification_uri}) sur votre téléphone et saisissez le code **{user_code}**. Confirmez ensuite ce formulaire."
       }
     },
     "error": {
@@ -226,13 +213,11 @@
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",
       "action_required": "Choisissez au moins une action de notification.",
-      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets.",
-      "oauth_pending": "Autorisation en attente. Terminez sur le téléphone et attendez quelques secondes.",
-      "oauth_failed": "L’autorisation a échoué ou le client n’est pas activé. Vérifiez son enregistrement.",
-      "oauth_receipts_failed": "La connexion a réussi, mais l’API des tickets Action a refusé le jeton."
+      "invalid_session": "La session Action n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets."
     },
     "abort": {
-      "no_profiles": "Aucun profil configuré."
+      "no_profiles": "Aucun profil configuré.",
+      "login_updated": "The Action sign-in settings were updated."
     }
   },
   "services": {
