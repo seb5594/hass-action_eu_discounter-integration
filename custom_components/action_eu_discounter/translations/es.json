@@ -16,17 +16,9 @@
         "title": "🔐 ¿Iniciar sesión en Action?",
         "description": "Las funciones públicas no requieren cuenta. Los recibos y favoritos sí.",
         "menu_options": {
-          "login": "Usar una cookie de sesión",
           "settings": "➡️ Continuar sin cuenta",
-          "oauth": "Iniciar sesión en Action (navegador)"
-        }
-      },
-      "login": {
-        "title": "🔑 Inicio de sesión guiado",
-        "description": "Inicia sesión en **{login_url}** con tu navegador de escritorio e introduce la cabecera de cookies de tu sesión autorizada. La herramienta {login_helper_url} no es fiable en Chrome para Android. Todavía no hay un cliente OAuth registrado.",
-        "data": {
-          "username": "Nombre de cuenta (opcional, p. ej. correo)",
-          "session_cookie": "Cabecera de cookies de sesión"
+          "oauth": "🔑 Iniciar sesión en Action (navegador)",
+          "browser": "🌐 Sign in using the Chromium add-on"
         }
       },
       "settings": {
@@ -38,7 +30,7 @@
         }
       },
       "add_profile": {
-        "title": "Alerta de producto: destinatario",
+        "title": "🔔 Alerta de producto: destinatario",
         "description": "Selecciona una persona HA para avisos automáticos. Deja vacío para un destinatario externo.",
         "data": {
           "person_entity_id": "Persona Home Assistant (opcional)",
@@ -50,7 +42,7 @@
         }
       },
       "profile_external": {
-        "title": "Alerta de producto: destinatario externo",
+        "title": "👤 Alerta de producto: destinatario externo",
         "description": "Elige una acción en el editor visual. Las variables title y message contienen el aviso.",
         "data": {
           "nickname": "Apodo",
@@ -62,7 +54,7 @@
         }
       },
       "profile_watch": {
-        "title": "Alerta de producto: seguimiento",
+        "title": "🔎 Alerta de producto: seguimiento",
         "description": "Elige palabras clave o categorías fijas. Una lista vacía no da resultados.",
         "data": {
           "keywords": "Palabras clave (separadas por comas)",
@@ -78,44 +70,73 @@
         }
       },
       "profile_weeks": {
-        "title": "Alerta de producto: periodo",
+        "title": "📅 Alerta de producto: periodo",
         "description": "Las próximas ofertas solo se incluyen si Action las publica.",
         "data": {
           "deal_weeks": "Semanas a seguir"
         }
       },
       "profile_more": {
-        "title": "Alerta guardada",
+        "title": "✅ Alerta guardada",
         "data": {
           "add_another": "Añadir otra alerta"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 ¿Iniciar sesión en Action?",
+        "description": "Action debe autorizar esta integración para iniciar sesión en el navegador. Puedes continuar sin una cuenta.",
+        "menu_options": {
+          "settings": "➡️ Continuar sin cuenta"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Iniciar sesión en Action (navegador)",
+        "description": "Inicia sesión en el sitio web de Action. Al volver, la configuración continuará aquí automáticamente."
+      },
+      "reconfigure": {
+        "title": "🔐 Reconnect your Action account",
+        "menu_options": {
+          "browser": "🌐 Sign in using the Chromium add-on",
+          "oauth": "🔑 Iniciar sesión en Action (navegador)"
+        }
+      },
+      "browser": {
+        "title": "🌐 Set up Chromium",
+        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
+      },
+      "browser_finish": {
+        "title": "🔑 Sign in on the Action website",
+        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       }
     },
     "error": {
-      "cookie_required": "Introduce la cabecera de cookies de sesión.",
       "invalid_yaml": "La plantilla debe ser YAML válido.",
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
       "action_required": "Selecciona al menos una acción de notificación.",
-      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "No se pudo completar el inicio de sesión en Action. Inténtalo de nuevo.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Action debe autorizar esta integración para iniciar sesión en el navegador. Puedes continuar sin una cuenta.",
+      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
+      "browser_addon_configuration": "Enable remote debugging and web authentication. Leave the host debugging port disabled, then restart Chromium.",
+      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
+      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
+      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again."
     },
     "abort": {
       "already_configured": "Esta tienda ya está configurada.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Action debe autorizar esta integración para iniciar sesión en el navegador. Puedes continuar sin una cuenta.",
+      "oauth_failed": "No se pudo completar el inicio de sesión en Action. Inténtalo de nuevo.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +147,10 @@
         "title": "⚙️ Opciones de Action",
         "menu_options": {
           "settings": "📍 Buscar tiendas",
-          "login": "🔑 Reemplazar cookies de sesión",
-          "add_profile": "Añadir alerta",
-          "edit_profile": "Editar alerta",
-          "remove_profile": "Eliminar alerta"
+          "login": "🍪 Reemplazar cookies de sesión",
+          "add_profile": "🔔 Añadir alerta",
+          "edit_profile": "✏️ Editar alerta",
+          "remove_profile": "🗑️ Eliminar alerta"
         }
       },
       "settings": {
@@ -140,7 +161,7 @@
         }
       },
       "login": {
-        "title": "🔑 Reemplazar cookies de sesión",
+        "title": "🍪 Reemplazar cookies de sesión",
         "description": "Reemplaza tu sesión autorizada de **{login_url}**. La herramienta {login_helper_url} no es fiable en Chrome Android. Deja vacío para cerrar sesión.",
         "data": {
           "username": "Nombre de cuenta (opcional)",
@@ -148,7 +169,7 @@
         }
       },
       "add_profile": {
-        "title": "Alerta de producto: destinatario",
+        "title": "🔔 Alerta de producto: destinatario",
         "description": "Selecciona una persona HA para avisos automáticos. Deja vacío para un destinatario externo.",
         "data": {
           "person_entity_id": "Persona Home Assistant (opcional)",
@@ -160,19 +181,19 @@
         }
       },
       "edit_profile": {
-        "title": "Editar perfil",
+        "title": "✏️ Editar perfil",
         "data": {
           "profile_id": "Perfil a editar"
         }
       },
       "remove_profile": {
-        "title": "Eliminar perfil",
+        "title": "🗑️ Eliminar perfil",
         "data": {
           "profile_id": "Perfil a eliminar"
         }
       },
       "profile_external": {
-        "title": "Alerta de producto: destinatario externo",
+        "title": "👤 Alerta de producto: destinatario externo",
         "description": "Elige una acción en el editor visual. Las variables title y message contienen el aviso.",
         "data": {
           "nickname": "Apodo",
@@ -184,7 +205,7 @@
         }
       },
       "profile_watch": {
-        "title": "Alerta de producto: seguimiento",
+        "title": "🔎 Alerta de producto: seguimiento",
         "description": "Elige palabras clave o categorías fijas. Una lista vacía no da resultados.",
         "data": {
           "keywords": "Palabras clave (separadas por comas)",
@@ -200,7 +221,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Alerta de producto: periodo",
+        "title": "📅 Alerta de producto: periodo",
         "description": "Las próximas ofertas solo se incluyen si Action las publica.",
         "data": {
           "deal_weeks": "Semanas a seguir"
@@ -208,7 +229,6 @@
       }
     },
     "error": {
-      "cookie_required": "Introduce la cabecera de cookies de sesión.",
       "invalid_yaml": "La plantilla debe ser YAML válido.",
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
@@ -216,8 +236,7 @@
       "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos."
     },
     "abort": {
-      "no_profiles": "No hay perfiles configurados.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "No hay perfiles configurados."
     }
   },
   "services": {

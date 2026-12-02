@@ -85,18 +85,11 @@ The guided setup takes under a minute:
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
    Action account. Only receipt search and favorites need one.
-3. **🔑 Sign in (optional).** Choose **Sign in with Action (browser)** to sign in on
-   Action's website and return automatically to Home Assistant. This requires
-   [one-time application registration](#action-browser-login).
-   If you use **Use a session cookie**, you can transfer your existing browser session:
-   - **📱 From your phone (easiest, no developer tools):** open the one-tap
-     [login helper page](https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/),
-     save the *Copy Action cookie* button as a bookmark, sign in to action.com, tap
-     the bookmark — the cookie lands in your clipboard. Paste it into HA. Done.
-   - **💻 From your computer (alternative):** Open `https://www.action.com/<market>/anmelden/`,
-     sign in, then **Developer Tools → Application → Cookies → `https://www.action.com`** → copy every
-     `name=value` pair joined with `; ` → paste into the integration form.
-   - 💡 When the cookie eventually expires, use **Options → Replace session cookie**.
+3. **🔑 Sign in (optional).** On Home Assistant with Supervisor, choose
+   **Sign in using the Chromium add-on** and complete the login on Action’s website.
+   Follow the [Chromium setup instructions](#interactive-action-login-with-the-chromium-add-on)
+   if needed. Installations with an approved Action OAuth client can also use
+   [Action browser login](#action-browser-login).
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
 
@@ -251,6 +244,26 @@ Set `entry_id` if multiple integration entries are loaded. Private receipts are 
 
 Nearby stores are also synchronized to native Home Assistant `zone.*` entities (75 m, active, store icon) within the configured radius and store limit. Existing geolocation entities remain available. The integration updates and removes only its own unmodified zones; an empty upstream result preserves existing zones. Zones remain across reloads and are removed on integration removal unless edited by the user.
 
+### Interactive Action login with the Chromium add-on
+
+This route uses the regular Action website and works on Home Assistant installations
+with Supervisor. Add the [Mincka add-on repository](https://github.com/mincka/ha-addons)
+in the Home Assistant app store and install **Chromium**. In the add-on configuration,
+set `CHROMIUM_REMOTE_DEBUGGING` and `WEB_AUTHENTICATION` to `"1"` and set
+`WEB_AUTHENTICATION_USERNAME` and `WEB_AUTHENTICATION_PASSWORD` for the add-on.
+Keep the remote debugging port disabled under **Network**. Home Assistant uses the
+internal add-on address. Start Chromium or restart it after changing its configuration.
+
+Choose **Sign in using the Chromium add-on** when adding Action, or select
+**Reconfigure** on an existing entry and choose the same option. Open the add-on in
+a new tab and sign in in the new Chromium window. Action handles both the password
+and any verification challenge. Return to the Home Assistant dialog and select
+**Submit** to authorize and verify access to digital receipts.
+
+Each attempt opens an isolated window for up to 10 minutes. Home Assistant uses the
+validated Action session for receipts. If Action expires the session, reconnect through
+**Reconfigure**.
+
 ### Action browser login
 
 Register an OAuth client with Action for the production provider at `https://login.action.com/`.
@@ -265,9 +278,9 @@ setup. For an existing entry, open its menu and choose **Reconfigure**. Sign in 
 website. Home Assistant receives the callback and checks receipt access before saving the
 account.
 
-Availability depends on Action issuing compatible third-party credentials and accepting
-the token at the receipt API. The session-cookie option is available if you lack those
-credentials.
+Action has disabled automatic OAuth client registration. If this integration has no
+compatible client, the setup dialog offers to continue without an account. Entries with a
+saved session cookie can still replace or remove it in **Options**.
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

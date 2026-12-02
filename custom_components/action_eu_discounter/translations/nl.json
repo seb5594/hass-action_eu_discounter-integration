@@ -16,17 +16,9 @@
         "title": "🔐 Inloggen bij Action?",
         "description": "Openbare functies werken zonder account. Voor kassabonnen en favorieten is een account nodig.",
         "menu_options": {
-          "login": "Een sessiecookie gebruiken",
           "settings": "➡️ Doorgaan zonder account",
-          "oauth": "Inloggen bij Action (browser)"
-        }
-      },
-      "login": {
-        "title": "🔑 Begeleide aanmelding",
-        "description": "Log in via **{login_url}** in je eigen desktopbrowser en voer de cookieheader van je geautoriseerde sessie in. De helper {login_helper_url} werkt niet betrouwbaar in Android Chrome. Een geregistreerde OAuth-client ontbreekt nog.",
-        "data": {
-          "username": "Accountnaam (optioneel, bijvoorbeeld e-mail)",
-          "session_cookie": "Sessiecookieheader"
+          "oauth": "🔑 Inloggen bij Action (browser)",
+          "browser": "🌐 Sign in using the Chromium add-on"
         }
       },
       "settings": {
@@ -38,7 +30,7 @@
         }
       },
       "add_profile": {
-        "title": "Productmelding: ontvanger",
+        "title": "🔔 Productmelding: ontvanger",
         "description": "Kies een HA-persoon voor automatische meldingen. Laat leeg voor een externe ontvanger.",
         "data": {
           "person_entity_id": "Home Assistant-persoon (optioneel)",
@@ -50,7 +42,7 @@
         }
       },
       "profile_external": {
-        "title": "Productmelding: externe ontvanger",
+        "title": "👤 Productmelding: externe ontvanger",
         "description": "Kies een actie in de visuele editor. De variabelen title en message bevatten de melding.",
         "data": {
           "nickname": "Bijnaam",
@@ -62,7 +54,7 @@
         }
       },
       "profile_watch": {
-        "title": "Productmelding: productbewaking",
+        "title": "🔎 Productmelding: productbewaking",
         "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
         "data": {
           "keywords": "Zoekwoorden (komma-gescheiden)",
@@ -78,44 +70,73 @@
         }
       },
       "profile_weeks": {
-        "title": "Productmelding: aanbiedingsperiode",
+        "title": "📅 Productmelding: aanbiedingsperiode",
         "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.",
         "data": {
           "deal_weeks": "Te volgen weken"
         }
       },
       "profile_more": {
-        "title": "Productmelding opgeslagen",
+        "title": "✅ Productmelding opgeslagen",
         "data": {
           "add_another": "Nog een productmelding toevoegen"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 Inloggen bij Action?",
+        "description": "Action moet deze integratie toestaan voordat je via de browser kunt inloggen. Je kunt zonder account doorgaan.",
+        "menu_options": {
+          "settings": "➡️ Doorgaan zonder account"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Inloggen bij Action (browser)",
+        "description": "Log in op de Action-website. De installatie gaat hier automatisch verder zodra je terugkomt."
+      },
+      "reconfigure": {
+        "title": "🔐 Reconnect your Action account",
+        "menu_options": {
+          "browser": "🌐 Sign in using the Chromium add-on",
+          "oauth": "🔑 Inloggen bij Action (browser)"
+        }
+      },
+      "browser": {
+        "title": "🌐 Set up Chromium",
+        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
+      },
+      "browser_finish": {
+        "title": "🔑 Sign in on the Action website",
+        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       }
     },
     "error": {
-      "cookie_required": "Voer de sessiecookieheader in.",
       "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
       "action_required": "Kies minstens één meldingsactie.",
-      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "Inloggen bij Action is mislukt. Probeer het opnieuw.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Action moet deze integratie toestaan voordat je via de browser kunt inloggen. Je kunt zonder account doorgaan.",
+      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
+      "browser_addon_configuration": "Enable remote debugging and web authentication. Leave the host debugging port disabled, then restart Chromium.",
+      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
+      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
+      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again."
     },
     "abort": {
       "already_configured": "Deze webwinkel is al ingesteld.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Action moet deze integratie toestaan voordat je via de browser kunt inloggen. Je kunt zonder account doorgaan.",
+      "oauth_failed": "Inloggen bij Action is mislukt. Probeer het opnieuw.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +147,10 @@
         "title": "⚙️ Action-opties",
         "menu_options": {
           "settings": "📍 Winkels zoeken",
-          "login": "🔑 Sessiecookie vervangen",
-          "add_profile": "Productmelding toevoegen",
-          "edit_profile": "Productmelding bewerken",
-          "remove_profile": "Productmelding verwijderen"
+          "login": "🍪 Sessiecookie vervangen",
+          "add_profile": "🔔 Productmelding toevoegen",
+          "edit_profile": "✏️ Productmelding bewerken",
+          "remove_profile": "🗑️ Productmelding verwijderen"
         }
       },
       "settings": {
@@ -140,7 +161,7 @@
         }
       },
       "login": {
-        "title": "🔑 Sessiecookie vervangen",
+        "title": "🍪 Sessiecookie vervangen",
         "description": "Vervang je geautoriseerde sessie voor **{login_url}**. Helper {login_helper_url} werkt niet betrouwbaar in Android Chrome. Laat leeg om uit te loggen.",
         "data": {
           "username": "Accountnaam (optioneel)",
@@ -148,7 +169,7 @@
         }
       },
       "add_profile": {
-        "title": "Productmelding: ontvanger",
+        "title": "🔔 Productmelding: ontvanger",
         "description": "Kies een HA-persoon voor automatische meldingen. Laat leeg voor een externe ontvanger.",
         "data": {
           "person_entity_id": "Home Assistant-persoon (optioneel)",
@@ -160,19 +181,19 @@
         }
       },
       "edit_profile": {
-        "title": "Profiel bewerken",
+        "title": "✏️ Profiel bewerken",
         "data": {
           "profile_id": "Te bewerken profiel"
         }
       },
       "remove_profile": {
-        "title": "Profiel verwijderen",
+        "title": "🗑️ Profiel verwijderen",
         "data": {
           "profile_id": "Te verwijderen profiel"
         }
       },
       "profile_external": {
-        "title": "Productmelding: externe ontvanger",
+        "title": "👤 Productmelding: externe ontvanger",
         "description": "Kies een actie in de visuele editor. De variabelen title en message bevatten de melding.",
         "data": {
           "nickname": "Bijnaam",
@@ -184,7 +205,7 @@
         }
       },
       "profile_watch": {
-        "title": "Productmelding: productbewaking",
+        "title": "🔎 Productmelding: productbewaking",
         "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
         "data": {
           "keywords": "Zoekwoorden (komma-gescheiden)",
@@ -200,7 +221,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Productmelding: aanbiedingsperiode",
+        "title": "📅 Productmelding: aanbiedingsperiode",
         "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.",
         "data": {
           "deal_weeks": "Te volgen weken"
@@ -208,7 +229,6 @@
       }
     },
     "error": {
-      "cookie_required": "Voer de sessiecookieheader in.",
       "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
@@ -216,8 +236,7 @@
       "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
     },
     "abort": {
-      "no_profiles": "Er zijn nog geen profielen.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "Er zijn nog geen profielen."
     }
   },
   "services": {

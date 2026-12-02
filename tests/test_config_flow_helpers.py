@@ -189,3 +189,80 @@ def test_login_url_falls_back_to_default_path(helpers: types.ModuleType) -> None
     # Unknown locale still returns a reasonable URL instead of crashing.
     # Unknown locale resolves via get_locale fallback (de-de).
     assert helpers._login_url("xx-yy").endswith("/de-de/anmelden/")
+
+
+@pytest.mark.parametrize(
+    ("supervised", "oauth", "step_id", "menu_options"),
+    [
+        (True, False, "account", ["browser", "settings"]),
+        (True, True, "account", ["browser", "oauth", "settings"]),
+        (False, True, "account", ["oauth", "settings"]),
+        (False, False, "account_unavailable", ["settings"]),
+    ],
+)
+def test_account_menu_offers_browser_login_only_when_available(
+    helpers, supervised, oauth, step_id, menu_options
+):
+    """Offer the add-on route on Supervisor and keep the other entry points."""
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow.hass = types.SimpleNamespace(
+        config=types.SimpleNamespace(components={"hassio"} if supervised else set())
+    )
+    flow._async_oauth_implementations = AsyncMock(return_value={"action": object()} if oauth else {})
+    flow.async_show_menu = Mock()
+
+    asyncio.run(flow.async_step_account())
+
+    flow.async_show_menu.assert_called_once_with(step_id=step_id, menu_options=menu_options)
+
+
+@pytest.mark.parametrize("cookie", ["", "legacy-session"])
+def test_cookie_option_is_available_only_for_existing_cookie_sessions(helpers, cookie):
+    """Users can maintain a legacy session without offering it as a new login path."""
+    import asyncio
+    from unittest.mock import Mock
+
+    entry = types.SimpleNamespace(data={"session_cookie": cookie}, options={})
+    flow = helpers.ActionDiscounterOptionsFlow(entry)
+    flow.async_show_menu = Mock()
+
+    asyncio.run(flow.async_step_init())
+
+    assert ("login" in flow.async_show_menu.call_args.kwargs["menu_options"]) == bool(cookie)
+
+
+@pytest.mark.parametrize("valid", [False, True])
+def test_browser_session_is_saved_only_after_receipt_verification(helpers, monkeypatch, valid):
+    """Keep the current login until the newly authorized session has receipt access."""
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow._data = {"hreflang": "de-de"}
+    flow._browser_url = "/hassio/ingress/test_chromium"
+    flow._browser_login = types.SimpleNamespace(
+        closed=False,
+        receipt_cookies=AsyncMock(return_value="test=value"),
+        close=AsyncMock(),
+    )
+    flow.async_show_form = Mock()
+    flow._async_save_account = AsyncMock()
+    verify = AsyncMock(return_value=valid)
+    monkeypatch.setattr(helpers, "_validate_cookie", verify)
+    flow.hass = object()
+
+    asyncio.run(flow.async_step_browser_finish({}))
+
+    verify.assert_awaited_once_with(flow.hass, "de-de", "test=value")
+    if valid:
+        flow._async_save_account.assert_awaited_once_with({"session_cookie": "test=value"})
+        flow._browser_login.close.assert_awaited_once()
+    else:
+        flow._async_save_account.assert_not_awaited()
+        flow._browser_login.close.assert_not_awaited()
+        assert flow.async_show_form.call_args.kwargs["errors"] == {
+            "base": "browser_session_invalid"
+        }

@@ -16,17 +16,9 @@
         "title": "🔐 Přihlásit se k Action?",
         "description": "Veřejné funkce nevyžadují účet. Účtenky a oblíbené položky ano.",
         "menu_options": {
-          "login": "Použít soubor cookie relace",
           "settings": "➡️ Pokračovat bez účtu",
-          "oauth": "Přihlásit se k Action (prohlížeč)"
-        }
-      },
-      "login": {
-        "title": "🔑 Přihlášení s průvodcem",
-        "description": "Přihlaste se na **{login_url}** ve vlastním počítačovém prohlížeči a zadejte hlavičku cookies autorizované relace. Nástroj {login_helper_url} není v Chrome Android spolehlivý. Registrovaný klient OAuth zatím není k dispozici.",
-        "data": {
-          "username": "Název účtu (volitelné, např. e-mail)",
-          "session_cookie": "Hlavička cookies relace"
+          "oauth": "🔑 Přihlásit se k Action (prohlížeč)",
+          "browser": "🌐 Sign in using the Chromium add-on"
         }
       },
       "settings": {
@@ -38,7 +30,7 @@
         }
       },
       "add_profile": {
-        "title": "Upozornění na produkt: příjemce",
+        "title": "🔔 Upozornění na produkt: příjemce",
         "description": "Vyberte osobu HA pro automatická upozornění. Pro externího příjemce nechte prázdné.",
         "data": {
           "person_entity_id": "Osoba Home Assistant (volitelné)",
@@ -50,7 +42,7 @@
         }
       },
       "profile_external": {
-        "title": "Upozornění na produkt: externí příjemce",
+        "title": "👤 Upozornění na produkt: externí příjemce",
         "description": "Vyberte akci ve vizuálním editoru. Proměnné title a message obsahují zprávu.",
         "data": {
           "nickname": "Přezdívka",
@@ -62,7 +54,7 @@
         }
       },
       "profile_watch": {
-        "title": "Upozornění na produkt: sledování",
+        "title": "🔎 Upozornění na produkt: sledování",
         "description": "Vyberte klíčová slova nebo stálé kategorie. Prázdný seznam nenajde nic.",
         "data": {
           "keywords": "Klíčová slova (oddělená čárkami)",
@@ -78,44 +70,73 @@
         }
       },
       "profile_weeks": {
-        "title": "Upozornění na produkt: období",
+        "title": "📅 Upozornění na produkt: období",
         "description": "Budoucí nabídky pouze pokud je Action zveřejní.",
         "data": {
           "deal_weeks": "Sledované týdny"
         }
       },
       "profile_more": {
-        "title": "Upozornění uloženo",
+        "title": "✅ Upozornění uloženo",
         "data": {
           "add_another": "Přidat další upozornění"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 Přihlásit se k Action?",
+        "description": "Pro přihlášení v prohlížeči musí Action tuto integraci povolit. Můžete pokračovat bez účtu.",
+        "menu_options": {
+          "settings": "➡️ Pokračovat bez účtu"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Přihlásit se k Action (prohlížeč)",
+        "description": "Přihlaste se na webu Action. Po návratu zde nastavení automaticky pokračuje."
+      },
+      "reconfigure": {
+        "title": "🔐 Reconnect your Action account",
+        "menu_options": {
+          "browser": "🌐 Sign in using the Chromium add-on",
+          "oauth": "🔑 Přihlásit se k Action (prohlížeč)"
+        }
+      },
+      "browser": {
+        "title": "🌐 Set up Chromium",
+        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
+      },
+      "browser_finish": {
+        "title": "🔑 Sign in on the Action website",
+        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       }
     },
     "error": {
-      "cookie_required": "Zadejte hlavičku cookies relace.",
       "invalid_yaml": "Šablona musí být platný YAML.",
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
       "action_required": "Vyberte alespoň jednu akci upozornění.",
-      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "Přihlášení do Action se nepodařilo dokončit. Zkuste to znovu.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Pro přihlášení v prohlížeči musí Action tuto integraci povolit. Můžete pokračovat bez účtu.",
+      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
+      "browser_addon_configuration": "Enable remote debugging and web authentication. Leave the host debugging port disabled, then restart Chromium.",
+      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
+      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
+      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again."
     },
     "abort": {
       "already_configured": "Tento obchod je již nastaven.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Pro přihlášení v prohlížeči musí Action tuto integraci povolit. Můžete pokračovat bez účtu.",
+      "oauth_failed": "Přihlášení do Action se nepodařilo dokončit. Zkuste to znovu.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +147,10 @@
         "title": "⚙️ Možnosti Action",
         "menu_options": {
           "settings": "📍 Hledání prodejen",
-          "login": "🔑 Nahradit cookies relace",
-          "add_profile": "Přidat upozornění",
-          "edit_profile": "Upravit upozornění",
-          "remove_profile": "Odstranit upozornění"
+          "login": "🍪 Nahradit cookies relace",
+          "add_profile": "🔔 Přidat upozornění",
+          "edit_profile": "✏️ Upravit upozornění",
+          "remove_profile": "🗑️ Odstranit upozornění"
         }
       },
       "settings": {
@@ -140,7 +161,7 @@
         }
       },
       "login": {
-        "title": "🔑 Nahradit cookies relace",
+        "title": "🍪 Nahradit cookies relace",
         "description": "Nahraďte autorizovanou relaci pro **{login_url}**. Nástroj {login_helper_url} není spolehlivý v Chrome Android. Pro odhlášení nechte prázdné.",
         "data": {
           "username": "Název účtu (volitelné)",
@@ -148,7 +169,7 @@
         }
       },
       "add_profile": {
-        "title": "Upozornění na produkt: příjemce",
+        "title": "🔔 Upozornění na produkt: příjemce",
         "description": "Vyberte osobu HA pro automatická upozornění. Pro externího příjemce nechte prázdné.",
         "data": {
           "person_entity_id": "Osoba Home Assistant (volitelné)",
@@ -160,19 +181,19 @@
         }
       },
       "edit_profile": {
-        "title": "Upravit profil",
+        "title": "✏️ Upravit profil",
         "data": {
           "profile_id": "Profil k úpravě"
         }
       },
       "remove_profile": {
-        "title": "Odstranit profil",
+        "title": "🗑️ Odstranit profil",
         "data": {
           "profile_id": "Profil k odstranění"
         }
       },
       "profile_external": {
-        "title": "Upozornění na produkt: externí příjemce",
+        "title": "👤 Upozornění na produkt: externí příjemce",
         "description": "Vyberte akci ve vizuálním editoru. Proměnné title a message obsahují zprávu.",
         "data": {
           "nickname": "Přezdívka",
@@ -184,7 +205,7 @@
         }
       },
       "profile_watch": {
-        "title": "Upozornění na produkt: sledování",
+        "title": "🔎 Upozornění na produkt: sledování",
         "description": "Vyberte klíčová slova nebo stálé kategorie. Prázdný seznam nenajde nic.",
         "data": {
           "keywords": "Klíčová slova (oddělená čárkami)",
@@ -200,7 +221,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Upozornění na produkt: období",
+        "title": "📅 Upozornění na produkt: období",
         "description": "Budoucí nabídky pouze pokud je Action zveřejní.",
         "data": {
           "deal_weeks": "Sledované týdny"
@@ -208,7 +229,6 @@
       }
     },
     "error": {
-      "cookie_required": "Zadejte hlavičku cookies relace.",
       "invalid_yaml": "Šablona musí být platný YAML.",
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
@@ -216,8 +236,7 @@
       "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
     },
     "abort": {
-      "no_profiles": "Dosud nejsou nastaveny profily.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "Dosud nejsou nastaveny profily."
     }
   },
   "services": {

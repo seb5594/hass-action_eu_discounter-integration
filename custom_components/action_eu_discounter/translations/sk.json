@@ -16,17 +16,9 @@
         "title": "🔐 Prihlásiť sa do Action?",
         "description": "Verejné funkcie nevyžadujú účet. Doklady a obľúbené položky áno.",
         "menu_options": {
-          "login": "Použiť súbor cookie relácie",
           "settings": "➡️ Pokračovať bez účtu",
-          "oauth": "Prihlásiť sa do Action (prehliadač)"
-        }
-      },
-      "login": {
-        "title": "🔑 Prihlásenie so sprievodcom",
-        "description": "Prihláste sa na **{login_url}** vo vlastnom počítačovom prehliadači a zadajte hlavičku cookies autorizovanej relácie. Nástroj {login_helper_url} nie je spoľahlivý v Chrome Android. Registrovaný klient OAuth zatiaľ nie je dostupný.",
-        "data": {
-          "username": "Názov účtu (voliteľné, napr. e-mail)",
-          "session_cookie": "Hlavička cookies relácie"
+          "oauth": "🔑 Prihlásiť sa do Action (prehliadač)",
+          "browser": "🌐 Sign in using the Chromium add-on"
         }
       },
       "settings": {
@@ -38,7 +30,7 @@
         }
       },
       "add_profile": {
-        "title": "Upozornenie na produkt: príjemca",
+        "title": "🔔 Upozornenie na produkt: príjemca",
         "description": "Vyberte osobu HA pre automatické upozornenia. Pre externého príjemcu nechajte prázdne.",
         "data": {
           "person_entity_id": "Osoba Home Assistant (voliteľné)",
@@ -50,7 +42,7 @@
         }
       },
       "profile_external": {
-        "title": "Upozornenie na produkt: externý príjemca",
+        "title": "👤 Upozornenie na produkt: externý príjemca",
         "description": "Vyberte akciu vo vizuálnom editore. Premenné title a message obsahujú správu.",
         "data": {
           "nickname": "Prezývka",
@@ -62,7 +54,7 @@
         }
       },
       "profile_watch": {
-        "title": "Upozornenie na produkt: sledovanie",
+        "title": "🔎 Upozornenie na produkt: sledovanie",
         "description": "Vyberte kľúčové slová alebo stále kategórie. Prázdny zoznam nedá výsledky.",
         "data": {
           "keywords": "Kľúčové slová (oddelené čiarkami)",
@@ -78,44 +70,73 @@
         }
       },
       "profile_weeks": {
-        "title": "Upozornenie na produkt: obdobie",
+        "title": "📅 Upozornenie na produkt: obdobie",
         "description": "Budúce ponuky iba ak ich Action zverejní.",
         "data": {
           "deal_weeks": "Sledované týždne"
         }
       },
       "profile_more": {
-        "title": "Upozornenie uložené",
+        "title": "✅ Upozornenie uložené",
         "data": {
           "add_another": "Pridať ďalšie upozornenie"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 Prihlásiť sa do Action?",
+        "description": "Na prihlásenie v prehliadači musí Action túto integráciu povoliť. Môžete pokračovať bez účtu.",
+        "menu_options": {
+          "settings": "➡️ Pokračovať bez účtu"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Prihlásiť sa do Action (prehliadač)",
+        "description": "Prihláste sa na stránke Action. Po návrate sa tu nastavenie automaticky obnoví."
+      },
+      "reconfigure": {
+        "title": "🔐 Reconnect your Action account",
+        "menu_options": {
+          "browser": "🌐 Sign in using the Chromium add-on",
+          "oauth": "🔑 Prihlásiť sa do Action (prehliadač)"
+        }
+      },
+      "browser": {
+        "title": "🌐 Set up Chromium",
+        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
+      },
+      "browser_finish": {
+        "title": "🔑 Sign in on the Action website",
+        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       }
     },
     "error": {
-      "cookie_required": "Zadajte hlavičku cookies relácie.",
       "invalid_yaml": "Šablóna musí byť platný YAML.",
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
       "action_required": "Vyberte aspoň jednu akciu upozornenia.",
-      "invalid_session": "Reláciu Action sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "Prihlásenie do Action sa nepodarilo dokončiť. Skúste to znova.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Na prihlásenie v prehliadači musí Action túto integráciu povoliť. Môžete pokračovať bez účtu.",
+      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
+      "browser_addon_configuration": "Enable remote debugging and web authentication. Leave the host debugging port disabled, then restart Chromium.",
+      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
+      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
+      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again."
     },
     "abort": {
       "already_configured": "Tento obchod je už nastavený.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Na prihlásenie v prehliadači musí Action túto integráciu povoliť. Môžete pokračovať bez účtu.",
+      "oauth_failed": "Prihlásenie do Action sa nepodarilo dokončiť. Skúste to znova.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +147,10 @@
         "title": "⚙️ Možnosti Action",
         "menu_options": {
           "settings": "📍 Hľadanie predajní",
-          "login": "🔑 Nahradiť cookies relácie",
-          "add_profile": "Pridať upozornenie",
-          "edit_profile": "Upraviť upozornenie",
-          "remove_profile": "Odstrániť upozornenie"
+          "login": "🍪 Nahradiť cookies relácie",
+          "add_profile": "🔔 Pridať upozornenie",
+          "edit_profile": "✏️ Upraviť upozornenie",
+          "remove_profile": "🗑️ Odstrániť upozornenie"
         }
       },
       "settings": {
@@ -140,7 +161,7 @@
         }
       },
       "login": {
-        "title": "🔑 Nahradiť cookies relácie",
+        "title": "🍪 Nahradiť cookies relácie",
         "description": "Nahraďte autorizovanú reláciu pre **{login_url}**. Nástroj {login_helper_url} nie je spoľahlivý v Chrome Android. Na odhlásenie nechajte prázdne.",
         "data": {
           "username": "Názov účtu (voliteľné)",
@@ -148,7 +169,7 @@
         }
       },
       "add_profile": {
-        "title": "Upozornenie na produkt: príjemca",
+        "title": "🔔 Upozornenie na produkt: príjemca",
         "description": "Vyberte osobu HA pre automatické upozornenia. Pre externého príjemcu nechajte prázdne.",
         "data": {
           "person_entity_id": "Osoba Home Assistant (voliteľné)",
@@ -160,19 +181,19 @@
         }
       },
       "edit_profile": {
-        "title": "Upraviť profil",
+        "title": "✏️ Upraviť profil",
         "data": {
           "profile_id": "Profil na úpravu"
         }
       },
       "remove_profile": {
-        "title": "Odstrániť profil",
+        "title": "🗑️ Odstrániť profil",
         "data": {
           "profile_id": "Profil na odstránenie"
         }
       },
       "profile_external": {
-        "title": "Upozornenie na produkt: externý príjemca",
+        "title": "👤 Upozornenie na produkt: externý príjemca",
         "description": "Vyberte akciu vo vizuálnom editore. Premenné title a message obsahujú správu.",
         "data": {
           "nickname": "Prezývka",
@@ -184,7 +205,7 @@
         }
       },
       "profile_watch": {
-        "title": "Upozornenie na produkt: sledovanie",
+        "title": "🔎 Upozornenie na produkt: sledovanie",
         "description": "Vyberte kľúčové slová alebo stále kategórie. Prázdny zoznam nedá výsledky.",
         "data": {
           "keywords": "Kľúčové slová (oddelené čiarkami)",
@@ -200,7 +221,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Upozornenie na produkt: obdobie",
+        "title": "📅 Upozornenie na produkt: obdobie",
         "description": "Budúce ponuky iba ak ich Action zverejní.",
         "data": {
           "deal_weeks": "Sledované týždne"
@@ -208,7 +229,6 @@
       }
     },
     "error": {
-      "cookie_required": "Zadajte hlavičku cookies relácie.",
       "invalid_yaml": "Šablóna musí byť platný YAML.",
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
@@ -216,8 +236,7 @@
       "invalid_session": "Reláciu Action sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom."
     },
     "abort": {
-      "no_profiles": "Zatiaľ nie sú nastavené profily.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "Zatiaľ nie sú nastavené profily."
     }
   },
   "services": {
