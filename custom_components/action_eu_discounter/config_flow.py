@@ -453,6 +453,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._profiles: list[dict[str, Any]] = []
         self._profile_draft: dict[str, Any] = {}
         self._browser_helper_attempt = None
+        self._website_interaction = None
         self._browser_helper_issued = False
         self._oauth_callback = None
 
@@ -511,7 +512,8 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         menu_options = ["dynamic_browser_helper", "login"]
         if "hassio" in self.hass.config.components:
             menu_options.append("browser")
-        if _OAUTH_SETUP_ENABLED and await self._async_oauth_implementations():
+        oauth_available = _OAUTH_SETUP_ENABLED or self._browser_helper_context() is not None
+        if oauth_available and await self._async_oauth_implementations():
             menu_options.append("oauth")
         return menu_options
 
@@ -535,7 +537,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             "login": "🍪 Session cookie",
             "browser": "🌐 Chromium",
             "oauth": "🔑 Action (OAuth)",
-            "dynamic_browser_helper": "Sign in with Dynamic Browser Helper",
+            "dynamic_browser_helper": "Sign in on action.com",
             "settings": "➡️ Continue without an account",
         }
         return self.async_show_menu(
@@ -550,16 +552,37 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
     async def async_step_login(self, user_input=None):
         """Connect a session the user obtained by signing in on the Action website."""
+        return await self._async_website_session("login", user_input)
+
+    async def async_step_dynamic_browser_helper(self, user_input=None):
+        """Open the normal Action website and accept the user's website session."""
+        login_url = _login_url(self._data[CONF_HREFLANG])
+        if (
+            user_input is None
+            and self._website_interaction is None
+            and "dynamic_browser_helper" in self.hass.config.components
+        ):
+            from .browser_helper import open_action_website
+
+            self._website_interaction = open_action_website(self.hass, login_url)
+        browser_url = self._website_interaction[0] if self._website_interaction else login_url
+        return await self._async_website_session(
+            "dynamic_browser_helper", user_input, browser_url=browser_url
+        )
+
+    async def _async_website_session(self, step_id, user_input, *, browser_url=None):
         hreflang = self._data[CONF_HREFLANG]
         errors = {}
         if user_input is not None:
             cookie = str(user_input[CONF_SESSION_COOKIE]).strip()
             if cookie and await _validate_cookie(self.hass, hreflang, cookie):
+                self._close_website_interaction()
                 return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
             errors["base"] = await self._async_account_error("invalid_session")
 
+        login_url = _login_url(hreflang)
         return self.async_show_form(
-            step_id="login",
+            step_id=step_id,
             data_schema=vol.Schema({
                 vol.Required(CONF_SESSION_COOKIE): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
@@ -567,10 +590,22 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             }),
             errors=errors,
             description_placeholders={
-                "login_url": _login_url(hreflang),
+                "login_url": login_url,
                 "login_helper_url": LOGIN_HELPER_URL,
+                **({"browser_url": browser_url} if browser_url is not None else {}),
             },
         )
+
+    @callback
+    def async_remove(self):
+        """Release any ordinary browser request when Home Assistant removes the flow."""
+        self._close_website_interaction()
+
+    def _close_website_interaction(self):
+        if self._website_interaction is not None:
+            _, close = self._website_interaction
+            self._website_interaction = None
+            close()
 
     async def _async_chromium_addon(self):
         """Return the official Mincka Chromium app found by Supervisor."""
@@ -667,22 +702,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
         return get_browser_helper(self.hass)
 
-    async def async_step_dynamic_browser_helper(self, user_input=None):
-        """Start the Action authorization in the authenticated Browser Helper panel."""
-        # Core's signed state identifies the flow, so a new attempt needs a new flow ID.
-        if self._browser_helper_issued:
-            return self._oauth_problem("browser_helper_incomplete", return_to_menu=True)
-        context = self._browser_helper_context()
-        if context is None:
-            return self._oauth_problem("browser_helper_unavailable", return_to_menu=True)
-        return await self._async_start_oauth(
-            "dynamic_browser_helper", user_input, browser_helper=context
-        )
-
     async def async_step_oauth(self, user_input=None):
-        """Start the provider's direct browser login when enabled."""
+        """Start the separate provider OAuth path when available."""
+        context = self._browser_helper_context()
+        if context is not None:
+            # Core's signed state identifies the flow. A new attempt needs a new flow ID.
+            if self._browser_helper_issued:
+                return self._oauth_problem("browser_helper_incomplete", return_to_menu=True)
+            return await self._async_start_oauth("oauth", user_input, browser_helper=context)
         if not _OAUTH_SETUP_ENABLED:
-            return self.async_abort(reason="oauth_setup_disabled")
+            return self._oauth_problem("browser_helper_unavailable", return_to_menu=True)
         return await self._async_start_oauth("oauth", user_input)
 
     async def _async_start_oauth(self, step_id, user_input, *, browser_helper=None):

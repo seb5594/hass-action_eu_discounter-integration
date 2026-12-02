@@ -17,10 +17,10 @@
         "description": "All public features (store map, weekly deals, new arrivals, moments, product recalls, per-profile alerts and custom notifications) work **without** an account. Sign in only if you also want the **digital receipt search** (\"Bonsuche\") or your **favorites**.",
         "menu_options": {
           "settings": "➡️ Continue without an account (public features only)",
-          "oauth": "🔑 Sign in with Action (browser)",
+          "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Sign in with Dynamic Browser Helper"
+          "dynamic_browser_helper": "Sign in on action.com"
         }
       },
       "settings": {
@@ -109,9 +109,9 @@
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Sign in with Action (browser)",
+          "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Sign in with Dynamic Browser Helper"
+          "dynamic_browser_helper": "Sign in on action.com"
         }
       },
       "browser": {
@@ -130,9 +130,10 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Choose Action application credentials",
+        "title": "Sign in on action.com",
+        "description": "Open the [Action sign-in]({browser_url}) and sign in with your regular Action account. If Browser Helper opens, choose **Open provider**. Return here and paste the Cookie header from your Action session. [Session transfer instructions]({login_helper_url}).",
         "data": {
-          "implementation": "Application credentials"
+          "session_cookie": "🍪 Session cookie header"
         }
       },
       "dynamic_browser_callback": {

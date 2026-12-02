@@ -17,10 +17,10 @@
         "description": "Les fonctions publiques sont disponibles sans compte. Les tickets et favoris nécessitent un compte.",
         "menu_options": {
           "settings": "➡️ Continuer sans compte",
-          "oauth": "🔑 Se connecter à Action (navigateur)",
+          "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Se connecter avec Dynamic Browser Helper"
+          "dynamic_browser_helper": "Se connecter sur action.com"
         }
       },
       "settings": {
@@ -109,9 +109,9 @@
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Se connecter à Action (navigateur)",
+          "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Se connecter avec Dynamic Browser Helper"
+          "dynamic_browser_helper": "Se connecter sur action.com"
         }
       },
       "browser": {
@@ -130,9 +130,10 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Choisissez les identifiants de l’application Action",
+        "title": "Se connecter sur action.com",
+        "description": "Sign in to [Action]({browser_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
-          "implementation": "Application credentials"
+          "session_cookie": "En-tête des cookies de session"
         }
       },
       "dynamic_browser_callback": {
