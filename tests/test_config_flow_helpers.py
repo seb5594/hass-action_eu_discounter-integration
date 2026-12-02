@@ -212,11 +212,16 @@ def test_account_menu_offers_browser_login_only_when_available(
         config=types.SimpleNamespace(components={"hassio"} if supervised else set())
     )
     flow._async_oauth_implementations = AsyncMock(return_value={"action": object()} if oauth else {})
+    flow._async_config_translations = AsyncMock(return_value={})
     flow.async_show_menu = Mock()
 
     asyncio.run(flow.async_step_account())
 
-    flow.async_show_menu.assert_called_once_with(step_id=step_id, menu_options=menu_options)
+    result = flow.async_show_menu.call_args.kwargs
+    assert result["step_id"] == step_id
+    assert list(result["menu_options"]) == menu_options
+    if supervised:
+        assert result["menu_options"]["browser"] == "🌐 Chromium"
 
 
 @pytest.mark.parametrize("cookie", ["", "legacy-session"])
@@ -250,6 +255,7 @@ def test_browser_session_is_saved_only_after_receipt_verification(helpers, monke
     )
     flow.async_show_form = Mock()
     flow._async_save_account = AsyncMock()
+    flow._async_config_translations = AsyncMock(return_value={})
     verify = AsyncMock(return_value=valid)
     monkeypatch.setattr(helpers, "_validate_cookie", verify)
     flow.hass = object()
@@ -264,5 +270,30 @@ def test_browser_session_is_saved_only_after_receipt_verification(helpers, monke
         flow._async_save_account.assert_not_awaited()
         flow._browser_login.close.assert_not_awaited()
         assert flow.async_show_form.call_args.kwargs["errors"] == {
-            "base": "browser_session_invalid"
+            "base": "Finish signing in in Chromium and try again."
         }
+
+@pytest.mark.parametrize(
+    ("option", "value", "error"),
+    [
+        ("CHROMIUM_REMOTE_DEBUGGING", "0", "browser_addon_debugging"),
+        ("WEB_AUTHENTICATION", "0", "browser_addon_web_auth"),
+        ("WEB_AUTHENTICATION_USERNAME", "", "browser_addon_web_auth"),
+        ("WEB_AUTHENTICATION_PASSWORD", "", "browser_addon_web_auth"),
+        ("CHROMIUM_REMOTE_DEBUGGING", 1, None),
+    ],
+)
+def test_chromium_configuration_identifies_the_setting(helpers, option, value, error):
+    addon = types.SimpleNamespace(
+        options={
+            "CHROMIUM_REMOTE_DEBUGGING": "1",
+            "WEB_AUTHENTICATION": "1",
+            "WEB_AUTHENTICATION_USERNAME": "test",
+            "WEB_AUTHENTICATION_PASSWORD": "test",
+        },
+        network={"9222/tcp": None},
+        ingress=True,
+    )
+    addon.options[option] = value
+
+    assert helpers._chromium_configuration_error(addon) == error

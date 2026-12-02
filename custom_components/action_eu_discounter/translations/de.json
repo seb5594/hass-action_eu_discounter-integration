@@ -128,10 +128,13 @@
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
       "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren.",
       "browser_addon_missing": "Das Chromium-Add-on fehlt oder ist gestoppt.",
-      "browser_addon_configuration": "Aktiviere Remote-Debugging und die Web-Authentifizierung. Lasse den Debugging-Port am Host deaktiviert und starte Chromium neu.",
       "browser_unavailable": "Home Assistant konnte Chromium nicht erreichen. Prüfe das Add-on und versuche es erneut.",
       "browser_busy": "Eine Action-Anmeldung im Browser läuft bereits. Schließe sie ab oder warte, bis sie abläuft.",
-      "browser_session_invalid": "Der Kassenbonzugriff konnte nicht bestätigt werden. Schließe die Anmeldung im Chromium-Fenster ab und versuche es erneut."
+      "browser_session_invalid": "Der Kassenbonzugriff konnte nicht bestätigt werden. Schließe die Anmeldung im Chromium-Fenster ab und versuche es erneut.",
+      "browser_addon_debugging": "Setze CHROMIUM_REMOTE_DEBUGGING in der Chromium-Konfiguration auf 1 und starte das Add-on neu.",
+      "browser_addon_web_auth": "Setze WEB_AUTHENTICATION auf 1, hinterlege WEB_AUTHENTICATION_USERNAME und WEB_AUTHENTICATION_PASSWORD und starte Chromium neu.",
+      "browser_addon_port": "Deaktiviere die Zuordnung für 9222/tcp unter Chromium → Netzwerk und starte das Add-on neu.",
+      "browser_addon_ingress": "In Chromium muss die Home-Assistant-Weboberfläche aktiviert sein."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert.",

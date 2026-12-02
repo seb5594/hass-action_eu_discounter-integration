@@ -119,6 +119,39 @@ def _deal_scope_options() -> list[selector.SelectOptionDict]:
     ]
 
 
+def _chromium_configuration_error(addon) -> str | None:
+    """Identify the first Chromium setting that prevents an interactive login."""
+    options = addon.options
+    if str(options.get("CHROMIUM_REMOTE_DEBUGGING")) != "1":
+        return "browser_addon_debugging"
+    if (
+        str(options.get("WEB_AUTHENTICATION")) != "1"
+        or not options.get("WEB_AUTHENTICATION_USERNAME")
+        or not options.get("WEB_AUTHENTICATION_PASSWORD")
+    ):
+        return "browser_addon_web_auth"
+    if (addon.network or {}).get("9222/tcp") is not None:
+        return "browser_addon_port"
+    if not addon.ingress:
+        return "browser_addon_ingress"
+    return None
+
+
+_BROWSER_ERROR_FALLBACK = {
+    "browser_addon_missing": "Install and start Mincka's Chromium add-on.",
+    "browser_addon_debugging": "Set CHROMIUM_REMOTE_DEBUGGING to 1 and restart Chromium.",
+    "browser_addon_web_auth": (
+        "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and "
+        "WEB_AUTHENTICATION_PASSWORD, then restart Chromium."
+    ),
+    "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network.",
+    "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
+    "browser_unavailable": "Could not connect to Chromium. Check its configuration and restart it.",
+    "browser_busy": "An Action browser sign-in is already in progress.",
+    "browser_session_invalid": "Finish signing in in Chromium and try again.",
+}
+
+
 async def _validate_cookie(hass, hreflang: str, cookie: str) -> bool:
     """Check receipt access before persisting the explicitly supplied session."""
     from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -461,7 +494,10 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         """Offer the account login methods available on this installation."""
         menu_options = await self._async_account_methods()
         step_id = "account" if menu_options else "account_unavailable"
-        return self.async_show_menu(step_id=step_id, menu_options=[*menu_options, "settings"])
+        options = [*menu_options, "settings"]
+        if "browser" in menu_options:
+            return await self._async_show_browser_menu(step_id, options)
+        return self.async_show_menu(step_id=step_id, menu_options=options)
 
     async def _async_account_methods(self):
         menu_options = []
@@ -476,9 +512,33 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._data = dict(self._get_reconfigure_entry().data)
         if "hassio" not in self.hass.config.components:
             return await self.async_step_oauth()
-        return self.async_show_menu(
-            step_id="reconfigure", menu_options=await self._async_account_methods()
+        return await self._async_show_browser_menu(
+            "reconfigure", await self._async_account_methods()
         )
+
+    async def _async_config_translations(self):
+        from homeassistant.helpers.translation import async_get_translations
+
+        return await async_get_translations(self.hass, self.hass.config.language, "config", {DOMAIN})
+
+    async def _async_show_browser_menu(self, step_id, options):
+        """Keep the menu readable when the frontend has older translations cached."""
+        translations = await self._async_config_translations()
+        prefix = f"component.{DOMAIN}.config.step.{step_id}.menu_options"
+        fallback = {
+            "browser": "🌐 Chromium",
+            "oauth": "🔑 Action (OAuth)",
+            "settings": "➡️ Continue without an account",
+        }
+        return self.async_show_menu(
+            step_id=step_id,
+            menu_options={key: translations.get(f"{prefix}.{key}") or fallback[key] for key in options},
+        )
+
+    async def _async_browser_error(self, key):
+        """Send a readable error even when the frontend has no translation for it."""
+        translations = await self._async_config_translations()
+        return translations.get(f"component.{DOMAIN}.config.error.{key}") or _BROWSER_ERROR_FALLBACK[key]
 
     async def _async_chromium_addon(self):
         """Return the official Mincka Chromium app found by Supervisor."""
@@ -504,15 +564,8 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             addon = await self._async_chromium_addon()
             if addon is None or addon.state != "started":
                 error = "browser_addon_missing"
-            elif (
-                addon.options.get("CHROMIUM_REMOTE_DEBUGGING") != "1"
-                or addon.options.get("WEB_AUTHENTICATION") != "1"
-                or not addon.options.get("WEB_AUTHENTICATION_USERNAME")
-                or not addon.options.get("WEB_AUTHENTICATION_PASSWORD")
-                or (addon.network or {}).get("9222/tcp") is not None
-                or not addon.ingress
-            ):
-                error = "browser_addon_configuration"
+            elif configuration_error := _chromium_configuration_error(addon):
+                error = configuration_error
             else:
                 port = int(addon.options.get("CHROMIUM_REMOTE_DEBUGGING_PORT", "9222"))
                 if not 1 <= port <= 65535:
@@ -537,7 +590,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return self.async_show_form(
             step_id="browser",
             data_schema=vol.Schema({}),
-            errors={"base": error},
+            errors={"base": await self._async_browser_error(error)},
             description_placeholders={"addon_repository": ADDON_REPOSITORY_URL},
         )
 
@@ -557,7 +610,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             if cookie and await _validate_cookie(self.hass, self._data[CONF_HREFLANG], cookie):
                 await browser.close()
                 return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
-            errors["base"] = "browser_session_invalid"
+            errors["base"] = await self._async_browser_error("browser_session_invalid")
         return self.async_show_form(
             step_id="browser_finish",
             data_schema=vol.Schema({}),
