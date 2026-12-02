@@ -294,7 +294,7 @@ copy the **Cookie** request header from an authenticated request to `www.action.
 Choose **Use a session cookie** during setup or under **Reconfigure**. Home Assistant
 verifies access to receipts before saving the cookie.
 
-Direct OAuth enrollment is paused. The Dynamic Browser Helper option is available with
+Dynamic Browser Helper appears first in the Action sign-in menu. Sign-in requires
 an approved Action client and a configured helper profile. Existing OAuth connections
 can still renew their sessions.
 

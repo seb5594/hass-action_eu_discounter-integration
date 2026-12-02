@@ -197,12 +197,12 @@ def test_login_url_falls_back_to_default_path(helpers: types.ModuleType) -> None
 @pytest.mark.parametrize(
     ("supervised", "menu_options"),
     [
-        (True, ["login", "browser", "settings"]),
-        (False, ["login", "settings"]),
+        (True, ["dynamic_browser_helper", "login", "browser", "settings"]),
+        (False, ["dynamic_browser_helper", "login", "settings"]),
     ],
 )
-def test_account_menu_offers_cookie_login(helpers, supervised, menu_options):
-    """Offer cookies on all installations while OAuth enrollment is paused."""
+def test_account_menu_lists_browser_helper_first(helpers, supervised, menu_options):
+    """Show the helper first even when it is not installed."""
     import asyncio
     from unittest.mock import AsyncMock, Mock
 
@@ -323,21 +323,32 @@ def test_chromium_configuration_identifies_the_setting(helpers, option, value, e
     assert helpers._chromium_configuration_error(addon) == error
 
 
-@pytest.mark.parametrize("has_credentials", [False, True])
-def test_dynamic_browser_helper_requires_action_credentials(helpers, has_credentials):
-    """Offer the helper only when the current request and client can use it."""
+@pytest.mark.parametrize(
+    ("helper_ready", "reason"),
+    [(False, "browser_helper_unavailable"), (True, "oauth_missing_credentials")],
+)
+def test_browser_helper_prerequisite_returns_to_reconfigure(
+    helpers, monkeypatch, helper_ready, reason
+):
+    """Explain unavailable prerequisites and let the user choose another method."""
     import asyncio
     from unittest.mock import AsyncMock, Mock
 
+    monkeypatch.setattr(helpers.config_entries, "SOURCE_RECONFIGURE", "reconfigure", raising=False)
     flow = helpers.ActionDiscounterConfigFlow()
-    flow.hass = types.SimpleNamespace(config=types.SimpleNamespace(components=set()))
-    flow._browser_helper_context = Mock(return_value=(object(), object()))
-    implementations = {"action": object()} if has_credentials else {}
-    flow._async_oauth_implementations = AsyncMock(return_value=implementations)
+    flow.source = "reconfigure"
+    flow._browser_helper_context = Mock(
+        return_value=(object(), object()) if helper_ready else None
+    )
+    flow._async_oauth_implementations = AsyncMock(return_value={})
+    flow.async_show_form = Mock()
+    flow.async_step_reconfigure = AsyncMock()
 
-    options = asyncio.run(flow._async_account_methods())
+    asyncio.run(flow.async_step_dynamic_browser_helper())
+    flow.async_show_form.assert_called_once_with(step_id="oauth_problem", errors={"base": reason})
 
-    assert options == (["dynamic_browser_helper", "login"] if has_credentials else ["login"])
+    asyncio.run(flow.async_step_oauth_problem({}))
+    flow.async_step_reconfigure.assert_awaited_once()
 
 
 def test_browser_helper_ignores_non_provider_callback(helpers):

@@ -503,20 +503,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
-        """Offer the account login methods available on this installation."""
+        """Offer the preferred sign-in method and the available alternatives."""
         menu_options = await self._async_account_methods()
         return await self._async_show_account_menu("account", [*menu_options, "settings"])
 
     async def _async_account_methods(self):
-        menu_options = ["login"]
+        menu_options = ["dynamic_browser_helper", "login"]
         if "hassio" in self.hass.config.components:
             menu_options.append("browser")
-        helper_available = self._browser_helper_context() is not None
-        if (helper_available or _OAUTH_SETUP_ENABLED) and await self._async_oauth_implementations():
-            if helper_available:
-                menu_options.insert(0, "dynamic_browser_helper")
-            if _OAUTH_SETUP_ENABLED:
-                menu_options.append("oauth")
+        if _OAUTH_SETUP_ENABLED and await self._async_oauth_implementations():
+            menu_options.append("oauth")
         return menu_options
 
     async def async_step_reconfigure(self, user_input=None):
@@ -665,11 +661,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         }
 
     def _browser_helper_context(self):
-        # Core's signed state identifies the flow, so a new attempt needs a new flow ID.
-        if (
-            self._browser_helper_issued
-            or "dynamic_browser_helper" not in self.hass.config.components
-        ):
+        if "dynamic_browser_helper" not in self.hass.config.components:
             return None
         from .browser_helper import get_browser_helper
 
@@ -677,9 +669,12 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
     async def async_step_dynamic_browser_helper(self, user_input=None):
         """Start the Action authorization in the authenticated Browser Helper panel."""
+        # Core's signed state identifies the flow, so a new attempt needs a new flow ID.
+        if self._browser_helper_issued:
+            return self._oauth_problem("browser_helper_incomplete", return_to_menu=True)
         context = self._browser_helper_context()
         if context is None:
-            return self._oauth_problem("browser_helper_unavailable")
+            return self._oauth_problem("browser_helper_unavailable", return_to_menu=True)
         return await self._async_start_oauth(
             "dynamic_browser_helper", user_input, browser_helper=context
         )
@@ -693,7 +688,9 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
     async def _async_start_oauth(self, step_id, user_input, *, browser_helper=None):
         implementations = await self._async_oauth_implementations()
         if not implementations:
-            return self._oauth_problem("oauth_missing_credentials")
+            return self._oauth_problem(
+                "oauth_missing_credentials", return_to_menu=browser_helper is not None
+            )
 
         preferred = self._data.get("auth_implementation")
         if user_input is None and preferred in implementations:
@@ -711,7 +708,9 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         key = user_input["implementation"] if user_input else next(iter(implementations))
         self._oauth_implementation = implementations.get(key)
         if self._oauth_implementation is None:
-            return self._oauth_problem("oauth_missing_credentials")
+            return self._oauth_problem(
+                "oauth_missing_credentials", return_to_menu=browser_helper is not None
+            )
         try:
             url = await self._oauth_implementation.async_generate_authorize_url(self.flow_id)
         except RuntimeError:
@@ -734,7 +733,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 *browser_helper, self.flow_id, url, entry=entry
             )
         except BrowserHelperUnavailable:
-            return self._oauth_problem("browser_helper_unavailable")
+            return self._oauth_problem("browser_helper_unavailable", return_to_menu=True)
         self._browser_helper_issued = True
         return self.async_external_step(
             step_id="dynamic_browser_callback", url=self._browser_helper_attempt.panel_url
@@ -844,13 +843,15 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._data.update(account_data)
         return await self.async_step_settings()
 
-    def _oauth_problem(self, reason):
-        if self.source == config_entries.SOURCE_RECONFIGURE:
+    def _oauth_problem(self, reason, *, return_to_menu=False):
+        if self.source == config_entries.SOURCE_RECONFIGURE and not return_to_menu:
             return self.async_abort(reason=reason)
         return self.async_show_form(step_id="oauth_problem", errors={"base": reason})
 
     async def async_step_oauth_problem(self, user_input=None):
-        """Return to the account options so setup can continue."""
+        """Return to the account menu for the current flow."""
+        if self.source == config_entries.SOURCE_RECONFIGURE:
+            return await self.async_step_reconfigure()
         return await self.async_step_account()
 
     # ------------------------------ Step 4: general settings ------------------------------
