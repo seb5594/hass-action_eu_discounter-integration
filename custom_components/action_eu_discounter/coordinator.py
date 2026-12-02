@@ -234,15 +234,31 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         async with self._oauth_lock:
             token = self._oauth_token
             try:
-                client = OAuthDeviceClient(self._oauth_session, token["issuer"], token["client_id"])
-                if token["expires_at"] <= time() + 60:
+                expires_soon = token["expires_at"] <= time() + 60
+                if not expires_soon and self._auth_gateway.is_authenticated:
+                    return
+                if "auth_implementation" in token:
+                    from homeassistant.helpers.config_entry_oauth2_flow import async_get_implementations
+                    from .application_credentials import ActionOAuthImplementation
+
+                    implementations = await async_get_implementations(self.hass, DOMAIN)
+                    implementation = implementations.get(token["auth_implementation"])
+                    if (
+                        not isinstance(implementation, ActionOAuthImplementation)
+                        or implementation.client_id != token["client_id"]
+                    ):
+                        raise OAuthError("missing_credentials")
+                    client = implementation.client
+                else:
+                    client = OAuthDeviceClient(
+                        self._oauth_session, token["issuer"], token["client_id"]
+                    )
+                if expires_soon:
                     token = await client.refresh(token)
                     self._oauth_token = token
                     await self._oauth_storage.async_save(token)
-                elif not self._auth_gateway.is_authenticated:
-                    await client.verify_user(token["access_token"])
                 else:
-                    return
+                    await client.verify_user(token["access_token"])
                 if not await self._auth_gateway.authenticate_bearer(self.locale, token["access_token"]):
                     raise OAuthError("receipt_api_rejected")
             except (OAuthError, ActionHttpError, KeyError, TypeError) as err:

@@ -16,9 +16,9 @@
         "title": "🔐 Prijava v Action?",
         "description": "Javne funkcije ne zahtevajo računa. Računi in priljubljeni izdelki ga zahtevajo.",
         "menu_options": {
-          "login": "🔑 Prijava v Action",
+          "login": "Uporabi sejni piškotek",
           "settings": "➡️ Nadaljuj brez računa",
-          "oauth": "Prijava naprave OAuth2 (poskusno)"
+          "oauth": "Prijava v Action (brskalnik)"
         }
       },
       "login": {
@@ -91,17 +91,14 @@
         }
       },
       "oauth": {
-        "title": "Prijava naprave OAuth2 (poskusno)",
-        "description": "Vnesite javni ID odjemalca, ki ga je Action izrecno odobril za tega ponudnika in dovoljenja.",
+        "title": "Choose Action application credentials",
         "data": {
-          "issuer": "Ponudnik OIDC",
-          "client_id": "Odobren javni ID odjemalca",
-          "scope": "Dovoljenja OAuth"
+          "implementation": "Application credentials"
         }
       },
-      "oauth_confirm": {
-        "title": "Potrdite na telefonu",
-        "description": "Odprite [stran za avtorizacijo]({verification_uri}) na telefonu in vnesite kodo **{user_code}**. Nato potrdite obrazec."
+      "oauth_problem": {
+        "title": "Action sign-in",
+        "description": "Continue to return to the account options."
       }
     },
     "error": {
@@ -111,12 +108,16 @@
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
       "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
-      "oauth_pending": "Čakanje na avtorizacijo. Dokončajte prijavo na telefonu in počakajte nekaj sekund.",
-      "oauth_failed": "Avtorizacija ni uspela ali odjemalec ni omogočen. Preverite registracijo.",
-      "oauth_receipts_failed": "Prijava je uspela, vendar Action API računov ni sprejel žetona."
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
     },
     "abort": {
-      "already_configured": "Ta trgovina je že nastavljena."
+      "already_configured": "Ta trgovina je že nastavljena.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "reconfigure_successful": "The Action account was updated."
     }
   },
   "options": {
@@ -128,8 +129,7 @@
           "login": "🔑 Zamenjaj piškotke seje",
           "add_profile": "Dodaj obvestilo",
           "edit_profile": "Uredi obvestilo",
-          "remove_profile": "Odstrani obvestilo",
-          "oauth": "Prijava naprave OAuth2 (poskusno)"
+          "remove_profile": "Odstrani obvestilo"
         }
       },
       "settings": {
@@ -205,19 +205,6 @@
         "data": {
           "deal_weeks": "Tedni za spremljanje"
         }
-      },
-      "oauth": {
-        "title": "Prijava naprave OAuth2 (poskusno)",
-        "description": "Vnesite javni ID odjemalca, ki ga je Action izrecno odobril za tega ponudnika in dovoljenja.",
-        "data": {
-          "issuer": "Ponudnik OIDC",
-          "client_id": "Odobren javni ID odjemalca",
-          "scope": "Dovoljenja OAuth"
-        }
-      },
-      "oauth_confirm": {
-        "title": "Potrdite na telefonu",
-        "description": "Odprite [stran za avtorizacijo]({verification_uri}) na telefonu in vnesite kodo **{user_code}**. Nato potrdite obrazec."
       }
     },
     "error": {
@@ -226,13 +213,11 @@
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
-      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
-      "oauth_pending": "Čakanje na avtorizacijo. Dokončajte prijavo na telefonu in počakajte nekaj sekund.",
-      "oauth_failed": "Avtorizacija ni uspela ali odjemalec ni omogočen. Preverite registracijo.",
-      "oauth_receipts_failed": "Prijava je uspela, vendar Action API računov ni sprejel žetona."
+      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov."
     },
     "abort": {
-      "no_profiles": "Ni nastavljenih profilov."
+      "no_profiles": "Ni nastavljenih profilov.",
+      "login_updated": "The Action sign-in settings were updated."
     }
   },
   "services": {

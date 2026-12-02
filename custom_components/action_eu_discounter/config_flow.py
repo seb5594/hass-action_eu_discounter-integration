@@ -253,65 +253,6 @@ def _commit_profile(
 class ProductAlertFlow:
     """Shared conditional wizard for initial setup and options."""
 
-    async def async_step_oauth(self, user_input=None):
-        """Start an opt-in device grant for a separately authorized public client."""
-        from homeassistant.helpers.aiohttp_client import async_get_clientsession
-        from .infrastructure.oauth_device import ISSUERS, OAuthDeviceClient, OAuthError
-
-        errors = {}
-        if user_input is not None:
-            try:
-                client = OAuthDeviceClient(async_get_clientsession(self.hass),
-                                           user_input["issuer"], user_input["client_id"])
-                challenge = await client.start(user_input.get("scope", "openid"))
-                self._oauth_client = client
-                self._oauth_challenge = challenge
-                return await self.async_step_oauth_confirm()
-            except OAuthError:
-                errors["base"] = "oauth_failed"
-        return self.async_show_form(step_id="oauth", errors=errors, data_schema=vol.Schema({
-            vol.Required("issuer", default=ISSUERS[0]): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=list(ISSUERS))),
-            vol.Required("client_id"): str,
-            vol.Optional("scope", default="openid"): str,
-        }))
-
-    async def async_step_oauth_confirm(self, user_input=None):
-        """Open the provider page on any phone, then submit to check authorization."""
-        from homeassistant.helpers.aiohttp_client import async_get_clientsession
-        from .infrastructure.oauth_device import OAuthError
-        from .infrastructure.http_client import ActionHttpClient
-        from .infrastructure.auth_gateway import ActionWebAuthGateway
-
-        errors = {}
-        if user_input is not None:
-            try:
-                token = await self._oauth_client.poll(self._oauth_challenge)
-            except OAuthError as err:
-                if str(err) == "authorization_pending":
-                    errors["base"] = "oauth_pending"
-                else:
-                    return await self.async_step_oauth()
-            else:
-                gateway = ActionWebAuthGateway(ActionHttpClient(async_get_clientsession(self.hass)))
-                if await gateway.authenticate_bearer(get_locale(self._profile_locale()),
-                                                     token["access_token"]):
-                    return await self._oauth_finish(token)
-                errors["base"] = "oauth_receipts_failed"
-                # A consumed device code cannot be polled again.
-                self._oauth_challenge = None
-        challenge = self._oauth_challenge
-        if challenge is None:
-            return self.async_show_form(step_id="oauth", errors=errors, data_schema=vol.Schema({
-                vol.Required("issuer"): str,
-                vol.Required("client_id"): str,
-                vol.Optional("scope", default="openid"): str,
-            }))
-        return self.async_show_form(step_id="oauth_confirm", errors=errors,
-            data_schema=vol.Schema({}), description_placeholders={
-                "verification_uri": challenge.verification_uri, "user_code": challenge.user_code,
-            })
-
     async def async_step_add_profile(self, user_input=None):
         """Select the recipient before displaying recipient-specific inputs."""
         if user_input is not None:
@@ -515,16 +456,107 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return self.async_show_menu(
             step_id="account",
             # Use translation keys rather than literal English menu labels.
-            # menu_options={"login": "Sign in to my Action account (receipt search, favorites)",
-            #               "settings": "Continue without an account (public features only)"},
-            # menu_options=["login", "settings"],
             menu_options=["oauth", "login", "settings"],
         )
 
-    async def _oauth_finish(self, token):
-        self._data["oauth_token"] = token
-        self._data[CONF_SESSION_COOKIE] = ""
+    async def async_step_reconfigure(self, user_input=None):
+        """Open the same browser login for an existing integration entry."""
+        self._data = dict(self._get_reconfigure_entry().data)
+        return await self.async_step_oauth()
+
+    async def async_step_oauth(self, user_input=None):
+        """Start the provider's browser login with an authorized application."""
+        from homeassistant.helpers.config_entry_oauth2_flow import async_get_implementations
+        from .application_credentials import ActionOAuthImplementation
+
+        implementations = {
+            key: implementation
+            for key, implementation in (await async_get_implementations(self.hass, DOMAIN)).items()
+            if isinstance(implementation, ActionOAuthImplementation)
+        }
+        if not implementations:
+            return self._oauth_problem("oauth_missing_credentials")
+
+        if user_input is None and len(implementations) > 1:
+            return self.async_show_form(
+                step_id="oauth",
+                data_schema=vol.Schema({
+                    vol.Required("implementation"): vol.In(
+                        {key: impl.name for key, impl in implementations.items()}
+                    ),
+                }),
+            )
+
+        key = user_input["implementation"] if user_input else next(iter(implementations))
+        self._oauth_implementation = implementations.get(key)
+        if self._oauth_implementation is None:
+            return self._oauth_problem("oauth_missing_credentials")
+        try:
+            url = await self._oauth_implementation.async_generate_authorize_url(self.flow_id)
+        except RuntimeError:
+            return self._oauth_problem("oauth_failed")
+        return self.async_external_step(step_id="oauth_callback", url=url)
+
+    async def async_step_oauth_callback(self, user_input):
+        """Resume the flow after Home Assistant verifies the signed callback state."""
+        self._oauth_callback = user_input
+        return self.async_external_step_done(next_step_id="oauth_complete")
+
+    async def async_step_oauth_complete(self, user_input=None):
+        """Exchange the code and validate receipt access before saving the account."""
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+        from .infrastructure.auth_gateway import ActionWebAuthGateway
+        from .infrastructure.http_client import ActionHttpClient
+        from .infrastructure.oauth_device import OAuthError, parse_token
+
+        external_data = self._oauth_callback
+        self._oauth_callback = None
+        if not external_data or not external_data.get("code"):
+            return self._oauth_problem("oauth_failed")
+
+        implementation = self._oauth_implementation
+        try:
+            response = await implementation.async_resolve_external_data(external_data)
+            token = parse_token(response, previous={
+                "auth_implementation": implementation.domain,
+                "client_id": implementation.client_id,
+                "grant_id": uuid.uuid4().hex,
+            })
+            await implementation.client.verify_user(token["access_token"])
+        except (OAuthError, KeyError, TypeError):
+            return self._oauth_problem("oauth_failed")
+
+        gateway = ActionWebAuthGateway(ActionHttpClient(async_get_clientsession(self.hass)))
+        if not await gateway.authenticate_bearer(
+            get_locale(self._data[CONF_HREFLANG]), token["access_token"]
+        ):
+            return self._oauth_problem("oauth_receipts_failed")
+
+        account_data = {
+            "oauth_token": token,
+            "auth_implementation": implementation.domain,
+            CONF_SESSION_COOKIE: "",
+        }
+        if self.source == config_entries.SOURCE_RECONFIGURE:
+            entry = self._get_reconfigure_entry()
+            options = dict(entry.options)
+            for key in ("oauth_token", CONF_SESSION_COOKIE):
+                options.pop(key, None)
+            self.hass.config_entries.async_update_entry(
+                entry, data={**entry.data, **account_data}, options=options
+            )
+            return self.async_abort(reason="reconfigure_successful")
+        self._data.update(account_data)
         return await self.async_step_settings()
+
+    def _oauth_problem(self, reason):
+        if self.source == config_entries.SOURCE_RECONFIGURE:
+            return self.async_abort(reason=reason)
+        return self.async_show_form(step_id="oauth_problem", errors={"base": reason})
+
+    async def async_step_oauth_problem(self, user_input=None):
+        """Return to the account options so setup can continue."""
+        return await self.async_step_account()
 
     # ------------------------------ Step 3: guided login ------------------------------
     async def async_step_login(
@@ -653,7 +685,6 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
             step_id="init",
             menu_options=[
                 "settings",
-                "oauth",
                 "login",
                 "add_profile",
                 "edit_profile",
@@ -691,13 +722,6 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         )
         return self.async_show_form(step_id="settings", data_schema=schema)
 
-    async def _oauth_finish(self, token):
-        merged = dict(self._entry.options)
-        merged["oauth_token"] = token
-        merged[CONF_SESSION_COOKIE] = ""
-        merged[CONF_USER_PROFILES] = self._profiles
-        return self.async_create_entry(title="", data=merged)
-
     async def async_step_login(
         self,
         user_input: dict[str, Any] | None = None,
@@ -713,9 +737,14 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                 merged = dict(self._entry.options)
                 merged[CONF_USER_PROFILES] = self._profiles
                 merged[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
-                # merged[CONF_SESSION_COOKIE] = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
                 merged[CONF_SESSION_COOKIE] = cookie
                 merged["oauth_token"] = None
+                if "auth_implementation" in self._entry.data:
+                    data = dict(self._entry.data)
+                    data.pop("auth_implementation")
+                    data.pop("oauth_token", None)
+                    self.hass.config_entries.async_update_entry(self._entry, data=data, options=merged)
+                    return self.async_abort(reason="login_updated")
                 return self.async_create_entry(title="", data=merged)
         schema = vol.Schema(
             {

@@ -16,9 +16,9 @@
         "title": "🔐 Iniciar sessão na Action?",
         "description": "As funções públicas não exigem conta. Recibos e favoritos exigem conta.",
         "menu_options": {
-          "login": "🔑 Iniciar sessão na Action",
+          "login": "Usar um cookie de sessão",
           "settings": "➡️ Continuar sem conta",
-          "oauth": "Início de sessão OAuth2 no dispositivo (experimental)"
+          "oauth": "Iniciar sessão na Action (navegador)"
         }
       },
       "login": {
@@ -91,17 +91,14 @@
         }
       },
       "oauth": {
-        "title": "Início de sessão OAuth2 no dispositivo (experimental)",
-        "description": "Introduz um ID de cliente público expressamente autorizado pela Action para este fornecedor e permissões.",
+        "title": "Choose Action application credentials",
         "data": {
-          "issuer": "Fornecedor OIDC",
-          "client_id": "ID de cliente público autorizado",
-          "scope": "Permissões OAuth"
+          "implementation": "Application credentials"
         }
       },
-      "oauth_confirm": {
-        "title": "Confirma no telemóvel",
-        "description": "Abre [a página de autorização]({verification_uri}) no telemóvel e introduz o código **{user_code}**. Depois confirma este formulário."
+      "oauth_problem": {
+        "title": "Action sign-in",
+        "description": "Continue to return to the account options."
       }
     },
     "error": {
@@ -111,12 +108,16 @@
       "week_required": "Escolha pelo menos uma semana.",
       "action_required": "Escolha pelo menos uma ação de notificação.",
       "invalid_session": "Não foi possível verificar a sessão Action. Inicia sessão novamente e verifica os recibos.",
-      "oauth_pending": "Autorização pendente. Termina no telemóvel e aguarda alguns segundos.",
-      "oauth_failed": "A autorização falhou ou o cliente não está ativado. Verifica o registo.",
-      "oauth_receipts_failed": "A autenticação foi bem-sucedida, mas a API de recibos Action rejeitou o token."
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
     },
     "abort": {
-      "already_configured": "Esta loja já está configurada."
+      "already_configured": "Esta loja já está configurada.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "reconfigure_successful": "The Action account was updated."
     }
   },
   "options": {
@@ -128,8 +129,7 @@
           "login": "🔑 Substituir cookies de sessão",
           "add_profile": "Adicionar alerta",
           "edit_profile": "Editar alerta",
-          "remove_profile": "Remover alerta",
-          "oauth": "Início de sessão OAuth2 no dispositivo (experimental)"
+          "remove_profile": "Remover alerta"
         }
       },
       "settings": {
@@ -205,19 +205,6 @@
         "data": {
           "deal_weeks": "Semanas a monitorizar"
         }
-      },
-      "oauth": {
-        "title": "Início de sessão OAuth2 no dispositivo (experimental)",
-        "description": "Introduz um ID de cliente público expressamente autorizado pela Action para este fornecedor e permissões.",
-        "data": {
-          "issuer": "Fornecedor OIDC",
-          "client_id": "ID de cliente público autorizado",
-          "scope": "Permissões OAuth"
-        }
-      },
-      "oauth_confirm": {
-        "title": "Confirma no telemóvel",
-        "description": "Abre [a página de autorização]({verification_uri}) no telemóvel e introduz o código **{user_code}**. Depois confirma este formulário."
       }
     },
     "error": {
@@ -226,13 +213,11 @@
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",
       "action_required": "Escolha pelo menos uma ação de notificação.",
-      "invalid_session": "Não foi possível verificar a sessão Action. Inicia sessão novamente e verifica os recibos.",
-      "oauth_pending": "Autorização pendente. Termina no telemóvel e aguarda alguns segundos.",
-      "oauth_failed": "A autorização falhou ou o cliente não está ativado. Verifica o registo.",
-      "oauth_receipts_failed": "A autenticação foi bem-sucedida, mas a API de recibos Action rejeitou o token."
+      "invalid_session": "Não foi possível verificar a sessão Action. Inicia sessão novamente e verifica os recibos."
     },
     "abort": {
-      "no_profiles": "Ainda não há perfis configurados."
+      "no_profiles": "Ainda não há perfis configurados.",
+      "login_updated": "The Action sign-in settings were updated."
     }
   },
   "services": {

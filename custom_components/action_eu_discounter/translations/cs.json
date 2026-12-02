@@ -16,9 +16,9 @@
         "title": "🔐 Přihlásit se k Action?",
         "description": "Veřejné funkce nevyžadují účet. Účtenky a oblíbené položky ano.",
         "menu_options": {
-          "login": "🔑 Přihlásit se k Action",
+          "login": "Použít soubor cookie relace",
           "settings": "➡️ Pokračovat bez účtu",
-          "oauth": "Přihlášení zařízení OAuth2 (experimentální)"
+          "oauth": "Přihlásit se k Action (prohlížeč)"
         }
       },
       "login": {
@@ -91,17 +91,14 @@
         }
       },
       "oauth": {
-        "title": "Přihlášení zařízení OAuth2 (experimentální)",
-        "description": "Zadejte veřejné ID klienta výslovně schválené společností Action pro tohoto poskytovatele a oprávnění.",
+        "title": "Choose Action application credentials",
         "data": {
-          "issuer": "Poskytovatel OIDC",
-          "client_id": "Schválené veřejné ID klienta",
-          "scope": "Oprávnění OAuth"
+          "implementation": "Application credentials"
         }
       },
-      "oauth_confirm": {
-        "title": "Potvrzení v telefonu",
-        "description": "Otevřete [přihlašovací stránku]({verification_uri}) v telefonu a zadejte kód **{user_code}**. Poté potvrďte tento formulář."
+      "oauth_problem": {
+        "title": "Action sign-in",
+        "description": "Continue to return to the account options."
       }
     },
     "error": {
@@ -111,12 +108,16 @@
       "week_required": "Vyberte alespoň jeden týden.",
       "action_required": "Vyberte alespoň jednu akci upozornění.",
       "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám.",
-      "oauth_pending": "Čeká se na schválení. Dokončete přihlášení v telefonu a zkuste to za několik sekund.",
-      "oauth_failed": "Přihlášení selhalo nebo klient není povolen. Zkontrolujte registraci.",
-      "oauth_receipts_failed": "Přihlášení proběhlo, ale API účtenek Action token nepřijalo."
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
     },
     "abort": {
-      "already_configured": "Tento obchod je již nastaven."
+      "already_configured": "Tento obchod je již nastaven.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "reconfigure_successful": "The Action account was updated."
     }
   },
   "options": {
@@ -128,8 +129,7 @@
           "login": "🔑 Nahradit cookies relace",
           "add_profile": "Přidat upozornění",
           "edit_profile": "Upravit upozornění",
-          "remove_profile": "Odstranit upozornění",
-          "oauth": "Přihlášení zařízení OAuth2 (experimentální)"
+          "remove_profile": "Odstranit upozornění"
         }
       },
       "settings": {
@@ -205,19 +205,6 @@
         "data": {
           "deal_weeks": "Sledované týdny"
         }
-      },
-      "oauth": {
-        "title": "Přihlášení zařízení OAuth2 (experimentální)",
-        "description": "Zadejte veřejné ID klienta výslovně schválené společností Action pro tohoto poskytovatele a oprávnění.",
-        "data": {
-          "issuer": "Poskytovatel OIDC",
-          "client_id": "Schválené veřejné ID klienta",
-          "scope": "Oprávnění OAuth"
-        }
-      },
-      "oauth_confirm": {
-        "title": "Potvrzení v telefonu",
-        "description": "Otevřete [přihlašovací stránku]({verification_uri}) v telefonu a zadejte kód **{user_code}**. Poté potvrďte tento formulář."
       }
     },
     "error": {
@@ -226,13 +213,11 @@
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
       "action_required": "Vyberte alespoň jednu akci upozornění.",
-      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám.",
-      "oauth_pending": "Čeká se na schválení. Dokončete přihlášení v telefonu a zkuste to za několik sekund.",
-      "oauth_failed": "Přihlášení selhalo nebo klient není povolen. Zkontrolujte registraci.",
-      "oauth_receipts_failed": "Přihlášení proběhlo, ale API účtenek Action token nepřijalo."
+      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
     },
     "abort": {
-      "no_profiles": "Dosud nejsou nastaveny profily."
+      "no_profiles": "Dosud nejsou nastaveny profily.",
+      "login_updated": "The Action sign-in settings were updated."
     }
   },
   "services": {

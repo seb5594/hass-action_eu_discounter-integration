@@ -16,9 +16,9 @@
         "title": "🔐 Zalogować się do Action?",
         "description": "Funkcje publiczne nie wymagają konta. Paragony i ulubione wymagają konta.",
         "menu_options": {
-          "login": "🔑 Zaloguj się do Action",
+          "login": "Użyj pliku cookie sesji",
           "settings": "➡️ Kontynuuj bez konta",
-          "oauth": "Logowanie urządzenia OAuth2 (eksperymentalne)"
+          "oauth": "Zaloguj się do Action (przeglądarka)"
         }
       },
       "login": {
@@ -91,17 +91,14 @@
         }
       },
       "oauth": {
-        "title": "Logowanie urządzenia OAuth2 (eksperymentalne)",
-        "description": "Podaj publiczny identyfikator klienta wyraźnie autoryzowany przez Action dla tego dostawcy i zakresu uprawnień.",
+        "title": "Choose Action application credentials",
         "data": {
-          "issuer": "Dostawca OIDC",
-          "client_id": "Autoryzowany publiczny identyfikator klienta",
-          "scope": "Zakres uprawnień OAuth"
+          "implementation": "Application credentials"
         }
       },
-      "oauth_confirm": {
-        "title": "Potwierdź na telefonie",
-        "description": "Otwórz [stronę autoryzacji]({verification_uri}) na telefonie i wpisz kod **{user_code}**. Następnie potwierdź formularz."
+      "oauth_problem": {
+        "title": "Action sign-in",
+        "description": "Continue to return to the account options."
       }
     },
     "error": {
@@ -111,12 +108,16 @@
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
       "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
-      "oauth_pending": "Oczekiwanie na autoryzację. Zakończ logowanie na telefonie i odczekaj kilka sekund.",
-      "oauth_failed": "Autoryzacja nie powiodła się lub klient nie jest włączony. Sprawdź rejestrację.",
-      "oauth_receipts_failed": "Logowanie powiodło się, ale API paragonów Action odrzuciło token."
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
     },
     "abort": {
-      "already_configured": "Ten sklep jest już skonfigurowany."
+      "already_configured": "Ten sklep jest już skonfigurowany.",
+      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
+      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
+      "reconfigure_successful": "The Action account was updated."
     }
   },
   "options": {
@@ -128,8 +129,7 @@
           "login": "🔑 Zastąp cookie sesji",
           "add_profile": "Dodaj alert",
           "edit_profile": "Edytuj alert",
-          "remove_profile": "Usuń alert",
-          "oauth": "Logowanie urządzenia OAuth2 (eksperymentalne)"
+          "remove_profile": "Usuń alert"
         }
       },
       "settings": {
@@ -205,19 +205,6 @@
         "data": {
           "deal_weeks": "Obserwowane tygodnie"
         }
-      },
-      "oauth": {
-        "title": "Logowanie urządzenia OAuth2 (eksperymentalne)",
-        "description": "Podaj publiczny identyfikator klienta wyraźnie autoryzowany przez Action dla tego dostawcy i zakresu uprawnień.",
-        "data": {
-          "issuer": "Dostawca OIDC",
-          "client_id": "Autoryzowany publiczny identyfikator klienta",
-          "scope": "Zakres uprawnień OAuth"
-        }
-      },
-      "oauth_confirm": {
-        "title": "Potwierdź na telefonie",
-        "description": "Otwórz [stronę autoryzacji]({verification_uri}) na telefonie i wpisz kod **{user_code}**. Następnie potwierdź formularz."
       }
     },
     "error": {
@@ -226,13 +213,11 @@
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
-      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
-      "oauth_pending": "Oczekiwanie na autoryzację. Zakończ logowanie na telefonie i odczekaj kilka sekund.",
-      "oauth_failed": "Autoryzacja nie powiodła się lub klient nie jest włączony. Sprawdź rejestrację.",
-      "oauth_receipts_failed": "Logowanie powiodło się, ale API paragonów Action odrzuciło token."
+      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów."
     },
     "abort": {
-      "no_profiles": "Nie skonfigurowano profili."
+      "no_profiles": "Nie skonfigurowano profili.",
+      "login_updated": "The Action sign-in settings were updated."
     }
   },
   "services": {

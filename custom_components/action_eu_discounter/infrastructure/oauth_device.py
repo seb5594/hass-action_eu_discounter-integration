@@ -75,19 +75,18 @@ def parse_token(result, *, now=None, previous=None):
             "expires_at": (time() if now is None else now) + expires}
 
 
-class OAuthDeviceClient:
-    """Device grant client for an Action-authorized client ID, supplied by the user."""
+class OAuthClient:
+    """Shared token and userinfo transport for Action OAuth clients."""
 
-    def __init__(self, session, issuer, client_id):
-        if issuer not in ISSUERS or not isinstance(client_id, str) or not client_id.strip():
-            raise OAuthError("invalid_client")
+    def __init__(self, session, client_id):
         self.session = session
-        self.issuer = issuer
-        self.client_id = client_id.strip()
-        self.metadata = None
+        self.client_id = client_id
+
+    def _validate_endpoint(self, url):
+        trusted_url(url, issuer_only=True)
 
     async def _json(self, url, *, data=None, bearer=None, allow_error=False):
-        trusted_url(url, issuer_only=True)
+        self._validate_endpoint(url)
         headers = {"Accept": "application/json"}
         if bearer:
             headers["Authorization"] = "Bearer " + bearer
@@ -108,6 +107,41 @@ class OAuthDeviceClient:
                 return result
         except (ClientError, TimeoutError, ValueError):
             raise OAuthError("request_failed") from None
+
+    async def verify_user(self, access_token):
+        """Require a successful OIDC userinfo response, never persist identity claims."""
+        meta = await self.discover()
+        data = await self._json(meta["userinfo_endpoint"], bearer=access_token)
+        if not isinstance(data.get("sub"), str) or not data["sub"]:
+            raise OAuthError("userinfo_rejected")
+
+    async def refresh(self, token):
+        if not token.get("refresh_token"):
+            raise OAuthError("reauth_required")
+        result = await self.request_token({
+            "grant_type": "refresh_token", "refresh_token": token["refresh_token"],
+        })
+        updated = parse_token(result, previous=token)
+        await self.verify_user(updated["access_token"])
+        return updated
+
+    async def request_token(self, data):
+        """Exchange a grant without following redirects."""
+        meta = await self.discover()
+        return await self._json(
+            meta["token_endpoint"], data={**data, "client_id": self.client_id}
+        )
+
+
+class OAuthDeviceClient(OAuthClient):
+    """Device grant client for an Action-authorized client ID, supplied by the user."""
+
+    def __init__(self, session, issuer, client_id):
+        if issuer not in ISSUERS or not isinstance(client_id, str) or not client_id.strip():
+            raise OAuthError("invalid_client")
+        super().__init__(session, client_id.strip())
+        self.issuer = issuer
+        self.metadata = None
 
     async def discover(self):
         if self.metadata is None:
@@ -166,22 +200,3 @@ class OAuthDeviceClient:
                                               "grant_id": uuid4().hex})
         await self.verify_user(token["access_token"])
         return token
-
-    async def verify_user(self, access_token):
-        """Require a successful OIDC userinfo response, never persist identity claims."""
-        meta = await self.discover()
-        data = await self._json(meta["userinfo_endpoint"], bearer=access_token)
-        if not isinstance(data.get("sub"), str) or not data["sub"]:
-            raise OAuthError("userinfo_rejected")
-
-    async def refresh(self, token):
-        if not token.get("refresh_token"):
-            raise OAuthError("reauth_required")
-        meta = await self.discover()
-        result = await self._json(meta["token_endpoint"], data={
-            "grant_type": "refresh_token", "client_id": self.client_id,
-            "refresh_token": token["refresh_token"],
-        })
-        updated = parse_token(result, previous=token)
-        await self.verify_user(updated["access_token"])
-        return updated

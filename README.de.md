@@ -80,9 +80,10 @@ Die geführte Einrichtung dauert unter einer Minute:
 2. **🔐 Kontowahl.** Du kannst den Login komplett überspringen — **alle öffentlichen
    Funktionen** (Filialkarte, Angebote, Neuheiten, Rückrufe, Profil-Alarme)
    funktionieren **ohne** Action-Konto. Nur Bonsuche und Favoriten brauchen eins.
-3. **🔑 Geführte Anmeldung (optional).** Der Web-Login bei Action ist durch reCAPTCHA
-   geschützt, daher kann HA sich nicht stellvertretend anmelden — es kann aber
-   **die Session aus deinem eigenen Browser weiterverwenden**:
+3. **🔑 Anmeldung (optional).** Mit **Bei Action anmelden (Browser)** meldest du dich
+   direkt auf der Action-Website an. Danach geht es automatisch zurück zu Home Assistant.
+   Voraussetzung sind [einmalig hinterlegte Anwendungszugangsdaten](#action-browser-anmeldung).
+   Über **Session-Cookie verwenden** kannst du deine bestehende Browser-Sitzung übertragen:
    - **📱 Vom Smartphone (am einfachsten, ohne Entwickler-Tools):** Öffne die
      [Ein-Tipp-Login-Helfer-Seite](https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/),
      speichere den Button *Copy Action cookie* als Lesezeichen, melde dich bei
@@ -248,6 +249,21 @@ Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA
 
 Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entitäten `zone.*` angelegt (75 m, aktiv, Filialsymbol), entsprechend Suchradius und Filiallimit. Die bisherigen Geolocation-Entitäten bleiben erhalten. Nur unveränderte, selbst erzeugte Zonen werden aktualisiert oder entfernt; bei einer leeren API-Antwort bleiben sie erhalten. Nach einem Neuladen bleiben Zonen erhalten, beim Entfernen der Integration werden unveränderte Zonen gelöscht.
 
-### Experimentelle OAuth2-Geräteanmeldung
+### Action-Browser-Anmeldung
 
-Wähle bei der Einrichtung oder in den Integrationsoptionen die OAuth-Option. Voraussetzung ist eine ausdrücklich für Actions OIDC-Anbieter registrierte öffentliche Client-ID mit den benötigten Berechtigungen. Öffne die Bestätigungsseite auf dem Smartphone, gib den angezeigten Code ein und bestätige in Home Assistant. Discovery, Abfrageintervalle, Benutzerprüfung, Kassenbon-API-Prüfung und Token-Erneuerung sind implementiert. Eine Drittanbieter-Client-Freigabe und Bearer-Unterstützung an der Web-Kassenbon-API sind nicht bestätigt; der Login ist daher experimentell. Es werden keine privaten App-Zugangsdaten mitgeliefert. Cookie-Anmeldung und öffentliche Funktionen bleiben verfügbar.
+Registriere bei Action einen OAuth-Client für den Produktivanbieter `https://login.action.com/`.
+Er braucht den Authorization-Code-Flow mit PKCE (S256), die Berechtigungen
+`openid offline_access` und Zugriff auf die Kassenbon-API. Wenn My Home Assistant aktiviert
+ist, registriere `https://my.home-assistant.io/redirect/oauth` als Weiterleitungsadresse.
+Andernfalls verwendest du die Adresse deiner Home-Assistant-Oberfläche mit dem Pfad
+`/auth/external/callback`.
+
+Hinterlege die ausgestellte Client-ID und das Client-Secret einmalig in Home Assistant unter
+**Einstellungen → Geräte & Dienste → ⋮ → Anwendungszugangsdaten**. Wähle bei der Einrichtung
+**Bei Action anmelden (Browser)** oder öffne bei einer bestehenden Integration das Menü
+**Neu konfigurieren**. Melde dich auf der Action-Website an. Nach der automatischen
+Rückleitung prüft Home Assistant den Zugriff auf die Kassenbon-API und speichert das Konto.
+
+Ob der Browser-Login nutzbar ist, hängt davon ab, ob Action passende Zugangsdaten für
+Drittanbieter ausstellt und die Kassenbon-API das Token akzeptiert. Ohne passende
+Anwendungszugangsdaten steht die Cookie-Anmeldung zur Verfügung.
