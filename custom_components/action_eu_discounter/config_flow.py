@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
+from hashlib import sha256
 from typing import Any
 
 import voluptuous as vol
@@ -67,7 +68,7 @@ from .infrastructure.locale_registry import (
 
 _LOGGER = logging.getLogger(__name__)
 
-# Pause new OAuth enrollment while retaining refresh support for existing accounts.
+# Keep direct OAuth enrollment paused; the helper requires an approved Action client.
 _OAUTH_SETUP_ENABLED = False
 
 LOGIN_HELPER_URL = (
@@ -438,6 +439,10 @@ class ProductAlertFlow:
         return await self._profile_saved()
 
 
+class ActionOAuthFlowError(Exception):
+    """Return a translatable provider verification failure."""
+
+
 class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, domain=DOMAIN):
     """Handle the guided setup flow for Action Discounter."""
 
@@ -447,6 +452,9 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._data: dict[str, Any] = {}
         self._profiles: list[dict[str, Any]] = []
         self._profile_draft: dict[str, Any] = {}
+        self._browser_helper_attempt = None
+        self._browser_helper_issued = False
+        self._oauth_callback = None
 
     @staticmethod
     @callback
@@ -503,8 +511,12 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         menu_options = ["login"]
         if "hassio" in self.hass.config.components:
             menu_options.append("browser")
-        if _OAUTH_SETUP_ENABLED and await self._async_oauth_implementations():
-            menu_options.append("oauth")
+        helper_available = self._browser_helper_context() is not None
+        if (helper_available or _OAUTH_SETUP_ENABLED) and await self._async_oauth_implementations():
+            if helper_available:
+                menu_options.insert(0, "dynamic_browser_helper")
+            if _OAUTH_SETUP_ENABLED:
+                menu_options.append("oauth")
         return menu_options
 
     async def async_step_reconfigure(self, user_input=None):
@@ -527,6 +539,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             "login": "🍪 Session cookie",
             "browser": "🌐 Chromium",
             "oauth": "🔑 Action (OAuth)",
+            "dynamic_browser_helper": "Sign in with Dynamic Browser Helper",
             "settings": "➡️ Continue without an account",
         }
         return self.async_show_menu(
@@ -651,10 +664,33 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             if isinstance(implementation, ActionOAuthImplementation)
         }
 
+    def _browser_helper_context(self):
+        # Core's signed state identifies the flow, so a new attempt needs a new flow ID.
+        if (
+            self._browser_helper_issued
+            or "dynamic_browser_helper" not in self.hass.config.components
+        ):
+            return None
+        from .browser_helper import get_browser_helper
+
+        return get_browser_helper(self.hass)
+
+    async def async_step_dynamic_browser_helper(self, user_input=None):
+        """Start the Action authorization in the authenticated Browser Helper panel."""
+        context = self._browser_helper_context()
+        if context is None:
+            return self._oauth_problem("browser_helper_unavailable")
+        return await self._async_start_oauth(
+            "dynamic_browser_helper", user_input, browser_helper=context
+        )
+
     async def async_step_oauth(self, user_input=None):
-        """Start the provider's browser login with an authorized application."""
+        """Start the provider's direct browser login when enabled."""
         if not _OAUTH_SETUP_ENABLED:
             return self.async_abort(reason="oauth_setup_disabled")
+        return await self._async_start_oauth("oauth", user_input)
+
+    async def _async_start_oauth(self, step_id, user_input, *, browser_helper=None):
         implementations = await self._async_oauth_implementations()
         if not implementations:
             return self._oauth_problem("oauth_missing_credentials")
@@ -664,7 +700,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             user_input = {"implementation": preferred}
         if user_input is None and len(implementations) > 1:
             return self.async_show_form(
-                step_id="oauth",
+                step_id=step_id,
                 data_schema=vol.Schema({
                     vol.Required("implementation"): vol.In(
                         {key: impl.name for key, impl in implementations.items()}
@@ -680,24 +716,91 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             url = await self._oauth_implementation.async_generate_authorize_url(self.flow_id)
         except RuntimeError:
             return self._oauth_problem("oauth_failed")
-        return self.async_external_step(step_id="oauth_callback", url=url)
+
+        self._oauth_callback = None
+        if browser_helper is None:
+            self._browser_helper_attempt = None
+            return self.async_external_step(step_id="oauth_callback", url=url)
+
+        from .browser_helper import BrowserHelperAttempt, BrowserHelperUnavailable
+
+        entry = (
+            self._get_reconfigure_entry()
+            if self.source == config_entries.SOURCE_RECONFIGURE
+            else None
+        )
+        try:
+            self._browser_helper_attempt = BrowserHelperAttempt(
+                *browser_helper, self.flow_id, url, entry=entry
+            )
+        except BrowserHelperUnavailable:
+            return self._oauth_problem("browser_helper_unavailable")
+        self._browser_helper_issued = True
+        return self.async_external_step(
+            step_id="dynamic_browser_callback", url=self._browser_helper_attempt.panel_url
+        )
+
+    async def async_step_dynamic_browser_callback(self, user_input=None):
+        """Wait for the provider callback and ignore arbitrary config-flow submissions."""
+        attempt = self._browser_helper_attempt
+        if attempt.is_waiting():
+            if not attempt.accepts_callback(user_input):
+                return self.async_external_step(
+                    step_id="dynamic_browser_callback", url=attempt.panel_url
+                )
+            self._oauth_callback = user_input
+        return self.async_external_step_done(next_step_id="oauth_complete")
 
     async def async_step_oauth_callback(self, user_input):
-        """Resume the flow after Home Assistant verifies the signed callback state."""
+        """Resume the direct flow after Home Assistant verifies the callback state."""
         self._oauth_callback = user_input
         return self.async_external_step_done(next_step_id="oauth_complete")
 
     async def async_step_oauth_complete(self, user_input=None):
-        """Exchange the code and validate receipt access before saving the account."""
-        from homeassistant.helpers.aiohttp_client import async_get_clientsession
-        from .infrastructure.auth_gateway import ActionWebAuthGateway
-        from .infrastructure.http_client import ActionHttpClient
-        from .infrastructure.oauth_device import OAuthError, parse_token
-
+        """Finish account authorization and save only a verified grant."""
+        attempt = self._browser_helper_attempt
+        self._browser_helper_attempt = None
         external_data = self._oauth_callback
         self._oauth_callback = None
         if not external_data or not external_data.get("code"):
+            if attempt is not None:
+                attempt.cancel()
+                if not external_data:
+                    return self._oauth_problem("browser_helper_incomplete")
             return self._oauth_problem("oauth_failed")
+
+        if attempt is None:
+            try:
+                account = await self._async_exchange_oauth(external_data)
+            except ActionOAuthFlowError as err:
+                return self._oauth_problem(str(err))
+        else:
+            account = None
+            problem = None
+            reference = uuid.uuid4().hex
+
+            async def verify():
+                nonlocal account, problem
+                try:
+                    account = await self._async_exchange_oauth(external_data)
+                except ActionOAuthFlowError as err:
+                    problem = str(err)
+                    raise
+                return account["oauth_token"]["account_fingerprint"]
+
+            error = await attempt.verify(verify, reference)
+            if error or account is None:
+                return self._oauth_problem(problem or error or "browser_helper_incomplete")
+
+        return await self._async_save_account(account)
+
+    async def _async_exchange_oauth(self, external_data):
+        """Exchange a code and require both stable identity and Action receipt access."""
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+        from .infrastructure.auth_gateway import ActionWebAuthGateway
+        from .infrastructure.http_client import ActionHttpClient
+        from .infrastructure.oauth_device import OAuthError, parse_token
 
         implementation = self._oauth_implementation
         try:
@@ -707,21 +810,22 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 "client_id": implementation.client_id,
                 "grant_id": uuid.uuid4().hex,
             })
-            await implementation.client.verify_user(token["access_token"])
+            subject = await implementation.client.account_subject(token["access_token"])
         except (OAuthError, KeyError, TypeError):
-            return self._oauth_problem("oauth_failed")
+            raise ActionOAuthFlowError("oauth_failed") from None
 
         gateway = ActionWebAuthGateway(ActionHttpClient(async_get_clientsession(self.hass)))
         if not await gateway.authenticate_bearer(
             get_locale(self._data[CONF_HREFLANG]), token["access_token"]
         ):
-            return self._oauth_problem("oauth_receipts_failed")
+            raise ActionOAuthFlowError("oauth_receipts_failed")
 
-        return await self._async_save_account({
+        token["account_fingerprint"] = sha256(subject.encode()).hexdigest()
+        return {
             "oauth_token": token,
             "auth_implementation": implementation.domain,
             CONF_SESSION_COOKIE: "",
-        })
+        }
 
     async def _async_save_account(self, account_data):
         """Save the validated account without keeping credentials from the prior method."""

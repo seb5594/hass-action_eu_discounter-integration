@@ -19,7 +19,8 @@
           "settings": "➡️ Continue without an account (public features only)",
           "oauth": "🔑 Sign in with Action (browser)",
           "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Sign in with Dynamic Browser Helper"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Sign in with Action (browser)",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Sign in with Dynamic Browser Helper"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "🍪 Session cookie header"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Choose Action application credentials",
+        "data": {
+          "implementation": "Application credentials"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Sign in with Dynamic Browser Helper",
+        "description": "Open Browser Helper and choose **Open provider**. Sign in on the Action website."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
       "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
-      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access."
+      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
+      "browser_helper_unavailable": "Dynamic Browser Helper is unavailable. Check the Action profile and close any pending request.",
+      "browser_helper_incomplete": "The Browser Helper request expired or was cancelled. Start setup or reconfiguration again to retry this method.",
+      "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured.",
@@ -152,7 +167,10 @@
       "oauth_failed": "Action sign-in could not be completed. Try again.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
+      "browser_helper_unavailable": "Dynamic Browser Helper is unavailable. Check the Action profile and close any pending request.",
+      "browser_helper_incomplete": "The Browser Helper request expired or was cancelled. Start setup or reconfiguration again to retry this method.",
+      "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected."
     }
   },
   "options": {

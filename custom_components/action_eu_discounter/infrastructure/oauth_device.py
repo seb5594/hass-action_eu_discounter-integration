@@ -109,11 +109,17 @@ class OAuthClient:
             raise OAuthError("request_failed") from None
 
     async def verify_user(self, access_token):
-        """Require a successful OIDC userinfo response, never persist identity claims."""
+        """Require a successful OIDC userinfo response."""
+        await self.account_subject(access_token)
+
+    async def account_subject(self, access_token):
+        """Return the stable subject from the provider's authenticated userinfo."""
         meta = await self.discover()
         data = await self._json(meta["userinfo_endpoint"], bearer=access_token)
-        if not isinstance(data.get("sub"), str) or not data["sub"]:
+        subject = data.get("sub")
+        if not isinstance(subject, str) or not subject:
             raise OAuthError("userinfo_rejected")
+        return subject
 
     async def refresh(self, token):
         if not token.get("refresh_token"):

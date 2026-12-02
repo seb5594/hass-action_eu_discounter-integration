@@ -19,7 +19,8 @@
           "settings": "➡️ Продължи без акаунт",
           "oauth": "🔑 Вход в Action (браузър)",
           "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Вход чрез Dynamic Browser Helper"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Вход в Action (браузър)",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Вход чрез Dynamic Browser Helper"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "Заглавка с бисквитки на сесията"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Изберете идентификационни данни за Action",
+        "data": {
+          "implementation": "Application credentials"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Вход чрез Dynamic Browser Helper",
+        "description": "Отворете Browser Helper, изберете **Open provider** и влезте в сайта на Action."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
       "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
-      "invalid_session": "Сесията на Action не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки."
+      "invalid_session": "Сесията на Action не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки.",
+      "browser_helper_unavailable": "Dynamic Browser Helper не е достъпен. Проверете профила на Action и затворете чакащата заявка, ако има такава.",
+      "browser_helper_incomplete": "Заявката е изтекла или отменена. Започнете настройването отново.",
+      "browser_helper_account_mismatch": "Action върна друг акаунт. Текущият акаунт остава свързан."
     },
     "abort": {
       "already_configured": "Този магазин вече е конфигуриран.",
@@ -152,7 +167,10 @@
       "oauth_failed": "Входът в Action не завърши успешно. Опитайте отново.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
+      "browser_helper_unavailable": "Dynamic Browser Helper не е достъпен. Проверете профила на Action и затворете чакащата заявка, ако има такава.",
+      "browser_helper_incomplete": "Заявката е изтекла или отменена. Започнете настройването отново.",
+      "browser_helper_account_mismatch": "Action върна друг акаунт. Текущият акаунт остава свързан."
     }
   },
   "options": {

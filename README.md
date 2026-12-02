@@ -85,7 +85,9 @@ The guided setup takes under a minute:
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
    Action account. Only receipt search and favorites need one.
-3. **🔑 Sign in (optional).** On Home Assistant with Supervisor, choose
+3. **🔑 Sign in (optional).** With an approved Action client, use
+   [Dynamic Browser Helper](#action-login-with-dynamic-browser-helper).
+   On Home Assistant with Supervisor, you can also choose
    **Sign in using the Chromium add-on** and complete the login on Action’s website.
    Follow the [Chromium setup instructions](#interactive-action-login-with-the-chromium-add-on)
    if needed. Any installation can also use a [session cookie](#session-cookie).
@@ -243,6 +245,28 @@ Set `entry_id` if multiple integration entries are loaded. Private receipts are 
 
 Nearby stores are also synchronized to native Home Assistant `zone.*` entities (75 m, active, store icon) within the configured radius and store limit. Existing geolocation entities remain available. The integration updates and removes only its own unmodified zones; an empty upstream result preserves existing zones. Zones remain across reloads and are removed on integration removal unless edited by the user.
 
+### Action login with Dynamic Browser Helper
+
+Use [Dynamic Browser Helper](https://github.com/seb5594/hass-dynamic_browser_helper-integration)
+on Home Assistant 2025.11.1 or later with a client that Action has approved for the OAuth
+authorization-code flow with PKCE S256. The client needs the `openid offline_access` scopes and access to digital receipts.
+Register `https://my.home-assistant.io/redirect/oauth` as the callback when My Home Assistant is
+enabled. Otherwise register your Home Assistant frontend URL plus `/auth/external/callback`.
+Add the issued client ID and secret under **Settings → Devices & services → ⋮ → Application credentials**.
+
+In Dynamic Browser Helper, configure a provider profile with any profile ID,
+the caller domain `action_eu_discounter`, and this exact HTTPS start URL:
+
+```text
+https://gigya-api.login.action.com/oidc/op/v1.0/4_biN1HflUZMQEQFsg9m60VA/authorize
+```
+
+Open the Action setup or **Reconfigure**, choose **Sign in with Dynamic Browser Helper**, then
+choose **Open provider** in the helper panel. Complete sign-in and any verification on Action's
+website. Home Assistant resumes the Action flow, verifies digital receipt access and saves the
+authorized account. If the attempt expires or you cancel it, reopen setup or reconfiguration
+to retry. This method uses the signed OAuth callback and works without Supervisor or a browser add-on.
+
 ### Interactive Action login with the Chromium add-on
 
 This route uses the regular Action website and works on Home Assistant installations
@@ -270,8 +294,9 @@ copy the **Cookie** request header from an authenticated request to `www.action.
 Choose **Use a session cookie** during setup or under **Reconfigure**. Home Assistant
 verifies access to receipts before saving the cookie.
 
-New OAuth2 enrollment is paused. Existing OAuth2 connections can still renew their
-sessions.
+Direct OAuth enrollment is paused. The Dynamic Browser Helper option is available with
+an approved Action client and a configured helper profile. Existing OAuth connections
+can still renew their sessions.
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

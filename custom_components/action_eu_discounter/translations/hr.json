@@ -19,7 +19,8 @@
           "settings": "➡️ Nastavi bez računa",
           "oauth": "🔑 Prijava na Action (preglednik)",
           "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Prijavite se pomoću Dynamic Browser Helpera"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Prijava na Action (preglednik)",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Prijavite se pomoću Dynamic Browser Helpera"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "Zaglavlje kolačića sesije"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Odaberite vjerodajnice aplikacije Action",
+        "data": {
+          "implementation": "Application credentials"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Prijavite se pomoću Dynamic Browser Helpera",
+        "description": "Otvorite Browser Helper, odaberite **Open provider** i prijavite se na web-mjestu Action."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
       "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
-      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima."
+      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima.",
+      "browser_helper_unavailable": "Dynamic Browser Helper nije dostupan. Provjerite profil Action i zatvorite zahtjev koji je na čekanju.",
+      "browser_helper_incomplete": "Zahtjev je istekao ili je otkazan. Ponovno pokrenite postavljanje.",
+      "browser_helper_account_mismatch": "Action je vratio drugi račun. Postojeći račun ostaje povezan."
     },
     "abort": {
       "already_configured": "Ova trgovina je već postavljena.",
@@ -152,7 +167,10 @@
       "oauth_failed": "Prijava na Action nije dovršena. Pokušajte ponovno.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
+      "browser_helper_unavailable": "Dynamic Browser Helper nije dostupan. Provjerite profil Action i zatvorite zahtjev koji je na čekanju.",
+      "browser_helper_incomplete": "Zahtjev je istekao ili je otkazan. Ponovno pokrenite postavljanje.",
+      "browser_helper_account_mismatch": "Action je vratio drugi račun. Postojeći račun ostaje povezan."
     }
   },
   "options": {
