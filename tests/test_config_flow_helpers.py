@@ -379,7 +379,10 @@ def test_first_login_waits_for_a_paired_browser(helpers, monkeypatch):
 
     form = flow.async_show_progress.call_args.kwargs
     assert form["step_id"] == "dynamic_browser_helper"
-    assert form["description_placeholders"] == {"pairing_url": paired.url}
+    assert form["description_placeholders"] == {
+        "companion_url": helpers.DESKTOP_COMPANION_URL,
+        "pairing_url": paired.url,
+    }
     assert form["progress_task"] is task
     session_module.WebsiteSession.assert_called_once()
     assert session_module.WebsiteSession.call_args.args[1] == "https://www.action.com/de-de/anmelden/"

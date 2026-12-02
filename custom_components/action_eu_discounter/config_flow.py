@@ -71,6 +71,10 @@ _LOGGER = logging.getLogger(__name__)
 # Keep direct OAuth enrollment paused; the helper requires an approved Action client.
 _OAUTH_SETUP_ENABLED = False
 
+DESKTOP_COMPANION_URL = (
+    "https://github.com/seb5594/hass-action_eu_discounter-integration/tree/main/worker"
+)
+
 LOGIN_HELPER_URL = (
     "https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/"
 )
@@ -602,7 +606,10 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             step_id="dynamic_browser_helper",
             progress_action="website_session",
             progress_task=self._website_task,
-            description_placeholders={"pairing_url": self._website_session.url},
+            description_placeholders={
+                "companion_url": DESKTOP_COMPANION_URL,
+                "pairing_url": self._website_session.url,
+            },
         )
 
     async def async_step_website_session_complete(self, user_input=None):

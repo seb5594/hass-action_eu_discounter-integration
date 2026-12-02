@@ -59,17 +59,24 @@ Filialdetails: Falls Action keine eindeutige Filial-URL liefert, werden ausschli
 
 ## 📦 Installation
 
-### Über HACS (empfohlen)
+### Home Assistant Marketplace (ab 2026.11)
 
-1. HACS → ⋮ → **Benutzerdefinierte Repositorys** → diese Repo-URL einfügen, Kategorie
-   **Integration**.
-2. **Action (European Discounter)** installieren, dann Home Assistant neu starten.
-3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Action Discounter**.
+1. Öffne **Einstellungen → Marketplace → Über Link hinzufügen** und gib
+   `https://github.com/seb5594/hass-action_eu_discounter-integration` ein.
+   Verbinde GitHub, wenn Home Assistant danach fragt. Wähle bei Bedarf **Integration**.
+2. Öffne **Action (European Discounter)** im Marketplace und wähle **Installieren**
+   oder **Aktualisieren**. Der Marketplace lädt das Release-Archiv selbst herunter.
+3. Starte Home Assistant neu, wenn er dazu auffordert. Füge bei einer Erstinstallation
+   **Action (European Discounter)** unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** hinzu.
+
+Auf älteren Home-Assistant-Versionen mit HACS kannst du dieselbe URL unter
+**HACS → Benutzerdefinierte Repositorys** mit der Kategorie **Integration** hinzufügen.
 
 ### Manuell
 
-Kopiere `custom_components/action_eu_discounter/` in deinen HA-Ordner
-`config/custom_components/` und starte neu.
+Lade `action_eu_discounter.zip` von der [Release-Seite](https://github.com/seb5594/hass-action_eu_discounter-integration/releases/latest).
+Entpacke den Inhalt in `config/custom_components/action_eu_discounter/`, sodass
+`manifest.json` direkt in diesem Ordner liegt. Starte Home Assistant neu.
 
 ## 🚀 Schnellstart
 

@@ -172,7 +172,7 @@
       "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
     },
     "progress": {
-      "website_session": "Starte den [Action-Browserhelfer](https://github.com/seb5594/hass-action_eu_discounter-integration/tree/main/worker) auf deinem Computer und füge diese Kopplungs-URL ein: `{pairing_url}`. Melde dich im geöffneten Chromium-Fenster bei Action an. Home Assistant macht automatisch weiter, sobald der Zugriff auf digitale Kassenbons bestätigt ist."
+      "website_session": "Starte den [Action-Browserhelfer]({companion_url}) auf deinem Computer und füge diese Kopplungs-URL ein: `{pairing_url}`. Melde dich im geöffneten Chromium-Fenster bei Action an. Home Assistant macht automatisch weiter, sobald der Zugriff auf digitale Kassenbons bestätigt ist."
     }
   },
   "options": {

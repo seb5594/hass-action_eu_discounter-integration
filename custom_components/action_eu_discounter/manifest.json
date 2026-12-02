@@ -1,5 +1,9 @@
 {
   "domain": "action_eu_discounter",
+  "after_dependencies": [
+    "hassio",
+    "mobile_app"
+  ],
   "name": "Action (European Discounter)",
   "codeowners": [
     "@seb5594"
@@ -12,7 +16,7 @@
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
-  "version": "2026.12.02.8",
+  "version": "2026.12.02.9",
   "dependencies": [
     "application_credentials",
     "http",
