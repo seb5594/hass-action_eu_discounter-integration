@@ -83,8 +83,7 @@ Die geführte Einrichtung dauert unter einer Minute:
 3. **🔑 Anmeldung (optional).** Wähle auf Home Assistant mit Supervisor
    **Im Chromium-Add-on anmelden** und melde dich auf der Action-Website an.
    Folge bei Bedarf der [Chromium-Einrichtung](#interaktive-action-anmeldung-über-das-chromium-add-on).
-   Mit einem freigegebenen Action-OAuth-Client ist auch die
-   [OAuth-Anmeldung](#action-browser-anmeldung) verfügbar.
+   Auf allen Installationen kannst du alternativ einen [Session-Cookie](#session-cookie) eingeben.
 4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
 5. **👤 Profile.** Pro Person ein Profil anlegen (siehe unten).
 
@@ -263,21 +262,13 @@ Für jeden Anmeldeversuch steht das Browserfenster bis zu zehn Minuten offen.
 Home Assistant verwendet die bestätigte Action-Sitzung für deine Kassenbons.
 Wenn Action die Sitzung beendet, kannst du sie über **Neu konfigurieren** erneuern.
 
-### Action-Browser-Anmeldung
+### Session-Cookie
 
-Registriere bei Action einen OAuth-Client für den Produktivanbieter `https://login.action.com/`.
-Er braucht den Authorization-Code-Flow mit PKCE (S256), die Berechtigungen
-`openid offline_access` und Zugriff auf die Kassenbon-API. Wenn My Home Assistant aktiviert
-ist, registriere `https://my.home-assistant.io/redirect/oauth` als Weiterleitungsadresse.
-Andernfalls verwendest du die Adresse deiner Home-Assistant-Oberfläche mit dem Pfad
-`/auth/external/callback`.
+Melde dich auf der Action-Website an. Kopiere in den Browser-Entwicklertools unter
+**Netzwerk** den Wert des Request-Headers **Cookie** aus einer Anfrage an
+`www.action.com` aus deiner angemeldeten Sitzung. Wähle bei der Einrichtung oder
+unter **Neu konfigurieren** die Option **Session-Cookie verwenden**. Home Assistant
+prüft den Kassenbonzugriff, bevor es den Cookie speichert.
 
-Hinterlege die ausgestellte Client-ID und das Client-Secret einmalig in Home Assistant unter
-**Einstellungen → Geräte & Dienste → ⋮ → Anwendungszugangsdaten**. Wähle bei der Einrichtung
-**Bei Action anmelden (Browser)** oder öffne bei einer bestehenden Integration das Menü
-**Neu konfigurieren**. Melde dich auf der Action-Website an. Nach der automatischen
-Rückleitung prüft Home Assistant den Zugriff auf die Kassenbon-API und speichert das Konto.
-
-Action hat die automatische Registrierung von OAuth-Clients deaktiviert. Ohne passenden
-Client bietet der Einrichtungsdialog an, ohne Konto fortzufahren. Ein bereits gespeicherter
-Session-Cookie lässt sich weiterhin in den **Optionen** ersetzen oder entfernen.
+Neue OAuth2-Verbindungen sind derzeit pausiert. Bereits verknüpfte OAuth2-Konten
+können ihre Sitzung weiterhin erneuern.

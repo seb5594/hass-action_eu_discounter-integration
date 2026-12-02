@@ -18,7 +18,8 @@
         "menu_options": {
           "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)",
           "oauth": "🔑 Bei Action anmelden (Browser)",
-          "browser": "🌐 Im Chromium-Add-on anmelden"
+          "browser": "🌐 Im Chromium-Add-on anmelden",
+          "login": "🍪 Session-Cookie verwenden"
         }
       },
       "settings": {
@@ -107,7 +108,8 @@
         "title": "🔐 Action-Konto erneut verbinden",
         "menu_options": {
           "browser": "🌐 Im Chromium-Add-on anmelden",
-          "oauth": "🔑 Bei Action anmelden (Browser)"
+          "oauth": "🔑 Bei Action anmelden (Browser)",
+          "login": "🍪 Session-Cookie verwenden"
         }
       },
       "browser": {
@@ -117,6 +119,13 @@
       "browser_finish": {
         "title": "🔑 Auf der Action-Website anmelden",
         "description": "Öffne das [Chromium-Add-on]({browser_url}) in einem neuen Tab. Melde dich im neuen Chromium-Fenster auf der Action-Website an und bestätige gegebenenfalls die angezeigte Prüfung. Kehre innerhalb von 10 Minuten hierher zurück und wähle **Absenden**, damit Home Assistant diese Sitzung für deine Kassenbons verwenden darf."
+      },
+      "login": {
+        "title": "🍪 Session-Cookie verwenden",
+        "description": "Melde dich bei [Action]({login_url}) an und füge den Cookie-Header deiner Web-Sitzung ein. In den Browser-Entwicklertools findest du ihn unter **Netzwerk → Anfrage an action.com → Request Headers → Cookie**. Der [Login-Helfer]({login_helper_url}) kann ebenfalls funktionieren.",
+        "data": {
+          "session_cookie": "🍪 Session-Cookie-Header"
+        }
       }
     },
     "error": {
@@ -134,14 +143,16 @@
       "browser_addon_debugging": "Setze CHROMIUM_REMOTE_DEBUGGING in der Chromium-Konfiguration auf 1 und starte das Add-on neu.",
       "browser_addon_web_auth": "Setze WEB_AUTHENTICATION auf 1, hinterlege WEB_AUTHENTICATION_USERNAME und WEB_AUTHENTICATION_PASSWORD und starte Chromium neu.",
       "browser_addon_port": "Deaktiviere die Zuordnung für 9222/tcp unter Chromium → Netzwerk und starte das Add-on neu.",
-      "browser_addon_ingress": "In Chromium muss die Home-Assistant-Weboberfläche aktiviert sein."
+      "browser_addon_ingress": "In Chromium muss die Home-Assistant-Weboberfläche aktiviert sein.",
+      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert.",
       "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren.",
       "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
-      "reconfigure_successful": "Das Action-Konto wurde aktualisiert."
+      "reconfigure_successful": "Das Action-Konto wurde aktualisiert.",
+      "oauth_setup_disabled": "Die Einrichtung neuer OAuth2-Verbindungen ist pausiert. Wähle die Anmeldung per Session-Cookie."
     }
   },
   "options": {
