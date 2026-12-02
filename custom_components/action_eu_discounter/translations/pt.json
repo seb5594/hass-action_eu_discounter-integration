@@ -17,10 +17,10 @@
         "description": "As funções públicas não exigem conta. Recibos e favoritos exigem conta.",
         "menu_options": {
           "settings": "➡️ Continuar sem conta",
-          "oauth": "🔑 Iniciar sessão na Action (navegador)",
+          "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Iniciar sessão com Dynamic Browser Helper"
+          "dynamic_browser_helper": "Iniciar sessão em action.com"
         }
       },
       "settings": {
@@ -109,9 +109,9 @@
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Iniciar sessão na Action (navegador)",
+          "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Iniciar sessão com Dynamic Browser Helper"
+          "dynamic_browser_helper": "Iniciar sessão em action.com"
         }
       },
       "browser": {
@@ -130,9 +130,10 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Escolha as credenciais da aplicação Action",
+        "title": "Iniciar sessão em action.com",
+        "description": "Sign in to [Action]({browser_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
-          "implementation": "Application credentials"
+          "session_cookie": "Cabeçalho de cookies de sessão"
         }
       },
       "dynamic_browser_callback": {

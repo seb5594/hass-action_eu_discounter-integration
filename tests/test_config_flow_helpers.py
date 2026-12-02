@@ -344,11 +344,31 @@ def test_browser_helper_prerequisite_returns_to_reconfigure(
     flow.async_show_form = Mock()
     flow.async_step_reconfigure = AsyncMock()
 
-    asyncio.run(flow.async_step_dynamic_browser_helper())
+    asyncio.run(flow.async_step_oauth())
     flow.async_show_form.assert_called_once_with(step_id="oauth_problem", errors={"base": reason})
 
     asyncio.run(flow.async_step_oauth_problem({}))
     flow.async_step_reconfigure.assert_awaited_once()
+
+
+def test_first_login_opens_normal_action_website_without_helper(helpers, monkeypatch):
+    """The first option uses the localized website without OAuth or a browser add-on."""
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    monkeypatch.setattr(helpers.selector.TextSelectorType, "PASSWORD", "password", raising=False)
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow.hass = types.SimpleNamespace(config=types.SimpleNamespace(components=set()))
+    flow._data = {"hreflang": "de-de"}
+    flow._async_oauth_implementations = AsyncMock()
+    flow.async_show_form = Mock()
+
+    asyncio.run(flow.async_step_dynamic_browser_helper())
+
+    form = flow.async_show_form.call_args.kwargs
+    assert form["step_id"] == "dynamic_browser_helper"
+    assert form["description_placeholders"]["browser_url"] == "https://www.action.com/de-de/anmelden/"
+    flow._async_oauth_implementations.assert_not_awaited()
 
 
 def test_browser_helper_ignores_non_provider_callback(helpers):

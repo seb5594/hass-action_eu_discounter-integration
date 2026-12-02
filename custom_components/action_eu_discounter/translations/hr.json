@@ -17,10 +17,10 @@
         "description": "Javne funkcije ne zahtijevaju račun. Računi i favoriti zahtijevaju račun.",
         "menu_options": {
           "settings": "➡️ Nastavi bez računa",
-          "oauth": "🔑 Prijava na Action (preglednik)",
+          "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Prijavite se pomoću Dynamic Browser Helpera"
+          "dynamic_browser_helper": "Prijava na action.com"
         }
       },
       "settings": {
@@ -109,9 +109,9 @@
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Prijava na Action (preglednik)",
+          "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Prijavite se pomoću Dynamic Browser Helpera"
+          "dynamic_browser_helper": "Prijava na action.com"
         }
       },
       "browser": {
@@ -130,9 +130,10 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Odaberite vjerodajnice aplikacije Action",
+        "title": "Prijava na action.com",
+        "description": "Sign in to [Action]({browser_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
-          "implementation": "Application credentials"
+          "session_cookie": "Zaglavlje kolačića sesije"
         }
       },
       "dynamic_browser_callback": {

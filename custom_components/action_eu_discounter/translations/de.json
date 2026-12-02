@@ -17,10 +17,10 @@
         "description": "Alle öffentlichen Funktionen (Filialkarte, Wochenangebote, Neuheiten, Momente, Produktrückrufe, personalisierte Alarme und individuelle Benachrichtigungen) funktionieren **ohne** Konto. Melde dich nur an, wenn du zusätzlich die **digitale Kassenbonsuche** (\"Bonsuche\") oder deine **Favoriten** nutzen willst.",
         "menu_options": {
           "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)",
-          "oauth": "🔑 Bei Action anmelden (Browser)",
+          "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Im Chromium-Add-on anmelden",
           "login": "🍪 Session-Cookie verwenden",
-          "dynamic_browser_helper": "Mit Dynamic Browser Helper anmelden"
+          "dynamic_browser_helper": "Auf action.com anmelden"
         }
       },
       "settings": {
@@ -109,9 +109,9 @@
         "title": "🔐 Action-Konto erneut verbinden",
         "menu_options": {
           "browser": "🌐 Im Chromium-Add-on anmelden",
-          "oauth": "🔑 Bei Action anmelden (Browser)",
+          "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Session-Cookie verwenden",
-          "dynamic_browser_helper": "Mit Dynamic Browser Helper anmelden"
+          "dynamic_browser_helper": "Auf action.com anmelden"
         }
       },
       "browser": {
@@ -130,9 +130,10 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Action-Anwendungszugangsdaten auswählen",
+        "title": "Auf action.com anmelden",
+        "description": "Öffne die [Action-Anmeldung]({browser_url}) und melde dich mit deinem normalen Action-Konto an. Falls sich Browser Helper öffnet, wähle dort **Anbieter öffnen**. Kehre danach hierher zurück und füge den Cookie-Header deiner Action-Sitzung ein. [Anleitung zur Sitzungsübernahme]({login_helper_url}).",
         "data": {
-          "implementation": "Anwendungszugangsdaten"
+          "session_cookie": "🍪 Session-Cookie-Header"
         }
       },
       "dynamic_browser_callback": {
