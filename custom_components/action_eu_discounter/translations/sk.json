@@ -172,7 +172,7 @@
       "browser_helper_account_mismatch": "Action vrátil iný účet. Existujúci účet zostáva pripojený."
     },
     "progress": {
-      "website_session": "Start the [Action desktop companion](https://github.com/seb5594/hass-action_eu_discounter-integration/tree/main/worker) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access."
+      "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access."
     }
   },
   "options": {
