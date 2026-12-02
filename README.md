@@ -85,18 +85,9 @@ The guided setup takes under a minute:
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
    Action account. Only receipt search and favorites need one.
-3. **🔑 Sign in (optional).** Choose **Sign in with Action (browser)** to sign in on
-   Action's website and return automatically to Home Assistant. This requires
-   [one-time application registration](#action-browser-login).
-   If you use **Use a session cookie**, you can transfer your existing browser session:
-   - **📱 From your phone (easiest, no developer tools):** open the one-tap
-     [login helper page](https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/),
-     save the *Copy Action cookie* button as a bookmark, sign in to action.com, tap
-     the bookmark — the cookie lands in your clipboard. Paste it into HA. Done.
-   - **💻 From your computer (alternative):** Open `https://www.action.com/<market>/anmelden/`,
-     sign in, then **Developer Tools → Application → Cookies → `https://www.action.com`** → copy every
-     `name=value` pair joined with `; ` → paste into the integration form.
-   - 💡 When the cookie eventually expires, use **Options → Replace session cookie**.
+3. **🔑 Sign in (optional).** If [browser sign-in is available](#action-browser-login),
+   choose **Sign in with Action (browser)**. Enter your Action credentials on Action’s
+   website. Setup resumes automatically when Action sends you back to Home Assistant.
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
 
@@ -265,9 +256,9 @@ setup. For an existing entry, open its menu and choose **Reconfigure**. Sign in 
 website. Home Assistant receives the callback and checks receipt access before saving the
 account.
 
-Availability depends on Action issuing compatible third-party credentials and accepting
-the token at the receipt API. The session-cookie option is available if you lack those
-credentials.
+Action has disabled automatic OAuth client registration. If this integration has no
+compatible client, the setup dialog offers to continue without an account. Entries with a
+saved session cookie can still replace or remove it in **Options**.
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

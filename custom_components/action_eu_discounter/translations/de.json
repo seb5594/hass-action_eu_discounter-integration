@@ -16,17 +16,8 @@
         "title": "🔐 Mit deinem Action-Konto anmelden?",
         "description": "Alle öffentlichen Funktionen (Filialkarte, Wochenangebote, Neuheiten, Momente, Produktrückrufe, personalisierte Alarme und individuelle Benachrichtigungen) funktionieren **ohne** Konto. Melde dich nur an, wenn du zusätzlich die **digitale Kassenbonsuche** (\"Bonsuche\") oder deine **Favoriten** nutzen willst.",
         "menu_options": {
-          "login": "Session-Cookie verwenden",
           "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)",
-          "oauth": "Bei Action anmelden (Browser)"
-        }
-      },
-      "login": {
-        "title": "🔑 Geführte Anmeldung",
-        "description": "Melde dich im eigenen Desktop-Browser unter **{login_url}** an. Wenn du eine selbst autorisierte Sitzung verwendest, trage unten deren Cookie-Header ein. Der Lesezeichen-Helfer {login_helper_url} funktioniert in Chrome unter Android nicht zuverlässig. Ein vom Anbieter registrierter OAuth-Client steht noch nicht zur Verfügung.",
-        "data": {
-          "username": "📧 Konto-Bezeichnung (optional, z. B. deine E-Mail)",
-          "session_cookie": "🍪 Session-Cookie-Header"
+          "oauth": "🔑 Bei Action anmelden (Browser)"
         }
       },
       "settings": {
@@ -38,7 +29,7 @@
         }
       },
       "add_profile": {
-        "title": "Produktalarm: Empfänger",
+        "title": "🔔 Produktalarm: Empfänger",
         "description": "Wähle eine Home-Assistant-Person für die automatische Companion-App-Zuordnung. Für externe Empfänger leer lassen.",
         "data": {
           "person_entity_id": "Home-Assistant-Person (optional)",
@@ -50,7 +41,7 @@
         }
       },
       "profile_external": {
-        "title": "Produktalarm: externer Empfänger",
+        "title": "👤 Produktalarm: externer Empfänger",
         "description": "Wähle eine Aktion im visuellen Editor. Der Produktbericht steht als Variablen title und message zur Verfügung.",
         "data": {
           "nickname": "Spitzname",
@@ -62,7 +53,7 @@
         }
       },
       "profile_watch": {
-        "title": "Produktalarm: Produktwächter",
+        "title": "🔎 Produktalarm: Produktwächter",
         "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
         "data": {
           "keywords": "🔎 Stichwörter (kommagetrennt)",
@@ -78,44 +69,53 @@
         }
       },
       "profile_weeks": {
-        "title": "Produktalarm: Angebotszeitraum",
+        "title": "📅 Produktalarm: Angebotszeitraum",
         "description": "Kommende Angebote werden nur berücksichtigt, wenn Action die entsprechenden Daten bereitstellt.",
         "data": {
           "deal_weeks": "Zeitraum für Wochenangebote"
         }
       },
       "profile_more": {
-        "title": "Produktalarm gespeichert",
+        "title": "✅ Produktalarm gespeichert",
         "data": {
           "add_another": "Weiteren Produktalarm hinzufügen"
         }
       },
       "oauth": {
-        "title": "Action-Anwendungszugangsdaten auswählen",
+        "title": "🔐 Action-Anwendungszugangsdaten auswählen",
         "data": {
           "implementation": "Anwendungszugangsdaten"
         }
       },
       "oauth_problem": {
-        "title": "Action-Anmeldung",
+        "title": "⚠️ Action-Anmeldung",
         "description": "Weiter führt zurück zur Kontowahl."
+      },
+      "account_unavailable": {
+        "title": "🔐 Mit deinem Action-Konto anmelden?",
+        "description": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren.",
+        "menu_options": {
+          "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Bei Action anmelden (Browser)",
+        "description": "Melde dich auf der Action-Website an. Nach der Rückleitung geht die Einrichtung hier automatisch weiter."
       }
     },
     "error": {
-      "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
       "week_required": "Wähle mindestens eine Woche.",
       "action_required": "Wähle mindestens eine Benachrichtigungsaktion.",
-      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons.",
-      "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Prüfe die Anwendungszugangsdaten und die registrierte Weiterleitungsadresse.",
+      "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
-      "oauth_missing_credentials": "Hinterlege von Action registrierte Zugangsdaten in Home Assistant unter Geräte & Dienste → Anwendungszugangsdaten und versuche es erneut."
+      "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert.",
-      "oauth_missing_credentials": "Hinterlege von Action registrierte Zugangsdaten in Home Assistant unter Geräte & Dienste → Anwendungszugangsdaten und versuche es erneut.",
-      "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Prüfe die Anwendungszugangsdaten und die registrierte Weiterleitungsadresse.",
+      "oauth_missing_credentials": "Für die Browser-Anmeldung braucht diese Integration eine Freigabe von Action. Du kannst ohne Konto fortfahren.",
+      "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
       "reconfigure_successful": "Das Action-Konto wurde aktualisiert."
     }
@@ -126,10 +126,10 @@
         "title": "⚙️ Action-Discounter-Optionen",
         "menu_options": {
           "settings": "📍 Filialsuche",
-          "login": "🔑 Session-Cookie ersetzen",
-          "add_profile": "Produktalarm hinzufügen",
-          "edit_profile": "Produktalarm bearbeiten",
-          "remove_profile": "Produktalarm entfernen"
+          "login": "🍪 Session-Cookie ersetzen",
+          "add_profile": "🔔 Produktalarm hinzufügen",
+          "edit_profile": "✏️ Produktalarm bearbeiten",
+          "remove_profile": "🗑️ Produktalarm entfernen"
         }
       },
       "settings": {
@@ -140,7 +140,7 @@
         }
       },
       "login": {
-        "title": "🔑 Session-Cookie ersetzen",
+        "title": "🍪 Session-Cookie ersetzen",
         "description": "Ersetze die selbst autorisierte Web-Sitzung für **{login_url}**. Der optionale Helfer {login_helper_url} funktioniert in Android-Chrome nicht zuverlässig. Zum Abmelden leer lassen.",
         "data": {
           "username": "📧 Konto-Bezeichnung (optional)",
@@ -148,7 +148,7 @@
         }
       },
       "add_profile": {
-        "title": "Produktalarm: Empfänger",
+        "title": "🔔 Produktalarm: Empfänger",
         "description": "Wähle eine Home-Assistant-Person für die automatische Companion-App-Zuordnung. Für externe Empfänger leer lassen.",
         "data": {
           "person_entity_id": "Home-Assistant-Person (optional)",
@@ -172,7 +172,7 @@
         }
       },
       "profile_external": {
-        "title": "Produktalarm: externer Empfänger",
+        "title": "👤 Produktalarm: externer Empfänger",
         "description": "Wähle eine Aktion im visuellen Editor. Der Produktbericht steht als Variablen title und message zur Verfügung.",
         "data": {
           "nickname": "Spitzname",
@@ -184,7 +184,7 @@
         }
       },
       "profile_watch": {
-        "title": "Produktalarm: Produktwächter",
+        "title": "🔎 Produktalarm: Produktwächter",
         "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
         "data": {
           "keywords": "🔎 Stichwörter (kommagetrennt)",
@@ -200,7 +200,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Produktalarm: Angebotszeitraum",
+        "title": "📅 Produktalarm: Angebotszeitraum",
         "description": "Kommende Angebote werden nur berücksichtigt, wenn Action die entsprechenden Daten bereitstellt.",
         "data": {
           "deal_weeks": "Zeitraum für Wochenangebote"
@@ -208,7 +208,6 @@
       }
     },
     "error": {
-      "cookie_required": "Bitte den Session-Cookie-Header einfügen, um die Anmeldung fortzusetzen.",
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
       "week_required": "Wähle mindestens eine Woche.",
@@ -216,8 +215,7 @@
       "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons."
     },
     "abort": {
-      "no_profiles": "Es sind noch keine Profile konfiguriert.",
-      "login_updated": "Die Einstellungen für die Action-Anmeldung wurden aktualisiert."
+      "no_profiles": "Es sind noch keine Profile konfiguriert."
     }
   },
   "services": {

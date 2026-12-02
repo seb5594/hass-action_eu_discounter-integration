@@ -80,19 +80,9 @@ Die geführte Einrichtung dauert unter einer Minute:
 2. **🔐 Kontowahl.** Du kannst den Login komplett überspringen — **alle öffentlichen
    Funktionen** (Filialkarte, Angebote, Neuheiten, Rückrufe, Profil-Alarme)
    funktionieren **ohne** Action-Konto. Nur Bonsuche und Favoriten brauchen eins.
-3. **🔑 Anmeldung (optional).** Mit **Bei Action anmelden (Browser)** meldest du dich
-   direkt auf der Action-Website an. Danach geht es automatisch zurück zu Home Assistant.
-   Voraussetzung sind [einmalig hinterlegte Anwendungszugangsdaten](#action-browser-anmeldung).
-   Über **Session-Cookie verwenden** kannst du deine bestehende Browser-Sitzung übertragen:
-   - **📱 Vom Smartphone (am einfachsten, ohne Entwickler-Tools):** Öffne die
-     [Ein-Tipp-Login-Helfer-Seite](https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/),
-     speichere den Button *Copy Action cookie* als Lesezeichen, melde dich bei
-     action.com an, tippe das Lesezeichen — der Cookie liegt in der Zwischenablage.
-     In HA einfügen. Fertig.
-   - **💻 Vom Computer (Alternative):** Öffne `https://www.action.com/<dein-markt>/anmelden/`,
-     melde dich an, dann in den **Entwickler-Tools → Application → Cookies → `https://www.action.com`**
-     alle `name=wert`-Paare mit `; ` verbinden und ins Integrations-Formular einfügen.
-   - 💡 Wenn der Cookie irgendwann abläuft: **Optionen → Session-Cookie ersetzen**.
+3. **🔑 Anmeldung (optional).** Wenn die [Browser-Anmeldung verfügbar](#action-browser-anmeldung)
+   ist, wähle **Bei Action anmelden (Browser)**. Gib deine Login-Daten auf der Action-Website
+   ein. Nach der Rückleitung geht die Einrichtung in Home Assistant automatisch weiter.
 4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
 5. **👤 Profile.** Pro Person ein Profil anlegen (siehe unten).
 
@@ -264,6 +254,6 @@ Hinterlege die ausgestellte Client-ID und das Client-Secret einmalig in Home Ass
 **Neu konfigurieren**. Melde dich auf der Action-Website an. Nach der automatischen
 Rückleitung prüft Home Assistant den Zugriff auf die Kassenbon-API und speichert das Konto.
 
-Ob der Browser-Login nutzbar ist, hängt davon ab, ob Action passende Zugangsdaten für
-Drittanbieter ausstellt und die Kassenbon-API das Token akzeptiert. Ohne passende
-Anwendungszugangsdaten steht die Cookie-Anmeldung zur Verfügung.
+Action hat die automatische Registrierung von OAuth-Clients deaktiviert. Ohne passenden
+Client bietet der Einrichtungsdialog an, ohne Konto fortzufahren. Ein bereits gespeicherter
+Session-Cookie lässt sich weiterhin in den **Optionen** ersetzen oder entfernen.

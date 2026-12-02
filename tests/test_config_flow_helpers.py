@@ -189,3 +189,41 @@ def test_login_url_falls_back_to_default_path(helpers: types.ModuleType) -> None
     # Unknown locale still returns a reasonable URL instead of crashing.
     # Unknown locale resolves via get_locale fallback (de-de).
     assert helpers._login_url("xx-yy").endswith("/de-de/anmelden/")
+
+
+@pytest.mark.parametrize(
+    ("available", "step_id", "menu_options"),
+    [
+        (True, "account", ["oauth", "settings"]),
+        (False, "account_unavailable", ["settings"]),
+    ],
+)
+def test_account_menu_offers_browser_login_only_when_available(
+    helpers, available, step_id, menu_options
+):
+    """The account menu never sends new users to a manual credentials form."""
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow._async_oauth_implementations = AsyncMock(return_value={"action": object()} if available else {})
+    flow.async_show_menu = Mock()
+
+    asyncio.run(flow.async_step_account())
+
+    flow.async_show_menu.assert_called_once_with(step_id=step_id, menu_options=menu_options)
+
+
+@pytest.mark.parametrize("cookie", ["", "legacy-session"])
+def test_cookie_option_is_available_only_for_existing_cookie_sessions(helpers, cookie):
+    """Users can maintain a legacy session without offering it as a new login path."""
+    import asyncio
+    from unittest.mock import Mock
+
+    entry = types.SimpleNamespace(data={"session_cookie": cookie}, options={})
+    flow = helpers.ActionDiscounterOptionsFlow(entry)
+    flow.async_show_menu = Mock()
+
+    asyncio.run(flow.async_step_init())
+
+    assert ("login" in flow.async_show_menu.call_args.kwargs["menu_options"]) == bool(cookie)

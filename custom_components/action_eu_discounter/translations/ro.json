@@ -16,17 +16,8 @@
         "title": "🔐 Te conectezi la Action?",
         "description": "Funcțiile publice nu necesită cont. Bonurile și favoritele necesită cont.",
         "menu_options": {
-          "login": "Folosește un cookie de sesiune",
           "settings": "➡️ Continuă fără cont",
-          "oauth": "Autentificare în Action (browser)"
-        }
-      },
-      "login": {
-        "title": "🔑 Conectare ghidată",
-        "description": "Conectează-te la **{login_url}** în propriul browser de pe calculator și introdu antetul cookie al sesiunii autorizate. Instrumentul {login_helper_url} nu este fiabil în Chrome Android. Nu există încă un client OAuth înregistrat.",
-        "data": {
-          "username": "Nume cont (opțional, de ex. e-mail)",
-          "session_cookie": "Antet cookie de sesiune"
+          "oauth": "🔑 Autentificare în Action (browser)"
         }
       },
       "settings": {
@@ -38,7 +29,7 @@
         }
       },
       "add_profile": {
-        "title": "Alertă produs: destinatar",
+        "title": "🔔 Alertă produs: destinatar",
         "description": "Alege o persoană HA pentru notificări automate. Lasă gol pentru un destinatar extern.",
         "data": {
           "person_entity_id": "Persoană Home Assistant (opțional)",
@@ -50,7 +41,7 @@
         }
       },
       "profile_external": {
-        "title": "Alertă produs: destinatar extern",
+        "title": "👤 Alertă produs: destinatar extern",
         "description": "Alege o acțiune în editorul vizual. Variabilele title și message conțin mesajul.",
         "data": {
           "nickname": "Pseudonim",
@@ -62,7 +53,7 @@
         }
       },
       "profile_watch": {
-        "title": "Alertă produs: monitorizare",
+        "title": "🔎 Alertă produs: monitorizare",
         "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
         "data": {
           "keywords": "Cuvinte-cheie (separate prin virgulă)",
@@ -78,44 +69,53 @@
         }
       },
       "profile_weeks": {
-        "title": "Alertă produs: perioadă",
+        "title": "📅 Alertă produs: perioadă",
         "description": "Ofertele viitoare sunt incluse numai dacă Action le publică.",
         "data": {
           "deal_weeks": "Săptămâni de urmărit"
         }
       },
       "profile_more": {
-        "title": "Alertă salvată",
+        "title": "✅ Alertă salvată",
         "data": {
           "add_another": "Adaugă altă alertă"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 Te conectezi la Action?",
+        "description": "Pentru autentificarea în browser, Action trebuie să autorizeze această integrare. Poți continua fără cont.",
+        "menu_options": {
+          "settings": "➡️ Continuă fără cont"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Autentificare în Action (browser)",
+        "description": "Autentifică-te pe site-ul Action. Configurarea se reia automat aici după revenire."
       }
     },
     "error": {
-      "cookie_required": "Introdu antetul cookie de sesiune.",
       "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
       "action_required": "Alege cel puțin o acțiune de notificare.",
-      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "Autentificarea în Action nu s-a putut finaliza. Încearcă din nou.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Pentru autentificarea în browser, Action trebuie să autorizeze această integrare. Poți continua fără cont."
     },
     "abort": {
       "already_configured": "Acest magazin este deja configurat.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Pentru autentificarea în browser, Action trebuie să autorizeze această integrare. Poți continua fără cont.",
+      "oauth_failed": "Autentificarea în Action nu s-a putut finaliza. Încearcă din nou.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +126,10 @@
         "title": "⚙️ Opțiuni Action",
         "menu_options": {
           "settings": "📍 Caută magazine",
-          "login": "🔑 Înlocuiește cookie-urile de sesiune",
-          "add_profile": "Adaugă alertă",
-          "edit_profile": "Editează alerta",
-          "remove_profile": "Elimină alerta"
+          "login": "🍪 Înlocuiește cookie-urile de sesiune",
+          "add_profile": "🔔 Adaugă alertă",
+          "edit_profile": "✏️ Editează alerta",
+          "remove_profile": "🗑️ Elimină alerta"
         }
       },
       "settings": {
@@ -140,7 +140,7 @@
         }
       },
       "login": {
-        "title": "🔑 Înlocuiește cookie-urile de sesiune",
+        "title": "🍪 Înlocuiește cookie-urile de sesiune",
         "description": "Înlocuiește sesiunea autorizată pentru **{login_url}**. Instrumentul {login_helper_url} nu este fiabil în Chrome Android. Lasă gol pentru deconectare.",
         "data": {
           "username": "Nume cont (opțional)",
@@ -148,7 +148,7 @@
         }
       },
       "add_profile": {
-        "title": "Alertă produs: destinatar",
+        "title": "🔔 Alertă produs: destinatar",
         "description": "Alege o persoană HA pentru notificări automate. Lasă gol pentru un destinatar extern.",
         "data": {
           "person_entity_id": "Persoană Home Assistant (opțional)",
@@ -160,19 +160,19 @@
         }
       },
       "edit_profile": {
-        "title": "Editează profilul",
+        "title": "✏️ Editează profilul",
         "data": {
           "profile_id": "Profil de editat"
         }
       },
       "remove_profile": {
-        "title": "Elimină profilul",
+        "title": "🗑️ Elimină profilul",
         "data": {
           "profile_id": "Profil de eliminat"
         }
       },
       "profile_external": {
-        "title": "Alertă produs: destinatar extern",
+        "title": "👤 Alertă produs: destinatar extern",
         "description": "Alege o acțiune în editorul vizual. Variabilele title și message conțin mesajul.",
         "data": {
           "nickname": "Pseudonim",
@@ -184,7 +184,7 @@
         }
       },
       "profile_watch": {
-        "title": "Alertă produs: monitorizare",
+        "title": "🔎 Alertă produs: monitorizare",
         "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
         "data": {
           "keywords": "Cuvinte-cheie (separate prin virgulă)",
@@ -200,7 +200,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Alertă produs: perioadă",
+        "title": "📅 Alertă produs: perioadă",
         "description": "Ofertele viitoare sunt incluse numai dacă Action le publică.",
         "data": {
           "deal_weeks": "Săptămâni de urmărit"
@@ -208,7 +208,6 @@
       }
     },
     "error": {
-      "cookie_required": "Introdu antetul cookie de sesiune.",
       "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
@@ -216,8 +215,7 @@
       "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
     },
     "abort": {
-      "no_profiles": "Nu există profiluri configurate.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "Nu există profiluri configurate."
     }
   },
   "services": {

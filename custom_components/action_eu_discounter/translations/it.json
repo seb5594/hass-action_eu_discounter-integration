@@ -16,17 +16,8 @@
         "title": "🔐 Accedere ad Action?",
         "description": "Le funzioni pubbliche non richiedono un account. Scontrini e preferiti sì.",
         "menu_options": {
-          "login": "Usa un cookie di sessione",
           "settings": "➡️ Continua senza account",
-          "oauth": "Accedi ad Action (browser)"
-        }
-      },
-      "login": {
-        "title": "🔑 Accesso guidato",
-        "description": "Accedi a **{login_url}** dal tuo browser desktop e inserisci l’intestazione dei cookie della sessione autorizzata. Lo strumento {login_helper_url} non è affidabile in Chrome Android. Non è ancora disponibile un client OAuth registrato.",
-        "data": {
-          "username": "Nome account (facoltativo, ad es. e-mail)",
-          "session_cookie": "Intestazione cookie di sessione"
+          "oauth": "🔑 Accedi ad Action (browser)"
         }
       },
       "settings": {
@@ -38,7 +29,7 @@
         }
       },
       "add_profile": {
-        "title": "Avviso prodotto: destinatario",
+        "title": "🔔 Avviso prodotto: destinatario",
         "description": "Scegli una persona HA per le notifiche automatiche. Lascia vuoto per un destinatario esterno.",
         "data": {
           "person_entity_id": "Persona Home Assistant (facoltativa)",
@@ -50,7 +41,7 @@
         }
       },
       "profile_external": {
-        "title": "Avviso prodotto: destinatario esterno",
+        "title": "👤 Avviso prodotto: destinatario esterno",
         "description": "Scegli un’azione nell’editor visuale. Le variabili title e message contengono il riepilogo.",
         "data": {
           "nickname": "Soprannome",
@@ -62,7 +53,7 @@
         }
       },
       "profile_watch": {
-        "title": "Avviso prodotto: monitoraggio",
+        "title": "🔎 Avviso prodotto: monitoraggio",
         "description": "Scegli parole chiave o categorie fisse. Una lista vuota non produce risultati.",
         "data": {
           "keywords": "Parole chiave (separate da virgole)",
@@ -78,44 +69,53 @@
         }
       },
       "profile_weeks": {
-        "title": "Avviso prodotto: periodo",
+        "title": "📅 Avviso prodotto: periodo",
         "description": "Le offerte future sono incluse solo se pubblicate da Action.",
         "data": {
           "deal_weeks": "Settimane da monitorare"
         }
       },
       "profile_more": {
-        "title": "Avviso salvato",
+        "title": "✅ Avviso salvato",
         "data": {
           "add_another": "Aggiungi un altro avviso"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 Accedere ad Action?",
+        "description": "Per accedere dal browser, Action deve autorizzare questa integrazione. Puoi proseguire senza account.",
+        "menu_options": {
+          "settings": "➡️ Continua senza account"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Accedi ad Action (browser)",
+        "description": "Accedi sul sito di Action. Al tuo ritorno, la configurazione riprenderà qui automaticamente."
       }
     },
     "error": {
-      "cookie_required": "Inserisci l’intestazione dei cookie di sessione.",
       "invalid_yaml": "Il modello deve essere YAML valido.",
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
       "action_required": "Scegli almeno un’azione di notifica.",
-      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "Non è stato possibile completare l’accesso ad Action. Riprova.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Per accedere dal browser, Action deve autorizzare questa integrazione. Puoi proseguire senza account."
     },
     "abort": {
       "already_configured": "Questo negozio è già configurato.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Per accedere dal browser, Action deve autorizzare questa integrazione. Puoi proseguire senza account.",
+      "oauth_failed": "Non è stato possibile completare l’accesso ad Action. Riprova.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +126,10 @@
         "title": "⚙️ Opzioni Action",
         "menu_options": {
           "settings": "📍 Ricerca negozi",
-          "login": "🔑 Sostituisci cookie di sessione",
-          "add_profile": "Aggiungi avviso",
-          "edit_profile": "Modifica avviso",
-          "remove_profile": "Rimuovi avviso"
+          "login": "🍪 Sostituisci cookie di sessione",
+          "add_profile": "🔔 Aggiungi avviso",
+          "edit_profile": "✏️ Modifica avviso",
+          "remove_profile": "🗑️ Rimuovi avviso"
         }
       },
       "settings": {
@@ -140,7 +140,7 @@
         }
       },
       "login": {
-        "title": "🔑 Sostituisci cookie di sessione",
+        "title": "🍪 Sostituisci cookie di sessione",
         "description": "Sostituisci la sessione autorizzata per **{login_url}**. Lo strumento {login_helper_url} non è affidabile in Chrome Android. Lascia vuoto per uscire.",
         "data": {
           "username": "Nome account (facoltativo)",
@@ -148,7 +148,7 @@
         }
       },
       "add_profile": {
-        "title": "Avviso prodotto: destinatario",
+        "title": "🔔 Avviso prodotto: destinatario",
         "description": "Scegli una persona HA per le notifiche automatiche. Lascia vuoto per un destinatario esterno.",
         "data": {
           "person_entity_id": "Persona Home Assistant (facoltativa)",
@@ -160,19 +160,19 @@
         }
       },
       "edit_profile": {
-        "title": "Modifica profilo",
+        "title": "✏️ Modifica profilo",
         "data": {
           "profile_id": "Profilo da modificare"
         }
       },
       "remove_profile": {
-        "title": "Rimuovi profilo",
+        "title": "🗑️ Rimuovi profilo",
         "data": {
           "profile_id": "Profilo da rimuovere"
         }
       },
       "profile_external": {
-        "title": "Avviso prodotto: destinatario esterno",
+        "title": "👤 Avviso prodotto: destinatario esterno",
         "description": "Scegli un’azione nell’editor visuale. Le variabili title e message contengono il riepilogo.",
         "data": {
           "nickname": "Soprannome",
@@ -184,7 +184,7 @@
         }
       },
       "profile_watch": {
-        "title": "Avviso prodotto: monitoraggio",
+        "title": "🔎 Avviso prodotto: monitoraggio",
         "description": "Scegli parole chiave o categorie fisse. Una lista vuota non produce risultati.",
         "data": {
           "keywords": "Parole chiave (separate da virgole)",
@@ -200,7 +200,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Avviso prodotto: periodo",
+        "title": "📅 Avviso prodotto: periodo",
         "description": "Le offerte future sono incluse solo se pubblicate da Action.",
         "data": {
           "deal_weeks": "Settimane da monitorare"
@@ -208,7 +208,6 @@
       }
     },
     "error": {
-      "cookie_required": "Inserisci l’intestazione dei cookie di sessione.",
       "invalid_yaml": "Il modello deve essere YAML valido.",
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
@@ -216,8 +215,7 @@
       "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini."
     },
     "abort": {
-      "no_profiles": "Nessun profilo configurato.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "Nessun profilo configurato."
     }
   },
   "services": {

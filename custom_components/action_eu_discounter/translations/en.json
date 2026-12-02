@@ -16,17 +16,8 @@
         "title": "🔐 Sign in to your Action account?",
         "description": "All public features (store map, weekly deals, new arrivals, moments, product recalls, per-profile alerts and custom notifications) work **without** an account. Sign in only if you also want the **digital receipt search** (\"Bonsuche\") or your **favorites**.",
         "menu_options": {
-          "login": "Use a session cookie",
           "settings": "➡️ Continue without an account (public features only)",
-          "oauth": "Sign in with Action (browser)"
-        }
-      },
-      "login": {
-        "title": "🔑 Guided sign-in",
-        "description": "Sign in at **{login_url}** in your own desktop browser. If using a session you have explicitly authorized, enter its cookie header below. The bookmark helper {login_helper_url} does not work reliably on Android Chrome. A provider-registered OAuth client is not yet available.",
-        "data": {
-          "username": "📧 Account label (optional, e.g. your e-mail)",
-          "session_cookie": "🍪 Session cookie header"
+          "oauth": "🔑 Sign in with Action (browser)"
         }
       },
       "settings": {
@@ -38,7 +29,7 @@
         }
       },
       "add_profile": {
-        "title": "Product alert: recipient",
+        "title": "🔔 Product alert: recipient",
         "description": "Choose a Home Assistant person for automatic companion-app routing. Leave empty for an external recipient.",
         "data": {
           "person_entity_id": "Home Assistant person (optional)",
@@ -50,7 +41,7 @@
         }
       },
       "profile_external": {
-        "title": "Product alert: external recipient",
+        "title": "👤 Product alert: external recipient",
         "description": "Choose an action in the visual editor. The digest is available as the variables title and message.",
         "data": {
           "nickname": "Nickname",
@@ -62,7 +53,7 @@
         }
       },
       "profile_watch": {
-        "title": "Product alert: product watch",
+        "title": "🔎 Product alert: product watch",
         "description": "Choose keywords or permanent categories. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Keywords (comma-separated)",
@@ -78,44 +69,53 @@
         }
       },
       "profile_weeks": {
-        "title": "Product alert: offer period",
+        "title": "📅 Product alert: offer period",
         "description": "Upcoming offers are included only when Action makes their data available.",
         "data": {
           "deal_weeks": "Weeks to watch"
         }
       },
       "profile_more": {
-        "title": "Product alert saved",
+        "title": "✅ Product alert saved",
         "data": {
           "add_another": "Add another product alert"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 Sign in to your Action account?",
+        "description": "Browser sign-in requires Action to authorize this integration. You can continue without an account.",
+        "menu_options": {
+          "settings": "➡️ Continue without an account (public features only)"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Sign in with Action (browser)",
+        "description": "Sign in on the Action website. Setup resumes here automatically when you return."
       }
     },
     "error": {
-      "cookie_required": "Please paste the session cookie header to continue the sign-in.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
       "action_required": "Select at least one notification action.",
-      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "Action sign-in could not be completed. Try again.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Browser sign-in requires Action to authorize this integration. You can continue without an account."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Browser sign-in requires Action to authorize this integration. You can continue without an account.",
+      "oauth_failed": "Action sign-in could not be completed. Try again.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +126,10 @@
         "title": "⚙️ Action Discounter options",
         "menu_options": {
           "settings": "📍 Store search",
-          "login": "🔑 Replace session cookie",
-          "add_profile": "Add product alert",
-          "edit_profile": "Edit product alert",
-          "remove_profile": "Remove product alert"
+          "login": "🍪 Replace session cookie",
+          "add_profile": "🔔 Add product alert",
+          "edit_profile": "✏️ Edit product alert",
+          "remove_profile": "🗑️ Remove product alert"
         }
       },
       "settings": {
@@ -140,7 +140,7 @@
         }
       },
       "login": {
-        "title": "🔑 Replace session cookie",
+        "title": "🍪 Replace session cookie",
         "description": "Replace the explicitly authorized web session for **{login_url}**. The optional helper {login_helper_url} is not reliable in Android Chrome. Leave the field empty to sign out.",
         "data": {
           "username": "📧 Account label (optional)",
@@ -148,7 +148,7 @@
         }
       },
       "add_profile": {
-        "title": "Product alert: recipient",
+        "title": "🔔 Product alert: recipient",
         "description": "Choose a Home Assistant person for automatic companion-app routing. Leave empty for an external recipient.",
         "data": {
           "person_entity_id": "Home Assistant person (optional)",
@@ -172,7 +172,7 @@
         }
       },
       "profile_external": {
-        "title": "Product alert: external recipient",
+        "title": "👤 Product alert: external recipient",
         "description": "Choose an action in the visual editor. The digest is available as the variables title and message.",
         "data": {
           "nickname": "Nickname",
@@ -184,7 +184,7 @@
         }
       },
       "profile_watch": {
-        "title": "Product alert: product watch",
+        "title": "🔎 Product alert: product watch",
         "description": "Choose keywords or permanent categories. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Keywords (comma-separated)",
@@ -200,7 +200,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Product alert: offer period",
+        "title": "📅 Product alert: offer period",
         "description": "Upcoming offers are included only when Action makes their data available.",
         "data": {
           "deal_weeks": "Weeks to watch"
@@ -208,7 +208,6 @@
       }
     },
     "error": {
-      "cookie_required": "Please paste the session cookie header to continue the sign-in.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
@@ -216,8 +215,7 @@
       "invalid_session": "The Action session could not be verified. Sign in again and check receipt access."
     },
     "abort": {
-      "no_profiles": "No profiles are configured yet.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "No profiles are configured yet."
     }
   },
   "services": {

@@ -6,9 +6,8 @@ The UI walks the user through four steps:
    from ``zone.home`` coordinates / HA core country / time zone.
 2. **Account** (``async_step_account``) - branch into a guided login or continue without an
    account (basic features remain fully functional without one).
-3. **Login** (``async_step_login``) - a short, numbered walkthrough that explains how to
-   copy the ``mein-action`` session cookie from a logged-in browser tab, including the
-   locale-specific login URL. Only one account per config entry by design.
+3. **Login** (``async_step_oauth``) - Home Assistant opens the Action login and
+   resumes setup when Action redirects back. One account per config entry.
 4. **Settings & profiles** (``async_step_settings`` -> ``async_step_add_profile``) - radius,
    max stores, then an iterative profile loop. Each profile has a nickname, optional
    ``person`` entity, keyword / category watch list and an optional custom notification
@@ -452,31 +451,35 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
-        """Offer a guided login or skip to the basic (no-account) setup."""
-        return self.async_show_menu(
-            step_id="account",
-            # Use translation keys rather than literal English menu labels.
-            menu_options=["oauth", "login", "settings"],
-        )
+        """Offer browser login when Action application credentials are available."""
+        if await self._async_oauth_implementations():
+            return self.async_show_menu(step_id="account", menu_options=["oauth", "settings"])
+        return self.async_show_menu(step_id="account_unavailable", menu_options=["settings"])
 
     async def async_step_reconfigure(self, user_input=None):
         """Open the same browser login for an existing integration entry."""
         self._data = dict(self._get_reconfigure_entry().data)
         return await self.async_step_oauth()
 
-    async def async_step_oauth(self, user_input=None):
-        """Start the provider's browser login with an authorized application."""
+    async def _async_oauth_implementations(self):
         from homeassistant.helpers.config_entry_oauth2_flow import async_get_implementations
         from .application_credentials import ActionOAuthImplementation
 
-        implementations = {
+        return {
             key: implementation
             for key, implementation in (await async_get_implementations(self.hass, DOMAIN)).items()
             if isinstance(implementation, ActionOAuthImplementation)
         }
+
+    async def async_step_oauth(self, user_input=None):
+        """Start the provider's browser login with an authorized application."""
+        implementations = await self._async_oauth_implementations()
         if not implementations:
             return self._oauth_problem("oauth_missing_credentials")
 
+        preferred = self._data.get("auth_implementation")
+        if user_input is None and preferred in implementations:
+            user_input = {"implementation": preferred}
         if user_input is None and len(implementations) > 1:
             return self.async_show_form(
                 step_id="oauth",
@@ -557,45 +560,6 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
     async def async_step_oauth_problem(self, user_input=None):
         """Return to the account options so setup can continue."""
         return await self.async_step_account()
-
-    # ------------------------------ Step 3: guided login ------------------------------
-    async def async_step_login(
-        self,
-        user_input: dict[str, Any] | None = None,
-    ) -> FlowResult:
-        """Guided session-cookie sign-in with locale-specific instructions."""
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            cookie = str(user_input.get(CONF_SESSION_COOKIE, "")).strip()
-            if not cookie:
-                errors[CONF_SESSION_COOKIE] = "cookie_required"
-            elif not await _validate_cookie(self.hass, self._data[CONF_HREFLANG], cookie):
-                errors[CONF_SESSION_COOKIE] = "invalid_session"
-            else:
-                self._data[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
-                self._data[CONF_SESSION_COOKIE] = cookie
-                return await self.async_step_settings()
-
-        hreflang = self._data[CONF_HREFLANG]
-        schema = vol.Schema(
-            {
-                vol.Optional(
-                    CONF_USERNAME, default=self._data.get(CONF_USERNAME, "")
-                ): str,
-                vol.Required(CONF_SESSION_COOKIE): selector.TextSelector(
-                    selector.TextSelectorConfig(multiline=True)
-                ),
-            }
-        )
-        return self.async_show_form(
-            step_id="login",
-            data_schema=schema,
-            errors=errors,
-            description_placeholders={
-                "login_url": _login_url(hreflang),
-                "login_helper_url": LOGIN_HELPER_URL,
-            },
-        )
 
     # ------------------------------ Step 4: general settings ------------------------------
     async def async_step_settings(
@@ -681,16 +645,10 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
-        return self.async_show_menu(
-            step_id="init",
-            menu_options=[
-                "settings",
-                "login",
-                "add_profile",
-                "edit_profile",
-                "remove_profile",
-            ],
-        )
+        menu_options = ["settings", "add_profile", "edit_profile", "remove_profile"]
+        if self._entry.options.get(CONF_SESSION_COOKIE, self._entry.data.get(CONF_SESSION_COOKIE)):
+            menu_options.insert(1, "login")
+        return self.async_show_menu(step_id="init", menu_options=menu_options)
 
     async def async_step_settings(
         self,
@@ -739,12 +697,6 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                 merged[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
                 merged[CONF_SESSION_COOKIE] = cookie
                 merged["oauth_token"] = None
-                if "auth_implementation" in self._entry.data:
-                    data = dict(self._entry.data)
-                    data.pop("auth_implementation")
-                    data.pop("oauth_token", None)
-                    self.hass.config_entries.async_update_entry(self._entry, data=data, options=merged)
-                    return self.async_abort(reason="login_updated")
                 return self.async_create_entry(title="", data=merged)
         schema = vol.Schema(
             {

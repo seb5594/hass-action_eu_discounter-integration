@@ -16,17 +16,8 @@
         "title": "🔐 Prijava u Action?",
         "description": "Javne funkcije ne zahtijevaju račun. Računi i favoriti zahtijevaju račun.",
         "menu_options": {
-          "login": "Upotrijebi kolačić sesije",
           "settings": "➡️ Nastavi bez računa",
-          "oauth": "Prijava na Action (preglednik)"
-        }
-      },
-      "login": {
-        "title": "🔑 Vođena prijava",
-        "description": "Prijavite se na **{login_url}** u vlastitom pregledniku na računalu i unesite zaglavlje kolačića odobrene sesije. Alat {login_helper_url} nije pouzdan u Chromeu za Android. Registrirani OAuth klijent još nije dostupan.",
-        "data": {
-          "username": "Naziv računa (neobavezno, npr. e-pošta)",
-          "session_cookie": "Zaglavlje kolačića sesije"
+          "oauth": "🔑 Prijava na Action (preglednik)"
         }
       },
       "settings": {
@@ -38,7 +29,7 @@
         }
       },
       "add_profile": {
-        "title": "Upozorenje za proizvod: primatelj",
+        "title": "🔔 Upozorenje za proizvod: primatelj",
         "description": "Odaberite HA osobu za automatske obavijesti. Ostavite prazno za vanjskog primatelja.",
         "data": {
           "person_entity_id": "Osoba Home Assistant (neobavezno)",
@@ -50,7 +41,7 @@
         }
       },
       "profile_external": {
-        "title": "Upozorenje za proizvod: vanjski primatelj",
+        "title": "👤 Upozorenje za proizvod: vanjski primatelj",
         "description": "Odaberite radnju u vizualnom uređivaču. Varijable title i message sadrže poruku.",
         "data": {
           "nickname": "Nadimak",
@@ -62,7 +53,7 @@
         }
       },
       "profile_watch": {
-        "title": "Upozorenje za proizvod: praćenje",
+        "title": "🔎 Upozorenje za proizvod: praćenje",
         "description": "Odaberite ključne riječi ili stalne kategorije. Prazan popis ne daje rezultate.",
         "data": {
           "keywords": "Ključne riječi (odvojene zarezima)",
@@ -78,44 +69,53 @@
         }
       },
       "profile_weeks": {
-        "title": "Upozorenje za proizvod: razdoblje",
+        "title": "📅 Upozorenje za proizvod: razdoblje",
         "description": "Buduće ponude samo kad ih Action objavi.",
         "data": {
           "deal_weeks": "Tjedni za praćenje"
         }
       },
       "profile_more": {
-        "title": "Upozorenje spremljeno",
+        "title": "✅ Upozorenje spremljeno",
         "data": {
           "add_another": "Dodaj još jedno upozorenje"
         }
       },
       "oauth": {
-        "title": "Choose Action application credentials",
+        "title": "🔐 Choose Action application credentials",
         "data": {
           "implementation": "Application credentials"
         }
       },
       "oauth_problem": {
-        "title": "Action sign-in",
+        "title": "⚠️ Action sign-in",
         "description": "Continue to return to the account options."
+      },
+      "account_unavailable": {
+        "title": "🔐 Prijava u Action?",
+        "description": "Za prijavu u pregledniku Action mora odobriti ovu integraciju. Možete nastaviti bez računa.",
+        "menu_options": {
+          "settings": "➡️ Nastavi bez računa"
+        }
+      },
+      "oauth_callback": {
+        "title": "🔑 Prijava na Action (preglednik)",
+        "description": "Prijavite se na web-mjestu Action. Postavljanje se ovdje automatski nastavlja nakon povratka."
       }
     },
     "error": {
-      "cookie_required": "Unesite zaglavlje kolačića sesije.",
       "invalid_yaml": "Predložak mora biti valjan YAML.",
       "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
       "week_required": "Odaberite najmanje jedan tjedan.",
       "action_required": "Odaberite najmanje jednu radnju obavijesti.",
-      "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_failed": "Prijava na Action nije dovršena. Pokušajte ponovno.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry."
+      "oauth_missing_credentials": "Za prijavu u pregledniku Action mora odobriti ovu integraciju. Možete nastaviti bez računa."
     },
     "abort": {
       "already_configured": "Ova trgovina je već postavljena.",
-      "oauth_missing_credentials": "Add credentials registered by Action in Home Assistant under Devices & services → Application credentials, then retry.",
-      "oauth_failed": "Action sign-in could not be completed. Check the application credentials and the registered redirect URL.",
+      "oauth_missing_credentials": "Za prijavu u pregledniku Action mora odobriti ovu integraciju. Možete nastaviti bez računa.",
+      "oauth_failed": "Prijava na Action nije dovršena. Pokušajte ponovno.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated."
     }
@@ -126,10 +126,10 @@
         "title": "⚙️ Opcije Action",
         "menu_options": {
           "settings": "📍 Pretraži trgovine",
-          "login": "🔑 Zamijeni kolačiće sesije",
-          "add_profile": "Dodaj upozorenje",
-          "edit_profile": "Uredi upozorenje",
-          "remove_profile": "Ukloni upozorenje"
+          "login": "🍪 Zamijeni kolačiće sesije",
+          "add_profile": "🔔 Dodaj upozorenje",
+          "edit_profile": "✏️ Uredi upozorenje",
+          "remove_profile": "🗑️ Ukloni upozorenje"
         }
       },
       "settings": {
@@ -140,7 +140,7 @@
         }
       },
       "login": {
-        "title": "🔑 Zamijeni kolačiće sesije",
+        "title": "🍪 Zamijeni kolačiće sesije",
         "description": "Zamijenite odobrenu sesiju za **{login_url}**. Alat {login_helper_url} nije pouzdan u Chromeu za Android. Ostavite prazno za odjavu.",
         "data": {
           "username": "Naziv računa (neobavezno)",
@@ -148,7 +148,7 @@
         }
       },
       "add_profile": {
-        "title": "Upozorenje za proizvod: primatelj",
+        "title": "🔔 Upozorenje za proizvod: primatelj",
         "description": "Odaberite HA osobu za automatske obavijesti. Ostavite prazno za vanjskog primatelja.",
         "data": {
           "person_entity_id": "Osoba Home Assistant (neobavezno)",
@@ -160,19 +160,19 @@
         }
       },
       "edit_profile": {
-        "title": "Uredi profil",
+        "title": "✏️ Uredi profil",
         "data": {
           "profile_id": "Profil za uređivanje"
         }
       },
       "remove_profile": {
-        "title": "Ukloni profil",
+        "title": "🗑️ Ukloni profil",
         "data": {
           "profile_id": "Profil za uklanjanje"
         }
       },
       "profile_external": {
-        "title": "Upozorenje za proizvod: vanjski primatelj",
+        "title": "👤 Upozorenje za proizvod: vanjski primatelj",
         "description": "Odaberite radnju u vizualnom uređivaču. Varijable title i message sadrže poruku.",
         "data": {
           "nickname": "Nadimak",
@@ -184,7 +184,7 @@
         }
       },
       "profile_watch": {
-        "title": "Upozorenje za proizvod: praćenje",
+        "title": "🔎 Upozorenje za proizvod: praćenje",
         "description": "Odaberite ključne riječi ili stalne kategorije. Prazan popis ne daje rezultate.",
         "data": {
           "keywords": "Ključne riječi (odvojene zarezima)",
@@ -200,7 +200,7 @@
         }
       },
       "profile_weeks": {
-        "title": "Upozorenje za proizvod: razdoblje",
+        "title": "📅 Upozorenje za proizvod: razdoblje",
         "description": "Buduće ponude samo kad ih Action objavi.",
         "data": {
           "deal_weeks": "Tjedni za praćenje"
@@ -208,7 +208,6 @@
       }
     },
     "error": {
-      "cookie_required": "Unesite zaglavlje kolačića sesije.",
       "invalid_yaml": "Predložak mora biti valjan YAML.",
       "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
       "week_required": "Odaberite najmanje jedan tjedan.",
@@ -216,8 +215,7 @@
       "invalid_session": "Sesiju Action nije moguće provjeriti. Ponovno se prijavite i provjerite pristup računima."
     },
     "abort": {
-      "no_profiles": "Nema postavljenih profila.",
-      "login_updated": "The Action sign-in settings were updated."
+      "no_profiles": "Nema postavljenih profila."
     }
   },
   "services": {
