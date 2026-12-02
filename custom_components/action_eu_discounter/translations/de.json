@@ -130,11 +130,7 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Auf action.com anmelden",
-        "description": "Öffne die [Action-Anmeldung]({browser_url}) und melde dich mit deinem normalen Action-Konto an. Falls sich Browser Helper öffnet, wähle dort **Anbieter öffnen**. Kehre danach hierher zurück und füge den Cookie-Header deiner Action-Sitzung ein. [Anleitung zur Sitzungsübernahme]({login_helper_url}).",
-        "data": {
-          "session_cookie": "🍪 Session-Cookie-Header"
-        }
+        "title": "Auf action.com anmelden"
       },
       "dynamic_browser_callback": {
         "title": "Mit Dynamic Browser Helper anmelden",
@@ -160,7 +156,9 @@
       "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons.",
       "browser_helper_unavailable": "Installiere und konfiguriere Dynamic Browser Helper mit einem Action-Profil. Schließe eine offene Anfrage gegebenenfalls zuerst ab.",
       "browser_helper_incomplete": "Die Anfrage ist abgelaufen oder wurde abgebrochen. Starte die Einrichtung oder Neukonfiguration erneut.",
-      "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
+      "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden.",
+      "website_session_requires_https": "Der Action-Browserhelfer braucht eine erreichbare HTTPS-URL für Home Assistant. Trage sie unter Einstellungen → System → Netzwerk ein. HTTP funktioniert auf demselben Computer über localhost.",
+      "website_session_expired": "Die Browserkopplung ist abgelaufen. Wähle die Action-Anmeldung erneut, um einen neuen Versuch zu starten."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert.",
@@ -172,6 +170,9 @@
       "browser_helper_unavailable": "Installiere und konfiguriere Dynamic Browser Helper mit einem Action-Profil. Schließe eine offene Anfrage gegebenenfalls zuerst ab.",
       "browser_helper_incomplete": "Die Anfrage ist abgelaufen oder wurde abgebrochen. Starte die Einrichtung oder Neukonfiguration erneut.",
       "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
+    },
+    "progress": {
+      "website_session": "Starte den [Action-Browserhelfer](https://github.com/seb5594/hass-action_eu_discounter-integration/tree/main/worker) auf deinem Computer und füge diese Kopplungs-URL ein: `{pairing_url}`. Melde dich im geöffneten Chromium-Fenster bei Action an. Home Assistant macht automatisch weiter, sobald der Zugriff auf digitale Kassenbons bestätigt ist."
     }
   },
   "options": {

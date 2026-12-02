@@ -12,11 +12,12 @@
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
-  "version": "2026.12.02.7",
+  "version": "2026.12.02.8",
   "dependencies": [
     "application_credentials",
     "http",
     "frontend",
+    "webhook",
     "zone"
   ]
 }

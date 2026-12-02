@@ -244,14 +244,14 @@ Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entit
 
 ### Auf action.com anmelden
 
-Die erste Option bei der Einrichtung und Neukonfiguration öffnet die normale Action-Website
-für deinen gewählten Ländershop. Melde dich dort an und erledige etwaige Prüfungen. Kehre
-danach zu Home Assistant zurück und füge den [Session-Cookie](#session-cookie) ein, damit
-Home Assistant den Zugriff auf digitale Kassenbons prüfen kann.
+Die erste Option bei der Einrichtung und Neukonfiguration öffnet die reguläre Action-Website
+über den [Action-Browserhelfer für den Computer](worker/README.md). Starte ihn auf deinem
+Computer, füge die temporäre Kopplungs-URL aus Home Assistant ein und melde dich im
+Chromium-Fenster an. Home Assistant prüft den Zugang zu digitalen Kassenbons und setzt die
+Einrichtung automatisch fort. Läuft Home Assistant auf einem anderen Rechner, braucht der
+Browserhelfer eine erreichbare HTTPS-URL.
 
-Wenn du Dynamic Browser Helper verwendest, kann ein Profil mit der aufrufenden Domain
-`action_eu_discounter` und der exakten Anmelde-URL des Ländershops dieselbe Website aus dem
-Helper-Panel öffnen. Ohne passendes Profil öffnet der Flow die Website direkt.
+Über **Session-Cookie verwenden** kannst du weiterhin eine bestehende Sitzung manuell übergeben.
 
 ### Action-OAuth-Anmeldung mit Dynamic Browser Helper
 
@@ -307,5 +307,4 @@ Melde dich auf der Action-Website an. Kopiere in den Browser-Entwicklertools unt
 unter **Neu konfigurieren** die Option **Session-Cookie verwenden**. Home Assistant
 prüft den Kassenbonzugriff, bevor es den Cookie speichert.
 
-Die reguläre Action-Anmeldung verwendet dieselbe Sitzungsübergabe. Bereits verknüpfte
-OAuth-Konten können ihre Sitzung weiterhin erneuern.
+Bereits verknüpfte OAuth-Konten können ihre Sitzung weiterhin erneuern.
