@@ -10,7 +10,7 @@
 - All **trademarks, logos, product names, brand names, images, and other intellectual
   property** referenced in or displayed by this project remain the **sole property of
   their respective owners**, in particular Action.
-- The Action wordmark (`custom_components/action_eu_discounter/brand/logo*.png`) is used
+- The Action wordmark (in `custom_components/action_eu_discounter/brand/`) is used
   **solely for nominative / descriptive purposes** so that users can identify the retailer
   this integration interoperates with. It is **not** a claim of ownership or affiliation.
 - This integration reads **publicly available information** from Action's public website
@@ -37,7 +37,7 @@
   geistigen Eigentumsrechte**, auf die in diesem Projekt verwiesen wird oder die
   angezeigt werden, verbleiben **ausschließlich beim jeweiligen Rechteinhaber**, im
   Besonderen bei Action.
-- Die Action-Wortmarke (`custom_components/action_eu_discounter/brand/logo*.png`) wird
+- Die Action-Wortmarke (in `custom_components/action_eu_discounter/brand/`) wird
   **ausschließlich zu beschreibenden Zwecken** verwendet (nominative/beschreibende
   Markennennung), damit Nutzerinnen und Nutzer erkennen können, mit welchem Händler
   diese Integration zusammenarbeitet. Dies stellt **keine** Eigentumsbehauptung oder
