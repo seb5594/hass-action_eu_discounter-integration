@@ -19,7 +19,8 @@
           "settings": "➡️ Continuă fără cont",
           "oauth": "🔑 Autentificare în Action (browser)",
           "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Autentificare prin Dynamic Browser Helper"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Autentificare în Action (browser)",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Autentificare prin Dynamic Browser Helper"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "Antet cookie de sesiune"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Alegeți datele aplicației Action",
+        "data": {
+          "implementation": "Application credentials"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Autentificare prin Dynamic Browser Helper",
+        "description": "Deschideți Browser Helper, alegeți **Open provider** și autentificați-vă pe site-ul Action."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
       "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
-      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
+      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri.",
+      "browser_helper_unavailable": "Dynamic Browser Helper nu este disponibil. Verificați profilul Action și închideți solicitările în așteptare.",
+      "browser_helper_incomplete": "Solicitarea a expirat sau a fost anulată. Reporniți configurarea.",
+      "browser_helper_account_mismatch": "Action a returnat un alt cont. Contul actual rămâne conectat."
     },
     "abort": {
       "already_configured": "Acest magazin este deja configurat.",
@@ -152,7 +167,10 @@
       "oauth_failed": "Autentificarea în Action nu s-a putut finaliza. Încearcă din nou.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
+      "browser_helper_unavailable": "Dynamic Browser Helper nu este disponibil. Verificați profilul Action și închideți solicitările în așteptare.",
+      "browser_helper_incomplete": "Solicitarea a expirat sau a fost anulată. Reporniți configurarea.",
+      "browser_helper_account_mismatch": "Action a returnat un alt cont. Contul actual rămâne conectat."
     }
   },
   "options": {

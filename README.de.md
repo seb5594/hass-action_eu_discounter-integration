@@ -80,8 +80,10 @@ Die geführte Einrichtung dauert unter einer Minute:
 2. **🔐 Kontowahl.** Du kannst den Login komplett überspringen — **alle öffentlichen
    Funktionen** (Filialkarte, Angebote, Neuheiten, Rückrufe, Profil-Alarme)
    funktionieren **ohne** Action-Konto. Nur Bonsuche und Favoriten brauchen eins.
-3. **🔑 Anmeldung (optional).** Wähle auf Home Assistant mit Supervisor
-   **Im Chromium-Add-on anmelden** und melde dich auf der Action-Website an.
+3. **🔑 Anmeldung (optional).** Mit einem freigegebenen Action-Client kannst du
+   [Dynamic Browser Helper](#action-anmeldung-mit-dynamic-browser-helper) verwenden.
+   Auf Home Assistant mit Supervisor kannst du auch
+   **Im Chromium-Add-on anmelden** wählen und dich auf der Action-Website anmelden.
    Folge bei Bedarf der [Chromium-Einrichtung](#interaktive-action-anmeldung-über-das-chromium-add-on).
    Auf allen Installationen kannst du alternativ einen [Session-Cookie](#session-cookie) eingeben.
 4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
@@ -240,6 +242,30 @@ Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA
 
 Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entitäten `zone.*` angelegt (75 m, aktiv, Filialsymbol), entsprechend Suchradius und Filiallimit. Die bisherigen Geolocation-Entitäten bleiben erhalten. Nur unveränderte, selbst erzeugte Zonen werden aktualisiert oder entfernt; bei einer leeren API-Antwort bleiben sie erhalten. Nach einem Neuladen bleiben Zonen erhalten, beim Entfernen der Integration werden unveränderte Zonen gelöscht.
 
+### Action-Anmeldung mit Dynamic Browser Helper
+
+Du benötigst [Dynamic Browser Helper](https://github.com/seb5594/hass-dynamic_browser_helper-integration)
+auf Home Assistant 2025.11.1 oder neuer und einen von Action freigegebenen OAuth-Client
+für den Authorization Code Flow mit PKCE S256. Der Client braucht die Scopes `openid offline_access` und Zugriff auf digitale Kassenbons.
+Registriere bei aktiviertem My Home Assistant `https://my.home-assistant.io/redirect/oauth`
+als Rückgabe-URI. Verwende sonst die Frontend-URL deiner Home-Assistant-Instanz mit
+`/auth/external/callback`. Hinterlege die von Action ausgestellte Client-ID und das Client-Secret
+unter **Einstellungen → Geräte & Dienste → ⋮ → Anwendungszugangsdaten**.
+
+Richte im Dynamic Browser Helper ein Anbieterprofil mit beliebiger Profil-ID,
+der aufrufenden Domain `action_eu_discounter` und dieser exakten HTTPS-Start-URL ein:
+
+```text
+https://gigya-api.login.action.com/oidc/op/v1.0/4_biN1HflUZMQEQFsg9m60VA/authorize
+```
+
+Wähle beim Einrichten von Action oder unter **Neu konfigurieren** die Option
+**Mit Dynamic Browser Helper anmelden**. Öffne im Helper-Panel den Anbieter. Melde dich auf
+der Action-Website an und erledige dort etwaige Prüfungen. Home Assistant setzt den Action-Flow
+fort, prüft den Zugriff auf digitale Kassenbons und speichert das Konto. Öffne die Einrichtung
+oder Neukonfiguration nach Ablauf oder Abbruch erneut. Diese Methode verwendet den
+signierten OAuth-Callback und funktioniert ohne Supervisor oder Browser-Add-on.
+
 ### Interaktive Action-Anmeldung über das Chromium-Add-on
 
 Dieser Weg nutzt die reguläre Action-Webseite und setzt Home Assistant mit Supervisor
@@ -270,5 +296,6 @@ Melde dich auf der Action-Website an. Kopiere in den Browser-Entwicklertools unt
 unter **Neu konfigurieren** die Option **Session-Cookie verwenden**. Home Assistant
 prüft den Kassenbonzugriff, bevor es den Cookie speichert.
 
-Neue OAuth2-Verbindungen sind derzeit pausiert. Bereits verknüpfte OAuth2-Konten
-können ihre Sitzung weiterhin erneuern.
+Die direkte OAuth-Anmeldung ist pausiert. Mit einem freigegebenen Action-Client und
+konfiguriertem Profil ist die Anmeldung über Dynamic Browser Helper verfügbar. Bereits
+verknüpfte OAuth-Konten können ihre Sitzung weiterhin erneuern.

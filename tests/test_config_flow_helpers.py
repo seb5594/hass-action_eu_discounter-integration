@@ -321,3 +321,61 @@ def test_chromium_configuration_identifies_the_setting(helpers, option, value, e
     addon.options[option] = value
 
     assert helpers._chromium_configuration_error(addon) == error
+
+
+@pytest.mark.parametrize("has_credentials", [False, True])
+def test_dynamic_browser_helper_requires_action_credentials(helpers, has_credentials):
+    """Offer the helper only when the current request and client can use it."""
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow.hass = types.SimpleNamespace(config=types.SimpleNamespace(components=set()))
+    flow._browser_helper_context = Mock(return_value=(object(), object()))
+    implementations = {"action": object()} if has_credentials else {}
+    flow._async_oauth_implementations = AsyncMock(return_value=implementations)
+
+    options = asyncio.run(flow._async_account_methods())
+
+    assert options == (["dynamic_browser_helper", "login"] if has_credentials else ["login"])
+
+
+def test_browser_helper_ignores_non_provider_callback(helpers):
+    """A flow form submission cannot provide OAuth callback data."""
+    import asyncio
+    from unittest.mock import Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow._browser_helper_attempt = Mock(panel_url="/dynamic-browser-helper")
+    flow._browser_helper_attempt.is_waiting.return_value = True
+    flow._browser_helper_attempt.accepts_callback.return_value = False
+    flow.async_external_step = Mock()
+    flow.async_external_step_done = Mock()
+
+    asyncio.run(flow.async_step_dynamic_browser_callback({"code": "untrusted"}))
+
+    assert flow._oauth_callback is None
+    flow.async_external_step.assert_called_once_with(
+        step_id="dynamic_browser_callback", url="/dynamic-browser-helper"
+    )
+    flow.async_external_step_done.assert_not_called()
+
+
+def test_browser_helper_does_not_save_unverified_account(helpers):
+    """Provider verification alone is insufficient without the bound helper result."""
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow._browser_helper_attempt = types.SimpleNamespace(
+        verify=AsyncMock(return_value="browser_helper_account_mismatch")
+    )
+    flow._oauth_callback = {"code": "received"}
+    flow._async_save_account = AsyncMock()
+    flow._oauth_problem = Mock()
+
+    asyncio.run(flow.async_step_oauth_complete())
+
+    assert flow._oauth_callback is None
+    flow._async_save_account.assert_not_awaited()
+    flow._oauth_problem.assert_called_once_with("browser_helper_account_mismatch")

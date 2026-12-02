@@ -19,7 +19,8 @@
           "settings": "➡️ Continuar sin cuenta",
           "oauth": "🔑 Iniciar sesión en Action (navegador)",
           "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Iniciar sesión con Dynamic Browser Helper"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Iniciar sesión en Action (navegador)",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Iniciar sesión con Dynamic Browser Helper"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "Cabecera de cookies de sesión"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Elige las credenciales de la aplicación Action",
+        "data": {
+          "implementation": "Application credentials"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Iniciar sesión con Dynamic Browser Helper",
+        "description": "Abre Browser Helper, selecciona **Open provider** e inicia sesión en el sitio web de Action."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
       "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
-      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos."
+      "invalid_session": "No se pudo verificar la sesión de Action. Vuelve a iniciar sesión y comprueba los recibos.",
+      "browser_helper_unavailable": "Dynamic Browser Helper no está disponible. Comprueba el perfil de Action y cierra las solicitudes pendientes.",
+      "browser_helper_incomplete": "La solicitud caducó o se canceló. Vuelve a iniciar la configuración.",
+      "browser_helper_account_mismatch": "Action devolvió una cuenta distinta. La cuenta actual sigue conectada."
     },
     "abort": {
       "already_configured": "Esta tienda ya está configurada.",
@@ -152,7 +167,10 @@
       "oauth_failed": "No se pudo completar el inicio de sesión en Action. Inténtalo de nuevo.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
+      "browser_helper_unavailable": "Dynamic Browser Helper no está disponible. Comprueba el perfil de Action y cierra las solicitudes pendientes.",
+      "browser_helper_incomplete": "La solicitud caducó o se canceló. Vuelve a iniciar la configuración.",
+      "browser_helper_account_mismatch": "Action devolvió una cuenta distinta. La cuenta actual sigue conectada."
     }
   },
   "options": {

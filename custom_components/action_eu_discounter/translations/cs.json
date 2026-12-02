@@ -19,7 +19,8 @@
           "settings": "➡️ Pokračovat bez účtu",
           "oauth": "🔑 Přihlásit se k Action (prohlížeč)",
           "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Přihlásit se přes Dynamic Browser Helper"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Přihlásit se k Action (prohlížeč)",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Přihlásit se přes Dynamic Browser Helper"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "Hlavička cookies relace"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Vyberte přihlašovací údaje aplikace Action",
+        "data": {
+          "implementation": "Application credentials"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Přihlásit se přes Dynamic Browser Helper",
+        "description": "Otevřete Browser Helper, vyberte **Open provider** a přihlaste se na webu Action."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
       "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
-      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
+      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám.",
+      "browser_helper_unavailable": "Dynamic Browser Helper není k dispozici. Zkontrolujte profil Action a případně ukončete čekající požadavek.",
+      "browser_helper_incomplete": "Platnost požadavku vypršela nebo byl zrušen. Spusťte nastavení znovu.",
+      "browser_helper_account_mismatch": "Action vrátil jiný účet. Stávající účet zůstane připojený."
     },
     "abort": {
       "already_configured": "Tento obchod je již nastaven.",
@@ -152,7 +167,10 @@
       "oauth_failed": "Přihlášení do Action se nepodařilo dokončit. Zkuste to znovu.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
+      "browser_helper_unavailable": "Dynamic Browser Helper není k dispozici. Zkontrolujte profil Action a případně ukončete čekající požadavek.",
+      "browser_helper_incomplete": "Platnost požadavku vypršela nebo byl zrušen. Spusťte nastavení znovu.",
+      "browser_helper_account_mismatch": "Action vrátil jiný účet. Stávající účet zůstane připojený."
     }
   },
   "options": {

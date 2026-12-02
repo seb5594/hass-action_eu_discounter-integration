@@ -19,7 +19,8 @@
           "settings": "➡️ Ohne Konto fortfahren (nur öffentliche Funktionen)",
           "oauth": "🔑 Bei Action anmelden (Browser)",
           "browser": "🌐 Im Chromium-Add-on anmelden",
-          "login": "🍪 Session-Cookie verwenden"
+          "login": "🍪 Session-Cookie verwenden",
+          "dynamic_browser_helper": "Mit Dynamic Browser Helper anmelden"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Im Chromium-Add-on anmelden",
           "oauth": "🔑 Bei Action anmelden (Browser)",
-          "login": "🍪 Session-Cookie verwenden"
+          "login": "🍪 Session-Cookie verwenden",
+          "dynamic_browser_helper": "Mit Dynamic Browser Helper anmelden"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "🍪 Session-Cookie-Header"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Action-Anwendungszugangsdaten auswählen",
+        "data": {
+          "implementation": "Anwendungszugangsdaten"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Mit Dynamic Browser Helper anmelden",
+        "description": "Öffne Browser Helper und wähle dort **Anbieter öffnen**. Melde dich auf der Action-Website an."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Setze WEB_AUTHENTICATION auf 1, hinterlege WEB_AUTHENTICATION_USERNAME und WEB_AUTHENTICATION_PASSWORD und starte Chromium neu.",
       "browser_addon_port": "Deaktiviere die Zuordnung für 9222/tcp unter Chromium → Netzwerk und starte das Add-on neu.",
       "browser_addon_ingress": "In Chromium muss die Home-Assistant-Weboberfläche aktiviert sein.",
-      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons."
+      "invalid_session": "Die Action-Sitzung konnte nicht bestätigt werden. Melde dich erneut an und prüfe den Zugriff auf digitale Kassenbons.",
+      "browser_helper_unavailable": "Dynamic Browser Helper ist nicht verfügbar. Prüfe das Action-Profil und beende gegebenenfalls eine offene Anfrage.",
+      "browser_helper_incomplete": "Die Anfrage ist abgelaufen oder wurde abgebrochen. Starte die Einrichtung oder Neukonfiguration erneut.",
+      "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
     },
     "abort": {
       "already_configured": "Diese Action-Ländershop ist bereits konfiguriert.",
@@ -152,7 +167,10 @@
       "oauth_failed": "Die Action-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut.",
       "oauth_receipts_failed": "Die Anmeldung bei Action war erfolgreich, aber die Kassenbon-API hat das Konto-Token abgelehnt.",
       "reconfigure_successful": "Das Action-Konto wurde aktualisiert.",
-      "oauth_setup_disabled": "Die Einrichtung neuer OAuth2-Verbindungen ist pausiert. Wähle die Anmeldung per Session-Cookie."
+      "oauth_setup_disabled": "Die Einrichtung neuer OAuth2-Verbindungen ist pausiert. Wähle die Anmeldung per Session-Cookie.",
+      "browser_helper_unavailable": "Dynamic Browser Helper ist nicht verfügbar. Prüfe das Action-Profil und beende gegebenenfalls eine offene Anfrage.",
+      "browser_helper_incomplete": "Die Anfrage ist abgelaufen oder wurde abgebrochen. Starte die Einrichtung oder Neukonfiguration erneut.",
+      "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
     }
   },
   "options": {

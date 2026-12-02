@@ -19,7 +19,8 @@
           "settings": "➡️ Doorgaan zonder account",
           "oauth": "🔑 Inloggen bij Action (browser)",
           "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Inloggen met Dynamic Browser Helper"
         }
       },
       "settings": {
@@ -109,7 +110,8 @@
         "menu_options": {
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Inloggen bij Action (browser)",
-          "login": "🍪 Use a session cookie"
+          "login": "🍪 Use a session cookie",
+          "dynamic_browser_helper": "Inloggen met Dynamic Browser Helper"
         }
       },
       "browser": {
@@ -126,6 +128,16 @@
         "data": {
           "session_cookie": "Sessiecookieheader"
         }
+      },
+      "dynamic_browser_helper": {
+        "title": "Kies de toepassingsreferenties van Action",
+        "data": {
+          "implementation": "Application credentials"
+        }
+      },
+      "dynamic_browser_callback": {
+        "title": "Inloggen met Dynamic Browser Helper",
+        "description": "Open Browser Helper, kies **Open provider** en log in op de Action-website."
       }
     },
     "error": {
@@ -144,7 +156,10 @@
       "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
       "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
       "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
-      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
+      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen.",
+      "browser_helper_unavailable": "Dynamic Browser Helper is niet beschikbaar. Controleer het Action-profiel en sluit eventuele openstaande aanvragen.",
+      "browser_helper_incomplete": "De aanvraag is verlopen of geannuleerd. Start de configuratie opnieuw.",
+      "browser_helper_account_mismatch": "Action heeft een ander account teruggestuurd. Het bestaande account blijft gekoppeld."
     },
     "abort": {
       "already_configured": "Deze webwinkel is al ingesteld.",
@@ -152,7 +167,10 @@
       "oauth_failed": "Inloggen bij Action is mislukt. Probeer het opnieuw.",
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in."
+      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
+      "browser_helper_unavailable": "Dynamic Browser Helper is niet beschikbaar. Controleer het Action-profiel en sluit eventuele openstaande aanvragen.",
+      "browser_helper_incomplete": "De aanvraag is verlopen of geannuleerd. Start de configuratie opnieuw.",
+      "browser_helper_account_mismatch": "Action heeft een ander account teruggestuurd. Het bestaande account blijft gekoppeld."
     }
   },
   "options": {
