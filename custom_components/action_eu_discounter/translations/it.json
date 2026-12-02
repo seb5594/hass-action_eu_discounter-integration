@@ -128,10 +128,13 @@
       "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
       "oauth_missing_credentials": "Per accedere dal browser, Action deve autorizzare questa integrazione. Puoi proseguire senza account.",
       "browser_addon_missing": "The Chromium add-on is missing or stopped.",
-      "browser_addon_configuration": "Enable remote debugging and web authentication. Leave the host debugging port disabled, then restart Chromium.",
       "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
       "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
-      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again."
+      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again.",
+      "browser_addon_debugging": "Set CHROMIUM_REMOTE_DEBUGGING to 1 in the Chromium configuration, then restart the add-on.",
+      "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
+      "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
+      "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled."
     },
     "abort": {
       "already_configured": "Questo negozio è già configurato.",
