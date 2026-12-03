@@ -411,7 +411,7 @@ def test_website_password_verifies_or_hands_over_same_window(
     monkeypatch.setattr(helpers, "_validate_cookie", verify)
     flow = helpers.ActionDiscounterConfigFlow()
     flow._data = {"hreflang": "de-de"}
-    flow.hass = object()
+    flow.hass = types.SimpleNamespace(data={})
     backend = ("worker", "owner", "/hassio/ingress/demo") if interactive else ("local", "chromium", None)
     step, cookie = asyncio.run(flow._website_sign_in(backend, "tester@example.invalid", "demo"))
     assert step == next_step

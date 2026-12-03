@@ -199,6 +199,10 @@ class BrowserLogin:
                     raise BrowserLoginError
                 return result
 
+    async def page_command(self, method, params):
+        """Expose the current page to the operator-bound helper transport."""
+        return await self._command(method, params, self._target_session)
+
     async def submit_password(self, login_url, email, password):
         """Submit one visible, same-origin login form. Leave other UI to the operator."""
         args = ", ".join(json.dumps(value) for value in (login_url, email, password))

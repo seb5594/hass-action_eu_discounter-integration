@@ -468,6 +468,8 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._profile_draft: dict[str, Any] = {}
         self._browser_helper_attempt = None
         self._website_session = None
+        self._browser_view = None
+        self._browser_owner = None
         self._password_task = None
         self._password_result = None
         self._browser_login = None
@@ -615,6 +617,14 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             except (SupervisorError, TimeoutError):
                 pass
         path = await self.hass.async_add_executor_job(chromium_path)
+        if path and "dynamic_browser_helper" in self.hass.config.components:
+            from homeassistant.components.http import KEY_HASS_USER, current_request
+
+            request = current_request.get()
+            user = request.get(KEY_HASS_USER) if request is not None else None
+            if user and user.is_active and user.is_admin:
+                self._browser_owner = user.id
+                return ("local", path, "/dynamic-browser-helper")
         return ("local", path, None) if path else None
 
     async def async_step_website_password(self, user_input=None):
@@ -666,6 +676,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             browser = (await BrowserLogin.worker(destination, url) if mode == "worker"
                        else await BrowserLogin.local(destination, url))
             self._browser_login = browser
+            if mode == "local" and self._browser_owner:
+                views = self.hass.data.get("dynamic_browser_helper_browser_views")
+                if views is not None:
+                    await browser.page_command("Emulation.setDeviceMetricsOverride", {
+                        "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True,
+                    })
+                    self._browser_view = views.register(
+                        self._browser_owner, DOMAIN, self.flow_id, browser)
+                else:
+                    self._browser_url = None
             submitted = await browser.submit_password(url, email, password)
             del password, email
             if submitted:
@@ -686,6 +706,10 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         finally:
             if browser and not keep_window:
                 await browser.close()
+                views = self.hass.data.get("dynamic_browser_helper_browser_views")
+                if views is not None and self._browser_view:
+                    await views.close(self._browser_view)
+                    self._browser_view = None
 
     async def async_step_website_verified(self, user_input=None):
         cookie, self._password_result = self._password_result, None
@@ -743,6 +767,9 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
     @callback
     def async_remove(self):
         """Revoke any outstanding browser pairing when the flow is closed."""
+        views = self.hass.data.get("dynamic_browser_helper_browser_views")
+        if views is not None and self._browser_view:
+            views.expire(self._browser_view)
         if self._password_task is not None and not self._password_task.done():
             self._password_task.cancel()
         if self._browser_login is not None and not self._browser_login.closed:
