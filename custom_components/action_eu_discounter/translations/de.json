@@ -20,7 +20,7 @@
           "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Im Chromium-Add-on anmelden",
           "login": "🍪 Session-Cookie verwenden",
-          "dynamic_browser_helper": "Auf action.com anmelden"
+          "website_password": "Mit E-Mail und Passwort anmelden"
         }
       },
       "settings": {
@@ -111,7 +111,7 @@
           "browser": "🌐 Im Chromium-Add-on anmelden",
           "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Session-Cookie verwenden",
-          "dynamic_browser_helper": "Auf action.com anmelden"
+          "website_password": "Mit E-Mail und Passwort anmelden"
         }
       },
       "browser": {
@@ -136,6 +136,34 @@
       "dynamic_browser_callback": {
         "title": "Mit Dynamic Browser Helper anmelden",
         "description": "Schließe die Anmeldung auf der Action-Seite ab, die auf diesem Gerät geöffnet wurde. Home Assistant fährt automatisch fort, sobald der Zugriff auf digitale Kassenbons bestätigt ist."
+      },
+      "website_password": {
+        "title": "Mit E-Mail und Passwort anmelden",
+        "description": "Home Assistant öffnet die Action-Website und verwendet dein Passwort einmal, um dich dort anzumelden.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort"
+        }
+      },
+      "website_worker": {
+        "title": "Anmeldefenster einrichten",
+        "description": "Öffne das [App-Repository]({repository}) und füge es hinzu. Installiere **Dynamic Browser Helper – Login browser** im App-Store und tippe auf **Starten**. Kehre hierher zurück und tippe auf **Absenden**. Die App benötigt keine Konfiguration."
+      },
+      "website_runtime": {
+        "title": "Browser auf dem Server erforderlich",
+        "description": "Diese Installation benötigt Chromium auf dem Home-Assistant-Server mit funktionierender Chromium-Sandbox. Unter Home Assistant OS kannst du stattdessen den Login browser im App-Store installieren. Nach der Einrichtung hier erneut versuchen."
+      },
+      "website_retry": {
+        "title": "Anmeldung prüfen",
+        "description": "Action hat den Zugriff auf die Kassenbons noch nicht bestätigt. Prüfe E-Mail und Passwort. Falls eine Bestätigung auf der Website erforderlich ist, nutze den Login browser unter Home Assistant OS. Mit Absenden startest du einen neuen Versuch."
+      },
+      "website_problem": {
+        "title": "Anmeldefenster nicht verfügbar",
+        "description": "Prüfe, ob der Login browser läuft und kein anderer Anmeldevorgang offen ist. Ein Fenster läuft nach zehn Minuten ab. Mit Absenden erneut versuchen."
+      },
+      "website_interactive": {
+        "title": "Auf der Action-Website fortfahren",
+        "description": "[Action-Anmeldefenster öffnen]({browser_url}). Schließe die Anmeldung auf der Website ab. Kehre innerhalb von zehn Minuten hierher zurück und tippe auf **Absenden**, um den Zugriff auf deine digitalen Kassenbons zu prüfen."
       }
     },
     "error": {
@@ -173,7 +201,8 @@
       "browser_helper_account_mismatch": "Action hat ein anderes Konto zurückgegeben. Das bisherige Konto bleibt verbunden."
     },
     "progress": {
-      "website_session": "Home Assistant öffnet die Action-Anmeldeseite auf diesem Gerät. Melde dich dort an und kehre hierher zurück. Home Assistant prüft anschließend automatisch den Zugriff auf digitale Kassenbons."
+      "website_session": "Home Assistant öffnet die Action-Anmeldeseite auf diesem Gerät. Melde dich dort an und kehre hierher zurück. Home Assistant prüft anschließend automatisch den Zugriff auf digitale Kassenbons.",
+      "website_password": "Home Assistant meldet dich bei Action an und prüft den Zugriff auf deine digitalen Kassenbons."
     }
   },
   "options": {

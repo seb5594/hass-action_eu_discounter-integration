@@ -183,6 +183,15 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   (`ActionWebStoreGateway._fetch_stores_via_api_branch`).
 - Action does NOT publish per-store stock levels.
 
+### Password sign-in
+
+Setup and reconfiguration use the localized website form in a disposable Chromium window.
+On Linux Core can use an installed sandboxed Chromium via a private pipe. On Home Assistant
+OS the optional Login browser app in the Dynamic Browser Helper repository's
+`login-browser` branch provides an operator-bound ingress window. The standard receipt
+API must accept the session before storage. Only controlled browser fixtures have been
+verified; live acceptance requires a customer account. Manual cookie import is a fallback.
+
 ### 2.5a Smartphone-friendly cookie login helper — ✅
 - Static HTML page at `docs/login-helper/` deployed by `.github/workflows/pages.yml` to
   GitHub Pages: `https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/`.

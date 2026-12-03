@@ -197,12 +197,12 @@ def test_login_url_falls_back_to_default_path(helpers: types.ModuleType) -> None
 @pytest.mark.parametrize(
     ("supervised", "menu_options"),
     [
-        (True, ["dynamic_browser_helper", "login", "browser", "settings"]),
-        (False, ["dynamic_browser_helper", "login", "settings"]),
+        (True, ["website_password", "login", "browser", "settings"]),
+        (False, ["website_password", "login", "settings"]),
     ],
 )
-def test_account_menu_lists_browser_helper_first(helpers, supervised, menu_options):
-    """Show the helper first even when it is not installed."""
+def test_account_menu_lists_website_password_first(helpers, supervised, menu_options):
+    """Put the website form first without requiring an OAuth client."""
     import asyncio
     from unittest.mock import AsyncMock, Mock
 
@@ -384,42 +384,46 @@ def test_browser_helper_prerequisite_returns_to_reconfigure(
     flow.async_step_reconfigure.assert_awaited_once()
 
 
-def test_first_login_waits_for_a_paired_browser(helpers, monkeypatch):
-    """The first option shows progress instead of requesting a cookie or OAuth credentials."""
+@pytest.mark.parametrize("submitted,valid,interactive,next_step", [
+    (True, True, True, "website_verified"),
+    (True, False, True, "website_interactive"),
+    (False, False, True, "website_interactive"),
+    (False, False, False, "website_retry"),
+])
+def test_website_password_verifies_or_hands_over_same_window(
+    helpers, monkeypatch, submitted, valid, interactive, next_step
+):
     import asyncio
     from unittest.mock import AsyncMock, Mock
+    from custom_components.action_eu_discounter.infrastructure import sitemap_discovery
 
-    paired = Mock(url="https://ha.example.test/api/webhook/test#key", wait=AsyncMock())
-    task = Mock()
-    task.done.return_value = False
-
-    def create_background_task(coro, _name):
-        coro.close()
-        return task
-
-    session_module = types.ModuleType("custom_components.action_eu_discounter.infrastructure.website_session")
-    session_module.PairingURLUnavailable = type("PairingURLUnavailable", (Exception,), {})
-    session_module.WebsiteSession = Mock(return_value=paired)
-    monkeypatch.setitem(sys.modules, session_module.__name__, session_module)
+    client = types.ModuleType("homeassistant.helpers.aiohttp_client")
+    client.async_get_clientsession = Mock()
+    monkeypatch.setitem(sys.modules, client.__name__, client)
+    url = "https://www.action.com/de-de/anmelden/"
+    monkeypatch.setattr(sitemap_discovery, "discover_login_url", AsyncMock(return_value=url))
+    window = types.SimpleNamespace(closed=False, submit_password=AsyncMock(return_value=submitted),
+                                  receipt_cookies=AsyncMock(return_value="ticket=fixture"), close=AsyncMock())
+    factory = AsyncMock(return_value=window)
+    monkeypatch.setattr(helpers.BrowserLogin, "worker" if interactive else "local", factory)
+    monkeypatch.setattr(helpers.asyncio, "sleep", AsyncMock())
+    verify = AsyncMock(return_value=valid)
+    monkeypatch.setattr(helpers, "_validate_cookie", verify)
     flow = helpers.ActionDiscounterConfigFlow()
-    flow.hass = types.SimpleNamespace(async_create_background_task=create_background_task)
     flow._data = {"hreflang": "de-de"}
-    flow._async_oauth_implementations = AsyncMock()
-    flow.async_show_progress = Mock()
-
-    asyncio.run(flow.async_step_dynamic_browser_helper())
-    asyncio.run(flow.async_step_dynamic_browser_helper())
-
-    form = flow.async_show_progress.call_args.kwargs
-    assert form["step_id"] == "dynamic_browser_helper"
-    assert form["description_placeholders"] == {
-        "companion_url": helpers.DESKTOP_COMPANION_URL,
-        "pairing_url": paired.url,
-    }
-    assert form["progress_task"] is task
-    session_module.WebsiteSession.assert_called_once()
-    assert session_module.WebsiteSession.call_args.args[1] == "https://www.action.com/de-de/anmelden/"
-    flow._async_oauth_implementations.assert_not_awaited()
+    flow.hass = object()
+    backend = ("worker", "owner", "/hassio/ingress/demo") if interactive else ("local", "chromium", None)
+    step, cookie = asyncio.run(flow._website_sign_in(backend, "tester@example.invalid", "demo"))
+    assert step == next_step
+    assert cookie == ("ticket=fixture" if valid else None)
+    window.submit_password.assert_awaited_once_with(url, "tester@example.invalid", "demo")
+    assert window.close.await_count == int(next_step != "website_interactive")
+    assert flow._browser_login is window
+    assert flow._data == {"hreflang": "de-de"}
+    if submitted:
+        verify.assert_awaited_once_with(flow.hass, "de-de", "ticket=fixture")
+    else:
+        verify.assert_not_awaited()
 
 
 def test_browser_helper_ignores_non_provider_callback(helpers):

@@ -67,7 +67,8 @@ def test_blank_query_and_scan_diagnostics():
     from custom_components.action_eu_discounter.infrastructure.auth_gateway import ActionWebAuthGateway
 
     async def run():
-        http = AsyncMock()
+        from custom_components.action_eu_discounter.infrastructure.http_client import ActionHttpClient
+        http = AsyncMock(spec=ActionHttpClient)
         http.post_json.side_effect = [
             page(["a"]),  # Verify the configured account session.
             page(["a"]),
