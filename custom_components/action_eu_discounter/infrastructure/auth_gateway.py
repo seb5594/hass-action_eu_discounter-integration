@@ -63,19 +63,7 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         password: str | None,
         session_cookie: str | None = None,
     ) -> bool:
-        """Establish an authenticated 'My Action' session.
-
-        Branching logic:
-        - Branch A (session_cookie provided): Inject browser/app session cookies and verify
-          access to the account hub (e.g. '/{hreflang}/mein-action/'). This bypasses
-          interactive Google reCAPTCHA challenges observed on '/{hreflang}/anmelden/'.
-        - Branch B (username + password provided): Perform headless auth/OIDC/GraphQL
-          login flow if reCAPTCHA is not enforced or token exchange is supported.
-
-        TODO(next-entity):
-        Inspect '4. Account Login - Action.com.htm' and 'User Mein Action.png' to confirm
-        the exact auth endpoint, OIDC/JWT or cookie names, and reCAPTCHA behavior.
-        """
+        """Verify the session established by the interactive configuration flow."""
         if session_cookie:
             self._http.set_cookie_header(session_cookie)
             self._authenticated = await self._verify_session_cookie(locale)
@@ -85,17 +73,6 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
                     locale.hreflang,
                 )
             return self._authenticated
-
-        if username and password:
-            # TODO(next-entity): Implement programmatic login flow if possible without
-            # interactive reCAPTCHA, or raise ConfigEntryAuthFailed for user re-auth.
-            _LOGGER.warning(
-                "Programmatic username/password login for %s requires completing the "
-                "auth/reCAPTCHA branch in ActionWebAuthGateway.authenticate.",
-                locale.hreflang,
-            )
-            self._authenticated = False
-            return False
 
         self._authenticated = False
         return False

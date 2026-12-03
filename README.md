@@ -92,12 +92,7 @@ The guided setup takes under a minute:
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
    Action account. Only receipt search and favorites need one.
-3. **🔑 Sign in (optional).** Choose **Sign in on action.com** to open the
-   [regular Action website sign-in](#sign-in-on-actioncom).
-   On Home Assistant with Supervisor, you can also choose
-   **Sign in using the Chromium add-on** and complete the login on Action’s website.
-   Follow the [Chromium setup instructions](#interactive-action-login-with-the-chromium-add-on)
-   if needed. Any installation can also use a [session cookie](#session-cookie).
+3. **🔑 Sign in (optional).** Choose **Sign in with email and password**. [Set up the website login](#sign-in-on-actioncom).
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
 
@@ -254,12 +249,13 @@ Nearby stores are also synchronized to native Home Assistant `zone.*` entities (
 
 ### Sign in on action.com
 
-The first choice during setup and reconfiguration opens the Action authorization page in the
-same browser or Companion App used for Home Assistant. Sign in on the Action page and return
-to Home Assistant. The integration checks receipt access and continues automatically.
-Dynamic Browser Helper and an Action-approved OAuth client are required for this method.
+1. In the Companion App, open **Settings → Devices & services → Action → Reconfigure**, or add the integration. Select **Sign in with email and password**.
+2. When Home Assistant OS asks for a login window, open the repository link in the form. Install and start **Dynamic Browser Helper – Login browser** in the app store. Return to Action setup and continue. This browser works without a separate provider profile.
+3. Enter your Action email and password. The integration opens your regional Action website and submits its sign-in form once. If Action needs your input, tap **Open your Action login window** to continue the same session on your phone. Return to setup and submit.
 
-The separate **Use a session cookie** option accepts an existing session manually.
+Home Assistant saves the session only after verifying access to the digital receipt API. The config entry does not store your password. Use **Reconfigure** when the session expires.
+
+On Linux, Home Assistant can use an installed Chromium browser for unattended sign-in without an app. Interactive handoff to a phone uses the Login browser app on Home Assistant OS. Existing installations can still use the manual cookie option.
 
 ### Action OAuth login with Dynamic Browser Helper
 

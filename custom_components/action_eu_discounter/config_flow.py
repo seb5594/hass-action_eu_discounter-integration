@@ -25,6 +25,7 @@ from typing import Any
 
 import voluptuous as vol
 import yaml
+from aiohttp import ClientError
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
@@ -34,6 +35,7 @@ from .const import (
     CONF_COUNTRY_CODE,
     CONF_HREFLANG,
     CONF_MAX_STORES,
+    CONF_PASSWORD,
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
     CONF_PROFILE_ID,
@@ -71,6 +73,14 @@ _LOGGER = logging.getLogger(__name__)
 # Keep direct OAuth enrollment paused; the helper requires an approved Action client.
 _OAUTH_SETUP_ENABLED = False
 
+WORKER_REPO = "https://github.com/seb5594/hass-dynamic_browser_helper-integration"
+# Keep the Supervisor app channel separate from the helper's HACS integration.
+WORKER_INSTALL = (
+    "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/"
+    "?repository_url=https%3A%2F%2Fgithub.com%2Fseb5594%2F"
+    "hass-dynamic_browser_helper-integration%23login-browser"
+)
+
 DESKTOP_COMPANION_URL = (
     "https://github.com/seb5594/hass-action_eu_discounter-integration/tree/main/worker"
 )
@@ -92,11 +102,11 @@ LOGIN_PATH_BY_HREFLANG: dict[str, str] = {
     "fr-ch": "connexion/",
     "fr-fr": "connexion/",
     "fr-lu": "connexion/",
-    "it-ch": "accedi/",
-    "it-it": "accedi/",
+    "it-ch": "accesso/",
+    "it-it": "accesso/",
     "nl-be": "inloggen/",
     "nl-nl": "inloggen/",
-    "pl-pl": "logowanie/",
+    "pl-pl": "zaloguj-sie/",
     "pt-pt": "iniciar-sessao/",
     "ro-ro": "autentificare/",
     "sk-sk": "prihlasenie/",
@@ -458,6 +468,10 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._profile_draft: dict[str, Any] = {}
         self._browser_helper_attempt = None
         self._website_session = None
+        self._password_task = None
+        self._password_result = None
+        self._browser_login = None
+        self._browser_url = None
         self._website_task = None
         self._browser_helper_issued = False
         self._oauth_callback = None
@@ -514,7 +528,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return await self._async_show_account_menu("account", [*menu_options, "settings"])
 
     async def _async_account_methods(self):
-        menu_options = ["dynamic_browser_helper", "login"]
+        menu_options = ["website_password", "login"]
         if "hassio" in self.hass.config.components:
             menu_options.append("browser")
         oauth_available = _OAUTH_SETUP_ENABLED or self._browser_helper_context() is not None
@@ -539,6 +553,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         translations = await self._async_config_translations()
         prefix = f"component.{DOMAIN}.config.step.{step_id}.menu_options"
         fallback = {
+            "website_password": "Sign in with email and password",
             "login": "🍪 Session cookie",
             "browser": "🌐 Chromium",
             "oauth": "🔑 Action (OAuth)",
@@ -579,6 +594,133 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             },
         )
 
+    async def _password_backend(self):
+        from .infrastructure.native_chromium import chromium_path
+
+        if "hassio" in self.hass.config.components:
+            from aiohasupervisor import SupervisorError
+            from homeassistant.components.hassio.handler import get_supervisor_client
+            from homeassistant.components.http import KEY_HASS_USER, current_request
+
+            try:
+                async with asyncio.timeout(6):
+                    addons = await get_supervisor_client(self.hass).addons.list()
+                for addon in addons:
+                    if (addon.slug.endswith("_login_browser") and addon.url == WORKER_REPO
+                            and addon.state == "started"):
+                        request = current_request.get()
+                        user = request.get(KEY_HASS_USER) if request is not None else None
+                        if user and user.is_active and user.is_admin:
+                            return ("worker", user.id, f"/hassio/ingress/{addon.slug}")
+            except (SupervisorError, TimeoutError):
+                pass
+        path = await self.hass.async_add_executor_job(chromium_path)
+        return ("local", path, None) if path else None
+
+    async def async_step_website_password(self, user_input=None):
+        """Use the localized Action website form for setup and reconfiguration."""
+        if self._password_task is not None:
+            return self._password_progress()
+        backend = await self._password_backend()
+        if backend is None:
+            step = "website_worker" if "hassio" in self.hass.config.components else "website_runtime"
+            return self.async_show_form(step_id=step, data_schema=vol.Schema({}),
+                                       description_placeholders={"repository": WORKER_INSTALL})
+        if user_input is not None:
+            self._password_task = self.hass.async_create_background_task(
+                self._website_sign_in(backend, user_input[CONF_USERNAME].strip(), user_input[CONF_PASSWORD]),
+                "Action website sign-in",
+            )
+            return self._password_progress()
+        return self.async_show_form(step_id="website_password", data_schema=vol.Schema({
+            vol.Required(CONF_USERNAME): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)),
+            vol.Required(CONF_PASSWORD): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+        }))
+
+    async def async_step_website_worker(self, user_input=None):
+        return await self.async_step_website_password()
+
+    async def async_step_website_runtime(self, user_input=None):
+        return await self.async_step_website_password()
+
+    def _password_progress(self):
+        if self._password_task.done():
+            next_step, self._password_result = self._password_task.result()
+            self._password_task = None
+            return self.async_show_progress_done(next_step_id=next_step)
+        return self.async_show_progress(step_id="website_password", progress_action="website_password",
+                                        progress_task=self._password_task)
+
+    async def _website_sign_in(self, backend, email, password):
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+        from .infrastructure.sitemap_discovery import discover_login_url
+
+        mode, destination, self._browser_url = backend
+        locale = get_locale(self._data[CONF_HREFLANG])
+        keep_window = False
+        browser = None
+        try:
+            url = await discover_login_url(async_get_clientsession(self.hass), locale, _login_url(locale.hreflang))
+            browser = (await BrowserLogin.worker(destination, url) if mode == "worker"
+                       else await BrowserLogin.local(destination, url))
+            self._browser_login = browser
+            submitted = await browser.submit_password(url, email, password)
+            del password, email
+            if submitted:
+                previous = None
+                for _ in range(12):
+                    await asyncio.sleep(1)
+                    cookie = await browser.receipt_cookies()
+                    if cookie and cookie != previous:
+                        if await _validate_cookie(self.hass, locale.hreflang, cookie):
+                            return "website_verified", cookie
+                        previous = cookie
+            if self._browser_url and not browser.closed:
+                keep_window = True
+                return "website_interactive", None
+            return "website_retry", None
+        except (BrowserLoginError, ClientError, OSError, EOFError, TimeoutError, ValueError, TypeError, KeyError):
+            return "website_problem", None
+        finally:
+            if browser and not keep_window:
+                await browser.close()
+
+    async def async_step_website_verified(self, user_input=None):
+        cookie, self._password_result = self._password_result, None
+        if not cookie:
+            return await self.async_step_website_password()
+        return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
+
+    async def async_step_website_problem(self, user_input=None):
+        if user_input is not None:
+            return await self.async_step_website_password()
+        return self.async_show_form(step_id="website_problem", data_schema=vol.Schema({}))
+
+    async def async_step_website_retry(self, user_input=None):
+        if user_input is not None:
+            return await self.async_step_website_password()
+        return self.async_show_form(step_id="website_retry", data_schema=vol.Schema({}))
+
+    async def async_step_website_interactive(self, user_input=None):
+        browser = self._browser_login
+        if browser is None or browser.closed:
+            return await self.async_step_website_problem()
+        errors = {}
+        if user_input is not None:
+            try:
+                cookie = await browser.receipt_cookies()
+                if cookie and await _validate_cookie(self.hass, self._data[CONF_HREFLANG], cookie):
+                    await browser.close()
+                    return await self._async_save_account({CONF_SESSION_COOKIE: cookie})
+            except (BrowserLoginError, ClientError, OSError, TypeError, TimeoutError):
+                await browser.close()
+                return await self.async_step_website_problem()
+            errors["base"] = "browser_session_invalid"
+        return self.async_show_form(step_id="website_interactive", data_schema=vol.Schema({}),
+                                    description_placeholders={"browser_url": self._browser_url}, errors=errors)
+
     async def async_step_dynamic_browser_helper(self, user_input=None):
         """Continue the OAuth sign-in in this device's browser or Companion App."""
         context = self._browser_helper_context()
@@ -601,6 +743,11 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
     @callback
     def async_remove(self):
         """Revoke any outstanding browser pairing when the flow is closed."""
+        if self._password_task is not None and not self._password_task.done():
+            self._password_task.cancel()
+        if self._browser_login is not None and not self._browser_login.closed:
+            self.hass.async_create_task(self._browser_login.close())
+        self._password_result = None
         if self._website_session is not None:
             self._website_session.close()
         if self._website_task is not None and not self._website_task.done():
@@ -859,9 +1006,10 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         if self.source == config_entries.SOURCE_RECONFIGURE:
             entry = self._get_reconfigure_entry()
             options = dict(entry.options)
-            for key in ("oauth_token", CONF_SESSION_COOKIE):
+            for key in ("oauth_token", CONF_SESSION_COOKIE, CONF_PASSWORD):
                 options.pop(key, None)
             data = dict(entry.data)
+            data.pop(CONF_PASSWORD, None)
             data.pop("oauth_token", None)
             data.pop("auth_implementation", None)
             self.hass.config_entries.async_update_entry(

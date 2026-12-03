@@ -80,3 +80,16 @@ def test_rate_limit_does_not_trigger_extra_requests():
     with pytest.raises(ActionHttpError):
         asyncio.run(SitemapDiscovery(http).get_endpoints(LOCALE))
     assert http.get_text.await_count == 1
+
+
+def test_login_uses_exact_market_alternate_and_rejects_foreign_origin():
+    from custom_components.action_eu_discounter.infrastructure.sitemap_discovery import localized_login_from_sitemap
+    from custom_components.action_eu_discounter.infrastructure.locale_registry import get_locale
+    xml = """<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+      xmlns:xhtml="http://www.w3.org/1999/xhtml"><url>
+      <loc>https://www.action.com/pl-pl/zaloguj-sie/</loc>
+      <xhtml:link hreflang="de-DE" href="https://www.action.com/de-de/anmelden/"/>
+      <xhtml:link hreflang="pl-PL" href="https://www.action.com/pl-pl/zaloguj-sie/"/>
+      </url></urlset>"""
+    assert localized_login_from_sitemap(get_locale("pl-pl"), xml) == "https://www.action.com/pl-pl/zaloguj-sie/"
+    assert localized_login_from_sitemap(get_locale("pl-pl"), xml.replace("www.action.com/pl", "other.invalid/pl")) is None

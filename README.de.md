@@ -87,12 +87,7 @@ Die geführte Einrichtung dauert unter einer Minute:
 2. **🔐 Kontowahl.** Du kannst den Login komplett überspringen — **alle öffentlichen
    Funktionen** (Filialkarte, Angebote, Neuheiten, Rückrufe, Profil-Alarme)
    funktionieren **ohne** Action-Konto. Nur Bonsuche und Favoriten brauchen eins.
-3. **🔑 Anmeldung (optional).** Wähle **Auf action.com anmelden**, um die
-   [reguläre Action-Anmeldung](#auf-actioncom-anmelden) zu öffnen.
-   Auf Home Assistant mit Supervisor kannst du auch
-   **Im Chromium-Add-on anmelden** wählen und dich auf der Action-Website anmelden.
-   Folge bei Bedarf der [Chromium-Einrichtung](#interaktive-action-anmeldung-über-das-chromium-add-on).
-   Auf allen Installationen kannst du alternativ einen [Session-Cookie](#session-cookie) eingeben.
+3. **🔑 Anmeldung (optional).** Wähle **Mit E-Mail und Passwort anmelden**. [Anmeldung und Browser einrichten](#auf-actioncom-anmelden).
 4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
 5. **👤 Profile.** Pro Person ein Profil anlegen (siehe unten).
 
@@ -251,13 +246,13 @@ Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entit
 
 ### Auf action.com anmelden
 
-Die erste Option bei der Einrichtung und Neukonfiguration öffnet die Action-Anmeldeseite
-im selben Browser oder in der Companion App, in der du Home Assistant verwendest. Melde dich
-auf der Action-Seite an und kehre zu Home Assistant zurück. Die Integration prüft den Zugriff
-auf digitale Kassenbons und fährt automatisch fort. Dafür brauchst du Dynamic Browser Helper
-und einen von Action freigegebenen OAuth-Client.
+1. Öffne in der Companion App **Einstellungen → Geräte & Dienste → Action → Neu konfigurieren** oder füge die Integration neu hinzu. Wähle **Mit E-Mail und Passwort anmelden**.
+2. Wenn Home Assistant OS ein Anmeldefenster benötigt, folge dem Repository-Link im Dialog. Installiere **Dynamic Browser Helper – Login browser** im App-Store und starte die App. Gehe im Action-Dialog weiter. Ein separates Anbieterprofil ist dafür nicht erforderlich.
+3. Gib deine Action-E-Mail-Adresse und dein Passwort ein. Die Integration öffnet die regionale Action-Website und sendet deren Anmeldeformular einmal ab. Wenn Action eine weitere Eingabe verlangt, tippe auf **Action-Anmeldefenster öffnen**. Du kannst dieselbe Sitzung direkt am Smartphone bedienen. Kehre anschließend zur Einrichtung zurück und tippe auf **Absenden**.
 
-Über **Session-Cookie verwenden** kannst du weiterhin eine bestehende Sitzung manuell übergeben.
+Home Assistant speichert die Sitzung erst, wenn die Kassenbon-API den Zugriff bestätigt. Das Passwort wird nicht im Konfigurationseintrag gespeichert. Bei einer abgelaufenen Sitzung kannst du dich unter **Neu konfigurieren** erneut anmelden.
+
+Auf einem Linux-System mit installiertem Chromium kann Home Assistant das Formular ohne App im Hintergrund ausfüllen. Die interaktive Ansicht am Smartphone verwendet die Login-browser-App unter Home Assistant OS. Die manuelle Cookie-Option bleibt für bestehende Installationen verfügbar.
 
 ### Action-OAuth-Anmeldung mit Dynamic Browser Helper
 

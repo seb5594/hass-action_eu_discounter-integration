@@ -70,6 +70,49 @@ def parse_sitemap(locale: LocaleInfo, xml: str, *, index: bool = False) -> list[
     return list(entries.values())
 
 
+def localized_login_from_sitemap(locale: LocaleInfo, xml: str) -> str | None:
+    """Match the published localized equivalent of the German login page."""
+    if "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper():
+        return None
+    root = ET.fromstring(xml)
+    for entry in root.findall(_NAMESPACE + "url"):
+        alternates = {
+            link.get("hreflang", "").lower(): link.get("href", "")
+            for link in entry.findall("{http://www.w3.org/1999/xhtml}link")
+        }
+        loc = entry.findtext(_NAMESPACE + "loc", "").strip()
+        german = "https://www.action.com/de-de/anmelden"
+        if not any(url.rstrip("/") == german for url in (loc, alternates.get("de-de", ""))):
+            continue
+        target = alternates.get(locale.hreflang, loc)
+        parts = locale_path(locale, target)
+        if parts and len(parts) == 1:
+            return target
+    return None
+
+
+async def discover_login_url(session, locale: LocaleInfo, fallback: str) -> str:
+    """Prefer the provider's generic sitemap when choosing a translated login path."""
+    from aiohttp import ClientError
+
+    if locale.hreflang == "de-de":
+        return fallback
+    try:
+        async with asyncio.timeout(5), session.get(
+            locale.base_url + "generic-sitemap.xml", allow_redirects=False
+        ) as response:
+            if response.status == 200:
+                xml = bytearray()
+                async for chunk in response.content.iter_chunked(65536):
+                    xml.extend(chunk)
+                    if len(xml) > 2**21:
+                        return fallback
+                return localized_login_from_sitemap(locale, xml.decode("utf-8")) or fallback
+    except (ClientError, TimeoutError, ValueError, ET.ParseError):
+        pass
+    return fallback
+
+
 def _label(slug: str) -> str:
     """Return a readable fallback; XML does not contain localized display names."""
     return slug.replace("--", " & ").replace("-", " ").strip().capitalize()

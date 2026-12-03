@@ -20,7 +20,7 @@
           "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Sign in on action.com"
+          "website_password": "Sign in with email and password"
         }
       },
       "settings": {
@@ -111,7 +111,7 @@
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
-          "dynamic_browser_helper": "Sign in on action.com"
+          "website_password": "Sign in with email and password"
         }
       },
       "browser": {
@@ -136,6 +136,34 @@
       "dynamic_browser_callback": {
         "title": "Sign in with Dynamic Browser Helper",
         "description": "Complete sign-in on the Action page opened on this device. Home Assistant will continue automatically after it verifies receipt access."
+      },
+      "website_password": {
+        "title": "Sign in with email and password",
+        "description": "Home Assistant opens the Action website and uses your password once to sign in.",
+        "data": {
+          "username": "Email address",
+          "password": "Password"
+        }
+      },
+      "website_worker": {
+        "title": "Set up the login window",
+        "description": "Open the [app repository]({repository}) and add it. Install **Dynamic Browser Helper – Login browser** from the app store and select **Start**. Return here and submit. The app uses its default settings."
+      },
+      "website_runtime": {
+        "title": "Browser required on the server",
+        "description": "This installation needs Chromium on the Home Assistant server with a working Chromium sandbox. On Home Assistant OS install Login browser from the app store. Retry here when it is ready."
+      },
+      "website_retry": {
+        "title": "Check your sign-in",
+        "description": "Receipt access could not be verified. Check your email and password. If the site needs your input, use Login browser on Home Assistant OS. Submit to try again."
+      },
+      "website_problem": {
+        "title": "Login window unavailable",
+        "description": "Check that Login browser is running and no other sign-in is in progress. Windows expire after ten minutes. Submit to retry."
+      },
+      "website_interactive": {
+        "title": "Continue on the Action website",
+        "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
       }
     },
     "error": {
@@ -173,7 +201,8 @@
       "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected."
     },
     "progress": {
-      "website_session": "Home Assistant opens the Action sign-in page on this device. Sign in there and return here. Home Assistant checks access to digital receipts automatically."
+      "website_session": "Home Assistant opens the Action sign-in page on this device. Sign in there and return here. Home Assistant checks access to digital receipts automatically.",
+      "website_password": "Home Assistant is signing in on the Action website and checking receipt access."
     }
   },
   "options": {
