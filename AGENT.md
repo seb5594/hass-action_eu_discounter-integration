@@ -195,7 +195,7 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   recommended path; developer-tools instructions are kept as the computer-only fallback.
 
 ### 2.6 Authenticated "My Action" & Receipt Search ("Bonsuche") — ⛔
-- `de-de` paths: login `/de-de/anmelden/` (Google reCAPTCHA on web), hub
+- `de-de` paths: login `/de-de/anmelden/` (interactive provider sign-in; CAPTCHA has not been observed for this account), hub
   `/de-de/mein-action/`, favorites `/de-de/favoriten/`, digital receipts under the hub.
 - Receipt list shows weekday, date, store, total; it is paginated via a "Mehr anzeigen"
   (show more) control; the detail view lists line items (description, 7-digit article code,
@@ -205,8 +205,7 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   or article number/EAN and receives matching receipt dates (+ store, total) via
   `SupportsResponse.ONLY`. The domain search (`filter_receipts_by_query`, newest-first) is
   implemented and unit-tested; only the authenticated fetch is a stub.
-- **Why still a stub:** web login enforces reCAPTCHA, so programmatic username/password
-  login is not reliable. The recommended path is a **session-cookie** config option
+- **Why still a stub:** Action sign-in uses a provider-controlled web flow. No direct password POST endpoint or CAPTCHA requirement has been verified. The recommended path is a **session-cookie** config option
   (Branch A in `ActionWebAuthGateway.authenticate`): the user pastes a valid `mein-action`
   session cookie; verify it against the account hub, then parse favorites/receipts.
   TODO(next-entity): with a captured authenticated session, implement

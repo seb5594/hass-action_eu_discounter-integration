@@ -251,12 +251,11 @@ Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entit
 
 ### Auf action.com anmelden
 
-Die erste Option bei der Einrichtung und Neukonfiguration öffnet die reguläre Action-Website
-über den [Action-Browserhelfer für den Computer](worker/README.md). Starte ihn auf deinem
-Computer, füge die temporäre Kopplungs-URL aus Home Assistant ein und melde dich im
-Chromium-Fenster an. Home Assistant prüft den Zugang zu digitalen Kassenbons und setzt die
-Einrichtung automatisch fort. Läuft Home Assistant auf einem anderen Rechner, braucht der
-Browserhelfer eine erreichbare HTTPS-URL.
+Die erste Option bei der Einrichtung und Neukonfiguration öffnet die Action-Anmeldeseite
+im selben Browser oder in der Companion App, in der du Home Assistant verwendest. Melde dich
+auf der Action-Seite an und kehre zu Home Assistant zurück. Die Integration prüft den Zugriff
+auf digitale Kassenbons und fährt automatisch fort. Dafür brauchst du Dynamic Browser Helper
+und einen von Action freigegebenen OAuth-Client.
 
 Über **Session-Cookie verwenden** kannst du weiterhin eine bestehende Sitzung manuell übergeben.
 

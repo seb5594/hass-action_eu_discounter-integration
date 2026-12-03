@@ -130,11 +130,12 @@
         }
       },
       "dynamic_browser_helper": {
-        "title": "Sign in on action.com"
+        "title": "Sign in to your Action account",
+        "description": "Home Assistant opens the Action sign-in page on this device. Sign in there and return here. Home Assistant checks access to digital receipts automatically."
       },
       "dynamic_browser_callback": {
         "title": "Sign in with Dynamic Browser Helper",
-        "description": "Open Browser Helper and choose **Open provider**. Sign in on the Action website."
+        "description": "Complete sign-in on the Action page opened on this device. Home Assistant will continue automatically after it verifies receipt access."
       }
     },
     "error": {
@@ -157,8 +158,8 @@
       "browser_helper_unavailable": "Install and set up Dynamic Browser Helper with an Action profile, or finish any pending request.",
       "browser_helper_incomplete": "The Browser Helper request expired or was cancelled. Start setup or reconfiguration again to retry this method.",
       "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected.",
-      "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt."
+      "website_session_requires_https": "The Action sign-in page requires a reachable HTTPS URL for Home Assistant.",
+      "website_session_expired": "The Action sign-in expired. Start sign-in again."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured.",
@@ -172,7 +173,7 @@
       "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected."
     },
     "progress": {
-      "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access."
+      "website_session": "Home Assistant opens the Action sign-in page on this device. Sign in there and return here. Home Assistant checks access to digital receipts automatically."
     }
   },
   "options": {

@@ -223,6 +223,39 @@ def test_account_menu_lists_browser_helper_first(helpers, supervised, menu_optio
     flow._async_oauth_implementations.assert_not_awaited()
 
 
+def test_first_login_uses_action_oauth_through_helper(helpers):
+    """The primary login opens Action directly on the device running Home Assistant."""
+    import asyncio
+    from unittest.mock import AsyncMock, Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    context = (object(), object())
+    flow._browser_helper_context = Mock(return_value=context)
+    flow._async_start_oauth = AsyncMock(return_value={"type": "external", "url": "https://action.example/login"})
+
+    result = asyncio.run(flow.async_step_dynamic_browser_helper())
+
+    assert result["url"] == "https://action.example/login"
+    flow._async_start_oauth.assert_awaited_once_with(
+        "dynamic_browser_helper", None, browser_helper=context
+    )
+
+
+def test_first_login_explains_missing_helper_without_desktop_pairing(helpers):
+    """A missing helper returns to setup with its actual prerequisite error."""
+    import asyncio
+    from unittest.mock import Mock
+
+    flow = helpers.ActionDiscounterConfigFlow()
+    flow._browser_helper_context = Mock(return_value=None)
+    flow._oauth_problem = Mock(return_value={"type": "form", "error": "browser_helper_unavailable"})
+
+    result = asyncio.run(flow.async_step_dynamic_browser_helper())
+
+    assert result["error"] == "browser_helper_unavailable"
+    flow._oauth_problem.assert_called_once_with("browser_helper_unavailable", return_to_menu=True)
+
+
 @pytest.mark.parametrize("valid", [False, True])
 def test_session_cookie_setup_verifies_receipt_access(helpers, monkeypatch, valid):
     import asyncio

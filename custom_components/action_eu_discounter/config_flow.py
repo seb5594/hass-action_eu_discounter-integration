@@ -580,36 +580,12 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         )
 
     async def async_step_dynamic_browser_helper(self, user_input=None):
-        """Wait for the independent browser's verified Action session."""
-        from .infrastructure.website_session import PairingURLUnavailable, WebsiteSession
-
-        if self._website_task is None:
-            hreflang = self._data[CONF_HREFLANG]
-
-            async def validate(session):
-                return await _validate_cookie(self.hass, hreflang, session)
-
-            try:
-                self._website_session = WebsiteSession(
-                    self.hass, _login_url(hreflang), validate
-                )
-            except PairingURLUnavailable:
-                return self._oauth_problem("website_session_requires_https", return_to_menu=True)
-            self._website_task = self.hass.async_create_background_task(
-                self._website_session.wait(), "Action website session"
-            )
-
-        if self._website_task.done():
-            return self.async_show_progress_done(next_step_id="website_session_complete")
-
-        return self.async_show_progress(
-            step_id="dynamic_browser_helper",
-            progress_action="website_session",
-            progress_task=self._website_task,
-            description_placeholders={
-                "companion_url": DESKTOP_COMPANION_URL,
-                "pairing_url": self._website_session.url,
-            },
+        """Continue the OAuth sign-in in this device's browser or Companion App."""
+        context = self._browser_helper_context()
+        if context is None:
+            return self._oauth_problem("browser_helper_unavailable", return_to_menu=True)
+        return await self._async_start_oauth(
+            "dynamic_browser_helper", user_input, browser_helper=context
         )
 
     async def async_step_website_session_complete(self, user_input=None):
@@ -788,7 +764,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             return self._oauth_problem("browser_helper_unavailable", return_to_menu=True)
         self._browser_helper_issued = True
         return self.async_external_step(
-            step_id="dynamic_browser_callback", url=self._browser_helper_attempt.panel_url
+            step_id="dynamic_browser_callback", url=self._browser_helper_attempt.provider_url
         )
 
     async def async_step_dynamic_browser_callback(self, user_input=None):

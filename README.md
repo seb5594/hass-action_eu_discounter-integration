@@ -254,11 +254,10 @@ Nearby stores are also synchronized to native Home Assistant `zone.*` entities (
 
 ### Sign in on action.com
 
-The first choice during setup and reconfiguration opens the regular Action website using
-the [Action desktop companion](worker/README.md). Run the companion on your computer, paste
-the temporary pairing URL from Home Assistant and sign in in the Chromium window. Home
-Assistant checks access to digital receipts and continues automatically. This path requires
-a reachable HTTPS URL for Home Assistant when it runs on another computer.
+The first choice during setup and reconfiguration opens the Action authorization page in the
+same browser or Companion App used for Home Assistant. Sign in on the Action page and return
+to Home Assistant. The integration checks receipt access and continues automatically.
+Dynamic Browser Helper and an Action-approved OAuth client are required for this method.
 
 The separate **Use a session cookie** option accepts an existing session manually.
 

@@ -59,14 +59,12 @@ class BrowserHelperAttempt:
     """Hold the capability for one Action OAuth callback entirely server-side."""
 
     def __init__(self, api, principal, flow_id, authorization_url, *, entry=None):
-        from custom_components.dynamic_browser_helper.const import PANEL_PATH
         from custom_components.dynamic_browser_helper.domain import models
 
         self._models = models
         self.api = api
         self.principal = principal
         self.flow_id = flow_id
-        self.panel_url = f"/{PANEL_PATH}"
         self.binding = models.CallerBinding(
             DOMAIN,
             flow_id,
@@ -80,11 +78,15 @@ class BrowserHelperAttempt:
             raise BrowserHelperUnavailable
         self._state = state[0]
         try:
-            self.handle, _ = api.start_flow(
+            self.handle, self.provider_url = api.start_flow(
                 api.profile.profile_id, principal, self.binding, url=authorization_url
             )
         except models.InteractionError:
             raise BrowserHelperUnavailable from None
+
+        if self.provider_url != authorization_url:
+            self.cancel()
+            raise BrowserHelperUnavailable
 
     def is_waiting(self) -> bool:
         """Check whether the helper still accepts a provider callback."""
