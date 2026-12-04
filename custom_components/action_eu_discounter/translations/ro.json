@@ -16,6 +16,8 @@
         "title": "🔐 Te conectezi la Action?",
         "description": "Funcțiile publice nu necesită cont. Bonurile și favoritele necesită cont.",
         "menu_options": {
+          "direct_password": "🔐 Autentificare directă cu e-mail și parolă",
+          "browser_capture": "🪄 Deschide Action în propriul browser (Dynamic Browser Helper)",
           "settings": "➡️ Continuă fără cont",
           "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
@@ -108,6 +110,8 @@
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
+          "direct_password": "🔐 Autentificare directă cu e-mail și parolă",
+          "browser_capture": "🪄 Deschide Action în propriul browser (Dynamic Browser Helper)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
@@ -164,6 +168,22 @@
       "website_interactive": {
         "title": "Continue on the Action website",
         "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
+      },
+      "direct_password": {
+        "title": "🔐 Autentificare cu e-mail și parolă",
+        "description": "Autentifică-te direct în contul Action. Home Assistant trimite o singură dată datele la endpointul de autentificare al action.com și păstrează doar cookie-ul de sesiune — parola nu este niciodată stocată.",
+        "data": {
+          "username": "📧 E-mail Action",
+          "password": "🔑 Parolă"
+        }
+      },
+      "browser_capture": {
+        "title": "🪄 Autentificare în browserul tău",
+        "description": "Deschide pagina de autentificare Action în browser, autentifică-te ca de obicei și apasă pe marcajul generat pentru a trimite sesiunea înapoi la Home Assistant.\n\nURL autentificare: {signin_url}"
+      },
+      "browser_capture_unavailable": {
+        "title": "🪄 Dynamic Browser Helper indisponibil",
+        "description": "Instalează Dynamic Browser Helper și finalizează configurarea, apoi reîncearcă."
       }
     },
     "error": {
@@ -187,7 +207,14 @@
       "browser_helper_incomplete": "Solicitarea a expirat sau a fost anulată. Reporniți configurarea.",
       "browser_helper_account_mismatch": "Action a returnat un alt cont. Contul actual rămâne conectat.",
       "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt."
+      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt.",
+      "direct_invalid_credentials": "Combinația de e-mail și parolă nu a fost acceptată.",
+      "direct_pending_verification": "Contul Action necesită încă verificare e-mail.",
+      "direct_rate_limited": "Prea multe încercări. Așteaptă câteva minute.",
+      "direct_recaptcha": "Action a solicitat o verificare reCAPTCHA.",
+      "direct_transport": "Nu s-a putut contacta action.com.",
+      "direct_unexpected": "action.com a returnat un răspuns neașteptat.",
+      "browser_capture_failed": "Captura din browser nu s-a încheiat la timp."
     },
     "abort": {
       "already_configured": "Acest magazin este deja configurat.",
@@ -198,11 +225,13 @@
       "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
       "browser_helper_unavailable": "Dynamic Browser Helper nu este disponibil. Verificați profilul Action și închideți solicitările în așteptare.",
       "browser_helper_incomplete": "Solicitarea a expirat sau a fost anulată. Reporniți configurarea.",
-      "browser_helper_account_mismatch": "Action a returnat un alt cont. Contul actual rămâne conectat."
+      "browser_helper_account_mismatch": "Action a returnat un alt cont. Contul actual rămâne conectat.",
+      "browser_capture_unavailable": "Instalează Dynamic Browser Helper înainte de a folosi această cale."
     },
     "progress": {
       "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access."
+      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
+      "browser_capture_waiting": "Se așteaptă să atingi marcajul după autentificare."
     }
   },
   "options": {

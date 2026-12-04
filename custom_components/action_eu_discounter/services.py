@@ -419,8 +419,11 @@ def _build_data_handler(hass, name):
         if name == "weekly_deals_list":
             if not coordinator.data:
                 raise HomeAssistantError("Action catalog has not loaded yet.", translation_domain=DOMAIN, translation_key="catalog_unavailable")
+            # Surface the account sign-in flag so the Lovelace card can gate the
+            # ``upcoming`` filter for users without a verified Action session.
             return {"items": [_serialize_product(i) for i in coordinator.data.weekly_deals],
                     "periods": coordinator.offer_periods, "sources": coordinator.offer_sources,
+                    "is_authenticated": coordinator.is_authenticated,
                     "offer_counts_by_week": {
                         scope: sum(i.deal_week_scope == scope for i in coordinator.data.weekly_deals)
                         for scope in ("current_week", "next_week", "week_3", "week_4")

@@ -78,6 +78,22 @@ Lade `action_eu_discounter.zip` von der [Release-Seite](https://github.com/seb55
 Entpacke den Inhalt in `config/custom_components/action_eu_discounter/`, sodass
 `manifest.json` direkt in diesem Ordner liegt. Starte Home Assistant neu.
 
+## 🔐 Vier Wege, sich bei Action anzumelden
+
+Jeder Pfad verifiziert die entstandene Session gegen den lokalisierten
+Action-Konto-Hub, bevor gespeichert wird. **Dein Passwort wird nie in Home Assistant abgelegt.**
+
+| Weg | Am besten für | Was er nutzt |
+| --- | --- | --- |
+| 🔐 **Direkt anmelden** *(neu, Standard)* | Jede Installation — Core, Container, Supervisor, HA Companion App | Ein einziger HTTPS-POST an `/api/auth/login`. Kein Worker, kein Browser. Erfolgreiche Zugangsdaten: unter 3 s. |
+| 🪄 **Im eigenen Browser öffnen** *(neu)* | Smartphone-Nutzung, oder wer das Passwort lieber nicht in HA eingibt | Nutzt Dynamic Browser Helper v2: Du meldest dich bei Action im eigenen Browser an, tippst ein per-Anfrage-Lesezeichen und das Session-Cookie fließt per same-origin HA-URL zurück. Funktioniert prima in der Companion App. |
+| 💻 **Managed Browser Worker** | Home Assistant OS / Supervisor mit Chromium-Add-on, oder DBH-Worker-Companion | Steuert einen echten Browser gegen das lokalisierte Action-Formular. Bleibt für Installationen, wo der direkte POST blockiert ist. |
+| 🍪 **Session-Cookie** *(Experten)* | Skripte / headless Workflows | Füge ein selbst erfasstes Cookie ein. |
+
+**Automatische Rückfallebene:** Löst die direkte Anmeldung Actions unsichtbare
+reCAPTCHA-Prüfung aus (HTTP 403 oder `LOGIN_ERROR_RECAPTCHA`), springt der Config-Flow
+direkt zum Browser-Capture-Pfad, sofern Dynamic Browser Helper v2 installiert ist.
+
 ## 🚀 Schnellstart
 
 Die geführte Einrichtung dauert unter einer Minute:

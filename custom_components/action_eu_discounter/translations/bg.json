@@ -16,6 +16,8 @@
         "title": "🔐 Вход в Action?",
         "description": "Публичните функции не изискват акаунт. Касовите бележки и любимите продукти изискват акаунт.",
         "menu_options": {
+          "direct_password": "🔐 Директен вход с имейл и парола",
+          "browser_capture": "🪄 Отворете Action в собствения ми браузър (Dynamic Browser Helper)",
           "settings": "➡️ Продължи без акаунт",
           "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
@@ -108,6 +110,8 @@
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
+          "direct_password": "🔐 Директен вход с имейл и парола",
+          "browser_capture": "🪄 Отворете Action в собствения ми браузър (Dynamic Browser Helper)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
@@ -164,6 +168,22 @@
       "website_interactive": {
         "title": "Continue on the Action website",
         "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
+      },
+      "direct_password": {
+        "title": "🔐 Вход с имейл и парола",
+        "description": "Влезте директно в акаунта си в Action. Home Assistant изпраща еднократно идентификационните данни към крайната точка за вход на action.com и запазва само получилата се сесийна бисквитка — паролата ви никога не се съхранява.",
+        "data": {
+          "username": "📧 Имейл в Action",
+          "password": "🔑 Парола"
+        }
+      },
+      "browser_capture": {
+        "title": "🪄 Вход в браузъра ви",
+        "description": "Отворете страницата за вход на Action в браузъра си, влезте както обикновено и докоснете генерирания маркер, за да върнете сесията към Home Assistant.\n\nURL за вход: {signin_url}"
+      },
+      "browser_capture_unavailable": {
+        "title": "🪄 Dynamic Browser Helper не е наличен",
+        "description": "Инсталирайте Dynamic Browser Helper и завършете настройката, след което опитайте отново."
       }
     },
     "error": {
@@ -187,7 +207,14 @@
       "browser_helper_incomplete": "Заявката е изтекла или отменена. Започнете настройването отново.",
       "browser_helper_account_mismatch": "Action върна друг акаунт. Текущият акаунт остава свързан.",
       "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt."
+      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt.",
+      "direct_invalid_credentials": "Тази комбинация от имейл и парола не беше приета.",
+      "direct_pending_verification": "Акаунтът ви все още изисква имейл потвърждение.",
+      "direct_rate_limited": "Твърде много опити. Изчакайте няколко минути.",
+      "direct_recaptcha": "Action изиска reCAPTCHA проверка.",
+      "direct_transport": "Не можахме да стигнем до action.com.",
+      "direct_unexpected": "action.com върна неочакван отговор.",
+      "browser_capture_failed": "Прихващането от браузъра не приключи навреме."
     },
     "abort": {
       "already_configured": "Този магазин вече е конфигуриран.",
@@ -198,11 +225,13 @@
       "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
       "browser_helper_unavailable": "Dynamic Browser Helper не е достъпен. Проверете профила на Action и затворете чакащата заявка, ако има такава.",
       "browser_helper_incomplete": "Заявката е изтекла или отменена. Започнете настройването отново.",
-      "browser_helper_account_mismatch": "Action върна друг акаунт. Текущият акаунт остава свързан."
+      "browser_helper_account_mismatch": "Action върна друг акаунт. Текущият акаунт остава свързан.",
+      "browser_capture_unavailable": "Инсталирайте Dynamic Browser Helper, преди да ползвате този път за вход."
     },
     "progress": {
       "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access."
+      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
+      "browser_capture_waiting": "Изчаква се да докоснете маркера след влизането."
     }
   },
   "options": {

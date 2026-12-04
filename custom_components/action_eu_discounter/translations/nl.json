@@ -16,6 +16,8 @@
         "title": "🔐 Inloggen bij Action?",
         "description": "Openbare functies werken zonder account. Voor kassabonnen en favorieten is een account nodig.",
         "menu_options": {
+          "direct_password": "🔐 Direct inloggen met e-mail en wachtwoord",
+          "browser_capture": "🪄 Open Action in mijn eigen browser (Dynamic Browser Helper)",
           "settings": "➡️ Doorgaan zonder account",
           "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
@@ -108,6 +110,8 @@
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
+          "direct_password": "🔐 Direct inloggen met e-mail en wachtwoord",
+          "browser_capture": "🪄 Open Action in mijn eigen browser (Dynamic Browser Helper)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
@@ -164,6 +168,22 @@
       "website_interactive": {
         "title": "Continue on the Action website",
         "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
+      },
+      "direct_password": {
+        "title": "🔐 Inloggen met e-mail en wachtwoord",
+        "description": "Log direct in op je Action-account. Home Assistant stuurt je gegevens één keer naar het inlog-eindpunt van action.com en bewaart alleen de sessiecookie — je wachtwoord wordt nooit opgeslagen.",
+        "data": {
+          "username": "📧 Action-e-mail",
+          "password": "🔑 Wachtwoord"
+        }
+      },
+      "browser_capture": {
+        "title": "🪄 Inloggen in je browser",
+        "description": "Open de inlogpagina van Action in je browser, log in zoals gewoonlijk en tik op de bookmarklet om de sessie terug te sturen naar Home Assistant.\n\nInlog-URL: {signin_url}"
+      },
+      "browser_capture_unavailable": {
+        "title": "🪄 Dynamic Browser Helper is niet beschikbaar",
+        "description": "Installeer Dynamic Browser Helper en voltooi de setup, probeer dan opnieuw."
       }
     },
     "error": {
@@ -187,7 +207,14 @@
       "browser_helper_incomplete": "De aanvraag is verlopen of geannuleerd. Start de configuratie opnieuw.",
       "browser_helper_account_mismatch": "Action heeft een ander account teruggestuurd. Het bestaande account blijft gekoppeld.",
       "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt."
+      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt.",
+      "direct_invalid_credentials": "Deze combinatie van e-mail en wachtwoord werd niet geaccepteerd.",
+      "direct_pending_verification": "Je Action-account moet nog per e-mail worden bevestigd.",
+      "direct_rate_limited": "Te veel inlogpogingen. Wacht enkele minuten.",
+      "direct_recaptcha": "Action vroeg om een reCAPTCHA. Probeer Browser Capture.",
+      "direct_transport": "Kon action.com niet bereiken.",
+      "direct_unexpected": "action.com gaf een onverwacht antwoord.",
+      "browser_capture_failed": "De browser-capture is niet op tijd voltooid."
     },
     "abort": {
       "already_configured": "Deze webwinkel is al ingesteld.",
@@ -198,11 +225,13 @@
       "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
       "browser_helper_unavailable": "Dynamic Browser Helper is niet beschikbaar. Controleer het Action-profiel en sluit eventuele openstaande aanvragen.",
       "browser_helper_incomplete": "De aanvraag is verlopen of geannuleerd. Start de configuratie opnieuw.",
-      "browser_helper_account_mismatch": "Action heeft een ander account teruggestuurd. Het bestaande account blijft gekoppeld."
+      "browser_helper_account_mismatch": "Action heeft een ander account teruggestuurd. Het bestaande account blijft gekoppeld.",
+      "browser_capture_unavailable": "Installeer Dynamic Browser Helper voordat je deze inlogmethode gebruikt."
     },
     "progress": {
       "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access."
+      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
+      "browser_capture_waiting": "Wachten tot je na het inloggen op de bookmarklet tikt."
     }
   },
   "options": {

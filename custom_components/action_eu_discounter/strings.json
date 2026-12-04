@@ -16,6 +16,8 @@
         "title": "🔐 Sign in to your Action account?",
         "description": "All public features (store map, weekly deals, new arrivals, moments, product recalls, per-profile alerts and custom notifications) work **without** an account. Sign in only if you also want the **digital receipt search** (\"Bonsuche\") or your **favorites**.",
         "menu_options": {
+          "direct_password": "🔐 Sign in directly with email and password",
+          "browser_capture": "🪄 Open Action in my own browser (Dynamic Browser Helper)",
           "settings": "➡️ Continue without an account (public features only)",
           "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
@@ -108,6 +110,8 @@
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
+          "direct_password": "🔐 Sign in directly with email and password",
+          "browser_capture": "🪄 Open Action in my own browser (Dynamic Browser Helper)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
@@ -164,6 +168,22 @@
       "website_interactive": {
         "title": "Continue on the Action website",
         "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
+      },
+      "direct_password": {
+        "title": "🔐 Sign in with email and password",
+        "description": "Sign in to your Action account directly. Home Assistant sends your credentials once to action.com's sign-in endpoint and keeps only the resulting session cookie — your password is never stored.",
+        "data": {
+          "username": "📧 Action email",
+          "password": "🔑 Password"
+        }
+      },
+      "browser_capture": {
+        "title": "🪄 Sign in in your own browser",
+        "description": "Open the Action sign-in page in your browser, sign in as usual, then tap the generated bookmarklet to send your session back to Home Assistant.\n\nSign-in URL: {signin_url}"
+      },
+      "browser_capture_unavailable": {
+        "title": "🪄 Dynamic Browser Helper is not available",
+        "description": "Install Dynamic Browser Helper and complete its setup, then come back and try this step again."
       }
     },
     "error": {
@@ -187,7 +207,14 @@
       "browser_helper_incomplete": "The Browser Helper request expired or was cancelled. Start setup or reconfiguration again to retry this method.",
       "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected.",
       "website_session_requires_https": "The Action sign-in page requires a reachable HTTPS URL for Home Assistant.",
-      "website_session_expired": "The Action sign-in expired. Start sign-in again."
+      "website_session_expired": "The Action sign-in expired. Start sign-in again.",
+      "direct_invalid_credentials": "That email and password combination was not accepted.",
+      "direct_pending_verification": "Your Action account still needs email verification. Open the link in your inbox first.",
+      "direct_rate_limited": "Too many sign-in attempts. Wait a few minutes before trying again.",
+      "direct_recaptcha": "Action's sign-in form raised a reCAPTCHA challenge. Try the browser-capture step instead.",
+      "direct_transport": "Could not reach action.com. Check Home Assistant's internet connection.",
+      "direct_unexpected": "action.com returned an unexpected response. Try again shortly.",
+      "browser_capture_failed": "The browser capture did not complete in time. Try again."
     },
     "abort": {
       "already_configured": "This Action storefront is already configured.",
@@ -198,11 +225,13 @@
       "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
       "browser_helper_unavailable": "Install and set up Dynamic Browser Helper with an Action profile, or finish any pending request.",
       "browser_helper_incomplete": "The Browser Helper request expired or was cancelled. Start setup or reconfiguration again to retry this method.",
-      "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected."
+      "browser_helper_account_mismatch": "Action returned a different account. The existing account remains connected.",
+      "browser_capture_unavailable": "Install the Dynamic Browser Helper integration before using this sign-in path."
     },
     "progress": {
       "website_session": "Home Assistant opens the Action sign-in page on this device. Sign in there and return here. Home Assistant checks access to digital receipts automatically.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access."
+      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
+      "browser_capture_waiting": "Waiting for you to tap the 'Copy Action cookie' bookmarklet after signing in."
     }
   },
   "options": {

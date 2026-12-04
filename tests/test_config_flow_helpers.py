@@ -197,12 +197,12 @@ def test_login_url_falls_back_to_default_path(helpers: types.ModuleType) -> None
 @pytest.mark.parametrize(
     ("supervised", "menu_options"),
     [
-        (True, ["website_password", "login", "browser", "settings"]),
-        (False, ["website_password", "login", "settings"]),
+        (True, ["direct_password", "website_password", "login", "browser", "settings"]),
+        (False, ["direct_password", "website_password", "login", "settings"]),
     ],
 )
-def test_account_menu_lists_website_password_first(helpers, supervised, menu_options):
-    """Put the website form first without requiring an OAuth client."""
+def test_account_menu_lists_direct_password_first(helpers, supervised, menu_options):
+    """Put the direct-POST sign-in first; keep the worker-based path right after."""
     import asyncio
     from unittest.mock import AsyncMock, Mock
 

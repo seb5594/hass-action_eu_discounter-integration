@@ -174,6 +174,7 @@ _ACCOUNT_ERROR_FALLBACK = {
 async def _validate_cookie(hass, hreflang: str, cookie: str) -> bool:
     """Check receipt access before persisting the explicitly supplied session."""
     from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
     from .infrastructure.auth_gateway import ActionWebAuthGateway
     from .infrastructure.http_client import ActionHttpClient
 
@@ -368,6 +369,7 @@ class ProductAlertFlow:
         """Load stable market-specific top-level categories, not seasonal moments."""
         if getattr(self, "_category_cache", None) is None:
             from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
             from .infrastructure.http_client import ActionHttpClient, ActionHttpError
             from .infrastructure.sitemap_discovery import SitemapDiscovery
 
@@ -473,6 +475,11 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._browser_login = None
         self._browser_url = None
         self._website_task = None
+        # v2 capture via Dynamic Browser Helper - populated by async_step_browser_capture.
+        self._capture_task = None
+        self._capture_request_id = None
+        self._capture_bookmarklet = None
+        self._capture_principal = None
         self._browser_helper_issued = False
         self._oauth_callback = None
 
@@ -528,13 +535,36 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return await self._async_show_account_menu("account", [*menu_options, "settings"])
 
     async def _async_account_methods(self):
-        menu_options = ["website_password", "login"]
+        # The direct-POST path is universally available (Core, Container, Supervisor,
+        # Companion App) and typically completes in < 3 s. Keep it at the top so users
+        # see the simplest path first, even if their install previously defaulted to
+        # the worker-based ``website_password`` route.
+        menu_options = ["direct_password"]
+        # The DBH v2 browser-capture path only appears when DBH v2 is installed and a
+        # profile is bound to this integration - otherwise there is no benefit over
+        # the direct POST.
+        if self._browser_capture_available():
+            menu_options.append("browser_capture")
+        menu_options.extend(["website_password", "login"])
         if "hassio" in self.hass.config.components:
             menu_options.append("browser")
         oauth_available = _OAUTH_SETUP_ENABLED or self._browser_helper_context() is not None
         if oauth_available and await self._async_oauth_implementations():
             menu_options.append("oauth")
         return menu_options
+
+    def _browser_capture_available(self):
+        """Report whether the loaded DBH helper exposes the v2 ``start_capture`` API."""
+        try:
+            from custom_components.dynamic_browser_helper import runtime
+            from custom_components.dynamic_browser_helper.domain import models
+        except ImportError:
+            return False
+        try:
+            runtime.get_api(self.hass, version=2)
+        except models.InteractionError:
+            return False
+        return True
 
     async def async_step_reconfigure(self, user_input=None):
         """Offer account renewal for an existing integration entry."""
@@ -553,7 +583,9 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         translations = await self._async_config_translations()
         prefix = f"component.{DOMAIN}.config.step.{step_id}.menu_options"
         fallback = {
-            "website_password": "Sign in with email and password",
+            "direct_password": "🔐 Sign in directly with email and password",
+            "browser_capture": "🪄 Open Action in my own browser (Dynamic Browser Helper)",
+            "website_password": "💻 Sign in via managed browser worker",
             "login": "🍪 Session cookie",
             "browser": "🌐 Chromium",
             "oauth": "🔑 Action (OAuth)",
@@ -639,6 +671,187 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
         }))
 
+    async def async_step_direct_password(self, user_input=None):
+        """🔐 Plan A - send credentials straight to Action's /api/auth/login route.
+
+        No Companion-App worker, no Chromium, no DBH; this path works on every Home
+        Assistant install and completes in under 3 s when the credentials are valid.
+        When Action's heuristics raise an invisible-reCAPTCHA challenge (HTTP 403 or
+        ``LOGIN_ERROR_RECAPTCHA``), the step automatically pivots to the Browser Helper
+        capture path (when DBH v2 is installed) so the user never hits a dead end.
+        """
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+        from .infrastructure.direct_login import (
+            ERR_INVALID_CREDENTIALS,
+            ERR_PENDING_VERIFICATION,
+            ERR_RATE_LIMITED,
+            ERR_RECAPTCHA_REQUIRED,
+            ERR_TRANSPORT,
+            ERR_UNEXPECTED,
+            DirectLoginClient,
+            DirectLoginError,
+        )
+
+        errors: dict[str, str] = {}
+        hreflang = self._data[CONF_HREFLANG]
+
+        if user_input is not None:
+            email = str(user_input[CONF_USERNAME]).strip()
+            password = user_input[CONF_PASSWORD]
+            client = DirectLoginClient(async_get_clientsession(self.hass))
+            try:
+                result = await client.login(email, password, hreflang)
+            except DirectLoginError as err:
+                del password
+                if err.code == ERR_RECAPTCHA_REQUIRED and self._browser_capture_available():
+                    # Hand the operator off to the DBH-based capture; the recaptcha
+                    # is a transient, IP-scoped heuristic they can usually bypass by
+                    # signing in in their own browser session.
+                    return await self.async_step_browser_capture()
+                errors["base"] = {
+                    ERR_INVALID_CREDENTIALS: "direct_invalid_credentials",
+                    ERR_PENDING_VERIFICATION: "direct_pending_verification",
+                    ERR_RATE_LIMITED: "direct_rate_limited",
+                    ERR_RECAPTCHA_REQUIRED: "direct_recaptcha",
+                    ERR_TRANSPORT: "direct_transport",
+                    ERR_UNEXPECTED: "direct_unexpected",
+                }.get(err.code, "direct_unexpected")
+            else:
+                del password
+                return await self._async_save_account({
+                    CONF_SESSION_COOKIE: result.cookie_header,
+                    CONF_USERNAME: result.account_label,
+                })
+
+        return self.async_show_form(
+            step_id="direct_password",
+            data_schema=vol.Schema({
+                vol.Required(CONF_USERNAME): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.EMAIL)),
+                vol.Required(CONF_PASSWORD): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+            }),
+            errors=errors,
+            description_placeholders={
+                "signin_url": _login_url(hreflang),
+                "browser_capture_available": (
+                    "1" if self._browser_capture_available() else "0"
+                ),
+            },
+        )
+
+    async def async_step_browser_capture(self, user_input=None):
+        """🪄 Plan B - cookie capture via Dynamic Browser Helper v2.
+
+        The user signs in using their own browser; a per-request bookmarklet returns
+        the ``Cookie`` header to a same-origin HA endpoint; the capture flow completes
+        without ever asking the user for their password.
+        """
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+        from .infrastructure.auth_gateway import ActionWebAuthGateway
+        from .infrastructure.browser_capture import (
+            BrowserCaptureFailed,
+            BrowserCaptureUnavailable,
+            start_capture,
+            wait_for_capture,
+        )
+        from .infrastructure.http_client import ActionHttpClient
+
+        hreflang = self._data[CONF_HREFLANG]
+
+        # First entry builds the capture job; subsequent ones poll the background task.
+        if getattr(self, "_capture_task", None) is None:
+            try:
+                from custom_components.dynamic_browser_helper.domain import models
+            except ImportError:
+                return self.async_show_form(
+                    step_id="browser_capture_unavailable", data_schema=vol.Schema({}),
+                )
+            user = self.hass.auth.async_get_user_by_id(
+                self.context.get("user_id") or ""
+            )
+            if user is None:
+                for candidate in self.hass.auth.async_get_users():
+                    if candidate.is_admin and candidate.is_active:
+                        user = candidate
+                        break
+            if user is None:
+                return self.async_show_form(
+                    step_id="browser_capture_unavailable", data_schema=vol.Schema({}),
+                )
+            principal = models.Principal(user.id, user.is_admin)
+            try:
+                request_id, bookmarklet = await start_capture(
+                    self.hass, principal=principal, hreflang=hreflang,
+                )
+            except BrowserCaptureUnavailable:
+                return self.async_show_form(
+                    step_id="browser_capture_unavailable", data_schema=vol.Schema({}),
+                )
+            self._capture_request_id = request_id
+            self._capture_bookmarklet = bookmarklet
+            self._capture_principal = principal
+            self._capture_task = self.hass.async_create_background_task(
+                wait_for_capture(
+                    self.hass,
+                    request_id=request_id,
+                    principal=principal,
+                    timeout=600,
+                ),
+                "Action browser capture",
+            )
+
+        if self._capture_task.done():
+            try:
+                result = self._capture_task.result()
+            except BrowserCaptureFailed:
+                self._capture_task = None
+                return self.async_show_form(
+                    step_id="browser_capture",
+                    data_schema=vol.Schema({}),
+                    errors={"base": "browser_capture_failed"},
+                    description_placeholders={
+                        "signin_url": _login_url(hreflang),
+                        "bookmarklet": self._capture_bookmarklet,
+                    },
+                )
+            # Verify the cookie resolves to an authenticated hub before saving.
+            http_session = async_get_clientsession(self.hass)
+            gateway = ActionWebAuthGateway(ActionHttpClient(http_session))
+            ok = await gateway.authenticate(
+                get_locale(hreflang), None, None, result.cookie_header,
+            )
+            self._capture_task = None
+            if not ok:
+                return self.async_show_form(
+                    step_id="browser_capture",
+                    data_schema=vol.Schema({}),
+                    errors={"base": "invalid_session"},
+                    description_placeholders={
+                        "signin_url": _login_url(hreflang),
+                        "bookmarklet": self._capture_bookmarklet,
+                    },
+                )
+            return await self._async_save_account({
+                CONF_SESSION_COOKIE: result.cookie_header,
+            })
+
+        return self.async_show_progress(
+            step_id="browser_capture",
+            progress_action="browser_capture_waiting",
+            progress_task=self._capture_task,
+            description_placeholders={
+                "signin_url": _login_url(hreflang),
+                "bookmarklet": self._capture_bookmarklet,
+            },
+        )
+
+    async def async_step_browser_capture_unavailable(self, user_input=None):
+        """Terminal step shown when DBH v2 is missing and Plan B can't proceed."""
+        return self.async_abort(reason="browser_capture_unavailable")
+
     async def async_step_website_worker(self, user_input=None):
         return await self.async_step_website_password()
 
@@ -655,6 +868,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
     async def _website_sign_in(self, backend, email, password):
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
         from .infrastructure.sitemap_discovery import discover_login_url
 
         mode, destination, self._browser_url = backend
@@ -833,6 +1047,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
 
     async def _async_oauth_implementations(self):
         from homeassistant.helpers.config_entry_oauth2_flow import async_get_implementations
+
         from .application_credentials import ActionOAuthImplementation
 
         return {
