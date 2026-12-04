@@ -16,6 +16,8 @@
         "title": "🔐 ¿Iniciar sesión en Action?",
         "description": "Las funciones públicas no requieren cuenta. Los recibos y favoritos sí.",
         "menu_options": {
+          "direct_password": "🔐 Iniciar sesión directamente con correo y contraseña",
+          "browser_capture": "🪄 Abrir Action en mi propio navegador (Dynamic Browser Helper)",
           "settings": "➡️ Continuar sin cuenta",
           "oauth": "🔑 Action (OAuth)",
           "browser": "🌐 Sign in using the Chromium add-on",
@@ -108,6 +110,8 @@
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
+          "direct_password": "🔐 Iniciar sesión directamente con correo y contraseña",
+          "browser_capture": "🪄 Abrir Action en mi propio navegador (Dynamic Browser Helper)",
           "browser": "🌐 Sign in using the Chromium add-on",
           "oauth": "🔑 Action (OAuth)",
           "login": "🍪 Use a session cookie",
@@ -164,6 +168,22 @@
       "website_interactive": {
         "title": "Continue on the Action website",
         "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
+      },
+      "direct_password": {
+        "title": "🔐 Iniciar sesión con correo y contraseña",
+        "description": "Inicia sesión directamente en tu cuenta de Action. Home Assistant envía tus credenciales una sola vez al punto de inicio de sesión de action.com y solo guarda la cookie de sesión resultante — tu contraseña nunca se almacena.",
+        "data": {
+          "username": "📧 Correo de Action",
+          "password": "🔑 Contraseña"
+        }
+      },
+      "browser_capture": {
+        "title": "🪄 Inicia sesión en tu navegador",
+        "description": "Abre la página de inicio de sesión de Action en tu navegador, inicia sesión normalmente y pulsa el marcador generado para enviar la sesión a Home Assistant.\n\nURL de inicio de sesión: {signin_url}"
+      },
+      "browser_capture_unavailable": {
+        "title": "🪄 Dynamic Browser Helper no está disponible",
+        "description": "Instala Dynamic Browser Helper y completa su configuración; luego vuelve a intentarlo."
       }
     },
     "error": {
@@ -187,7 +207,14 @@
       "browser_helper_incomplete": "La solicitud caducó o se canceló. Vuelve a iniciar la configuración.",
       "browser_helper_account_mismatch": "Action devolvió una cuenta distinta. La cuenta actual sigue conectada.",
       "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt."
+      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt.",
+      "direct_invalid_credentials": "Esa combinación de correo y contraseña no fue aceptada.",
+      "direct_pending_verification": "Tu cuenta Action aún necesita verificar el correo. Abre primero el enlace de tu bandeja.",
+      "direct_rate_limited": "Demasiados intentos. Espera unos minutos antes de intentarlo de nuevo.",
+      "direct_recaptcha": "El formulario pidió una verificación reCAPTCHA. Prueba el flujo Browser Capture.",
+      "direct_transport": "No se pudo contactar con action.com. Comprueba la conexión a Internet.",
+      "direct_unexpected": "action.com respondió de forma inesperada. Inténtalo en unos instantes.",
+      "browser_capture_failed": "La captura del navegador no se completó a tiempo."
     },
     "abort": {
       "already_configured": "Esta tienda ya está configurada.",
@@ -198,11 +225,13 @@
       "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
       "browser_helper_unavailable": "Dynamic Browser Helper no está disponible. Comprueba el perfil de Action y cierra las solicitudes pendientes.",
       "browser_helper_incomplete": "La solicitud caducó o se canceló. Vuelve a iniciar la configuración.",
-      "browser_helper_account_mismatch": "Action devolvió una cuenta distinta. La cuenta actual sigue conectada."
+      "browser_helper_account_mismatch": "Action devolvió una cuenta distinta. La cuenta actual sigue conectada.",
+      "browser_capture_unavailable": "Instala Dynamic Browser Helper antes de usar este modo de inicio de sesión."
     },
     "progress": {
       "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access."
+      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
+      "browser_capture_waiting": "Esperando a que pulses el marcador tras iniciar sesión."
     }
   },
   "options": {

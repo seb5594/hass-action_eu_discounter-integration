@@ -83,6 +83,22 @@ Download `action_eu_discounter.zip` from the [release page](https://github.com/s
 Extract its contents into `config/custom_components/action_eu_discounter/` so
 `manifest.json` is directly inside that folder, then restart Home Assistant.
 
+## 🔐 Four ways to sign in to your Action account
+
+Every path verifies the resulting session against Action's localized account hub
+before saving. **Your password is never stored in Home Assistant.**
+
+| Path | Best for | What it uses |
+| --- | --- | --- |
+| 🔐 **Direct sign-in** *(new, default)* | Any install, including Core, Container, Supervisor, Home Assistant Companion App | A single HTTPS POST to `/api/auth/login`. No worker, no browser. Completes in under 3 s when credentials are valid. |
+| 🪄 **Open in my own browser** *(new)* | Phones, anyone who prefers not to type the password in HA | Uses Dynamic Browser Helper v2: you sign in on the Action site in your own browser, tap a per-request bookmarklet, and the session cookie round-trips back through a same-origin HA URL. Works great in the Companion App. |
+| 💻 **Managed browser worker** | Home Assistant OS / Supervisor with the Chromium add-on, or Dynamic Browser Helper worker companion | Drives a real browser against the localized Action form. Still available for installations where the direct POST is blocked. |
+| 🍪 **Session cookie** *(expert)* | Scripted / headless workflows | Paste a cookie you captured yourself. |
+
+**Automatic fallback:** when the direct sign-in hits Action's invisible reCAPTCHA
+challenge (HTTP 403 or `LOGIN_ERROR_RECAPTCHA`), the config flow jumps straight to the
+browser-capture path if Dynamic Browser Helper v2 is installed.
+
 ## 🚀 Quick start
 
 The guided setup takes under a minute:
