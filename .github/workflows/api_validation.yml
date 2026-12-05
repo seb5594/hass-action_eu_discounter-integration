@@ -2,11 +2,11 @@ name: action.com API Validation
 
 # Runs the live validation script against real action.com pages, then commits the
 # resulting status JSONs back to main so the README badges always reflect the latest run.
-# Schedule: every Monday morning UTC (deals change weekly), plus manual dispatch.
+# Schedule: every day shortly after midnight UTC, plus manual dispatch.
 
 on:
   schedule:
-    - cron: "17 6 * * 1"
+    - cron: "17 0 * * *"
   workflow_dispatch: {}
   push:
     branches: [main]
