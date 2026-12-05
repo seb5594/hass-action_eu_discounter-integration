@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Nastavenia vyhľadávania predajní sa nepodarilo uložiť. Skontrolujte protokol Home Assistant a skúste to znova.",
       "invalid_yaml": "Šablóna musí byť platný YAML.",
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
       "action_required": "Vyberte aspoň jednu akciu upozornenia.",
-      "invalid_session": "Reláciu Action.com sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom."
+      "invalid_session": "Reláciu Action.com sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom.",
+      "store_settings_failed": "Nastavenia vyhľadávania predajní sa nepodarilo uložiť. Skontrolujte protokol Home Assistant a skúste to znova."
     },
     "abort": {
       "no_profiles": "Zatiaľ nie sú nastavené profily."

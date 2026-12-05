@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "No se pudo guardar la búsqueda de tiendas. Consulta el registro de Home Assistant e inténtalo de nuevo.",
       "invalid_yaml": "La plantilla debe ser YAML válido.",
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Selecciona un apodo o una persona HA.",
       "week_required": "Selecciona al menos una semana.",
       "action_required": "Selecciona al menos una acción de notificación.",
-      "invalid_session": "No se pudo verificar la sesión de Action.com. Vuelve a iniciar sesión y comprueba los recibos."
+      "invalid_session": "No se pudo verificar la sesión de Action.com. Vuelve a iniciar sesión y comprueba los recibos.",
+      "store_settings_failed": "No se pudo guardar la búsqueda de tiendas. Consulta el registro de Home Assistant e inténtalo de nuevo."
     },
     "abort": {
       "no_profiles": "No hay perfiles configurados."

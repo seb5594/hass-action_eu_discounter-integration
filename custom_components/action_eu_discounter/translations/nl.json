@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "De winkelzoekinstellingen konden niet worden opgeslagen. Controleer het Home Assistant-logboek en probeer het opnieuw.",
       "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
       "action_required": "Kies minstens één meldingsactie.",
-      "invalid_session": "De Action.com-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
+      "invalid_session": "De Action.com-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen.",
+      "store_settings_failed": "De winkelzoekinstellingen konden niet worden opgeslagen. Controleer het Home Assistant-logboek en probeer het opnieuw."
     },
     "abort": {
       "no_profiles": "Er zijn nog geen profielen."

@@ -618,12 +618,28 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
         """Collect store radius / max-stores, then jump into the profile loop."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data[CONF_STORE_RADIUS_KM] = float(user_input[CONF_STORE_RADIUS_KM])
-            self._data[CONF_MAX_STORES] = int(user_input[CONF_MAX_STORES])
-            if self._data.pop("setup_product_alerts", False):
-                return await self.async_step_add_profile()
-            return self._create_action_entry()
+            try:
+                radius_km = float(user_input[CONF_STORE_RADIUS_KM])
+                max_stores = int(user_input[CONF_MAX_STORES])
+                if not 1 <= radius_km <= 200 or not 1 <= max_stores <= 20:
+                    raise ValueError("Store search values are outside the supported range")
+            except (KeyError, TypeError, ValueError, OverflowError):
+                _LOGGER.exception("Invalid Action.com store search settings submitted")
+                errors["base"] = "store_settings_failed"
+            else:
+                self._data[CONF_STORE_RADIUS_KM] = radius_km
+                self._data[CONF_MAX_STORES] = max_stores
+                if self._data.pop("setup_product_alerts", False):
+                    return await self.async_step_add_profile()
+                try:
+                    return self._create_action_entry()
+                except Exception:
+                    _LOGGER.exception(
+                        "Could not create Action.com config entry after store search"
+                    )
+                    errors["base"] = "store_settings_failed"
 
         schema = vol.Schema(
             {
@@ -635,7 +651,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 ),
             }
         )
-        return self.async_show_form(step_id="settings", data_schema=schema)
+        return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)
 
     # ------------------------------ Step 5+: profile loop ------------------------------
     def _profile_locale(self):
@@ -705,11 +721,25 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            merged = dict(self._entry.options)
-            merged.update(user_input)
-            merged[CONF_USER_PROFILES] = self._profiles
-            return self.async_create_entry(title="", data=merged)
+            try:
+                radius_km = float(user_input[CONF_STORE_RADIUS_KM])
+                max_stores = int(user_input[CONF_MAX_STORES])
+                if not 1 <= radius_km <= 200 or not 1 <= max_stores <= 20:
+                    raise ValueError("Store search values are outside the supported range")
+                merged = dict(self._entry.options)
+                merged.update(user_input)
+                merged[CONF_STORE_RADIUS_KM] = radius_km
+                merged[CONF_MAX_STORES] = max_stores
+                merged[CONF_USER_PROFILES] = self._profiles
+                return self.async_create_entry(title="", data=merged)
+            except (KeyError, TypeError, ValueError, OverflowError):
+                _LOGGER.exception("Invalid Action.com store search options submitted")
+                errors["base"] = "store_settings_failed"
+            except Exception:
+                _LOGGER.exception("Could not save Action.com store search options")
+                errors["base"] = "store_settings_failed"
 
         current_radius = self._entry.options.get(
             CONF_STORE_RADIUS_KM,
@@ -729,7 +759,7 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                 ),
             }
         )
-        return self.async_show_form(step_id="settings", data_schema=schema)
+        return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)
 
     async def async_step_login(
         self,

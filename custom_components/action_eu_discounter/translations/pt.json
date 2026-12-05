@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Não foi possível guardar as definições de pesquisa das lojas. Consulte o registo do Home Assistant e tente novamente.",
       "invalid_yaml": "O modelo deve ser YAML válido.",
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",
       "action_required": "Escolha pelo menos uma ação de notificação.",
-      "invalid_session": "Não foi possível verificar a sessão Action.com. Inicia sessão novamente e verifica os recibos."
+      "invalid_session": "Não foi possível verificar a sessão Action.com. Inicia sessão novamente e verifica os recibos.",
+      "store_settings_failed": "Não foi possível guardar as definições de pesquisa das lojas. Consulte o registo do Home Assistant e tente novamente."
     },
     "abort": {
       "no_profiles": "Ainda não há perfis configurados."

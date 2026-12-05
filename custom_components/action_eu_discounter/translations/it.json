@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Impossibile salvare le impostazioni di ricerca dei negozi. Controlla il registro di Home Assistant e riprova.",
       "invalid_yaml": "Il modello deve essere YAML valido.",
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
       "action_required": "Scegli almeno un’azione di notifica.",
-      "invalid_session": "Impossibile verificare la sessione Action.com. Accedi di nuovo e verifica gli scontrini."
+      "invalid_session": "Impossibile verificare la sessione Action.com. Accedi di nuovo e verifica gli scontrini.",
+      "store_settings_failed": "Impossibile salvare le impostazioni di ricerca dei negozi. Controlla il registro di Home Assistant e riprova."
     },
     "abort": {
       "no_profiles": "Nessun profilo configurato."

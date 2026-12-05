@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Nie można zapisać ustawień wyszukiwania sklepów. Sprawdź dziennik Home Assistant i spróbuj ponownie.",
       "invalid_yaml": "Szablon musi być prawidłowym YAML.",
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
-      "invalid_session": "Nie udało się zweryfikować sesji Action.com. Zaloguj się ponownie i sprawdź dostęp do paragonów."
+      "invalid_session": "Nie udało się zweryfikować sesji Action.com. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
+      "store_settings_failed": "Nie można zapisać ustawień wyszukiwania sklepów. Sprawdź dziennik Home Assistant i spróbuj ponownie."
     },
     "abort": {
       "no_profiles": "Nie skonfigurowano profili."

@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Setările de căutare a magazinelor nu au putut fi salvate. Verifică jurnalul Home Assistant și încearcă din nou.",
       "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
       "action_required": "Alege cel puțin o acțiune de notificare.",
-      "invalid_session": "Sesiunea Action.com nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
+      "invalid_session": "Sesiunea Action.com nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri.",
+      "store_settings_failed": "Setările de căutare a magazinelor nu au putut fi salvate. Verifică jurnalul Home Assistant și încearcă din nou."
     },
     "abort": {
       "no_profiles": "Nu există profiluri configurate."

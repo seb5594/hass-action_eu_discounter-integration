@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Impossible d’enregistrer les paramètres de recherche des magasins. Consultez le journal Home Assistant et réessayez.",
       "invalid_yaml": "Le modèle de notification doit être un YAML valide.",
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",
       "action_required": "Choisissez au moins une action de notification.",
-      "invalid_session": "La session Action.com n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets."
+      "invalid_session": "La session Action.com n’a pas pu être vérifiée. Reconnectez-vous et vérifiez l’accès aux tickets.",
+      "store_settings_failed": "Impossible d’enregistrer les paramètres de recherche des magasins. Consultez le journal Home Assistant et réessayez."
     },
     "abort": {
       "no_profiles": "Aucun profil configuré."

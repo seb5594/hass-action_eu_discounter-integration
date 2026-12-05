@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Could not save the store search settings. Check the Home Assistant logs for details and try again.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
       "action_required": "Select at least one notification action.",
-      "invalid_session": "The Action.com session could not be verified. Sign in again and check receipt access."
+      "invalid_session": "The Action.com session could not be verified. Sign in again and check receipt access.",
+      "store_settings_failed": "Could not save the store search settings. Check the Home Assistant logs for details and try again."
     },
     "abort": {
       "no_profiles": "No profiles are configured yet."

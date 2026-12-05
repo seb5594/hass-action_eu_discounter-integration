@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Nastavení hledání prodejen se nepodařilo uložit. Zkontrolujte protokol Home Assistant a zkuste to znovu.",
       "invalid_yaml": "Šablona musí být platný YAML.",
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
       "action_required": "Vyberte alespoň jednu akci upozornění.",
-      "invalid_session": "Relaci Action.com se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
+      "invalid_session": "Relaci Action.com se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám.",
+      "store_settings_failed": "Nastavení hledání prodejen se nepodařilo uložit. Zkontrolujte protokol Home Assistant a zkuste to znovu."
     },
     "abort": {
       "no_profiles": "Dosud nejsou nastaveny profily."

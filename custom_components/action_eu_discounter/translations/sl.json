@@ -106,6 +106,7 @@
       }
     },
     "error": {
+      "store_settings_failed": "Nastavitev iskanja trgovin ni bilo mogoče shraniti. Preverite dnevnik Home Assistant in poskusite znova.",
       "invalid_yaml": "Predloga mora biti veljaven YAML.",
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
@@ -216,7 +217,8 @@
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
-      "invalid_session": "Seje Action.com ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov."
+      "invalid_session": "Seje Action.com ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
+      "store_settings_failed": "Nastavitve iskanja trgovin ni bilo mogoče shraniti. Preverite dnevnik Home Assistant in poskusite znova."
     },
     "abort": {
       "no_profiles": "Ni nastavljenih profilov."
