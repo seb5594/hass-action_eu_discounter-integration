@@ -60,11 +60,17 @@ def parse_detail(summary, obj):
         price = item.get("price") or {}
         quantity = number(item.get("quantity"))
         # The API has no explicit EAN field; never fabricate one from an article code.
-        # adjustedSalesPrice is supplied by Action; its per-unit semantics are unverified.
+        # Keep Action's adjusted amount as the displayed item price, falling back to
+        # the regular amount when no adjusted price is available. The API does not
+        # expose a separate line total, so do not infer one from quantity.
+        item_price = number(price.get("adjustedSalesPrice"))
+        if item_price is None:
+            item_price = number(price.get("regularSalesPrice"))
         lines.append(DigitalReceiptLineItem(
             description=str(item["description"]),
             article_code=str(item["code"]) if item.get("code") is not None else None,
             quantity=quantity if quantity is not None else 1.0,
+            unit_price=item_price,
         ))
     return DigitalReceiptDetail(summary=summary, line_items=tuple(lines))
 

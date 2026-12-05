@@ -1,5 +1,6 @@
 /* Dependency-free Home Assistant cards. Data is rendered as text, not HTML. */
 const DOMAIN = "action_eu_discounter";
+const CARD_BRAND = "Action.com Discounter";
 const labels = {
   en: ["Weekly deals","Current week","Next week","Search products","Refresh","Receipts","Search receipts","All receipts","Search","No records","Loading…","Error","Details","List","Grid","No preview available","More","Search all receipts","Sign in to see upcoming offers"],
   de: ["Wochenangebote","Aktuelle Woche","Nächste Woche","Produkte suchen","Aktualisieren","Kassenbons","Bonsuche","Alle Kassenbons","Suchen","Keine Einträge","Laden…","Fehler","Details","Liste","Raster","Keine Vorschau verfügbar","Mehr anzeigen","Alle Kassenbons durchsuchen","Anmelden, um kommende Angebote zu sehen"],
@@ -35,6 +36,8 @@ const css = `
   .item {padding:12px;border-radius:16px;background:var(--secondary-background-color);display:grid;gap:6px;overflow-wrap:anywhere}
   .item img {width:100%;height:110px;object-fit:contain;border-radius:10px;background:var(--card-background-color)}
   .row {display:flex;gap:10px;justify-content:space-between;align-items:start}
+  .receipt-meta {display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+  .line {flex:1;min-width:0}
   .small {font-size:.84rem;color:var(--secondary-text-color)}
   a {color:var(--primary-color);text-decoration:none}
   .error {color:var(--error-color);white-space:pre-wrap}
@@ -72,7 +75,7 @@ class ActionDealsCard extends BaseActionCard {
   // Upcoming week offers live behind the authenticated account; keep the chip
   // visible but inert when the user is not signed in.
   get _nextEffective(){return this._next&&this._authed}
-  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||t[0]);header.append(button(t[4],()=>this.load()));
+  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[0]);header.append(button(t[4],()=>this.load()));
     const toolbar=node("div",undefined,"toolbar");
     const chip=(text,active,fn)=>{const b=button(text,fn,"chip"+(active?" active":""));b.setAttribute("aria-pressed",String(active));return b};
     const nextLabel=this._authed?t[2]:(t[2]+" 🔒");
@@ -90,12 +93,12 @@ class ActionDealsCard extends BaseActionCard {
 }
 class ActionReceiptsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-receipts-card",page_size:20};}
-  load(){return this.run(async()=>{const r=await this.service("receipt_list");this._rows=r.receipts||[];this._mode="list";this._detail=null;this._scan=null})}
+  load(){return this.run(async()=>{const r=await this.service("receipt_search",{query:"",max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="list";this._details=new Map();this._expanded=new Set();this._scan=r})}
   // Blank queries previously returned early; allow browsing all receipts.
   // search(){const q=this._query?.trim();if(!q)return;...}
-  search(){const q=this._query?.trim()||"";return this.run(async()=>{this._rows=[];this._mode=null;this._detail=null;this._scan=null;const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._scan=r})}
-  detail(row){return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id});this._detail={id:row.receipt_id,items:r.items||[]}})}
-  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
+  search(){const q=this._query?.trim()||"";return this.run(async()=>{this._rows=[];this._mode=null;this._details=new Map();this._expanded=new Set();this._scan=null;const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._scan=r})}
+  detail(row){if(this._expanded?.has(row.receipt_id)){this._expanded.delete(row.receipt_id);this.render();return}return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id});if(!this._details)this._details=new Map();if(!this._expanded)this._expanded=new Set();this._details.set(row.receipt_id,r.items||[]);this._expanded.add(row.receipt_id)})}
+  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
     if(this._scan && Number.isInteger(this._scan.scanned_receipts)){
       const de=(this._hass.language||"").startsWith("de");
       body.append(node("div",de
@@ -107,10 +110,12 @@ class ActionReceiptsCard extends BaseActionCard {
           : "Action returned no receipts or line items. Check your account session and digital receipts.","error"));
     }
     if(this._mode){body.append(node("strong",String(this._rows.length)+" · "+(this._mode==="search"?t[6]:t[7])))}
-    const list=node("div",undefined,"records");for(const row of this._rows.slice(0,this._limit)){const item=node("div",undefined,"item"),head=node("div",undefined,"row"),left=node("div");left.append(node("strong",this.date(row.purchase_date)),node("div",row.store_name,"small"));head.append(left,node("div",this.money(row.total_amount,row.currency),"price"));item.append(head);
-      const lines=this._detail?.id===row.receipt_id?this._detail.items:row.matched_items||[];
-      for(const line of lines){const r=node("div",undefined,"row");r.append(node("span",(line.quantity??1)+" × "+line.description),node("span",line.total_price===null||line.total_price===undefined?(line.article_code||""):this.money(line.total_price,row.currency),"small"));item.append(r)}
-      item.append(button(t[12],()=>this.detail(row)));list.append(item)}
+    const collapseLabel=t[19]||((this._hass.language||"").startsWith("de")?"Einklappen":"Collapse");
+    const list=node("div",undefined,"records");for(const row of this._rows.slice(0,this._limit)){const item=node("div",undefined,"item"),head=node("div",undefined,"row"),left=node("div"),meta=node("div",undefined,"receipt-meta");
+      meta.append(node("strong",this.date(row.purchase_date)),node("span","•","small"),node("span",row.store_name,"small"));left.append(meta);head.append(left,node("div",this.money(row.total_amount,row.currency),"price"));item.append(head);
+      const expanded=this._expanded?.has(row.receipt_id);const allLines=this._details?.get(row.receipt_id)||row.matched_items||[];const lines=expanded?allLines:allLines.slice(0,3);
+      for(const line of lines){const r=node("div",undefined,"row"),description=node("span",undefined,"line"),amount=line.unit_price??line.total_price;description.textContent=[(line.quantity??1)+"x",line.article_code,line.description].filter(Boolean).join(" ");r.append(description,node("span",amount===null||amount===undefined?"":this.money(amount,row.currency),"small"));item.append(r)}
+      item.append(button(expanded?collapseLabel:t[12],()=>this.detail(row)));list.append(item)}
     if(this._mode&&!this._rows.length&&!this._loading)list.append(node("div",t[9],"small"));body.append(list);this.more(body,this._rows.length)
   }
 }
@@ -124,8 +129,8 @@ const pickerLabels=labels[pickerLang]||labels.en;
 // ["action-weekly-deals-card","Action Weekly Deals","Current and upcoming offers"]
 // ["action-receipts-card","Action Receipts","Private receipt search and details"]
 for(const [type,name,description] of [
-  ["action-weekly-deals-card","Action · "+pickerLabels[0],pickerLabels[1]+" / "+pickerLabels[2]],
-  ["action-receipts-card","Action · "+pickerLabels[5],pickerLabels[6]+" / "+pickerLabels[12]]
+  ["action-weekly-deals-card",CARD_BRAND+" · "+pickerLabels[0],pickerLabels[1]+" / "+pickerLabels[2]],
+  ["action-receipts-card",CARD_BRAND+" · "+pickerLabels[5],pickerLabels[6]+" / "+pickerLabels[12]]
 ]){
   if(!window.customCards.some(c=>c.type===type))window.customCards.push({type,name,description,preview:true});
 }

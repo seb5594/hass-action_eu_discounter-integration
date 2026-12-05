@@ -153,6 +153,7 @@ def _build_receipt_search_handler(hass: HomeAssistant):
                             "article_code": item.article_code,
                             "ean": item.ean,
                             "quantity": item.quantity,
+                            "unit_price": item.unit_price,
                             "total_price": item.total_price,
                         }
                         for item in hit.matched_items

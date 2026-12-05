@@ -28,7 +28,8 @@ def test_cursor_and_product_search():
         http.post_json.side_effect = [
             page(["a"], True, "next"), page(["a", "b"]),
             {"data": {"receipt": {"id": "a", "products": [
-                {"description": "WiFi socket", "code": "1234567", "quantity": 2}]}}},
+                {"description": "WiFi socket", "code": "1234567", "quantity": 2,
+                 "price": {"adjustedSalesPrice": 2.49, "regularSalesPrice": 2.99}}]}}},
         ]
         api = ReceiptAPI(http)
         summaries = await api.summaries(LOCALE, 0)
@@ -38,6 +39,7 @@ def test_cursor_and_product_search():
         assert len(filter_receipts_by_query([detail], "wifi")) == 1
         assert len(filter_receipts_by_query([detail], "1234567")) == 1
         assert detail.line_items[0].quantity == 2
+        assert detail.line_items[0].unit_price == 2.49
     asyncio.run(run())
 
 
