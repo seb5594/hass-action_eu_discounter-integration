@@ -2,21 +2,23 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.storage import Store
 import asyncio
 import logging
 from pathlib import Path
-from homeassistant.components.http import StaticPathConfig
+
 from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN, PLATFORMS
-from .store_zones import async_setup_store_zones, async_remove_store_zones
 from .coordinator import ActionDataUpdateCoordinator
-from .services import async_register_services, async_dispatch_product_alert
 from .domain.services import render_match_digest
+from .services import async_dispatch_product_alert, async_register_services
+from .store_zones import async_remove_store_zones, async_setup_store_zones
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,23 +40,62 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Action.com Non-Food-Discounter from a config entry."""
     coordinator = ActionDataUpdateCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
-
+    # Store the coordinator and register the lifecycle listener before the first
+    # network request. A failed initial request must not leave the entry without
+    # unload/reload support (or without runtime data for its entities).
+    # ``supports_unload`` is normally detected by Home Assistant before this
+    # function runs. Older cores can retain a stale ``False`` value after a
+    # failed setup, so make the capability explicit once the component is active.
+    entry.supports_unload = True
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+
+    initial_refresh_failed = False
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except ConfigEntryNotReady as err:
+        # Action.com is a remote service and can be briefly unavailable during a
+        # Home Assistant restart. Keep the entry loaded with unavailable entities;
+        # adding their coordinator listeners below schedules the normal retry loop.
+        initial_refresh_failed = True
+        _LOGGER.warning(
+            "Initial Action.com refresh failed; keeping the entry loaded and "
+            "retrying in the background: %s",
+            err,
+        )
 
     async_register_services(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_setup_store_zones(hass, entry, coordinator)
     await _setup_product_alerts(hass, entry, coordinator)
+    if initial_refresh_failed:
+        # Do not wait for the full polling interval after a transient startup
+        # outage. The coordinator debouncer prevents a request storm.
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_request_refresh(),
+            "Action.com initial refresh retry",
+        )
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok and not hass.config_entries.async_entries(DOMAIN):
-        for service in ("receipt_search", "refresh_data", "notify_profile", "receipt_list", "receipt_detail", "weekly_deals_list"):
+    other_loaded_entries = any(
+        candidate.entry_id != entry.entry_id
+        and getattr(candidate, "runtime_data", None) is not None
+        for candidate in hass.config_entries.async_entries(DOMAIN)
+    )
+    if unload_ok and not other_loaded_entries:
+        for service in (
+            "receipt_search",
+            "refresh_data",
+            "notify_profile",
+            "receipt_list",
+            "receipt_detail",
+            "weekly_deals_list",
+        ):
             hass.services.async_remove(DOMAIN, service)
     return unload_ok
 
@@ -97,7 +138,9 @@ async def _setup_product_alerts(hass, entry, coordinator):
                         await async_dispatch_product_alert(hass, profile, render_match_digest(
                             profile, fresh, locale_country_name=coordinator.locale.country_name))
                     except Exception:
-                        _LOGGER.exception("Product alert delivery failed for %s", profile.profile_id)
+                        _LOGGER.exception(
+                            "Product alert delivery failed for %s", profile.profile_id
+                        )
                         continue
                 sent[profile.profile_id] = sorted({key(match) for match in matches})
             await store.async_save(sent)
