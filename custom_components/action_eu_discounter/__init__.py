@@ -39,6 +39,19 @@ async def async_setup(hass, config):
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Action.com Non-Food-Discounter from a config entry."""
+    try:
+        return await _async_setup_entry(hass, entry)
+    except Exception:
+        _LOGGER.exception(
+            "Unexpected setup failure for Action.com config entry %s (%s)",
+            entry.title,
+            entry.entry_id,
+        )
+        raise
+
+
+async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Initialize an Action.com config entry and its Home Assistant platforms."""
     coordinator = ActionDataUpdateCoordinator(hass, entry)
     # Store the coordinator and register the lifecycle listener before the first
     # network request. A failed initial request must not leave the entry without

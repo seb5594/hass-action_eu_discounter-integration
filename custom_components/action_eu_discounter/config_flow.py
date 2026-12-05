@@ -631,10 +631,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             else:
                 self._data[CONF_STORE_RADIUS_KM] = radius_km
                 self._data[CONF_MAX_STORES] = max_stores
+                _LOGGER.debug(
+                    "Accepted Action.com store search settings for %s: radius=%s km, max_stores=%s",
+                    self._data[CONF_HREFLANG],
+                    radius_km,
+                    max_stores,
+                )
                 if self._data.pop("setup_product_alerts", False):
                     return await self.async_step_add_profile()
                 try:
-                    return self._create_action_entry()
+                    return await self._create_action_entry()
                 except Exception:
                     _LOGGER.exception(
                         "Could not create Action.com config entry after store search"
@@ -664,14 +670,45 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         if user_input is not None:
             if user_input.get("add_another"):
                 return await self.async_step_add_profile()
-            return self._create_action_entry()
+            return await self._create_action_entry()
         return self.async_show_form(step_id="profile_more", data_schema=vol.Schema({
             vol.Optional("add_another", default=False): bool,
         }))
 
-    def _create_action_entry(self):
+    async def _create_action_entry(self):
+        """Create at most one entry per Action.com storefront, including retries."""
         self._data[CONF_USER_PROFILES] = self._profiles
         locale = get_locale(self._data[CONF_HREFLANG])
+        matching_entries = [
+            entry
+            for entry in self.hass.config_entries.async_entries(DOMAIN)
+            if entry.data.get(CONF_HREFLANG) == locale.hreflang
+        ]
+        unique_id = f"{DOMAIN}_{locale.hreflang}"
+        existing_by_unique_id = self.hass.config_entries.async_entry_for_domain_unique_id(
+            DOMAIN, unique_id
+        )
+        if matching_entries or existing_by_unique_id:
+            _LOGGER.warning(
+                "Prevented duplicate Action.com config entry for %s; existing entry_id=%s",
+                locale.hreflang,
+                matching_entries[0].entry_id
+                if matching_entries
+                else existing_by_unique_id.entry_id,
+            )
+            return self.async_abort(reason="already_configured")
+
+        # Reassert uniqueness at the commit point. If Home Assistant or the
+        # frontend retries this last step after the entry was already written,
+        # the flow aborts instead of replacing/duplicating that entry.
+        if self.unique_id != unique_id:
+            _LOGGER.error(
+                "Refusing to create Action.com entry for %s with unexpected unique_id %s",
+                locale.hreflang,
+                self.unique_id,
+            )
+            return self.async_abort(reason="already_configured")
+        _LOGGER.info("Creating Action.com config entry for storefront %s", locale.hreflang)
         return self.async_create_entry(title=f"Action.com ({locale.hreflang})", data=self._data)
 
     # ------------------------------ helpers ------------------------------
