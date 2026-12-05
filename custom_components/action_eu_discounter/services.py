@@ -146,7 +146,12 @@ def _build_receipt_search_handler(hass: HomeAssistant):
                     "weekday": hit.weekday_label,
                     "store_name": hit.store_name,
                     "total_amount": hit.total_amount,
-                    "currency": coordinator.locale.currency,
+                    "currency": hit.currency or coordinator.locale.currency,
+                    "store_id": hit.store_id,
+                    "purchase_time": hit.purchase_time,
+                    "store_street": hit.store_street,
+                    "store_postal_code": hit.store_postal_code,
+                    "store_city": hit.store_city,
                     "matched_items": [
                         {
                             "description": item.description,
@@ -438,9 +443,22 @@ def _build_data_handler(hass, name):
             summary = next((i for i in summaries if i.receipt_id == call.data["receipt_id"]), None)
             if summary is None:
                 raise HomeAssistantError("Receipt not found in this account.", translation_domain=DOMAIN, translation_key="receipt_not_found")
-            detail = await coordinator.async_get_receipt(summary)
-            return {"receipt_id": summary.receipt_id,
-                    "items": [asdict(item) for item in detail.line_items]}
+            detail = await coordinator.async_get_receipt(summary, include_qr=True)
+            receipt_summary = detail.summary
+            return {
+                "receipt_id": summary.receipt_id,
+                "items": [asdict(item) for item in detail.line_items],
+                "barcode": detail.barcode,
+                "purchase_date": receipt_summary.purchase_date.isoformat(),
+                "purchase_time": receipt_summary.purchase_time,
+                "store_name": receipt_summary.store_name,
+                "store_id": receipt_summary.store_id,
+                "store_street": receipt_summary.store_street,
+                "store_postal_code": receipt_summary.store_postal_code,
+                "store_city": receipt_summary.store_city,
+                "total_amount": receipt_summary.total_amount,
+                "currency": receipt_summary.currency or coordinator.locale.currency,
+            }
         except PermissionError as err:
             raise HomeAssistantError(
                 "Action.com account authentication is required.",

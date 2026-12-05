@@ -139,11 +139,16 @@ class ActionAppGateway:
         return data
 
     async def store_details(self, locale, store):
-        data = await self.query(locale, "GetStoreDetails", STORE_QUERY, {"id": store.store_id})
-        obj = data.get("storeDetails")
-        if not isinstance(obj, dict) or _text(obj.get("id")) != store.store_id:
-            raise ActionHttpError("GraphQL store ID missing or does not match")
+        obj = await self.store_details_by_id(locale, store.store_id)
         return enrich_app_store(store, obj)
+
+    async def store_details_by_id(self, locale, store_id: str) -> dict:
+        """Return the verified public store object for receipt address enrichment."""
+        data = await self.query(locale, "GetStoreDetails", STORE_QUERY, {"id": store_id})
+        obj = data.get("storeDetails")
+        if not isinstance(obj, dict) or _text(obj.get("id")) != str(store_id):
+            raise ActionHttpError("GraphQL store ID missing or does not match")
+        return obj
 
     async def offer_periods(self, locale):
         data = await self.query(locale, "GetWeekdealsPage", WEEKS_QUERY)

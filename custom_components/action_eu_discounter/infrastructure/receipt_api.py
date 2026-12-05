@@ -1,7 +1,8 @@
 """Read-only receipt contract from the Action.com web client (November 2026)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
+from dataclasses import replace
 from decimal import Decimal, InvalidOperation
 
 from ..domain.models import DigitalReceiptDetail, DigitalReceiptLineItem, DigitalReceiptSummary
@@ -18,16 +19,70 @@ DETAIL_QUERY = """query ReceiptDetails($receiptId: String!) {
     id products { code description quantity price { adjustedSalesPrice regularSalesPrice } }
   }
 }"""
+_QR_FIELDS = ("qrCode", "barcode", "barcodeValue", "returnQrCode")
 
 
 def number(value):
     if value is None or isinstance(value, bool):
         return None
     try:
-        result = Decimal(str(value))
+        # Action occasionally serializes prices with a locale decimal comma.  Do
+        # not silently turn a thousands separator into a decimal separator: for
+        # strings we normalize only the unambiguous forms.
+        raw = str(value).strip().replace("\u00a0", "")
+        if "," in raw and "." not in raw:
+            raw = raw.replace(",", ".")
+        elif "," in raw and "." in raw and raw.rfind(",") > raw.rfind("."):
+            raw = raw.replace(".", "").replace(",", ".")
+        result = Decimal(raw)
         return float(result) if result.is_finite() else None
     except (InvalidOperation, ValueError):
         return None
+
+
+def _text(value):
+    return str(value).strip() if value is not None else ""
+
+
+def _store_fields(store):
+    """Read address fields when the receipt response includes them."""
+    if not isinstance(store, dict):
+        return {}
+    address = store.get("address") if isinstance(store.get("address"), dict) else {}
+    street = _text(address.get("street") or address.get("streetName") or store.get("street"))
+    house_number = _text(address.get("houseNumber") or address.get("house_number") or store.get("houseNumber"))
+    if street and house_number and house_number not in street:
+        street = f"{street} {house_number}"
+    return {
+        "store_id": _text(store.get("id")) or None,
+        "store_street": street or None,
+        "store_postal_code": _text(address.get("postalCode") or address.get("postal_code") or store.get("postalCode")) or None,
+        "store_city": _text(address.get("city") or address.get("locality") or store.get("city")) or None,
+    }
+
+
+def _purchase_time(value):
+    """Return the server-provided local purchase time without inventing a timezone."""
+    if not value:
+        return None
+    raw = _text(value)
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return raw[11:16] if len(raw) >= 16 and raw[10] in "T " else None
+    return parsed.strftime("%H:%M")
+
+
+def _barcode(obj):
+    if not isinstance(obj, dict):
+        return None
+    for key in _QR_FIELDS:
+        value = obj.get(key)
+        if isinstance(value, dict):
+            value = value.get("value") or value.get("data") or value.get("text")
+        if value not in (None, ""):
+            return str(value)
+    return None
 
 
 def parse_summary(obj):
@@ -35,13 +90,17 @@ def parse_summary(obj):
         if not obj["id"]:
             raise ValueError
         purchase = date.fromisoformat(obj["dateTime"][:10])
-        amount = number(obj["price"]["total"])
+        price = obj["price"] if isinstance(obj.get("price"), dict) else {}
+        amount = number(price.get("total"))
         if amount is None:
             raise ValueError
+        store = obj.get("store") if isinstance(obj.get("store"), dict) else {}
         return DigitalReceiptSummary(
             receipt_id=str(obj["id"]), purchase_date=purchase,
-            weekday_label=purchase.strftime("%A"), store_name=str(obj["store"]["name"]),
-            total_amount=amount, currency=obj["price"].get("currency"),
+            weekday_label=purchase.strftime("%A"), store_name=str(store["name"]),
+            total_amount=amount, currency=price.get("currency"),
+            purchase_time=_purchase_time(obj.get("dateTime")),
+            **_store_fields(store),
         )
     except (KeyError, ValueError, TypeError, AttributeError) as err:
         raise ActionHttpError("Invalid receipt summary returned by Action.com") from err
@@ -57,22 +116,36 @@ def parse_detail(summary, obj):
     for item in products:
         if not isinstance(item, dict) or not item.get("description"):
             raise ActionHttpError("Invalid Action.com receipt product")
-        price = item.get("price") or {}
+        price = item.get("price") if isinstance(item.get("price"), dict) else {}
         quantity = number(item.get("quantity"))
         # The API has no explicit EAN field; never fabricate one from an article code.
         # Keep Action.com's adjusted amount as the displayed item price, falling back to
         # the regular amount when no adjusted price is available. The API does not
         # expose a separate line total, so do not infer one from quantity.
-        item_price = number(price.get("adjustedSalesPrice"))
-        if item_price is None:
-            item_price = number(price.get("regularSalesPrice"))
+        item_price = next((number(price.get(key)) for key in (
+            "adjustedSalesPrice", "regularSalesPrice", "salesPrice", "unitPrice",
+            "amount", "value", "total",
+        ) if number(price.get(key)) is not None), None)
         lines.append(DigitalReceiptLineItem(
             description=str(item["description"]),
             article_code=str(item["code"]) if item.get("code") is not None else None,
             quantity=quantity if quantity is not None else 1.0,
             unit_price=item_price,
         ))
-    return DigitalReceiptDetail(summary=summary, line_items=tuple(lines))
+    detail_summary = summary
+    if obj.get("dateTime") or isinstance(obj.get("store"), dict):
+        store = obj.get("store") if isinstance(obj.get("store"), dict) else {}
+        updates = _store_fields(store)
+        if obj.get("dateTime"):
+            updates["purchase_time"] = _purchase_time(obj.get("dateTime"))
+        updates = {key: value for key, value in updates.items() if value}
+        if updates:
+            detail_summary = replace(summary, **updates)
+
+    # QR payload names differ between Action.com contract revisions.  Consume a
+    # value only when the server actually supplies one; never derive a scannable
+    # code from the receipt ID because that would not be accepted at the till.
+    return DigitalReceiptDetail(summary=detail_summary, line_items=tuple(lines), barcode=_barcode(obj))
 
 
 class ReceiptAPI:
@@ -127,7 +200,28 @@ class ReceiptAPI:
                 raise ActionHttpError("Action.com receipt pagination stopped at a repeated or missing cursor")
             seen.add(cursor)
 
-    async def detail(self, locale, summary):
+    async def detail(self, locale, summary, include_qr=False):
         data = await self.query(locale, "ReceiptDetails", DETAIL_QUERY,
                                 {"receiptId": summary.receipt_id})
-        return parse_detail(summary, data.get("receipt"))
+        detail = parse_detail(summary, data.get("receipt"))
+        if not include_qr or detail.barcode:
+            return detail
+
+        # QR field names have changed between Action.com contract revisions.  Keep
+        # the proven product query independent from this optional probe so an
+        # unknown field can never break the receipt card.
+        for field in _QR_FIELDS:
+            query = f"""query ReceiptQrCode($receiptId: String!) {{
+  receipt(id: $receiptId) {{ id {field} }}
+}}"""
+            try:
+                qr_data = await self.query(locale, "ReceiptQrCode", query,
+                                           {"receiptId": summary.receipt_id})
+            except ActionHttpError:
+                continue
+            qr_receipt = qr_data.get("receipt")
+            if isinstance(qr_receipt, dict) and str(qr_receipt.get("id")) == summary.receipt_id:
+                barcode = _barcode(qr_receipt)
+                if barcode:
+                    return replace(detail, barcode=barcode)
+        return detail

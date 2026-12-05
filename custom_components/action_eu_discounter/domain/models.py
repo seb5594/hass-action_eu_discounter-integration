@@ -182,6 +182,13 @@ class DigitalReceiptSummary:
     total_amount: float
     currency: str | None = None
     detail_url: str = ""
+    # Optional fields are populated when Action.com exposes them in the receipt
+    # contract (or when the public store-details API can enrich a store ID).
+    store_id: str | None = None
+    purchase_time: str | None = None
+    store_street: str | None = None
+    store_postal_code: str | None = None
+    store_city: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -220,3 +227,9 @@ class ReceiptSearchHit:
     store_name: str
     total_amount: float
     matched_items: tuple[DigitalReceiptLineItem, ...]
+    currency: str | None = None
+    store_id: str | None = None
+    purchase_time: str | None = None
+    store_street: str | None = None
+    store_postal_code: str | None = None
+    store_city: str | None = None

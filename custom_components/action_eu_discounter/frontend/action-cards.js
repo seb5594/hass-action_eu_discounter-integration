@@ -37,7 +37,22 @@ const css = `
   .item img {width:100%;height:110px;object-fit:contain;border-radius:10px;background:var(--card-background-color)}
   .row {display:flex;gap:10px;justify-content:space-between;align-items:start}
   .receipt-meta {display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-  .line {flex:1;min-width:0}
+  .receipt-location {padding-left:2px}
+  .receipt-line {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+  .line-copy {min-width:0}
+  .line-title {font-weight:500}
+  .line-code {margin-top:2px}
+  .line-price {white-space:nowrap;align-self:start}
+  .receipt-actions {display:flex;gap:8px;flex-wrap:wrap}
+  .qr-overlay {position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;
+    background:rgba(255,255,255,.97);color:#111;filter:brightness(1.12)}
+  .qr-dialog {width:min(92vw,430px);max-height:92vh;overflow:auto;box-sizing:border-box;padding:22px;
+    display:grid;gap:14px;justify-items:center;text-align:center;background:#fff;border-radius:22px;
+    box-shadow:0 12px 50px rgba(0,0,0,.35)}
+  .qr-dialog h3 {margin:0;font-size:1.25rem}
+  .qr-code {display:block;width:min(78vw,320px);min-height:180px;background:#fff;padding:8px}
+  .qr-payload {max-width:100%;word-break:break-all;font-size:.75rem;color:#444}
+  .qr-note {font-size:.82rem;color:#555}
   .small {font-size:.84rem;color:var(--secondary-text-color)}
   a {color:var(--primary-color);text-decoration:none}
   .error {color:var(--error-color);white-space:pre-wrap}
@@ -48,6 +63,22 @@ const css = `
 const node = (tag, text, cls) => { const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e; };
 const button = (title, fn, cls) => {const b=node("button",title,cls);b.type="button";b.addEventListener("click",fn);return b;};
 function safeLink(url) {try {const u=new URL(url);return u.protocol==="https:" && (u.hostname==="www.action.com" || u.hostname.endsWith(".publications.action.com")) ? u.href:null;}catch{return null;}}
+const receiptActionLabels = {
+  en: {collapse:"Collapse", qr:"🔳 QR code", unavailable:"No QR code was supplied for this receipt."},
+  de: {collapse:"Einklappen", qr:"🔳 QR-Code", unavailable:"Für diesen Bon wurde kein QR-Code geliefert."},
+  cs: {collapse:"Sbalit", qr:"🔳 QR kód", unavailable:"Pro tento doklad nebyl dodán QR kód."},
+  es: {collapse:"Contraer", qr:"🔳 Código QR", unavailable:"Este recibo no contiene un código QR."},
+  fr: {collapse:"Réduire", qr:"🔳 Code QR", unavailable:"Aucun code QR n’a été fourni pour ce ticket."},
+  it: {collapse:"Comprimi", qr:"🔳 Codice QR", unavailable:"Per questo scontrino non è disponibile alcun codice QR."},
+  nl: {collapse:"Inklappen", qr:"🔳 QR-code", unavailable:"Voor deze kassabon is geen QR-code geleverd."},
+  pl: {collapse:"Zwiń", qr:"🔳 Kod QR", unavailable:"Dla tego paragonu nie otrzymano kodu QR."},
+  pt: {collapse:"Recolher", qr:"🔳 Código QR", unavailable:"Este recibo não forneceu um código QR."},
+  ro: {collapse:"Restrânge", qr:"🔳 Cod QR", unavailable:"Pentru acest bon nu a fost furnizat niciun cod QR."},
+  sk: {collapse:"Zbaliť", qr:"🔳 QR kód", unavailable:"Pre tento doklad nebol dodaný QR kód."},
+  hr: {collapse:"Sažmi", qr:"🔳 QR kod", unavailable:"Za ovaj račun nije dostavljen QR kod."},
+  sl: {collapse:"Strni", qr:"🔳 Koda QR", unavailable:"Za ta račun QR-koda ni bilo."},
+  bg: {collapse:"Свиване", qr:"🔳 QR код", unavailable:"За тази бележка няма предоставен QR код."},
+};
 class BaseActionCard extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});this._rows=[];this._limit=30;this._loading=false;this._error="";}
   get t(){return labels[(this._hass?.language||"en").split("-")[0]]||labels.en}
@@ -62,7 +93,7 @@ class BaseActionCard extends HTMLElement {
   }
   money(v,c){if(v===null||v===undefined||v==="")return "";try{return new Intl.NumberFormat(this._hass.language,{style:"currency",currency:c||"EUR"}).format(v)}catch{return String(v)}}
   date(v){if(!v)return "";try{return new Intl.DateTimeFormat(this._hass.language,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(v))}catch{return v}}
-  frame(title){this.shadowRoot.replaceChildren();const st=node("style",css),card=node("ha-card"),body=node("div",undefined,"body"),header=node("div",undefined,"header");header.append(node("h2",title));body.append(header);card.append(body);this.shadowRoot.append(st,card);return {body,header}}
+  frame(title){this.closeQr?.();this.shadowRoot.replaceChildren();const st=node("style",css),card=node("ha-card"),body=node("div",undefined,"body"),header=node("div",undefined,"header");header.append(node("h2",title));body.append(header);card.append(body);this.shadowRoot.append(st,card);return {body,header}}
   error(body){if(this._loading)body.append(node("div",this.t[10],"small"));if(this._error)body.append(node("div",this.t[11]+": "+this._error,"error"));}
   async run(fn){if(this._loading)return;this._loading=true;this._error="";this.render();try{await fn()}catch(e){this._error=e.message||String(e)}finally{this._loading=false;this.render()}}
   more(body,total){if(total>this._limit){const row=node("div",undefined,"footer");row.append(button(this.t[16]+" ("+this._limit+"/"+total+")",()=>{this._limit+=Number(this._config.page_size)||30;this.render()}));body.append(row)}}
@@ -93,11 +124,44 @@ class ActionDealsCard extends BaseActionCard {
 }
 class ActionReceiptsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-receipts-card",page_size:20};}
-  load(){return this.run(async()=>{const r=await this.service("receipt_search",{query:"",max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="list";this._details=new Map();this._expanded=new Set();this._scan=r})}
+  constructor(){super();this._details=new Map();this._expanded=new Set();this._qrOverlay=null;this._wakeLock=null;this._qrFullscreen=null;this._previousFilter="";this._brightnessActive=false;}
+  disconnectedCallback(){this.closeQr();}
+  get receiptUi(){return receiptActionLabels[(this._hass?.language||"en").split("-")[0]]||receiptActionLabels.en}
+  load(){return this.run(async()=>{this.closeQr();const r=await this.service("receipt_search",{query:"",max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="list";this._details=new Map();this._expanded=new Set();this._scan=r})}
   // Blank queries previously returned early; allow browsing all receipts.
   // search(){const q=this._query?.trim();if(!q)return;...}
-  search(){const q=this._query?.trim()||"";return this.run(async()=>{this._rows=[];this._mode=null;this._details=new Map();this._expanded=new Set();this._scan=null;const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._scan=r})}
-  detail(row){if(this._expanded?.has(row.receipt_id)){this._expanded.delete(row.receipt_id);this.render();return}return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id});if(!this._details)this._details=new Map();if(!this._expanded)this._expanded=new Set();this._details.set(row.receipt_id,r.items||[]);this._expanded.add(row.receipt_id)})}
+  search(){const q=this._query?.trim()||"";return this.run(async()=>{this.closeQr();this._rows=[];this._mode=null;this._details=new Map();this._expanded=new Set();this._scan=null;const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._scan=r})}
+  detail(row){if(this._expanded?.has(row.receipt_id)){this._expanded.delete(row.receipt_id);this.closeQr();this.render();return}return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id});if(!this._details)this._details=new Map();if(!this._expanded)this._expanded=new Set();this._details.set(row.receipt_id,{...r,items:r.items||[]});for(const key of ["purchase_time","store_name","store_street","store_postal_code","store_city","currency","total_amount"]){if(r[key]!==undefined&&r[key]!==null)row[key]=r[key];}this._expanded.add(row.receipt_id)})}
+  closeQr(){
+    if(this._wakeLock){const released=this._wakeLock.release?.();released?.catch?.(()=>{});this._wakeLock=null;}
+    if(this._qrFullscreen&&document.fullscreenElement===this._qrFullscreen){const exited=document.exitFullscreen?.();exited?.catch?.(()=>{});}
+    this._qrFullscreen=null;
+    if(this._brightnessActive&&document.documentElement)document.documentElement.style.filter=this._previousFilter;
+    this._brightnessActive=false;
+    if(this._qrOverlay?.isConnected)this._qrOverlay.remove();
+    this._qrOverlay=null;
+  }
+  openQr(row){
+    this.closeQr();
+    const detail=this._details?.get(row.receipt_id)||{};
+    const ui=this.receiptUi;
+    const overlay=node("div",undefined,"qr-overlay"),dialog=node("div",undefined,"qr-dialog");
+    overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
+    const heading=node("h3",ui.qr);const close=button("×",()=>this.closeQr());close.setAttribute("aria-label",ui.collapse);
+    const headingRow=node("div",undefined,"row");headingRow.style.width="100%";headingRow.append(heading,close);dialog.append(headingRow);
+    if(detail.barcode){
+      const qr=node("ha-qr-code");qr.className="qr-code";qr.style.setProperty("--rgb-card-background-color","255,255,255");qr.style.setProperty("--rgb-primary-text-color","0,0,0");qr.setAttribute("data",String(detail.barcode));qr.setAttribute("width","320");qr.setAttribute("scale","4");qr.setAttribute("margin","2");qr.data=String(detail.barcode);qr.setAttribute("aria-label",ui.qr);qr.width=320;qr.scale=4;qr.margin=2;dialog.append(qr);
+      dialog.append(node("div","Payload: "+String(detail.barcode),"qr-payload"));
+    }else{
+      dialog.append(node("div",ui.unavailable,"qr-note"));
+    }
+    dialog.append(node("div",(row.store_name||"")+((row.purchase_time)?" · "+row.purchase_time:""),"small"));
+    overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)this.closeQr()});this.shadowRoot.append(overlay);this._qrOverlay=overlay;this._qrFullscreen=dialog;
+    this._previousFilter=document.documentElement?.style.filter||"";if(document.documentElement){document.documentElement.style.filter="brightness(1.25)";this._brightnessActive=true;}
+    const fullscreen=dialog.requestFullscreen?.();fullscreen?.catch?.(()=>{});
+    if(navigator.wakeLock?.request)navigator.wakeLock.request("screen").then(lock=>{this._wakeLock=lock}).catch(()=>{});
+    close.focus?.();
+  }
   render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
     if(this._scan && Number.isInteger(this._scan.scanned_receipts)){
       const de=(this._hass.language||"").startsWith("de");
@@ -110,12 +174,14 @@ class ActionReceiptsCard extends BaseActionCard {
           : "Action.com returned no receipts or line items. Check your account session and digital receipts.","error"));
     }
     if(this._mode){body.append(node("strong",String(this._rows.length)+" · "+(this._mode==="search"?t[6]:t[7])))}
-    const collapseLabel=t[19]||((this._hass.language||"").startsWith("de")?"Einklappen":"Collapse");
+    const collapseLabel=this.receiptUi.collapse;
     const list=node("div",undefined,"records");for(const row of this._rows.slice(0,this._limit)){const item=node("div",undefined,"item"),head=node("div",undefined,"row"),left=node("div"),meta=node("div",undefined,"receipt-meta");
       meta.append(node("strong",this.date(row.purchase_date)),node("span","•","small"),node("span",row.store_name,"small"));left.append(meta);head.append(left,node("div",this.money(row.total_amount,row.currency),"price"));item.append(head);
-      const expanded=this._expanded?.has(row.receipt_id);const allLines=this._details?.get(row.receipt_id)||row.matched_items||[];const lines=expanded?allLines:allLines.slice(0,3);
-      for(const line of lines){const r=node("div",undefined,"row"),description=node("span",undefined,"line"),amount=line.unit_price??line.total_price;description.textContent=[(line.quantity??1)+"x",line.article_code,line.description].filter(Boolean).join(" ");r.append(description,node("span",amount===null||amount===undefined?"":this.money(amount,row.currency),"small"));item.append(r)}
-      item.append(button(expanded?collapseLabel:t[12],()=>this.detail(row)));list.append(item)}
+      const address=[row.store_street,[row.store_postal_code,row.store_city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+      const location=[address,row.purchase_time].filter(Boolean).join(" · ");if(location)item.append(node("div",location,"receipt-location small"));
+      const expanded=this._expanded?.has(row.receipt_id);const detail=this._details?.get(row.receipt_id);const allLines=detail?.items||row.matched_items||[];const lines=expanded?allLines:allLines.slice(0,3);
+      for(const line of lines){const r=node("div",undefined,"receipt-line"),copy=node("div",undefined,"line-copy"),title=node("div",undefined,"line-title");title.textContent=[(line.quantity??1)+"x",line.description].filter(Boolean).join(" ");copy.append(title);const code=line.article_code||line.ean;if(code)copy.append(node("div",code,"line-code small"));const amount=line.unit_price??line.total_price;r.append(copy,node("span",amount===null||amount===undefined?"":this.money(amount,row.currency),"line-price small"));item.append(r)}
+      const actions=node("div",undefined,"receipt-actions");actions.append(button(expanded?collapseLabel:t[12],()=>this.detail(row)));if(expanded)actions.append(button(this.receiptUi.qr,()=>this.openQr(row)));item.append(actions);list.append(item)}
     if(this._mode&&!this._rows.length&&!this._loading)list.append(node("div",t[9],"small"));body.append(list);this.more(body,this._rows.length)
   }
 }

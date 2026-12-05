@@ -96,5 +96,6 @@ class ActionAccountGateway(Protocol):
         self,
         locale: LocaleInfo,
         summary: DigitalReceiptSummary,
+        include_qr: bool = False,
     ) -> DigitalReceiptDetail:
-        """Fetch line-item details for a single receipt."""
+        """Fetch line-item details and optionally probe the receipt QR payload."""

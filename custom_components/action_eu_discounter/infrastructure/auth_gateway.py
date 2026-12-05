@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 
 from ..domain.interfaces import ActionAccountGateway, ActionAuthGateway
 from ..domain.models import (
@@ -11,6 +12,7 @@ from ..domain.models import (
     LocaleInfo,
     ProductItem,
 )
+from .app_gateway import ActionAppGateway
 from .http_client import ActionHttpClient, ActionHttpError
 from .receipt_api import ReceiptAPI
 
@@ -47,10 +49,14 @@ ACCOUNT_HUB_PATHS: dict[str, str] = {
 class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
     """Handles customer authentication, favorites, and digital receipts."""
 
-    def __init__(self, http_client: ActionHttpClient) -> None:
+    def __init__(self, http_client: ActionHttpClient, app_gateway: ActionAppGateway | None = None) -> None:
         self._http = http_client
         self._authenticated = False
         self._receipts = ReceiptAPI(http_client)
+        # The public app transport is deliberately separate from the account
+        # transport so session cookies never leave the Action.com web origin.
+        self._app_gateway = app_gateway
+        self._store_details_cache: dict[str, dict] = {}
 
     @property
     def is_authenticated(self) -> bool:
@@ -140,6 +146,7 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         self,
         locale: LocaleInfo,
         summary: DigitalReceiptSummary,
+        include_qr: bool = False,
     ) -> DigitalReceiptDetail:
         """Fetch line items for a single digital receipt.
 
@@ -149,4 +156,31 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         """
         if not self._authenticated:
             raise PermissionError("Action.com account authentication is required")
-        return await self._receipts.detail(locale, summary)
+        detail = await self._receipts.detail(locale, summary, include_qr=include_qr)
+        if not self._app_gateway or not detail.summary.store_id:
+            return detail
+
+        store_id = detail.summary.store_id
+        try:
+            store = self._store_details_cache.get(store_id)
+            if store is None:
+                store = await self._app_gateway.store_details_by_id(locale, store_id)
+                self._store_details_cache[store_id] = store
+            address = store.get("address") if isinstance(store.get("address"), dict) else {}
+            street = str(address.get("street") or "").strip()
+            number = "".join(str(address.get(key) or "").strip() for key in ("houseNumber", "houseNumberExtra"))
+            if street and number:
+                street = f"{street} {number}"
+            enriched = replace(
+                detail.summary,
+                store_name=str(store.get("name") or detail.summary.store_name),
+                store_street=street or detail.summary.store_street,
+                store_postal_code=str(address.get("postalCode") or "").strip() or detail.summary.store_postal_code,
+                store_city=str(address.get("city") or "").strip() or detail.summary.store_city,
+            )
+            return replace(detail, summary=enriched)
+        except (ActionHttpError, KeyError, TypeError, AttributeError) as err:
+            # Receipt data remains useful when the optional public enrichment is
+            # unavailable or Action changes the store-details contract.
+            _LOGGER.debug("Could not enrich receipt %s with store address: %s", summary.receipt_id, err)
+            return detail

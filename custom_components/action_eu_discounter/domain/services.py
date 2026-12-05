@@ -244,6 +244,12 @@ def filter_receipts_by_query(
                     store_name=receipt.summary.store_name,
                     total_amount=receipt.summary.total_amount,
                     matched_items=matched_lines,
+                    currency=receipt.summary.currency,
+                    store_id=receipt.summary.store_id,
+                    purchase_time=receipt.summary.purchase_time,
+                    store_street=receipt.summary.store_street,
+                    store_postal_code=receipt.summary.store_postal_code,
+                    store_city=receipt.summary.store_city,
                 )
             )
 

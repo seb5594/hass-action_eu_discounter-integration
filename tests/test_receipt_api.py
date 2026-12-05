@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.action_eu_discounter.infrastructure.receipt_api import ReceiptAPI
+from custom_components.action_eu_discounter.infrastructure.receipt_api import ReceiptAPI, number, parse_detail, parse_summary
 from custom_components.action_eu_discounter.infrastructure.http_client import ActionHttpError
 from custom_components.action_eu_discounter.infrastructure.locale_registry import get_locale
 from custom_components.action_eu_discounter.domain.services import filter_receipts_by_query
@@ -40,6 +40,43 @@ def test_cursor_and_product_search():
         assert len(filter_receipts_by_query([detail], "1234567")) == 1
         assert detail.line_items[0].quantity == 2
         assert detail.line_items[0].unit_price == 2.49
+    asyncio.run(run())
+
+
+def test_receipt_prices_and_metadata_are_normalized():
+    summary = parse_summary({
+        "id": "meta",
+        "dateTime": "2026-12-03T17:45:00",
+        "store": {"id": "store-1", "name": "Offenbach", "address": {
+            "street": "Frankfurter Straße", "houseNumber": "39-45",
+            "postalCode": "63065", "city": "Offenbach am Main",
+        }},
+        "price": {"total": "21,22", "currency": "EUR"},
+    })
+    assert summary.purchase_time == "17:45"
+    assert summary.store_street == "Frankfurter Straße 39-45"
+    assert summary.store_postal_code == "63065"
+    assert summary.store_city == "Offenbach am Main"
+    detail = parse_detail(summary, {"id": "meta", "qrCode": "receipt-qr", "products": [
+        {"description": "Milka Oreo", "code": "2558074", "quantity": 1,
+         "price": {"salesPrice": "1,79"}},
+    ]})
+    assert detail.barcode == "receipt-qr"
+    assert detail.line_items[0].unit_price == 1.79
+    assert number("1.234,56") == 1234.56
+
+
+def test_explicit_detail_qr_probe_is_best_effort():
+    async def run():
+        http = AsyncMock()
+        http.post_json.side_effect = [
+            {"data": {"receipt": {"id": "qr", "products": []}}},
+            {"data": {"receipt": {"id": "qr", "qrCode": "scan-me"}}},
+        ]
+        summary = parse_summary(row("qr"))
+        detail = await ReceiptAPI(http).detail(LOCALE, summary, include_qr=True)
+        assert detail.barcode == "scan-me"
+        assert http.post_json.await_count == 2
     asyncio.run(run())
 
 

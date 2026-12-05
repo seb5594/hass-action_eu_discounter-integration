@@ -109,7 +109,9 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         lookup = StoreCoordinateLookup(ActionHttpClient(session),
             Store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
         self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup, self._app_gateway)
-        self._auth_gateway = ActionWebAuthGateway(ActionHttpClient(session))
+        self._auth_gateway = ActionWebAuthGateway(
+            ActionHttpClient(session), app_gateway=self._app_gateway
+        )
         self._oauth_session = session
         self._oauth_storage = Store(hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True)
         self._oauth_token = None
@@ -314,10 +316,12 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         await self._ensure_oauth()
         return await self._auth_gateway.fetch_receipt_summaries(self.locale, 0)
 
-    async def async_get_receipt(self, summary):
+    async def async_get_receipt(self, summary, include_qr=False):
         """Load a receipt belonging to the current account."""
         await self._ensure_oauth()
-        return await self._auth_gateway.fetch_receipt_detail(self.locale, summary)
+        return await self._auth_gateway.fetch_receipt_detail(
+            self.locale, summary, include_qr=include_qr
+        )
 
     async def async_search_receipts(
         self,
