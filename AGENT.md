@@ -183,14 +183,20 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   (`ActionWebStoreGateway._fetch_stores_via_api_branch`).
 - Action does NOT publish per-store stock levels.
 
-### Password sign-in
+### Authentication methods
 
-Setup and reconfiguration use the localized website form in a disposable Chromium window.
-On Linux Core can use an installed sandboxed Chromium via a private pipe. On Home Assistant
-OS the optional Login browser app in the Dynamic Browser Helper repository's
-`login-browser` branch provides an operator-bound ingress window. The standard receipt
-API must accept the session before storage. Only controlled browser fixtures have been
-verified; live acceptance requires a customer account. Manual cookie import is a fallback.
+Setup and reconfiguration expose only two account methods:
+
+1. **Direct sign-in** — the integration sends the supplied email address and password in
+   one HTTPS POST to Action's `/api/auth/login` endpoint, verifies receipt access, and
+   stores only the returned session cookie. The password is never persisted.
+2. **Session cookie** — the user signs in on the official Action website and pastes the
+   authenticated `Cookie` request header. The integration verifies receipt access before
+   saving it.
+
+The config flow intentionally does not depend on a Chromium add-on, a managed browser
+worker, Dynamic Browser Helper, Home Assistant OS, or Supervisor. If Action requires an
+interactive check for a direct request, the user can use the session-cookie method.
 
 ### 2.5a Smartphone-friendly cookie login helper — ✅
 - Static HTML page at `docs/login-helper/` deployed by `.github/workflows/pages.yml` to
@@ -214,9 +220,10 @@ verified; live acceptance requires a customer account. Manual cookie import is a
   or article number/EAN and receives matching receipt dates (+ store, total) via
   `SupportsResponse.ONLY`. The domain search (`filter_receipts_by_query`, newest-first) is
   implemented and unit-tested; only the authenticated fetch is a stub.
-- **Why still a stub:** Action sign-in uses a provider-controlled web flow. No direct password POST endpoint or CAPTCHA requirement has been verified. The recommended path is a **session-cookie** config option
-  (Branch A in `ActionWebAuthGateway.authenticate`): the user pastes a valid `mein-action`
-  session cookie; verify it against the account hub, then parse favorites/receipts.
+- **Authentication boundary:** direct HTTPS POST sign-in and explicit session-cookie
+  sign-in are the only config-flow methods. The recommended session-cookie branch in
+  `ActionWebAuthGateway.authenticate` accepts a valid `mein-action` session cookie,
+  verifies it against the account hub, then parses favorites/receipts.
   TODO(next-entity): with a captured authenticated session, implement
   `fetch_favorites`, `fetch_receipt_summaries` (+ "Mehr anzeigen" pagination), and
   `fetch_receipt_detail`.

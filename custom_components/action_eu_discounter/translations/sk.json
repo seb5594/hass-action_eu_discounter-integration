@@ -17,12 +17,8 @@
         "description": "Verejné funkcie nevyžadujú účet. Doklady a obľúbené položky áno.",
         "menu_options": {
           "direct_password": "🔐 Prihlásiť priamo e-mailom a heslom",
-          "browser_capture": "🪄 Otvoriť Action vo vlastnom prehliadači (Dynamic Browser Helper)",
           "settings": "➡️ Pokračovať bez účtu",
-          "oauth": "🔑 Action (OAuth)",
-          "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie",
-          "website_password": "Prihlásiť sa e-mailom a heslom"
+          "login": "🍪 Use a session cookie"
         }
       },
       "settings": {
@@ -86,45 +82,12 @@
           "add_another": "Pridať ďalšie upozornenie"
         }
       },
-      "oauth": {
-        "title": "🔐 Choose Action application credentials",
-        "data": {
-          "implementation": "Application credentials"
-        }
-      },
-      "oauth_problem": {
-        "title": "⚠️ Action sign-in",
-        "description": "Continue to return to the account options."
-      },
-      "account_unavailable": {
-        "title": "🔐 Prihlásiť sa do Action?",
-        "description": "Na prihlásenie v prehliadači musí Action túto integráciu povoliť. Môžete pokračovať bez účtu.",
-        "menu_options": {
-          "settings": "➡️ Pokračovať bez účtu"
-        }
-      },
-      "oauth_callback": {
-        "title": "🔑 Prihlásiť sa do Action (prehliadač)",
-        "description": "Prihláste sa na stránke Action. Po návrate sa tu nastavenie automaticky obnoví."
-      },
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "direct_password": "🔐 Prihlásiť priamo e-mailom a heslom",
-          "browser_capture": "🪄 Otvoriť Action vo vlastnom prehliadači (Dynamic Browser Helper)",
-          "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Action (OAuth)",
-          "login": "🍪 Use a session cookie",
-          "website_password": "Prihlásiť sa e-mailom a heslom"
+          "login": "🍪 Use a session cookie"
         }
-      },
-      "browser": {
-        "title": "🌐 Set up Chromium",
-        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
-      },
-      "browser_finish": {
-        "title": "🔑 Sign in on the Action website",
-        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       },
       "login": {
         "title": "🍪 Use a session cookie",
@@ -133,42 +96,6 @@
           "session_cookie": "Hlavička cookies relácie"
         }
       },
-      "dynamic_browser_helper": {
-        "title": "Prihlásiť sa na action.com",
-        "description": "Continue with the Action-approved OAuth client."
-      },
-      "dynamic_browser_callback": {
-        "title": "Prihlásiť sa cez Dynamic Browser Helper",
-        "description": "Otvorte Browser Helper, vyberte **Open provider** a prihláste sa na stránke Action."
-      },
-      "website_password": {
-        "title": "Prihlásiť sa e-mailom a heslom",
-        "description": "Home Assistant opens the Action website and uses your password once to sign in.",
-        "data": {
-          "username": "E-mail",
-          "password": "Heslo"
-        }
-      },
-      "website_worker": {
-        "title": "Set up the login window",
-        "description": "Open the [app repository]({repository}) and add it. Install **Dynamic Browser Helper – Login browser** from the app store and select **Start**. Return here and submit. The app uses its default settings."
-      },
-      "website_runtime": {
-        "title": "Browser required on the server",
-        "description": "This installation needs Chromium on the Home Assistant server with a working Chromium sandbox. On Home Assistant OS install Login browser from the app store. Retry here when it is ready."
-      },
-      "website_retry": {
-        "title": "Check your sign-in",
-        "description": "Receipt access could not be verified. Check your email and password. If the site needs your input, use Login browser on Home Assistant OS. Submit to try again."
-      },
-      "website_problem": {
-        "title": "Login window unavailable",
-        "description": "Check that Login browser is running and no other sign-in is in progress. Windows expire after ten minutes. Submit to retry."
-      },
-      "website_interactive": {
-        "title": "Continue on the Action website",
-        "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
-      },
       "direct_password": {
         "title": "🔐 Prihlásenie e-mailom a heslom",
         "description": "Prihláste sa priamo do svojho účtu Action. Home Assistant jednorazovo odošle údaje do prihlasovacieho koncového bodu action.com a ponechá iba výsledný cookie relácie — vaše heslo sa nikdy neukladá.",
@@ -176,14 +103,6 @@
           "username": "📧 E-mail Action",
           "password": "🔑 Heslo"
         }
-      },
-      "browser_capture": {
-        "title": "🪄 Prihlásenie vo vašom prehliadači",
-        "description": "Otvorte prihlasovaciu stránku Action v prehliadači, prihláste sa ako obvykle a ťuknite na vygenerovanú záložku, aby sa relácia odoslala späť do Home Assistant.\n\nURL prihlásenia: {signin_url}"
-      },
-      "browser_capture_unavailable": {
-        "title": "🪄 Dynamic Browser Helper nie je dostupný",
-        "description": "Nainštalujte Dynamic Browser Helper a dokončite jeho nastavenie, potom tento krok skúste znova."
       }
     },
     "error": {
@@ -191,48 +110,19 @@
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
       "action_required": "Vyberte aspoň jednu akciu upozornenia.",
-      "oauth_failed": "Prihlásenie do Action sa nepodarilo dokončiť. Skúste to znova.",
-      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Na prihlásenie v prehliadači musí Action túto integráciu povoliť. Môžete pokračovať bez účtu.",
-      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
-      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
-      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
-      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again.",
-      "browser_addon_debugging": "Set CHROMIUM_REMOTE_DEBUGGING to 1 in the Chromium configuration, then restart the add-on.",
-      "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
-      "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
-      "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
       "invalid_session": "Reláciu Action sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom.",
-      "browser_helper_unavailable": "Dynamic Browser Helper nie je dostupný. Skontrolujte profil Action a zatvorte čakajúce žiadosti.",
-      "browser_helper_incomplete": "Platnosť žiadosti vypršala alebo bola zrušená. Spustite nastavenie znova.",
-      "browser_helper_account_mismatch": "Action vrátil iný účet. Existujúci účet zostáva pripojený.",
-      "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt.",
       "direct_invalid_credentials": "Kombinácia e-mailu a hesla nebola prijatá.",
       "direct_pending_verification": "Účet Action stále vyžaduje overenie e-mailu.",
       "direct_rate_limited": "Príliš veľa pokusov. Počkajte niekoľko minút.",
       "direct_recaptcha": "Action požiadal o overenie reCAPTCHA.",
       "direct_transport": "Nepodarilo sa kontaktovať action.com.",
-      "direct_unexpected": "action.com vrátil neočakávanú odpoveď.",
-      "browser_capture_failed": "Zachytenie prehliadača sa nedokončilo včas."
+      "direct_unexpected": "action.com vrátil neočakávanú odpoveď."
     },
     "abort": {
       "already_configured": "Tento obchod je už nastavený.",
-      "oauth_missing_credentials": "Na prihlásenie v prehliadači musí Action túto integráciu povoliť. Môžete pokračovať bez účtu.",
-      "oauth_failed": "Prihlásenie do Action sa nepodarilo dokončiť. Skúste to znova.",
-      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
-      "browser_helper_unavailable": "Dynamic Browser Helper nie je dostupný. Skontrolujte profil Action a zatvorte čakajúce žiadosti.",
-      "browser_helper_incomplete": "Platnosť žiadosti vypršala alebo bola zrušená. Spustite nastavenie znova.",
-      "browser_helper_account_mismatch": "Action vrátil iný účet. Existujúci účet zostáva pripojený.",
-      "browser_capture_unavailable": "Pred použitím tejto cesty prihlásenia nainštalujte Dynamic Browser Helper."
+      "reconfigure_successful": "The Action account was updated."
     },
-    "progress": {
-      "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
-      "browser_capture_waiting": "Čaká sa, kým po prihlásení ťuknete na záložku."
-    }
+    "progress": {}
   },
   "options": {
     "step": {

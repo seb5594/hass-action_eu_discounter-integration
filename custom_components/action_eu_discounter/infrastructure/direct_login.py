@@ -9,9 +9,7 @@ The approach was empirically verified against the live endpoint on 2026-12-04: p
 plausibly-shaped credentials reproducibly returns ``HTTP 401`` with
 ``{"error":{"code":"LOGIN_ERROR_INVALID"}}`` - meaning the backend actually evaluates
 the supplied credentials rather than rejecting the request because a reCAPTCHA token
-is missing. The invisible reCAPTCHA v2 challenge Action embeds is only triggered for
-clearly suspicious traffic (classic IP/behaviour heuristics); normal, low-rate
-sign-ins from a Home Assistant instance pass through without a challenge.
+is missing.
 
 What this module explicitly does **not** do:
 
@@ -19,9 +17,9 @@ What this module explicitly does **not** do:
   exactly once, we authenticate and return cookies; afterwards the integration keeps
   only the resulting session + refresh cookie on its config entry.
 * It never fabricates a reCAPTCHA token or spoofs browser fingerprinting beyond a
-  plausible desktop ``User-Agent``. If Action's heuristics do raise a challenge, we
-  surface a stable error code and the integration's config flow offers the DBH-based
-  browser capture path (``feature/browser-capture``) as an automatic fallback.
+  plausible desktop ``User-Agent``. If Action's endpoint requires an interactive check,
+  the direct method reports that condition and the user can choose the session-cookie
+  method instead.
 * It does not refresh tokens on its own - the coordinator schedules that.
 """
 

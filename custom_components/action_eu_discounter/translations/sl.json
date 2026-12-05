@@ -17,12 +17,8 @@
         "description": "Javne funkcije ne zahtevajo računa. Računi in priljubljeni izdelki ga zahtevajo.",
         "menu_options": {
           "direct_password": "🔐 Prijavite se neposredno z e-pošto in geslom",
-          "browser_capture": "🪄 Odprite Action v svojem brskalniku (Dynamic Browser Helper)",
           "settings": "➡️ Nadaljuj brez računa",
-          "oauth": "🔑 Action (OAuth)",
-          "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie",
-          "website_password": "Prijava z e-pošto in geslom"
+          "login": "🍪 Use a session cookie"
         }
       },
       "settings": {
@@ -86,45 +82,12 @@
           "add_another": "Dodaj še eno obvestilo"
         }
       },
-      "oauth": {
-        "title": "🔐 Choose Action application credentials",
-        "data": {
-          "implementation": "Application credentials"
-        }
-      },
-      "oauth_problem": {
-        "title": "⚠️ Action sign-in",
-        "description": "Continue to return to the account options."
-      },
-      "account_unavailable": {
-        "title": "🔐 Prijava v Action?",
-        "description": "Za prijavo v brskalniku mora Action odobriti to integracijo. Nadaljujete lahko brez računa.",
-        "menu_options": {
-          "settings": "➡️ Nadaljuj brez računa"
-        }
-      },
-      "oauth_callback": {
-        "title": "🔑 Prijava v Action (brskalnik)",
-        "description": "Prijavite se na spletnem mestu Action. Ko se vrnete, se nastavitev tukaj samodejno nadaljuje."
-      },
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "direct_password": "🔐 Prijavite se neposredno z e-pošto in geslom",
-          "browser_capture": "🪄 Odprite Action v svojem brskalniku (Dynamic Browser Helper)",
-          "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Action (OAuth)",
-          "login": "🍪 Use a session cookie",
-          "website_password": "Prijava z e-pošto in geslom"
+          "login": "🍪 Use a session cookie"
         }
-      },
-      "browser": {
-        "title": "🌐 Set up Chromium",
-        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
-      },
-      "browser_finish": {
-        "title": "🔑 Sign in on the Action website",
-        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       },
       "login": {
         "title": "🍪 Use a session cookie",
@@ -133,42 +96,6 @@
           "session_cookie": "Glava piškotkov seje"
         }
       },
-      "dynamic_browser_helper": {
-        "title": "Prijava na action.com",
-        "description": "Continue with the Action-approved OAuth client."
-      },
-      "dynamic_browser_callback": {
-        "title": "Prijava z Dynamic Browser Helperjem",
-        "description": "Odprite Browser Helper, izberite **Open provider** in se prijavite na spletni strani Action."
-      },
-      "website_password": {
-        "title": "Prijava z e-pošto in geslom",
-        "description": "Home Assistant opens the Action website and uses your password once to sign in.",
-        "data": {
-          "username": "E-poštni naslov",
-          "password": "Geslo"
-        }
-      },
-      "website_worker": {
-        "title": "Set up the login window",
-        "description": "Open the [app repository]({repository}) and add it. Install **Dynamic Browser Helper – Login browser** from the app store and select **Start**. Return here and submit. The app uses its default settings."
-      },
-      "website_runtime": {
-        "title": "Browser required on the server",
-        "description": "This installation needs Chromium on the Home Assistant server with a working Chromium sandbox. On Home Assistant OS install Login browser from the app store. Retry here when it is ready."
-      },
-      "website_retry": {
-        "title": "Check your sign-in",
-        "description": "Receipt access could not be verified. Check your email and password. If the site needs your input, use Login browser on Home Assistant OS. Submit to try again."
-      },
-      "website_problem": {
-        "title": "Login window unavailable",
-        "description": "Check that Login browser is running and no other sign-in is in progress. Windows expire after ten minutes. Submit to retry."
-      },
-      "website_interactive": {
-        "title": "Continue on the Action website",
-        "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
-      },
       "direct_password": {
         "title": "🔐 Prijava z e-pošto in geslom",
         "description": "Prijavite se neposredno v svoj račun Action. Home Assistant enkrat pošlje vaše podatke na končno točko za prijavo na action.com in shrani le posledični piškotek seje — vaše geslo se nikoli ne shrani.",
@@ -176,14 +103,6 @@
           "username": "📧 E-pošta Action",
           "password": "🔑 Geslo"
         }
-      },
-      "browser_capture": {
-        "title": "🪄 Prijava v brskalniku",
-        "description": "Odprite prijavno stran Action v brskalniku, prijavite se kot običajno in tapnite ustvarjeno zaznamovanje, da sejo vrnete v Home Assistant.\n\nURL prijave: {signin_url}"
-      },
-      "browser_capture_unavailable": {
-        "title": "🪄 Dynamic Browser Helper ni na voljo",
-        "description": "Namestite Dynamic Browser Helper in dokončajte njegovo nastavitev, nato poskusite znova."
       }
     },
     "error": {
@@ -191,48 +110,19 @@
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
-      "oauth_failed": "Prijave v Action ni bilo mogoče dokončati. Poskusite znova.",
-      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Za prijavo v brskalniku mora Action odobriti to integracijo. Nadaljujete lahko brez računa.",
-      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
-      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
-      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
-      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again.",
-      "browser_addon_debugging": "Set CHROMIUM_REMOTE_DEBUGGING to 1 in the Chromium configuration, then restart the add-on.",
-      "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
-      "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
-      "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
       "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
-      "browser_helper_unavailable": "Dynamic Browser Helper ni na voljo. Preverite profil Action in zaprite čakajoče zahteve.",
-      "browser_helper_incomplete": "Zahteva je potekla ali je bila preklicana. Ponovno zaženite nastavitev.",
-      "browser_helper_account_mismatch": "Action je vrnil drug račun. Obstoječi račun ostane povezan.",
-      "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt.",
       "direct_invalid_credentials": "Ta kombinacija e-pošte in gesla ni bila sprejeta.",
       "direct_pending_verification": "Vaš račun Action še zahteva potrditev e-pošte.",
       "direct_rate_limited": "Preveč poskusov. Počakajte nekaj minut.",
       "direct_recaptcha": "Action zahteva reCAPTCHA preverjanje.",
       "direct_transport": "Ni bilo mogoče doseči action.com.",
-      "direct_unexpected": "action.com je vrnil nepričakovan odgovor.",
-      "browser_capture_failed": "Zajem brskalnika ni bil končan pravočasno."
+      "direct_unexpected": "action.com je vrnil nepričakovan odgovor."
     },
     "abort": {
       "already_configured": "Ta trgovina je že nastavljena.",
-      "oauth_missing_credentials": "Za prijavo v brskalniku mora Action odobriti to integracijo. Nadaljujete lahko brez računa.",
-      "oauth_failed": "Prijave v Action ni bilo mogoče dokončati. Poskusite znova.",
-      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
-      "browser_helper_unavailable": "Dynamic Browser Helper ni na voljo. Preverite profil Action in zaprite čakajoče zahteve.",
-      "browser_helper_incomplete": "Zahteva je potekla ali je bila preklicana. Ponovno zaženite nastavitev.",
-      "browser_helper_account_mismatch": "Action je vrnil drug račun. Obstoječi račun ostane povezan.",
-      "browser_capture_unavailable": "Pred uporabo tega načina prijave namestite Dynamic Browser Helper."
+      "reconfigure_successful": "The Action account was updated."
     },
-    "progress": {
-      "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
-      "browser_capture_waiting": "Čaka se, da po prijavi tapnete zaznamek."
-    }
+    "progress": {}
   },
   "options": {
     "step": {

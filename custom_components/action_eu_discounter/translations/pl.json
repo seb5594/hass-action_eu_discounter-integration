@@ -17,12 +17,8 @@
         "description": "Funkcje publiczne nie wymagają konta. Paragony i ulubione wymagają konta.",
         "menu_options": {
           "direct_password": "🔐 Zaloguj się bezpośrednio e-mailem i hasłem",
-          "browser_capture": "🪄 Otwórz Action we własnej przeglądarce (Dynamic Browser Helper)",
           "settings": "➡️ Kontynuuj bez konta",
-          "oauth": "🔑 Action (OAuth)",
-          "browser": "🌐 Sign in using the Chromium add-on",
-          "login": "🍪 Use a session cookie",
-          "website_password": "Zaloguj się adresem e-mail i hasłem"
+          "login": "🍪 Use a session cookie"
         }
       },
       "settings": {
@@ -86,45 +82,12 @@
           "add_another": "Dodaj kolejny alert"
         }
       },
-      "oauth": {
-        "title": "🔐 Choose Action application credentials",
-        "data": {
-          "implementation": "Application credentials"
-        }
-      },
-      "oauth_problem": {
-        "title": "⚠️ Action sign-in",
-        "description": "Continue to return to the account options."
-      },
-      "account_unavailable": {
-        "title": "🔐 Zalogować się do Action?",
-        "description": "Logowanie w przeglądarce wymaga autoryzacji tej integracji przez Action. Możesz kontynuować bez konta.",
-        "menu_options": {
-          "settings": "➡️ Kontynuuj bez konta"
-        }
-      },
-      "oauth_callback": {
-        "title": "🔑 Zaloguj się do Action (przeglądarka)",
-        "description": "Zaloguj się na stronie Action. Po powrocie konfiguracja wznowi się tu automatycznie."
-      },
       "reconfigure": {
         "title": "🔐 Reconnect your Action account",
         "menu_options": {
           "direct_password": "🔐 Zaloguj się bezpośrednio e-mailem i hasłem",
-          "browser_capture": "🪄 Otwórz Action we własnej przeglądarce (Dynamic Browser Helper)",
-          "browser": "🌐 Sign in using the Chromium add-on",
-          "oauth": "🔑 Action (OAuth)",
-          "login": "🍪 Use a session cookie",
-          "website_password": "Zaloguj się adresem e-mail i hasłem"
+          "login": "🍪 Use a session cookie"
         }
-      },
-      "browser": {
-        "title": "🌐 Set up Chromium",
-        "description": "Install Chromium from the [add-on repository]({addon_repository}). In its configuration, enable remote debugging and web authentication, set a web username and password, and keep the debugging port unpublished. Start the add-on and continue here."
-      },
-      "browser_finish": {
-        "title": "🔑 Sign in on the Action website",
-        "description": "Open the [Chromium add-on]({browser_url}) in a new tab. In the new Chromium window, sign in on the Action website and complete any checks it displays. Return here within 10 minutes and select **Submit** to authorize Home Assistant to use this session for receipts."
       },
       "login": {
         "title": "🍪 Use a session cookie",
@@ -133,42 +96,6 @@
           "session_cookie": "Nagłówek cookie sesji"
         }
       },
-      "dynamic_browser_helper": {
-        "title": "Zaloguj się na action.com",
-        "description": "Continue with the Action-approved OAuth client."
-      },
-      "dynamic_browser_callback": {
-        "title": "Zaloguj się przez Dynamic Browser Helper",
-        "description": "Otwórz Browser Helper, wybierz **Open provider** i zaloguj się w witrynie Action."
-      },
-      "website_password": {
-        "title": "Zaloguj się adresem e-mail i hasłem",
-        "description": "Home Assistant opens the Action website and uses your password once to sign in.",
-        "data": {
-          "username": "Adres e-mail",
-          "password": "Hasło"
-        }
-      },
-      "website_worker": {
-        "title": "Set up the login window",
-        "description": "Open the [app repository]({repository}) and add it. Install **Dynamic Browser Helper – Login browser** from the app store and select **Start**. Return here and submit. The app uses its default settings."
-      },
-      "website_runtime": {
-        "title": "Browser required on the server",
-        "description": "This installation needs Chromium on the Home Assistant server with a working Chromium sandbox. On Home Assistant OS install Login browser from the app store. Retry here when it is ready."
-      },
-      "website_retry": {
-        "title": "Check your sign-in",
-        "description": "Receipt access could not be verified. Check your email and password. If the site needs your input, use Login browser on Home Assistant OS. Submit to try again."
-      },
-      "website_problem": {
-        "title": "Login window unavailable",
-        "description": "Check that Login browser is running and no other sign-in is in progress. Windows expire after ten minutes. Submit to retry."
-      },
-      "website_interactive": {
-        "title": "Continue on the Action website",
-        "description": "[Open your Action login window]({browser_url}). Complete sign-in on the website. Return here within ten minutes and submit to verify access to digital receipts."
-      },
       "direct_password": {
         "title": "🔐 Logowanie e-mailem i hasłem",
         "description": "Zaloguj się bezpośrednio do swojego konta Action. Home Assistant wyśle Twoje dane raz do punktu logowania action.com i zachowa tylko wynikowy plik cookie sesji — hasło nigdy nie jest zapisywane.",
@@ -176,14 +103,6 @@
           "username": "📧 E-mail Action",
           "password": "🔑 Hasło"
         }
-      },
-      "browser_capture": {
-        "title": "🪄 Zaloguj się w swojej przeglądarce",
-        "description": "Otwórz stronę logowania Action w przeglądarce, zaloguj się normalnie, a następnie dotknij wygenerowanej zakładki, aby odesłać sesję do Home Assistant.\n\nURL logowania: {signin_url}"
-      },
-      "browser_capture_unavailable": {
-        "title": "🪄 Dynamic Browser Helper niedostępny",
-        "description": "Zainstaluj Dynamic Browser Helper i zakończ jego konfigurację, a następnie spróbuj ponownie."
       }
     },
     "error": {
@@ -191,48 +110,19 @@
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
-      "oauth_failed": "Nie udało się dokończyć logowania do Action. Spróbuj ponownie.",
-      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "oauth_missing_credentials": "Logowanie w przeglądarce wymaga autoryzacji tej integracji przez Action. Możesz kontynuować bez konta.",
-      "browser_addon_missing": "The Chromium add-on is missing or stopped.",
-      "browser_unavailable": "Home Assistant could not connect to Chromium. Check the add-on and try again.",
-      "browser_busy": "An Action browser sign-in is already in progress. Finish it or wait for it to expire.",
-      "browser_session_invalid": "Receipt access could not be verified. Finish signing in in the Chromium window and try again.",
-      "browser_addon_debugging": "Set CHROMIUM_REMOTE_DEBUGGING to 1 in the Chromium configuration, then restart the add-on.",
-      "browser_addon_web_auth": "Set WEB_AUTHENTICATION to 1, set WEB_AUTHENTICATION_USERNAME and WEB_AUTHENTICATION_PASSWORD, then restart Chromium.",
-      "browser_addon_port": "Disable the host mapping for 9222/tcp under Chromium → Network, then restart the add-on.",
-      "browser_addon_ingress": "Chromium must have its Home Assistant web interface enabled.",
       "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
-      "browser_helper_unavailable": "Dynamic Browser Helper jest niedostępny. Sprawdź profil Action i zamknij oczekujące żądania.",
-      "browser_helper_incomplete": "Żądanie wygasło lub zostało anulowane. Rozpocznij konfigurację ponownie.",
-      "browser_helper_account_mismatch": "Action zwrócił inne konto. Dotychczasowe konto pozostaje połączone.",
-      "website_session_requires_https": "The Action companion needs a reachable HTTPS URL for Home Assistant. Set it in Settings → System → Network. HTTP works on the same computer via localhost.",
-      "website_session_expired": "The browser pairing expired. Select Action sign-in again to start a new attempt.",
       "direct_invalid_credentials": "Ta kombinacja e-maila i hasła nie została zaakceptowana.",
       "direct_pending_verification": "Konto Action wymaga weryfikacji e-mailem.",
       "direct_rate_limited": "Zbyt wiele prób logowania. Odczekaj chwilę.",
       "direct_recaptcha": "Action zażądał weryfikacji reCAPTCHA. Wypróbuj Browser Capture.",
       "direct_transport": "Nie udało się połączyć z action.com.",
-      "direct_unexpected": "action.com zwrócił nieoczekiwaną odpowiedź.",
-      "browser_capture_failed": "Przechwytywanie przeglądarki nie zakończyło się w czasie."
+      "direct_unexpected": "action.com zwrócił nieoczekiwaną odpowiedź."
     },
     "abort": {
       "already_configured": "Ten sklep jest już skonfigurowany.",
-      "oauth_missing_credentials": "Logowanie w przeglądarce wymaga autoryzacji tej integracji przez Action. Możesz kontynuować bez konta.",
-      "oauth_failed": "Nie udało się dokończyć logowania do Action. Spróbuj ponownie.",
-      "oauth_receipts_failed": "Action signed you in, but the receipt API did not accept the account token.",
-      "reconfigure_successful": "The Action account was updated.",
-      "oauth_setup_disabled": "OAuth2 enrollment is paused. Choose session-cookie sign-in.",
-      "browser_helper_unavailable": "Dynamic Browser Helper jest niedostępny. Sprawdź profil Action i zamknij oczekujące żądania.",
-      "browser_helper_incomplete": "Żądanie wygasło lub zostało anulowane. Rozpocznij konfigurację ponownie.",
-      "browser_helper_account_mismatch": "Action zwrócił inne konto. Dotychczasowe konto pozostaje połączone.",
-      "browser_capture_unavailable": "Zainstaluj Dynamic Browser Helper, zanim użyjesz tej ścieżki."
+      "reconfigure_successful": "The Action account was updated."
     },
-    "progress": {
-      "website_session": "Start the [Action desktop companion]({companion_url}) on your computer and paste this pairing URL: `{pairing_url}`. Sign in in the Chromium window it opens. Home Assistant continues automatically after verifying digital receipt access.",
-      "website_password": "Home Assistant is signing in on the Action website and checking receipt access.",
-      "browser_capture_waiting": "Oczekiwanie na dotknięcie zakładki po zalogowaniu."
-    }
+    "progress": {}
   },
   "options": {
     "step": {

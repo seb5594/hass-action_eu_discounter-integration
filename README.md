@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-action_eu_discounter-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.8.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"><br>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.04"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.04&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.04/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.05"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.05/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-action_eu_discounter-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=138%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-action_eu_discounter-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -83,21 +83,15 @@ Download `action_eu_discounter.zip` from the [release page](https://github.com/s
 Extract its contents into `config/custom_components/action_eu_discounter/` so
 `manifest.json` is directly inside that folder, then restart Home Assistant.
 
-## 🔐 Four ways to sign in to your Action account
+## 🔐 Two ways to sign in to your Action account
 
 Every path verifies the resulting session against Action's localized account hub
 before saving. **Your password is never stored in Home Assistant.**
 
 | Path | Best for | What it uses |
 | --- | --- | --- |
-| 🔐 **Direct sign-in** *(new, default)* | Any install, including Core, Container, Supervisor, Home Assistant Companion App | A single HTTPS POST to `/api/auth/login`. No worker, no browser. Completes in under 3 s when credentials are valid. |
-| 🪄 **Open in my own browser** *(new)* | Phones, anyone who prefers not to type the password in HA | Uses Dynamic Browser Helper v2: you sign in on the Action site in your own browser, tap a per-request bookmarklet, and the session cookie round-trips back through a same-origin HA URL. Works great in the Companion App. |
-| 💻 **Managed browser worker** | Home Assistant OS / Supervisor with the Chromium add-on, or Dynamic Browser Helper worker companion | Drives a real browser against the localized Action form. Still available for installations where the direct POST is blocked. |
+| 🔐 **Direct sign-in** *(default)* | Any install, including Core, Container, Supervisor and the Home Assistant Companion App | A single HTTPS POST to `/api/auth/login`. Home Assistant keeps only the resulting session cookie. |
 | 🍪 **Session cookie** *(expert)* | Scripted / headless workflows | Paste a cookie you captured yourself. |
-
-**Automatic fallback:** when the direct sign-in hits Action's invisible reCAPTCHA
-challenge (HTTP 403 or `LOGIN_ERROR_RECAPTCHA`), the config flow jumps straight to the
-browser-capture path if Dynamic Browser Helper v2 is installed.
 
 ## 🚀 Quick start
 
@@ -108,7 +102,7 @@ The guided setup takes under a minute:
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
    Action account. Only receipt search and favorites need one.
-3. **🔑 Sign in (optional).** Choose **Sign in with email and password**. [Set up the website login](#sign-in-on-actioncom).
+3. **🔑 Sign in (optional).** Choose **Direct sign-in** or **Session cookie**. [Set up the login](#sign-in-on-actioncom).
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
 
@@ -265,64 +259,18 @@ Nearby stores are also synchronized to native Home Assistant `zone.*` entities (
 
 ### Sign in on action.com
 
-1. In the Companion App, open **Settings → Devices & services → Action → Reconfigure**, or add the integration. Select **Sign in with email and password**.
-2. When Home Assistant OS asks for a login window, open the repository link in the form. Install and start **Dynamic Browser Helper – Login browser** in the app store. Return to Action setup and continue. This browser works without a separate provider profile.
-3. Enter your Action email and password. The integration opens your regional Action website and submits its sign-in form once. If Action needs your input, tap **Open your Action login window** to continue the same session on your phone. Return to setup and submit.
+1. In the Companion App, open **Settings → Devices & services → Action → Reconfigure**, or add the integration.
+2. Select **Direct sign-in** and enter your Action email address and password. Home Assistant sends one HTTPS POST to Action's `/api/auth/login` endpoint.
+3. Home Assistant saves the session only after verifying access to the digital receipt API.
 
-Home Assistant saves the session only after verifying access to the digital receipt API. The config entry does not store your password. Use **Reconfigure** when the session expires.
-
-On Linux, Home Assistant can use an installed Chromium browser for unattended sign-in without an app. Interactive handoff to a phone uses the Login browser app on Home Assistant OS. Existing installations can still use the manual cookie option.
-
-### Action OAuth login with Dynamic Browser Helper
-
-Use [Dynamic Browser Helper](https://github.com/seb5594/hass-dynamic_browser_helper-integration)
-on Home Assistant 2025.11.1 or later with a client that Action has approved for the OAuth
-authorization-code flow with PKCE S256. The client needs the `openid offline_access` scopes and access to digital receipts.
-Register `https://my.home-assistant.io/redirect/oauth` as the callback when My Home Assistant is
-enabled. Otherwise register your Home Assistant frontend URL plus `/auth/external/callback`.
-Add the issued client ID and secret under **Settings → Devices & services → ⋮ → Application credentials**.
-
-In Dynamic Browser Helper, configure a provider profile with any profile ID,
-the caller domain `action_eu_discounter`, and this exact HTTPS start URL:
-
-```text
-https://gigya-api.login.action.com/oidc/op/v1.0/4_biN1HflUZMQEQFsg9m60VA/authorize
-```
-
-Open the Action setup or **Reconfigure**, choose **Action (OAuth)**, then
-choose **Open provider** in the helper panel. Complete sign-in and any verification on Action's
-website. Home Assistant resumes the Action flow, verifies digital receipt access and saves the
-authorized account. If the attempt expires or you cancel it, reopen setup or reconfiguration
-to retry. This method uses the signed OAuth callback and works without Supervisor or a browser add-on.
-
-### Interactive Action login with the Chromium add-on
-
-This route uses the regular Action website and works on Home Assistant installations
-with Supervisor. Add the [Mincka add-on repository](https://github.com/mincka/ha-addons)
-in the Home Assistant app store and install **Chromium**. In the add-on configuration,
-set `CHROMIUM_REMOTE_DEBUGGING` and `WEB_AUTHENTICATION` to `"1"` and set
-`WEB_AUTHENTICATION_USERNAME` and `WEB_AUTHENTICATION_PASSWORD` for the add-on.
-Keep the remote debugging port disabled under **Network**. Home Assistant uses the
-internal add-on address. Start Chromium or restart it after changing its configuration.
-
-Choose **Sign in using the Chromium add-on** when adding Action, or select
-**Reconfigure** on an existing entry and choose the same option. Open the add-on in
-a new tab and sign in in the new Chromium window. Action handles both the password
-and any verification challenge. Return to the Home Assistant dialog and select
-**Submit** to authorize and verify access to digital receipts.
-
-Each attempt opens an isolated window for up to 10 minutes. Home Assistant uses the
-validated Action session for receipts. If Action expires the session, reconnect through
-**Reconfigure**.
+The config entry does not store your password. Use **Reconfigure** when the session expires.
 
 ### Session cookie
 
 Sign in on the Action website. In the browser developer tools, open **Network** and
 copy the **Cookie** request header from an authenticated request to `www.action.com`.
-Choose **Use a session cookie** during setup or under **Reconfigure**. Home Assistant
-verifies access to receipts before saving the cookie.
-
-Existing OAuth connections can still renew their sessions.
+Choose **Session cookie** during setup or under **Reconfigure**. Home Assistant verifies
+access to receipts before saving the cookie.
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

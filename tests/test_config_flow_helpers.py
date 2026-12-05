@@ -194,23 +194,12 @@ def test_login_url_falls_back_to_default_path(helpers: types.ModuleType) -> None
     assert helpers._login_url("xx-yy").endswith("/de-de/anmelden/")
 
 
-@pytest.mark.parametrize(
-    ("supervised", "menu_options"),
-    [
-        (True, ["direct_password", "website_password", "login", "browser", "settings"]),
-        (False, ["direct_password", "website_password", "login", "settings"]),
-    ],
-)
-def test_account_menu_lists_direct_password_first(helpers, supervised, menu_options):
-    """Put the direct-POST sign-in first; keep the worker-based path right after."""
+def test_account_menu_lists_only_supported_login_methods(helpers):
+    """Expose only direct HTTPS POST and explicitly supplied session-cookie login."""
     import asyncio
     from unittest.mock import AsyncMock, Mock
 
     flow = helpers.ActionDiscounterConfigFlow()
-    flow.hass = types.SimpleNamespace(
-        config=types.SimpleNamespace(components={"hassio"} if supervised else set())
-    )
-    flow._async_oauth_implementations = AsyncMock(return_value={"action": object()})
     flow._async_config_translations = AsyncMock(return_value={})
     flow.async_show_menu = Mock()
 
@@ -218,42 +207,8 @@ def test_account_menu_lists_direct_password_first(helpers, supervised, menu_opti
 
     result = flow.async_show_menu.call_args.kwargs
     assert result["step_id"] == "account"
-    assert list(result["menu_options"]) == menu_options
+    assert list(result["menu_options"]) == ["direct_password", "login", "settings"]
     assert result["menu_options"]["login"] == "🍪 Session cookie"
-    flow._async_oauth_implementations.assert_not_awaited()
-
-
-def test_first_login_uses_action_oauth_through_helper(helpers):
-    """The primary login opens Action directly on the device running Home Assistant."""
-    import asyncio
-    from unittest.mock import AsyncMock, Mock
-
-    flow = helpers.ActionDiscounterConfigFlow()
-    context = (object(), object())
-    flow._browser_helper_context = Mock(return_value=context)
-    flow._async_start_oauth = AsyncMock(return_value={"type": "external", "url": "https://action.example/login"})
-
-    result = asyncio.run(flow.async_step_dynamic_browser_helper())
-
-    assert result["url"] == "https://action.example/login"
-    flow._async_start_oauth.assert_awaited_once_with(
-        "dynamic_browser_helper", None, browser_helper=context
-    )
-
-
-def test_first_login_explains_missing_helper_without_desktop_pairing(helpers):
-    """A missing helper returns to setup with its actual prerequisite error."""
-    import asyncio
-    from unittest.mock import Mock
-
-    flow = helpers.ActionDiscounterConfigFlow()
-    flow._browser_helper_context = Mock(return_value=None)
-    flow._oauth_problem = Mock(return_value={"type": "form", "error": "browser_helper_unavailable"})
-
-    result = asyncio.run(flow.async_step_dynamic_browser_helper())
-
-    assert result["error"] == "browser_helper_unavailable"
-    flow._oauth_problem.assert_called_once_with("browser_helper_unavailable", return_to_menu=True)
 
 
 @pytest.mark.parametrize("valid", [False, True])
@@ -294,174 +249,3 @@ def test_cookie_option_is_available_only_for_existing_cookie_sessions(helpers, c
     asyncio.run(flow.async_step_init())
 
     assert ("login" in flow.async_show_menu.call_args.kwargs["menu_options"]) == bool(cookie)
-
-
-@pytest.mark.parametrize("valid", [False, True])
-def test_browser_session_is_saved_only_after_receipt_verification(helpers, monkeypatch, valid):
-    """Keep the current login until the newly authorized session has receipt access."""
-    import asyncio
-    from unittest.mock import AsyncMock, Mock
-
-    flow = helpers.ActionDiscounterConfigFlow()
-    flow._data = {"hreflang": "de-de"}
-    flow._browser_url = "/hassio/ingress/test_chromium"
-    flow._browser_login = types.SimpleNamespace(
-        closed=False,
-        receipt_cookies=AsyncMock(return_value="test=value"),
-        close=AsyncMock(),
-    )
-    flow.async_show_form = Mock()
-    flow._async_save_account = AsyncMock()
-    flow._async_config_translations = AsyncMock(return_value={})
-    verify = AsyncMock(return_value=valid)
-    monkeypatch.setattr(helpers, "_validate_cookie", verify)
-    flow.hass = object()
-
-    asyncio.run(flow.async_step_browser_finish({}))
-
-    verify.assert_awaited_once_with(flow.hass, "de-de", "test=value")
-    if valid:
-        flow._async_save_account.assert_awaited_once_with({"session_cookie": "test=value"})
-        flow._browser_login.close.assert_awaited_once()
-    else:
-        flow._async_save_account.assert_not_awaited()
-        flow._browser_login.close.assert_not_awaited()
-        assert flow.async_show_form.call_args.kwargs["errors"] == {
-            "base": "Finish signing in in Chromium and try again."
-        }
-
-@pytest.mark.parametrize(
-    ("option", "value", "error"),
-    [
-        ("CHROMIUM_REMOTE_DEBUGGING", "0", "browser_addon_debugging"),
-        ("WEB_AUTHENTICATION", "0", "browser_addon_web_auth"),
-        ("WEB_AUTHENTICATION_USERNAME", "", "browser_addon_web_auth"),
-        ("WEB_AUTHENTICATION_PASSWORD", "", "browser_addon_web_auth"),
-        ("CHROMIUM_REMOTE_DEBUGGING", 1, None),
-    ],
-)
-def test_chromium_configuration_identifies_the_setting(helpers, option, value, error):
-    addon = types.SimpleNamespace(
-        options={
-            "CHROMIUM_REMOTE_DEBUGGING": "1",
-            "WEB_AUTHENTICATION": "1",
-            "WEB_AUTHENTICATION_USERNAME": "test",
-            "WEB_AUTHENTICATION_PASSWORD": "test",
-        },
-        network={"9222/tcp": None},
-        ingress=True,
-    )
-    addon.options[option] = value
-
-    assert helpers._chromium_configuration_error(addon) == error
-
-
-@pytest.mark.parametrize(
-    ("helper_ready", "reason"),
-    [(False, "browser_helper_unavailable"), (True, "oauth_missing_credentials")],
-)
-def test_browser_helper_prerequisite_returns_to_reconfigure(
-    helpers, monkeypatch, helper_ready, reason
-):
-    """Explain unavailable prerequisites and let the user choose another method."""
-    import asyncio
-    from unittest.mock import AsyncMock, Mock
-
-    monkeypatch.setattr(helpers.config_entries, "SOURCE_RECONFIGURE", "reconfigure", raising=False)
-    flow = helpers.ActionDiscounterConfigFlow()
-    flow.source = "reconfigure"
-    flow._browser_helper_context = Mock(
-        return_value=(object(), object()) if helper_ready else None
-    )
-    flow._async_oauth_implementations = AsyncMock(return_value={})
-    flow.async_show_form = Mock()
-    flow.async_step_reconfigure = AsyncMock()
-
-    asyncio.run(flow.async_step_oauth())
-    flow.async_show_form.assert_called_once_with(step_id="oauth_problem", errors={"base": reason})
-
-    asyncio.run(flow.async_step_oauth_problem({}))
-    flow.async_step_reconfigure.assert_awaited_once()
-
-
-@pytest.mark.parametrize("submitted,valid,interactive,next_step", [
-    (True, True, True, "website_verified"),
-    (True, False, True, "website_interactive"),
-    (False, False, True, "website_interactive"),
-    (False, False, False, "website_retry"),
-])
-def test_website_password_verifies_or_hands_over_same_window(
-    helpers, monkeypatch, submitted, valid, interactive, next_step
-):
-    import asyncio
-    from unittest.mock import AsyncMock, Mock
-    from custom_components.action_eu_discounter.infrastructure import sitemap_discovery
-
-    client = types.ModuleType("homeassistant.helpers.aiohttp_client")
-    client.async_get_clientsession = Mock()
-    monkeypatch.setitem(sys.modules, client.__name__, client)
-    url = "https://www.action.com/de-de/anmelden/"
-    monkeypatch.setattr(sitemap_discovery, "discover_login_url", AsyncMock(return_value=url))
-    window = types.SimpleNamespace(closed=False, submit_password=AsyncMock(return_value=submitted),
-                                  receipt_cookies=AsyncMock(return_value="ticket=fixture"), close=AsyncMock())
-    factory = AsyncMock(return_value=window)
-    monkeypatch.setattr(helpers.BrowserLogin, "worker" if interactive else "local", factory)
-    monkeypatch.setattr(helpers.asyncio, "sleep", AsyncMock())
-    verify = AsyncMock(return_value=valid)
-    monkeypatch.setattr(helpers, "_validate_cookie", verify)
-    flow = helpers.ActionDiscounterConfigFlow()
-    flow._data = {"hreflang": "de-de"}
-    flow.hass = object()
-    backend = ("worker", "owner", "/hassio/ingress/demo") if interactive else ("local", "chromium", None)
-    step, cookie = asyncio.run(flow._website_sign_in(backend, "tester@example.invalid", "demo"))
-    assert step == next_step
-    assert cookie == ("ticket=fixture" if valid else None)
-    window.submit_password.assert_awaited_once_with(url, "tester@example.invalid", "demo")
-    assert window.close.await_count == int(next_step != "website_interactive")
-    assert flow._browser_login is window
-    assert flow._data == {"hreflang": "de-de"}
-    if submitted:
-        verify.assert_awaited_once_with(flow.hass, "de-de", "ticket=fixture")
-    else:
-        verify.assert_not_awaited()
-
-
-def test_browser_helper_ignores_non_provider_callback(helpers):
-    """A flow form submission cannot provide OAuth callback data."""
-    import asyncio
-    from unittest.mock import Mock
-
-    flow = helpers.ActionDiscounterConfigFlow()
-    flow._browser_helper_attempt = Mock(panel_url="/dynamic-browser-helper")
-    flow._browser_helper_attempt.is_waiting.return_value = True
-    flow._browser_helper_attempt.accepts_callback.return_value = False
-    flow.async_external_step = Mock()
-    flow.async_external_step_done = Mock()
-
-    asyncio.run(flow.async_step_dynamic_browser_callback({"code": "untrusted"}))
-
-    assert flow._oauth_callback is None
-    flow.async_external_step.assert_called_once_with(
-        step_id="dynamic_browser_callback", url="/dynamic-browser-helper"
-    )
-    flow.async_external_step_done.assert_not_called()
-
-
-def test_browser_helper_does_not_save_unverified_account(helpers):
-    """Provider verification alone is insufficient without the bound helper result."""
-    import asyncio
-    from unittest.mock import AsyncMock, Mock
-
-    flow = helpers.ActionDiscounterConfigFlow()
-    flow._browser_helper_attempt = types.SimpleNamespace(
-        verify=AsyncMock(return_value="browser_helper_account_mismatch")
-    )
-    flow._oauth_callback = {"code": "received"}
-    flow._async_save_account = AsyncMock()
-    flow._oauth_problem = Mock()
-
-    asyncio.run(flow.async_step_oauth_complete())
-
-    assert flow._oauth_callback is None
-    flow._async_save_account.assert_not_awaited()
-    flow._oauth_problem.assert_called_once_with("browser_helper_account_mismatch")
