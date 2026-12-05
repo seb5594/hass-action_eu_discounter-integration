@@ -1,6 +1,6 @@
 {
   "domain": "action_eu_discounter",
-  "name": "Action (European Discounter)",
+  "name": "Action.com (European Non-Food-Discounter)",
   "after_dependencies": [
     "hassio",
     "mobile_app"
@@ -26,5 +26,5 @@
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
-  "version": "2026.12.05.2"
+  "version": "2026.12.05.3"
 }

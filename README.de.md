@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="custom_components/action_eu_discounter/brand/logo.png" alt="Action" width="320" />
+<img src="custom_components/action_eu_discounter/brand/logo.png" alt="Action.com" width="320" />
 
-# Action (European Discounter) für Home Assistant
+# Action.com (European Non-Food-Discounter) für Home Assistant
 
 🇩🇪 Deutsch · [🇬🇧 English](README.md)
 
@@ -17,8 +17,8 @@
 </div>
 
 > **⚠️ Hinweis / Inoffizielles Projekt.** Diese Integration steht in **keiner**
-> Verbindung zu Action, wird von Action weder unterstützt noch autorisiert. Alle Marken,
-> Logos und Namen von Action verbleiben beim jeweiligen Rechteinhaber. Die vollständige
+> Verbindung zu Action.com, wird von Action.com weder unterstützt noch autorisiert. Alle Marken,
+> Logos und Namen von Action.com verbleiben beim jeweiligen Rechteinhaber. Die vollständige
 > rechtliche Erklärung findest du in [`DISCLAIMER.md`](DISCLAIMER.md).
 
 ---
@@ -35,13 +35,13 @@ deine Partnerin, deine Eltern oder wen auch immer du informieren möchtest.
   und der Zeitzone (`de-de`, `de-at`, `de-ch`, `nl-nl`, `nl-be`, `fr-fr`, `fr-be`,
   `fr-ch`, `fr-lu`, `es-es`, `pt-pt`, `it-it`, `it-ch`, `pl-pl`, `cz-cs`, `sk-sk`,
   `hr-hr`, `sl-si`, `ro-ro`, `bg-bg`).
-- 🗺️ **Filialen auf der Karte** — Action veröffentlicht sein komplettes europäisches
+- 🗺️ **Filialen auf der Karte** — Action.com veröffentlicht sein komplettes europäisches
   Netz von ~3 700 Filialen als ein einziger Koordinaten-Datensatz; wir wählen die
   nächstgelegenen rund um dein Zuhause per Haversine-Formel, mit Ein-Klick-Google-Maps-
   Routenlink.
 - 🏷️ **Wochenangebote, 🆕 Neuheiten, 🎄 Momente, ⚠️ Produktrückrufe** — alles
   sprach-agnostisch, funktioniert in jedem Markt ohne hartkodierte deutsche Slugs.
-- 👨‍👩‍👧 **Multi-Profil-Alarme:** nur **ein** Action-Konto pro Config-Entry, aber
+- 👨‍👩‍👧 **Multi-Profil-Alarme:** nur **ein** Action.com-Konto pro Config-Entry, aber
   **beliebig viele Alarm-Profile** (eins pro Person). Jedes Profil hat seinen eigenen
   Spitznamen, optionale `person`-Bindung, eigene Stichworte und Kategorie-Watchlist —
   und einen eigenen **individuellen Benachrichtigungskanal**: jeder HA-Service mit
@@ -52,10 +52,10 @@ deine Partnerin, deine Eltern oder wen auch immer du informieren möchtest.
   Stichwort / Artikelnummer / EAN — unbezahlbar für Umtausch & Garantie.
 - ❤️ **API-Health-Badge** — ein wöchentlicher GitHub-Actions-Workflow führt unsere
   Parser gegen die Live-Seite aus; das [action.com API](#)-Badge oben zeigt das Datum
-  des letzten grünen Laufs. Ändert Action sein Markup, siehst du (und ich) das sofort.
+  des letzten grünen Laufs. Ändert Action.com sein Markup, siehst du (und ich) das sofort.
 
 
-Filialdetails: Falls Action keine eindeutige Filial-URL liefert, werden ausschließlich öffentliche Filialkoordinaten (nicht die Home-Zone) zur einmaligen, zwischengespeicherten Abfrage bei Overpass verwendet. Adressen und Öffnungszeiten können aus [OpenStreetMap](https://www.openstreetmap.org/copyright) stammen; fehlende Daten werden nicht erfunden. Daten © OpenStreetMap-Mitwirkende.
+Filialdetails: Falls Action.com keine eindeutige Filial-URL liefert, werden ausschließlich öffentliche Filialkoordinaten (nicht die Home-Zone) zur einmaligen, zwischengespeicherten Abfrage bei Overpass verwendet. Adressen und Öffnungszeiten können aus [OpenStreetMap](https://www.openstreetmap.org/copyright) stammen; fehlende Daten werden nicht erfunden. Daten © OpenStreetMap-Mitwirkende.
 
 ## 📦 Installation
 
@@ -64,10 +64,10 @@ Filialdetails: Falls Action keine eindeutige Filial-URL liefert, werden ausschli
 1. Öffne **Einstellungen → Marketplace → Über Link hinzufügen** und gib
    `https://github.com/seb5594/hass-action_eu_discounter-integration` ein.
    Verbinde GitHub, wenn Home Assistant danach fragt. Wähle bei Bedarf **Integration**.
-2. Öffne **Action (European Discounter)** im Marketplace und wähle **Installieren**
+2. Öffne **Action.com (European Non-Food-Discounter)** im Marketplace und wähle **Installieren**
    oder **Aktualisieren**. Der Marketplace lädt das Release-Archiv selbst herunter.
 3. Starte Home Assistant neu, wenn er dazu auffordert. Füge bei einer Erstinstallation
-   **Action (European Discounter)** unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** hinzu.
+   **Action.com (European Non-Food-Discounter)** unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** hinzu.
 
 Auf älteren Home-Assistant-Versionen mit HACS kannst du dieselbe URL unter
 **HACS → Benutzerdefinierte Repositorys** mit der Kategorie **Integration** hinzufügen.
@@ -78,10 +78,10 @@ Lade `action_eu_discounter.zip` von der [Release-Seite](https://github.com/seb55
 Entpacke den Inhalt in `config/custom_components/action_eu_discounter/`, sodass
 `manifest.json` direkt in diesem Ordner liegt. Starte Home Assistant neu.
 
-## 🔐 Zwei Wege, sich bei Action anzumelden
+## 🔐 Zwei Wege, sich bei Action.com anzumelden
 
 Jeder Pfad verifiziert die entstandene Session gegen den lokalisierten
-Action-Konto-Hub, bevor gespeichert wird. **Dein Passwort wird nie in Home Assistant abgelegt.**
+Action.com-Konto-Hub, bevor gespeichert wird. **Dein Passwort wird nie in Home Assistant abgelegt.**
 
 | Weg | Am besten für | Was er nutzt |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Die geführte Einrichtung dauert unter einer Minute:
    — nur ändern, wenn die Vorauswahl nicht stimmt.
 2. **🔐 Kontowahl.** Du kannst den Login komplett überspringen — **alle öffentlichen
    Funktionen** (Filialkarte, Angebote, Neuheiten, Rückrufe, Profil-Alarme)
-   funktionieren **ohne** Action-Konto. Nur Bonsuche und Favoriten brauchen eins.
+   funktionieren **ohne** Action.com-Konto. Nur Bonsuche und Favoriten brauchen eins.
 3. **🔑 Anmeldung (optional).** Wähle **Direkt anmelden** oder **Session-Cookie**. [Anmeldung einrichten](#auf-actioncom-anmelden).
 4. **📍 Filialsuche.** Suchradius (Standard 25 km) und Anzahl der Filialen festlegen.
 5. **👤 Profile.** Pro Person ein Profil anlegen (siehe unten).
@@ -114,9 +114,9 @@ Jedes Profil hat:
 | ✨ **Spitzname** | Bezeichnung in Sensor-Namen („Partnerin", „Alex", „Mama"…) |
 | 🏠 **HA-Person** *(optional)* | Bindung an eine bestehende `person.*`-Entität |
 | 🔎 **Stichworte** | Kommagetrennt, case-insensitive gegen Titel / Code / EAN / Kategoriename abgeglichen |
-| 🗂️ **Kategorien** | Kategorie-Slugs (`multimedia`, `essen--trinken`, …) oder deren Anzeigenamen |
+| 🗂️ **Kategorien** | Die vollständige Kategorie-Sitemap inklusive Unterkategorien wie `wohnen/bettwasche`; im Auswahlfeld sind Hauptkategorien mit `📁` und Unterkategorien mit `↳` markiert. |
 | 🆕 **Neuheiten beobachten** / 🏷️ **Wochenangebote beobachten** | Pro Quelle schaltbar |
-| 📅 **Zeitraum Angebote** | Nur aktuelle Woche, oder aktuelle + nächste Woche (nächste Woche kommt aus der Action-App und bleibt ein experimenteller Haken) |
+| 📅 **Zeitraum Angebote** | Nur aktuelle Woche, oder aktuelle + nächste Woche (nächste Woche kommt aus der Action.com-App und bleibt ein experimenteller Haken) |
 | 📣 **Benachrichtigungs-Service** *(optional)* | JEDER Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, `notify.familien_gruppe`, … |
 | ⚙️ **Benachrichtigungs-Daten-Template** *(YAML, optional)* | Freies YAML als Service-Payload. Immer verfügbar: `{{ title }}` und `{{ message }}` |
 
@@ -134,9 +134,9 @@ dein YAML-Daten-Template bereit:
 | `{{ match_count }}` | Ganzzahl | Schwellen, Logik |
 
 Jede Produkt-URL ist ein normaler `https://www.action.com/{hreflang}/p/{code}/{slug}/`-Link.
-Das **ist** bereits ein Smart-Link: Action veröffentlicht ein [Android-App-Links-Manifest](https://www.action.com/.well-known/assetlinks.json)
+Das **ist** bereits ein Smart-Link: Action.com veröffentlicht ein [Android-App-Links-Manifest](https://www.action.com/.well-known/assetlinks.json)
 (Paket `com.action.consumerapp`) sowie ein [iOS-Universal-Links-Manifest](https://www.action.com/.well-known/apple-app-site-association),
-daher öffnet dieselbe URL auf **Smartphones direkt die Action-App (falls installiert)**
+daher öffnet dieselbe URL auf **Smartphones direkt die Action.com-App (falls installiert)**
 und sonst **den Browser** — kein Custom-Scheme nötig. Für den seltenen Fall, dass eine
 Android-Messenger-App den Link kapert und nicht weiterreicht, enthält jedes Match
 zusätzlich einen expliziten `android_intent_url`-Fallback.
@@ -152,7 +152,7 @@ Profil-Felder:
 - **Benachrichtigungs-Daten-Template:**
 
   ```yaml
-  title: "Neue Action-Treffer für dich 💙 ({{ match_count }})"
+  title: "Neue Action.com-Treffer für dich 💙 ({{ match_count }})"
   message: "{{ message }}"
   data:
     tag: action-partnerin
@@ -164,7 +164,7 @@ Profil-Felder:
 Das war's. Sobald ein passendes Produkt im Katalog-Zyklus erscheint, feuert die
 Integration `script.benachrichtige_partnerin` mit dem gerenderten Titel, dem
 Match-Digest als `message` (jede Produktzeile ist auf dem Empfänger-Smartphone
-klickbar und öffnet die Action-App) und allem, was du unter `data:` ergänzt hast.
+klickbar und öffnet die Action.com-App) und allem, was du unter `data:` ergänzt hast.
 Kombiniert mit der mitgelieferten Automation-Blueprint
 ([`blueprints/automation/action_notify_profile.yaml`](blueprints/automation/action_notify_profile.yaml))
 wird eine Nachricht nur bei *neuen* Matches ausgelöst.
@@ -221,17 +221,17 @@ python -I tests/live_api_validation.py   # Live-Checks gegen action.com
 ## 🙏 Danksagung
 
 Die Wortmarke in `custom_components/action_eu_discounter/brand/logo*.png` ist das
-offizielle Action-Logo, verwendet ausschließlich zur beschreibenden Identifikation im
+offizielle Action.com-Logo, verwendet ausschließlich zur beschreibenden Identifikation im
 Rahmen des EU-Markenrechts — siehe [`DISCLAIMER.md`](DISCLAIMER.md).
 
 ## 📝 Lizenz
 
-[MIT](LICENSE) — der Integrations-Code ist frei wie Bier 🍻 (ironisch, denn bei Action
+[MIT](LICENSE) — der Integrations-Code ist frei wie Bier 🍻 (ironisch, denn bei Action.com
 gibt's wirklich günstiges Bier 😉).
 
 ## Lovelace-Karten
 
-Beide Karten werden beim Start von Home Assistant automatisch durch die Integration registriert. Eine manuelle Dashboard-Ressource ist nicht notwendig. Nach einem Update Browser bzw. Companion-App neu laden und eine Action-Karte über die Kartenauswahl hinzufügen oder YAML verwenden:
+Beide Karten werden beim Start von Home Assistant automatisch durch die Integration registriert. Eine manuelle Dashboard-Ressource ist nicht notwendig. Nach einem Update Browser bzw. Companion-App neu laden und eine Action.com-Karte über die Kartenauswahl hinzufügen oder YAML verwenden:
 
 ```yaml
 type: custom:action-weekly-deals-card
@@ -256,15 +256,15 @@ Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entit
 
 ### Auf action.com anmelden
 
-1. Öffne in der Companion App **Einstellungen → Geräte & Dienste → Action → Neu konfigurieren** oder füge die Integration neu hinzu.
-2. Wähle **Direkt anmelden** und gib deine Action-E-Mail-Adresse und dein Passwort ein. Home Assistant sendet einmalig einen HTTPS-POST an den Action-Endpunkt `/api/auth/login`.
+1. Öffne in der Companion App **Einstellungen → Geräte & Dienste → Action.com → Neu konfigurieren** oder füge die Integration neu hinzu.
+2. Wähle **Direkt anmelden** und gib deine Action.com-E-Mail-Adresse und dein Passwort ein. Home Assistant sendet einmalig einen HTTPS-POST an den Action.com-Endpunkt `/api/auth/login`.
 3. Home Assistant speichert die Sitzung erst, wenn der Zugriff auf die digitale Kassenbon-API bestätigt ist.
 
 Das Passwort wird nicht im Konfigurationseintrag gespeichert. Bei einer abgelaufenen Sitzung kannst du dich unter **Neu konfigurieren** erneut anmelden.
 
 ### Session-Cookie
 
-Melde dich auf der Action-Website an. Kopiere in den Browser-Entwicklertools unter
+Melde dich auf der Action.com-Website an. Kopiere in den Browser-Entwicklertools unter
 **Netzwerk** den Wert des Request-Headers **Cookie** aus einer Anfrage an
 `www.action.com` aus deiner angemeldeten Sitzung. Wähle bei der Einrichtung oder unter
 **Neu konfigurieren** die Option **Session-Cookie**. Home Assistant prüft den

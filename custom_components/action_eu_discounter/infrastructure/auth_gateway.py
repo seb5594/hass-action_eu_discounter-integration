@@ -1,4 +1,4 @@
-"""Authenticated 'My Action' gateway for login, favorites, and digital receipts."""
+"""Authenticated 'My Action.com' gateway for login, favorites, and digital receipts."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from .receipt_api import ReceiptAPI
 
 _LOGGER = logging.getLogger(__name__)
 
-# Localized paths to the "My Action" account hub, keyed by hrefLang. The hub is a shared
+# Localized paths to the "My Action.com" account hub, keyed by hrefLang. The hub is a shared
 # layout across languages (the slug is translated per market) and serves as our cheap
 # cookie-validity probe: an unauthenticated request redirects to the login page, an
 # authenticated one returns the hub HTML.
@@ -69,7 +69,7 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
             self._authenticated = await self._verify_session_cookie(locale)
             if not self._authenticated:
                 _LOGGER.warning(
-                    "Action session cookie for %s is not valid (or has expired).",
+                    "Action.com session cookie for %s is not valid (or has expired).",
                     locale.hreflang,
                 )
             return self._authenticated
@@ -126,14 +126,14 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         """Fetch paginated digital receipt summaries.
 
         TODO(next-entity):
-        Inspect '6. Meine digitalen Kassenbons _ Action DE.htm' and screenshots
+        Inspect '6. Meine digitalen Kassenbons _ Action.com DE.htm' and screenshots
         'Kassenbons 1.png' & 'Kassenbons 2.png':
         1. Extract the initial receipt list (weekday, date, store location, total sum).
         2. Implement pagination matching the 'Mehr anzeigen' (Show more) button/API
            cursor until max_receipts is reached.
         """
         if not self._authenticated:
-            raise PermissionError("Action account authentication is required")
+            raise PermissionError("Action.com account authentication is required")
         return await self._receipts.summaries(locale, max_receipts)
 
     async def fetch_receipt_detail(
@@ -144,9 +144,9 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         """Fetch line items for a single digital receipt.
 
         TODO(next-entity):
-        Inspect '7. Meine digitalen Kassenbons Detail _ Action DE.htm' and 'Kassenbons 1.png'
+        Inspect '7. Meine digitalen Kassenbons Detail _ Action.com DE.htm' and 'Kassenbons 1.png'
         to extract article descriptions, 7-digit article codes, EANs, quantities, and prices.
         """
         if not self._authenticated:
-            raise PermissionError("Action account authentication is required")
+            raise PermissionError("Action.com account authentication is required")
         return await self._receipts.detail(locale, summary)

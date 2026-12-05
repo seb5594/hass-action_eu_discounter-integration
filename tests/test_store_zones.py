@@ -12,7 +12,7 @@ def store(**overrides):
 
 def test_native_zone_spec():
     spec = zone_spec(store())
-    assert spec["name"] == "Action Test Main 1 (123)"
+    assert spec["name"] == "Action.com Test Main 1 (123)"
     assert spec["radius"] == 75
     assert spec["passive"] is False
     assert spec["icon"] == "mdi:store"

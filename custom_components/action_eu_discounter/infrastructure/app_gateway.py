@@ -1,4 +1,4 @@
-"""Read-only Action app GraphQL client, verified against Android 1.136.0.
+"""Read-only Action.com app GraphQL client, verified against Android 1.136.0.
 
 No credentials or private API keys are required for the public store queries.
 The service is undocumented, so a failed request never replaces valid fallback data.
@@ -87,7 +87,7 @@ def enrich_app_store(store: StoreLocation, obj: Any) -> StoreLocation:
         postal_code=_text(address.get("postalCode")) or store.postal_code,
         city=_text(address.get("city")) or store.city,
         opening_hours=hours or store.opening_hours,
-        details_source="Action GraphQL",
+        details_source="Action.com GraphQL",
     )
 
 

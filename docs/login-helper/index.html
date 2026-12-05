@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Action Discounter · Login helper</title>
+<title>Action.com Non-Food-Discounter · Login helper</title>
 <!--
-  Static companion page for the Action Discounter Home Assistant integration.
-  Hosts the "Copy Action cookie" bookmarklet and a smartphone-friendly walkthrough.
+  Static companion page for the Action.com Non-Food-Discounter Home Assistant integration.
+  Hosts the "Copy Action.com cookie" bookmarklet and a smartphone-friendly walkthrough.
   Deployed via GitHub Pages at:
     https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/
 
@@ -155,7 +155,7 @@
 <body>
 <main>
   <header>
-    <h1>Action Discounter · Login helper</h1>
+    <h1>Action.com Non-Food-Discounter · Login helper</h1>
     <p lang="en">Copy your action.com session cookie without developer tools.</p>
     <p lang="de">Kopiere deinen action.com-Session-Cookie ohne Entwickler-Tools.</p>
     <p class="lang-toggle">
@@ -178,15 +178,15 @@
     <p style="text-align:center; margin: 18px 0 8px;">
       <a id="bookmarklet"
          class="bookmark"
-         title="Copy Action cookie">📋 Copy Action cookie</a>
+         title="Copy Action.com cookie">📋 Copy Action.com cookie</a>
     </p>
     <div class="ios-callout" lang="en">
       <strong>📱 iOS Safari:</strong> Long-press the button → <em>Add to Bookmarks</em>,
-      then rename it to <code>Action cookie</code>.
+      then rename it to <code>Action.com cookie</code>.
     </div>
     <div class="ios-callout" lang="de">
       <strong>📱 iOS Safari:</strong> Lange auf den Button drücken → <em>Zu Lesezeichen
-      hinzufügen</em>, Name auf <code>Action-Cookie</code> setzen.
+      hinzufügen</em>, Name auf <code>Action.com-Cookie</code> setzen.
     </div>
     <div class="android-callout" lang="en">
       <strong>📱 Android Chrome:</strong> You cannot drag this button on Android. Instead:
@@ -207,14 +207,14 @@
   </section>
 
   <section class="card">
-    <h2 lang="en">2. Log in to Action and run the bookmarklet</h2>
-    <h2 lang="de">2. Bei Action anmelden und Lesezeichen ausführen</h2>
+    <h2 lang="en">2. Log in to Action.com and run the bookmarklet</h2>
+    <h2 lang="de">2. Bei Action.com anmelden und Lesezeichen ausführen</h2>
     <ol lang="en">
       <li>Open <a href="https://www.action.com/">action.com</a>, choose your country and
         tap <strong>Sign in</strong> (<em>Anmelden</em>, <em>Inloggen</em>,
         <em>Connexion</em>, …).</li>
       <li>Complete the normal login - reCAPTCHA included.</li>
-      <li>Once you land on <em>My Action</em>, tap your <em>Action cookie</em> bookmark.</li>
+      <li>Once you land on <em>My Action.com</em>, tap your <em>Action.com cookie</em> bookmark.</li>
       <li>On modern browsers the cookie is now in your clipboard. On older ones a
         dialog shows the cookie - long-press the text, choose <em>Select all</em>, then
         <em>Copy</em>.</li>
@@ -223,8 +223,8 @@
       <li>Öffne <a href="https://www.action.com/">action.com</a>, wähle dein Land und
         tippe auf <strong>Anmelden</strong>.</li>
       <li>Melde dich normal an - reCAPTCHA inklusive.</li>
-      <li>Sobald du bei <em>Mein Action</em> gelandet bist, tippe dein
-        <em>Action-Cookie</em>-Lesezeichen an.</li>
+      <li>Sobald du bei <em>Mein Action.com</em> gelandet bist, tippe dein
+        <em>Action.com-Cookie</em>-Lesezeichen an.</li>
       <li>In modernen Browsern liegt der Cookie jetzt in der Zwischenablage. In älteren
         Browsern zeigt ein Dialog den Cookie - lange auf den Text tippen,
         <em>Alles auswählen</em>, <em>Kopieren</em>.</li>
@@ -235,13 +235,13 @@
     <h2 lang="en">3. Paste it into Home Assistant</h2>
     <h2 lang="de">3. In Home Assistant einfügen</h2>
     <p lang="en">
-      Back in Home Assistant, open the Action Discounter config entry's
+      Back in Home Assistant, open the Action.com Non-Food-Discounter config entry's
       <em>Sign in</em> step and paste the clipboard contents into
       <em>Session cookie header</em>. You're done. 🎉
     </p>
     <p lang="de">
       Zurück in Home Assistant: Öffne den Schritt <em>Anmelden</em> der
-      Action-Discounter-Integration und füge den Zwischenablage-Inhalt in
+      Action.com-Non-Food-Discounter-Integration und füge den Zwischenablage-Inhalt in
       <em>Session-Cookie-Header</em> ein. Fertig. 🎉
     </p>
   </section>
@@ -279,7 +279,7 @@
       return;
     }
     var finish = function () {
-      alert("Action cookie copied (" + c.length + " chars). Paste it into Home Assistant.");
+      alert("Action.com cookie copied (" + c.length + " chars). Paste it into Home Assistant.");
     };
     var fallback = function () {
       window.prompt("Long-press to select, then Copy:", c);

@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Action-webwinkel",
+        "title": "🛒 Action.com-webwinkel",
         "description": "Kies de regionale webwinkel. De voorselectie gebruikt je Home Assistant-zone, land en tijdzone.",
         "data": {
           "hreflang": "Regionale webwinkel",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Inloggen bij Action?",
+        "title": "🔐 Inloggen bij Action.com?",
         "description": "Openbare functies werken zonder account. Voor kassabonnen en favorieten is een account nodig.",
         "menu_options": {
           "direct_password": "🔐 Direct inloggen met e-mail en wachtwoord",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Scheid zoekwoorden met komma’s.",
-          "categories": "Vaste categorieën van de gekozen webwinkel.",
+          "categories": "Categorieën uit de sitemap van de gekozen webwinkel. 📁 markeert een hoofdcategorie; ↳ een subcategorie.",
           "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten."
         }
       },
       "profile_weeks": {
         "title": "📅 Productmelding: aanbiedingsperiode",
-        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.",
+        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.com.",
         "data": {
           "deal_weeks": "Te volgen weken"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Direct inloggen met e-mail en wachtwoord",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Sessiecookieheader"
         }
       },
       "direct_password": {
         "title": "🔐 Inloggen met e-mail en wachtwoord",
-        "description": "Log direct in op je Action-account. Home Assistant stuurt je gegevens één keer naar het inlog-eindpunt van action.com en bewaart alleen de sessiecookie — je wachtwoord wordt nooit opgeslagen.",
+        "description": "Log direct in op je Action.com-account. Home Assistant stuurt je gegevens één keer naar het inlog-eindpunt van action.com en bewaart alleen de sessiecookie — je wachtwoord wordt nooit opgeslagen.",
         "data": {
-          "username": "📧 Action-e-mail",
+          "username": "📧 Action.com-e-mail",
           "password": "🔑 Wachtwoord"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
       "action_required": "Kies minstens één meldingsactie.",
-      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen.",
+      "invalid_session": "De Action.com-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen.",
       "direct_invalid_credentials": "Deze combinatie van e-mail en wachtwoord werd niet geaccepteerd.",
-      "direct_pending_verification": "Je Action-account moet nog per e-mail worden bevestigd.",
+      "direct_pending_verification": "Je Action.com-account moet nog per e-mail worden bevestigd.",
       "direct_rate_limited": "Te veel inlogpogingen. Wacht enkele minuten.",
-      "direct_recaptcha": "Action vroeg om een reCAPTCHA. Probeer Browser Capture.",
+      "direct_recaptcha": "Action.com vroeg om een reCAPTCHA. Probeer Browser Capture.",
       "direct_transport": "Kon action.com niet bereiken.",
       "direct_unexpected": "action.com gaf een onverwacht antwoord."
     },
     "abort": {
       "already_configured": "Deze webwinkel is al ingesteld.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Action-opties",
+        "title": "⚙️ Action.com-opties",
         "menu_options": {
           "settings": "📍 Winkels zoeken",
           "login": "🍪 Sessiecookie vervangen",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Scheid zoekwoorden met komma’s.",
-          "categories": "Vaste categorieën van de gekozen webwinkel.",
+          "categories": "Categorieën uit de sitemap van de gekozen webwinkel. 📁 markeert een hoofdcategorie; ↳ een subcategorie.",
           "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten."
         }
       },
       "profile_weeks": {
         "title": "📅 Productmelding: aanbiedingsperiode",
-        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.",
+        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.com.",
         "data": {
           "deal_weeks": "Te volgen weken"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",
       "action_required": "Kies minstens één meldingsactie.",
-      "invalid_session": "De Action-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
+      "invalid_session": "De Action.com-sessie kon niet worden geverifieerd. Log opnieuw in en controleer de kassabonnen."
     },
     "abort": {
       "no_profiles": "Er zijn nog geen profielen."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Integratie-item",
-          "description": "Kies bij meerdere Action-items."
+          "description": "Kies bij meerdere Action.com-items."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Integratie-item",
-          "description": "Kies bij meerdere Action-items."
+          "description": "Kies bij meerdere Action.com-items."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Integratie-item",
-          "description": "Kies bij meerdere Action-items."
+          "description": "Kies bij meerdere Action.com-items."
         },
         "receipt_id": {
           "name": "Bon-ID",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Integratie-item",
-          "description": "Kies bij meerdere Action-items."
+          "description": "Kies bij meerdere Action.com-items."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Alleen Home Assistant-beheerders hebben toegang tot Action-kassabonnen."
+      "message": "Alleen Home Assistant-beheerders hebben toegang tot Action.com-kassabonnen."
     },
     "select_entry": {
-      "message": "Selecteer één geladen Action-integratie."
+      "message": "Selecteer één geladen Action.com-integratie."
     },
     "catalog_unavailable": {
-      "message": "De Action-catalogus is nog niet geladen."
+      "message": "De Action.com-catalogus is nog niet geladen."
     },
     "receipt_not_found": {
       "message": "Kassabon niet gevonden in dit account."
     },
     "no_entry": {
-      "message": "Er is geen Action-integratie geladen."
+      "message": "Er is geen Action.com-integratie geladen."
     },
     "receipt_auth_required": {
-      "message": "Log in bij Action om digitale kassabonnen te bekijken."
+      "message": "Log in bij Action.com om digitale kassabonnen te bekijken."
     },
     "receipt_api_failed": {
       "message": "Het verzoek aan de kassabonnen-API is mislukt. Controleer de sessie en probeer opnieuw."

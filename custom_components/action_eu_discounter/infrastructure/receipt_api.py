@@ -1,4 +1,4 @@
-"""Read-only receipt contract from the Action web client (November 2026)."""
+"""Read-only receipt contract from the Action.com web client (November 2026)."""
 from __future__ import annotations
 
 from datetime import date
@@ -44,23 +44,23 @@ def parse_summary(obj):
             total_amount=amount, currency=obj["price"].get("currency"),
         )
     except (KeyError, ValueError, TypeError, AttributeError) as err:
-        raise ActionHttpError("Invalid receipt summary returned by Action") from err
+        raise ActionHttpError("Invalid receipt summary returned by Action.com") from err
 
 
 def parse_detail(summary, obj):
     if not isinstance(obj, dict) or str(obj.get("id")) != summary.receipt_id:
-        raise ActionHttpError("Action receipt missing or ID mismatch")
+        raise ActionHttpError("Action.com receipt missing or ID mismatch")
     products = obj.get("products")
     if not isinstance(products, list):
-        raise ActionHttpError("Action receipt has no product list")
+        raise ActionHttpError("Action.com receipt has no product list")
     lines = []
     for item in products:
         if not isinstance(item, dict) or not item.get("description"):
-            raise ActionHttpError("Invalid Action receipt product")
+            raise ActionHttpError("Invalid Action.com receipt product")
         price = item.get("price") or {}
         quantity = number(item.get("quantity"))
         # The API has no explicit EAN field; never fabricate one from an article code.
-        # Keep Action's adjusted amount as the displayed item price, falling back to
+        # Keep Action.com's adjusted amount as the displayed item price, falling back to
         # the regular amount when no adjusted price is available. The API does not
         # expose a separate line total, so do not infer one from quantity.
         item_price = number(price.get("adjustedSalesPrice"))
@@ -82,7 +82,7 @@ class ReceiptAPI:
         self.http = http
 
     async def query(self, locale, operation, document, variables):
-        # Use the existing user-authorized Action web session only on the Action origin.
+        # Use the existing user-authorized Action.com web session only on the Action.com origin.
         language = f"{locale.language_code.lower()}-{locale.country_code.upper()}"
         result = await self.http.post_json(
             "https://www.action.com/api/graphql",
@@ -93,7 +93,7 @@ class ReceiptAPI:
                      "Cache-Control": "no-cache"},
         )
         if result.get("errors") or not isinstance(result.get("data"), dict):
-            raise ActionHttpError("Action receipt API rejected the request; check the account session")
+            raise ActionHttpError("Action.com receipt API rejected the request; check the account session")
         return result["data"]
 
     async def summaries(self, locale, maximum=0):
@@ -110,7 +110,7 @@ class ReceiptAPI:
             data = await self.query(locale, "ReceiptList", LIST_QUERY, variables)
             page = data.get("receiptList")
             if not isinstance(page, dict) or not isinstance(page.get("receipts"), list):
-                raise ActionHttpError("Invalid Action receipt list; re-authentication may be required")
+                raise ActionHttpError("Invalid Action.com receipt list; re-authentication may be required")
             for item in page["receipts"]:
                 summary = parse_summary(item)
                 if summary.receipt_id not in ids:
@@ -121,10 +121,10 @@ class ReceiptAPI:
             if page.get("hasNext") is False:
                 return output
             if page.get("hasNext") is not True:
-                raise ActionHttpError("Action receipt pagination flag missing")
+                raise ActionHttpError("Action.com receipt pagination flag missing")
             cursor = page.get("offset")
             if not isinstance(cursor, str) or not cursor or cursor in seen:
-                raise ActionHttpError("Action receipt pagination stopped at a repeated or missing cursor")
+                raise ActionHttpError("Action.com receipt pagination stopped at a repeated or missing cursor")
             seen.add(cursor)
 
     async def detail(self, locale, summary):

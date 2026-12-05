@@ -1,4 +1,4 @@
-"""Service registration for Action Discounter.
+"""Service registration for Action.com Non-Food-Discounter.
 
 Three services are exposed:
 
@@ -98,7 +98,7 @@ def _first_coordinator(hass: HomeAssistant) -> ActionDataUpdateCoordinator:
     entries = [entry for entry in hass.config_entries.async_entries(DOMAIN)
                if getattr(entry, "runtime_data", None) is not None]
     if not entries:
-        raise HomeAssistantError("No Action Discounter config entry is loaded.", translation_domain=DOMAIN, translation_key="no_entry")
+        raise HomeAssistantError("No Action.com Non-Food-Discounter config entry is loaded.", translation_domain=DOMAIN, translation_key="no_entry")
     return entries[0].runtime_data
 
 
@@ -117,12 +117,12 @@ def _build_receipt_search_handler(hass: HomeAssistant):
             )
         except PermissionError as err:
             raise HomeAssistantError(
-                "Action account authentication is required.",
+                "Action.com account authentication is required.",
                 translation_domain=DOMAIN, translation_key="receipt_auth_required",
             ) from err
         except ActionHttpError as err:
             raise HomeAssistantError(
-                "Action receipt API request failed. Check the session and try again.",
+                "Action.com receipt API request failed. Check the session and try again.",
                 translation_domain=DOMAIN, translation_key="receipt_api_failed",
             ) from err
 
@@ -248,7 +248,7 @@ def _find_profile(
     for profile in coordinator.get_user_profiles():
         if profile_id in (profile.profile_id, profile.nickname, profile.person_entity_id):
             return profile
-    raise HomeAssistantError(f"Unknown Action profile: {profile_id!r}.")
+    raise HomeAssistantError(f"Unknown Action.com profile: {profile_id!r}.")
 
 
 def _render_channel_payload(
@@ -260,7 +260,7 @@ def _render_channel_payload(
 
     Available template variables:
 
-    * ``{{ title }}`` - the digest title (e.g. "Action alert for Partner · Germany")
+    * ``{{ title }}`` - the digest title (e.g. "Action.com alert for Partner · Germany")
     * ``{{ message }}`` - plain-text match list, one line per product with the URL
       appended; safe for every channel
     * ``{{ markdown }}`` - same list as Markdown ``[Title](url)`` links; use for
@@ -303,7 +303,7 @@ def _render_channel_payload(
 async def async_dispatch_product_alert(hass, profile, digest, *, context=None):
     """Dispatch a configured action or route only to the person's own mobile devices."""
     if profile.notification_actions:
-        script = Script(hass, list(profile.notification_actions), "Action product alert", DOMAIN)
+        script = Script(hass, list(profile.notification_actions), "Action.com product alert", DOMAIN)
         await script.async_run(run_variables={
             "title": digest.title, "message": digest.message,
             "markdown": digest.markdown, "matches": list(digest.matches),
@@ -391,7 +391,7 @@ async def _require_account_access(hass, call):
     if call.context.user_id is not None:
         user = await hass.auth.async_get_user(call.context.user_id)
         if user is None or not user.is_admin:
-            raise HomeAssistantError("Only Home Assistant administrators can access Action receipts.", translation_domain=DOMAIN, translation_key="receipt_admin")
+            raise HomeAssistantError("Only Home Assistant administrators can access Action.com receipts.", translation_domain=DOMAIN, translation_key="receipt_admin")
 
 
 def _select_coordinator(hass, entry_id=None):
@@ -400,7 +400,7 @@ def _select_coordinator(hass, entry_id=None):
     if entry_id:
         entries = [entry for entry in entries if entry.entry_id == entry_id]
     if len(entries) != 1:
-        raise HomeAssistantError("Select a unique loaded Action integration entry.", translation_domain=DOMAIN, translation_key="select_entry")
+        raise HomeAssistantError("Select a unique loaded Action.com integration entry.", translation_domain=DOMAIN, translation_key="select_entry")
     return entries[0].runtime_data
 
 
@@ -419,9 +419,9 @@ def _build_data_handler(hass, name):
         coordinator = _select_coordinator(hass, call.data.get("entry_id"))
         if name == "weekly_deals_list":
             if not coordinator.data:
-                raise HomeAssistantError("Action catalog has not loaded yet.", translation_domain=DOMAIN, translation_key="catalog_unavailable")
+                raise HomeAssistantError("Action.com catalog has not loaded yet.", translation_domain=DOMAIN, translation_key="catalog_unavailable")
             # Surface the account sign-in flag so the Lovelace card can gate the
-            # ``upcoming`` filter for users without a verified Action session.
+            # ``upcoming`` filter for users without a verified Action.com session.
             return {"items": [_serialize_product(i) for i in coordinator.data.weekly_deals],
                     "periods": coordinator.offer_periods, "sources": coordinator.offer_sources,
                     "is_authenticated": coordinator.is_authenticated,
@@ -443,12 +443,12 @@ def _build_data_handler(hass, name):
                     "items": [asdict(item) for item in detail.line_items]}
         except PermissionError as err:
             raise HomeAssistantError(
-                "Action account authentication is required.",
+                "Action.com account authentication is required.",
                 translation_domain=DOMAIN, translation_key="receipt_auth_required",
             ) from err
         except ActionHttpError as err:
             raise HomeAssistantError(
-                "Action receipt API request failed. Check the session and try again.",
+                "Action.com receipt API request failed. Check the session and try again.",
                 translation_domain=DOMAIN, translation_key="receipt_api_failed",
             ) from err
     return handle

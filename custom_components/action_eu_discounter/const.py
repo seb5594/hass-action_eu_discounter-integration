@@ -1,11 +1,11 @@
-"""Constants for the Action Discounter integration."""
+"""Constants for the Action.com Non-Food-Discounter integration."""
 
 from __future__ import annotations
 
 from datetime import timedelta
 
 DOMAIN = "action_eu_discounter"
-DEFAULT_NAME = "Action (European Discounter)"
+DEFAULT_NAME = "Action.com (European Non-Food-Discounter)"
 DEFAULT_SCAN_INTERVAL = timedelta(hours=6)
 
 # Weekly deals switch on Tuesday around 19:30 local time for Wednesday's start.

@@ -103,7 +103,7 @@ class BrowserLogin:
     async def open(
         cls, session: ClientSession, endpoint: str, login_url: str
     ) -> BrowserLogin:
-        """Open Action in a fresh browser context with a visible Chromium window."""
+        """Open Action.com in a fresh browser context with a visible Chromium window."""
         browser = None
         try:
             async with asyncio.timeout(12):

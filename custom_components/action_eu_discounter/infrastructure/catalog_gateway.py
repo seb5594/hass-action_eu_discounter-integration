@@ -30,7 +30,7 @@ from ..domain.services import compute_weekly_deal_window
 
 _LOGGER = logging.getLogger(__name__)
 
-# Action also exposes an Algolia-backed search backend (observed index naming
+# Action.com also exposes an Algolia-backed search backend (observed index naming
 # ``Production_products_{hreflang}``). Direct index access would require the public
 # Search-Only API key extracted from the JS bundle. The SSR HTML parsed below is more
 # robust (no rotating key, no ToS-sensitive API usage), so the API branch stays off by
@@ -39,7 +39,7 @@ USE_GRAPHQL_OR_ALGOLIA_API = False
 
 
 class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
-    """Fetches Action catalog, deals, moments and recalls from the SSR storefront."""
+    """Fetches Action.com catalog, deals, moments and recalls from the SSR storefront."""
 
     def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None,
                  app_gateway=None) -> None:
@@ -177,7 +177,7 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
         locale: LocaleInfo,
         facet: str,
     ) -> list[ProductItem]:
-        """Extension point for Action's Algolia search backend.
+        """Extension point for Action.com's Algolia search backend.
 
         TODO(next-entity): Extract the Algolia Application ID and public Search-Only API
         key from the JS bundle, then query index ``Production_products_{hreflang}`` with
@@ -189,7 +189,7 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
         return []
 
     async def _fetch_next_week_deals_app_branch(self, locale: LocaleInfo) -> list[ProductItem]:
-        """Extension point for next week's deals (exposed only in the Action mobile app).
+        """Extension point for next week's deals (exposed only in the Action.com mobile app).
 
         The public website shows the current week and redirects users to the app
         (``com.action.consumerapp``) for upcoming offers, so there is no SSR source for

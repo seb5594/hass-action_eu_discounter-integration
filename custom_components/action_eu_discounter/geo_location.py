@@ -1,4 +1,4 @@
-"""Geo-location platform plotting nearest Action stores on the Home Assistant Map."""
+"""Geo-location platform plotting nearest Action.com stores on the Home Assistant Map."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Action store map markers from a config entry."""
+    """Set up Action.com store map markers from a config entry."""
     coordinator: ActionDataUpdateCoordinator = entry.runtime_data
     known: dict[str, ActionStoreGeoLocation] = {}
 
@@ -43,7 +43,7 @@ async def async_setup_entry(
             entity = known.pop(store_id)
             if entity.hass is not None:
                 entry.async_create_background_task(
-                    hass, entity.async_remove(force_remove=True), f"Remove Action store {store_id}"
+                    hass, entity.async_remove(force_remove=True), f"Remove Action.com store {store_id}"
                 )
 
     entry.async_on_unload(coordinator.async_add_listener(sync_entities))
@@ -53,7 +53,7 @@ async def async_setup_entry(
 class ActionStoreGeoLocation(
     CoordinatorEntity[ActionDataUpdateCoordinator], GeolocationEvent
 ):
-    """Represents a nearby Action store marker on the Home Assistant Map."""
+    """Represents a nearby Action.com store marker on the Home Assistant Map."""
 
     _attr_has_entity_name = True
     _attr_unit_of_measurement = UnitOfLength.KILOMETERS
@@ -70,7 +70,7 @@ class ActionStoreGeoLocation(
         self._attr_unique_id = f"{entry.entry_id}_store_{store.store_id}"
         # The coordinate dataset has no city/name, so fall back to the store id label.
         location_label = store.city or store.name or f"Store {store.store_id}"
-        self._attr_name = f"Action {location_label}"
+        self._attr_name = f"Action.com {location_label}"
 
     def _current_store(self) -> StoreLocation | None:
         if not self.coordinator.data:
@@ -88,7 +88,7 @@ class ActionStoreGeoLocation(
     def name(self) -> str:
         store = self._current_store()
         if store:
-            return f"Action {store.city or store.name.removeprefix('Action ').strip() or self._store_id}"
+            return f"Action.com {store.city or store.name.removeprefix('Action.com ').removeprefix('Action ').strip() or self._store_id}"
         return self._attr_name
 
     @property

@@ -1,12 +1,12 @@
-"""ConfigFlow and OptionsFlow for Action Discounter.
+"""ConfigFlow and OptionsFlow for Action.com Non-Food-Discounter.
 
 The UI walks the user through four steps:
 
-1. **Storefront** (``async_step_user``) - pick the regional Action storefront, auto-detected
+1. **Storefront** (``async_step_user``) - pick the regional Action.com storefront, auto-detected
    from ``zone.home`` coordinates / HA core country / time zone.
 2. **Account** (``async_step_account``) - branch into a guided login or continue without an
    account (basic features remain fully functional without one).
-3. **Login** (``async_step_direct_password`` or ``async_step_login``) - verify an Action
+3. **Login** (``async_step_direct_password`` or ``async_step_login``) - verify an Action.com
    session before connecting one account per config entry.
 4. **Settings & profiles** (``async_step_settings`` -> ``async_step_add_profile``) - radius,
    max stores, then an iterative profile loop. Each profile has a nickname, optional
@@ -65,7 +65,7 @@ LOGIN_HELPER_URL = (
     "https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/"
 )
 
-# Localized paths to ``my Action`` are not predictable per market, so we always link users
+# Localized paths to ``my Action.com`` are not predictable per market, so we always link users
 # to the storefront's root login URL; the English instructions are kept concise and work
 # for every market because the browser's devtools layout does not vary.
 LOGIN_PATH_BY_HREFLANG: dict[str, str] = {
@@ -93,7 +93,7 @@ LOGIN_PATH_BY_HREFLANG: dict[str, str] = {
 
 
 def _locale_options() -> list[selector.SelectOptionDict]:
-    """Build selectable dropdown options for all 20 Action hrefLang storefronts."""
+    """Build selectable dropdown options for all 20 Action.com hrefLang storefronts."""
     return [
         selector.SelectOptionDict(
             value=loc.hreflang,
@@ -114,7 +114,7 @@ def _deal_scope_options() -> list[selector.SelectOptionDict]:
 
 
 _ACCOUNT_ERROR_FALLBACK = {
-    "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
+    "invalid_session": "The Action.com session could not be verified. Sign in again and check receipt access.",
 }
 
 
@@ -313,7 +313,7 @@ class ProductAlertFlow:
         })
 
     async def _category_options(self):
-        """Load stable market-specific top-level categories, not seasonal moments."""
+        """Load the complete sitemap category tree with visible hierarchy markers."""
         if getattr(self, "_category_cache", None) is None:
             from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -325,9 +325,15 @@ class ProductAlertFlow:
                 result = await SitemapDiscovery(ActionHttpClient(
                     async_get_clientsession(self.hass)
                 )).get_endpoints(locale)
-                self._category_cache = {item.slug: item.name for item in result.categories}
+                self._category_cache = {
+                    item.slug: ("📁 " if item.parent_slug is None else "  ↳ ") + item.name
+                    for item in sorted(
+                        result.categories,
+                        key=lambda item: tuple(item.slug.casefold().split("/")),
+                    )
+                }
             except ActionHttpError:
-                _LOGGER.warning("Could not load Action categories for %s", locale.hreflang)
+                _LOGGER.warning("Could not load Action.com categories for %s", locale.hreflang)
                 self._category_cache = {}
         return self._category_cache
 
@@ -354,7 +360,13 @@ class ProductAlertFlow:
             vol.Optional(CONF_PROFILE_KEYWORDS, default=draft.get(CONF_PROFILE_KEYWORDS, "")): str,
             vol.Optional(CONF_PROFILE_CATEGORIES, default=current): selector.SelectSelector(
                 selector.SelectSelectorConfig(
-                    options=[{"value": key, "label": label} for key, label in sorted(options.items(), key=lambda x: x[1].casefold())],
+                    options=[
+                        {"value": key, "label": label}
+                        for key, label in sorted(
+                            options.items(),
+                            key=lambda item: tuple(item[0].casefold().split("/")),
+                        )
+                    ],
                     multiple=True, mode=selector.SelectSelectorMode.DROPDOWN,
                 )
             ),
@@ -403,7 +415,7 @@ class ProductAlertFlow:
 
 
 class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle the guided setup flow for Action Discounter."""
+    """Handle the guided setup flow for Action.com Non-Food-Discounter."""
 
     VERSION = 2
 
@@ -464,7 +476,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return await self._async_show_account_menu("account", [*menu_options, "settings"])
 
     async def _async_account_methods(self):
-        """Return the supported Action authentication methods."""
+        """Return the supported Action.com authentication methods."""
         return ["direct_password", "login"]
 
     async def async_step_reconfigure(self, user_input=None):
@@ -499,7 +511,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return translations.get(f"component.{DOMAIN}.config.error.{key}") or _ACCOUNT_ERROR_FALLBACK[key]
 
     async def async_step_login(self, user_input=None):
-        """Connect a session the user obtained by signing in on the Action website."""
+        """Connect a session the user obtained by signing in on the Action.com website."""
         hreflang = self._data[CONF_HREFLANG]
         errors = {}
         if user_input is not None:
@@ -523,7 +535,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         )
 
     async def async_step_direct_password(self, user_input=None):
-        """Send credentials directly to Action's HTTPS login endpoint."""
+        """Send credentials directly to Action.com's HTTPS login endpoint."""
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
         from .infrastructure.direct_login import (
@@ -644,7 +656,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
     def _create_action_entry(self):
         self._data[CONF_USER_PROFILES] = self._profiles
         locale = get_locale(self._data[CONF_HREFLANG])
-        return self.async_create_entry(title=f"Action ({locale.hreflang})", data=self._data)
+        return self.async_create_entry(title=f"Action.com ({locale.hreflang})", data=self._data)
 
     # ------------------------------ helpers ------------------------------
     def _suggested_hreflang(self) -> str:

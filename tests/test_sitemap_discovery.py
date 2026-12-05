@@ -60,7 +60,8 @@ def test_sitemap_discovery_and_cache_without_homepage():
         assert first.new_arrivals_url == BASE + "neu/"
         assert first.stores_url == BASE + "laden/"
         assert first.recalls_url == BASE + "kundendienstseite/wichtige-produktinformation/"
-        assert [category.slug for category in first.categories] == ["wohnen"]
+        assert [category.slug for category in first.categories] == ["wohnen", "wohnen/bettwasche"]
+        assert first.categories[1].parent_slug == "wohnen"
         assert [moment.slug for moment in first.moments] == ["weihnachten"]
         assert http.get_text.await_count == 4
 

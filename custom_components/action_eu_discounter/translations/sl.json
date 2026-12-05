@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Trgovina Action",
+        "title": "🛒 Trgovina Action.com",
         "description": "Izberite regionalno trgovino glede na območje, državo in časovni pas Home Assistant.",
         "data": {
           "hreflang": "Regionalna trgovina",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Prijava v Action?",
+        "title": "🔐 Prijava v Action.com?",
         "description": "Javne funkcije ne zahtevajo računa. Računi in priljubljeni izdelki ga zahtevajo.",
         "menu_options": {
           "direct_password": "🔐 Prijavite se neposredno z e-pošto in geslom",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Ločite izraze z vejicami.",
-          "categories": "Stalne kategorije izbrane trgovine.",
+          "categories": "Kategorije iz zemljevida spletnega mesta izbrane trgovine. 📁 označuje glavno kategorijo; ↳ podkategorijo.",
           "product_watch": "Izberite sezname za spremljanje.",
           "auto_notify": "Obvesti o novih ustreznih izdelkih."
         }
       },
       "profile_weeks": {
         "title": "📅 Obvestilo o izdelku: obdobje",
-        "description": "Prihodnje ponudbe samo, če jih Action objavi.",
+        "description": "Prihodnje ponudbe samo, če jih Action.com objavi.",
         "data": {
           "deal_weeks": "Tedni za spremljanje"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Prijavite se neposredno z e-pošto in geslom",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Glava piškotkov seje"
         }
       },
       "direct_password": {
         "title": "🔐 Prijava z e-pošto in geslom",
-        "description": "Prijavite se neposredno v svoj račun Action. Home Assistant enkrat pošlje vaše podatke na končno točko za prijavo na action.com in shrani le posledični piškotek seje — vaše geslo se nikoli ne shrani.",
+        "description": "Prijavite se neposredno v svoj račun Action.com. Home Assistant enkrat pošlje vaše podatke na končno točko za prijavo na action.com in shrani le posledični piškotek seje — vaše geslo se nikoli ne shrani.",
         "data": {
-          "username": "📧 E-pošta Action",
+          "username": "📧 E-pošta Action.com",
           "password": "🔑 Geslo"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
-      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
+      "invalid_session": "Seje Action.com ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov.",
       "direct_invalid_credentials": "Ta kombinacija e-pošte in gesla ni bila sprejeta.",
-      "direct_pending_verification": "Vaš račun Action še zahteva potrditev e-pošte.",
+      "direct_pending_verification": "Vaš račun Action.com še zahteva potrditev e-pošte.",
       "direct_rate_limited": "Preveč poskusov. Počakajte nekaj minut.",
-      "direct_recaptcha": "Action zahteva reCAPTCHA preverjanje.",
+      "direct_recaptcha": "Action.com zahteva reCAPTCHA preverjanje.",
       "direct_transport": "Ni bilo mogoče doseči action.com.",
       "direct_unexpected": "action.com je vrnil nepričakovan odgovor."
     },
     "abort": {
       "already_configured": "Ta trgovina je že nastavljena.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Možnosti Action",
+        "title": "⚙️ Možnosti Action.com",
         "menu_options": {
           "settings": "📍 Iskanje trgovin",
           "login": "🍪 Zamenjaj piškotke seje",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Ločite izraze z vejicami.",
-          "categories": "Stalne kategorije izbrane trgovine.",
+          "categories": "Kategorije iz zemljevida spletnega mesta izbrane trgovine. 📁 označuje glavno kategorijo; ↳ podkategorijo.",
           "product_watch": "Izberite sezname za spremljanje.",
           "auto_notify": "Obvesti o novih ustreznih izdelkih."
         }
       },
       "profile_weeks": {
         "title": "📅 Obvestilo o izdelku: obdobje",
-        "description": "Prihodnje ponudbe samo, če jih Action objavi.",
+        "description": "Prihodnje ponudbe samo, če jih Action.com objavi.",
         "data": {
           "deal_weeks": "Tedni za spremljanje"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",
       "action_required": "Izberite vsaj eno dejanje obveščanja.",
-      "invalid_session": "Seje Action ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov."
+      "invalid_session": "Seje Action.com ni bilo mogoče preveriti. Znova se prijavite in preverite dostop do računov."
     },
     "abort": {
       "no_profiles": "Ni nastavljenih profilov."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Vnos integracije",
-          "description": "Izberite pri več vnosih Action."
+          "description": "Izberite pri več vnosih Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Vnos integracije",
-          "description": "Izberite pri več vnosih Action."
+          "description": "Izberite pri več vnosih Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Vnos integracije",
-          "description": "Izberite pri več vnosih Action."
+          "description": "Izberite pri več vnosih Action.com."
         },
         "receipt_id": {
           "name": "ID računa",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Vnos integracije",
-          "description": "Izberite pri več vnosih Action."
+          "description": "Izberite pri več vnosih Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Do računov Action lahko dostopajo samo skrbniki Home Assistant."
+      "message": "Do računov Action.com lahko dostopajo samo skrbniki Home Assistant."
     },
     "select_entry": {
-      "message": "Izberite eno naloženo integracijo Action."
+      "message": "Izberite eno naloženo integracijo Action.com."
     },
     "catalog_unavailable": {
-      "message": "Katalog Action še ni naložen."
+      "message": "Katalog Action.com še ni naložen."
     },
     "receipt_not_found": {
       "message": "Račun v tem uporabniškem računu ni bil najden."
     },
     "no_entry": {
-      "message": "Nobena integracija Action ni naložena."
+      "message": "Nobena integracija Action.com ni naložena."
     },
     "receipt_auth_required": {
-      "message": "Prijavite se v račun Action za dostop do digitalnih računov."
+      "message": "Prijavite se v račun Action.com za dostop do digitalnih računov."
     },
     "receipt_api_failed": {
       "message": "Zahteva API za račune ni uspela. Preverite sejo in poskusite znova."

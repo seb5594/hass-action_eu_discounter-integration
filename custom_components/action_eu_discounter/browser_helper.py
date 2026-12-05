@@ -1,4 +1,4 @@
-"""Bridge Action's authorized OAuth flow to the optional Dynamic Browser Helper."""
+"""Bridge Action.com's authorized OAuth flow to the optional Dynamic Browser Helper."""
 
 from __future__ import annotations
 
@@ -52,11 +52,11 @@ def get_browser_helper(hass):
 
 
 class BrowserHelperUnavailable(Exception):
-    """Report that the helper could not create an Action interaction."""
+    """Report that the helper could not create an Action.com interaction."""
 
 
 class BrowserHelperAttempt:
-    """Hold the capability for one Action OAuth callback entirely server-side."""
+    """Hold the capability for one Action.com OAuth callback entirely server-side."""
 
     def __init__(self, api, principal, flow_id, authorization_url, *, entry=None):
         from custom_components.dynamic_browser_helper.domain import models

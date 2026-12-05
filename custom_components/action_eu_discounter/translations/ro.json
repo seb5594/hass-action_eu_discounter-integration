@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Magazin Action",
+        "title": "🛒 Magazin Action.com",
         "description": "Alege magazinul regional detectat din zonă, țară și fusul orar Home Assistant.",
         "data": {
           "hreflang": "Magazin regional",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Te conectezi la Action?",
+        "title": "🔐 Te conectezi la Action.com?",
         "description": "Funcțiile publice nu necesită cont. Bonurile și favoritele necesită cont.",
         "menu_options": {
           "direct_password": "🔐 Autentificare directă cu e-mail și parolă",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Separă termenii prin virgule.",
-          "categories": "Categorii fixe ale magazinului ales.",
+          "categories": "Categorii din harta site-ului magazinului ales. 📁 indică o categorie principală; ↳ o subcategorie.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite."
         }
       },
       "profile_weeks": {
         "title": "📅 Alertă produs: perioadă",
-        "description": "Ofertele viitoare sunt incluse numai dacă Action le publică.",
+        "description": "Ofertele viitoare sunt incluse numai dacă Action.com le publică.",
         "data": {
           "deal_weeks": "Săptămâni de urmărit"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Autentificare directă cu e-mail și parolă",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Antet cookie de sesiune"
         }
       },
       "direct_password": {
         "title": "🔐 Autentificare cu e-mail și parolă",
-        "description": "Autentifică-te direct în contul Action. Home Assistant trimite o singură dată datele la endpointul de autentificare al action.com și păstrează doar cookie-ul de sesiune — parola nu este niciodată stocată.",
+        "description": "Autentifică-te direct în contul Action.com. Home Assistant trimite o singură dată datele la endpointul de autentificare al action.com și păstrează doar cookie-ul de sesiune — parola nu este niciodată stocată.",
         "data": {
-          "username": "📧 E-mail Action",
+          "username": "📧 E-mail Action.com",
           "password": "🔑 Parolă"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
       "action_required": "Alege cel puțin o acțiune de notificare.",
-      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri.",
+      "invalid_session": "Sesiunea Action.com nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri.",
       "direct_invalid_credentials": "Combinația de e-mail și parolă nu a fost acceptată.",
-      "direct_pending_verification": "Contul Action necesită încă verificare e-mail.",
+      "direct_pending_verification": "Contul Action.com necesită încă verificare e-mail.",
       "direct_rate_limited": "Prea multe încercări. Așteaptă câteva minute.",
-      "direct_recaptcha": "Action a solicitat o verificare reCAPTCHA.",
+      "direct_recaptcha": "Action.com a solicitat o verificare reCAPTCHA.",
       "direct_transport": "Nu s-a putut contacta action.com.",
       "direct_unexpected": "action.com a returnat un răspuns neașteptat."
     },
     "abort": {
       "already_configured": "Acest magazin este deja configurat.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Opțiuni Action",
+        "title": "⚙️ Opțiuni Action.com",
         "menu_options": {
           "settings": "📍 Caută magazine",
           "login": "🍪 Înlocuiește cookie-urile de sesiune",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Separă termenii prin virgule.",
-          "categories": "Categorii fixe ale magazinului ales.",
+          "categories": "Categorii din harta site-ului magazinului ales. 📁 indică o categorie principală; ↳ o subcategorie.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite."
         }
       },
       "profile_weeks": {
         "title": "📅 Alertă produs: perioadă",
-        "description": "Ofertele viitoare sunt incluse numai dacă Action le publică.",
+        "description": "Ofertele viitoare sunt incluse numai dacă Action.com le publică.",
         "data": {
           "deal_weeks": "Săptămâni de urmărit"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",
       "action_required": "Alege cel puțin o acțiune de notificare.",
-      "invalid_session": "Sesiunea Action nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
+      "invalid_session": "Sesiunea Action.com nu a putut fi verificată. Autentifică-te din nou și verifică accesul la bonuri."
     },
     "abort": {
       "no_profiles": "Nu există profiluri configurate."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Intrare de integrare",
-          "description": "Alege dacă sunt mai multe intrări Action."
+          "description": "Alege dacă sunt mai multe intrări Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Intrare de integrare",
-          "description": "Alege dacă sunt mai multe intrări Action."
+          "description": "Alege dacă sunt mai multe intrări Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Intrare de integrare",
-          "description": "Alege dacă sunt mai multe intrări Action."
+          "description": "Alege dacă sunt mai multe intrări Action.com."
         },
         "receipt_id": {
           "name": "ID bon",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Intrare de integrare",
-          "description": "Alege dacă sunt mai multe intrări Action."
+          "description": "Alege dacă sunt mai multe intrări Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Doar administratorii Home Assistant pot accesa bonurile Action."
+      "message": "Doar administratorii Home Assistant pot accesa bonurile Action.com."
     },
     "select_entry": {
-      "message": "Selectează o singură integrare Action încărcată."
+      "message": "Selectează o singură integrare Action.com încărcată."
     },
     "catalog_unavailable": {
-      "message": "Catalogul Action nu a fost încă încărcat."
+      "message": "Catalogul Action.com nu a fost încă încărcat."
     },
     "receipt_not_found": {
       "message": "Bonul nu a fost găsit în acest cont."
     },
     "no_entry": {
-      "message": "Nicio integrare Action nu este încărcată."
+      "message": "Nicio integrare Action.com nu este încărcată."
     },
     "receipt_auth_required": {
-      "message": "Autentifică-te în contul Action pentru acces la bonurile digitale."
+      "message": "Autentifică-te în contul Action.com pentru acces la bonurile digitale."
     },
     "receipt_api_failed": {
       "message": "Solicitarea API pentru bonuri a eșuat. Verifică sesiunea și încearcă din nou."

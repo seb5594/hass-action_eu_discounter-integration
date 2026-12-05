@@ -1,4 +1,4 @@
-"""DataUpdateCoordinator for Action Discounter."""
+"""DataUpdateCoordinator for Action.com Non-Food-Discounter."""
 
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         # The public app API never receives browser session cookies.
         self._app_gateway = ActionAppGateway(ActionHttpClient(session))
         self._catalog_gateway = ActionWebCatalogGateway(self._http_client, discovery, self._app_gateway)
-        # Use a separate transport with no Action account cookie for public OSM lookups.
+        # Use a separate transport with no Action.com account cookie for public OSM lookups.
         lookup = StoreCoordinateLookup(ActionHttpClient(session),
             Store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
         self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup, self._app_gateway)
@@ -204,7 +204,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 await self._ensure_oauth()
             except (OAuthError, ActionHttpError):
                 self._auth_gateway.clear_authentication()
-                _LOGGER.warning("Action OAuth authorization could not be verified; public features remain enabled")
+                _LOGGER.warning("Action.com OAuth authorization could not be verified; public features remain enabled")
             return
         await self._oauth_storage.async_remove()
         username = self.config_entry.options.get(
@@ -263,10 +263,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                     raise OAuthError("receipt_api_rejected")
             except (OAuthError, ActionHttpError, KeyError, TypeError) as err:
                 self._auth_gateway.clear_authentication()
-                raise ActionHttpError("Action OAuth session needs reauthorization") from err
+                raise ActionHttpError("Action.com OAuth session needs reauthorization") from err
 
     async def _async_update_data(self) -> CatalogSnapshot:
-        """Fetch latest Action storefront snapshot."""
+        """Fetch latest Action.com storefront snapshot."""
         home_lat, home_lon = self._get_home_coordinates()
         radius_km = float(
             self.config_entry.options.get(
@@ -296,13 +296,13 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             # own exponential backoff. ``retry_after`` is surfaced in the log for operators.
             if err.retry_after:
                 _LOGGER.debug(
-                    "Action upstream asked to retry after %ss for %s",
+                    "Action.com upstream asked to retry after %ss for %s",
                     err.retry_after,
                     self.locale.hreflang,
                 )
             self.consecutive_failures += 1
             self.last_failure_reason = str(err)
-            raise UpdateFailed(f"Failed to update Action data: {err}") from err
+            raise UpdateFailed(f"Failed to update Action.com data: {err}") from err
 
         self.last_successful_fetch = dt_util.utcnow()
         self.last_failure_reason = None

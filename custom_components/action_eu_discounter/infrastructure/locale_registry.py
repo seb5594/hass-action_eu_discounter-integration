@@ -1,4 +1,4 @@
-"""Verified registry of all 20 European Action hrefLang storefronts and geo-detection."""
+"""Verified registry of all 20 European Action.com hrefLang storefronts and geo-detection."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ def country_for_coordinates(latitude: float, longitude: float) -> str | None:
     """Reverse-map WGS84 coordinates to an ISO country code via market bounding boxes.
 
     Used to label individual stores (which may sit across a border) without any extra
-    network request. Returns None when the point is outside all known Action markets.
+    network request. Returns None when the point is outside all known Action.com markets.
     """
     for code, min_lat, max_lat, min_lon, max_lon in _COUNTRY_BOUNDS:
         if min_lat <= latitude <= max_lat and min_lon <= longitude <= max_lon:

@@ -1,6 +1,6 @@
-"""Language-agnostic parsing helpers for Action's Next.js App Router storefronts.
+"""Language-agnostic parsing helpers for Action.com's Next.js App Router storefronts.
 
-Action's public website (``https://www.action.com/{hreflang}/``) is a server-side
+Action.com's public website (``https://www.action.com/{hreflang}/``) is a server-side
 rendered Next.js *App Router* application. Two machine-readable sources are embedded
 in every page and are parsed here:
 
@@ -11,7 +11,7 @@ in every page and are parsed here:
    reaches the DOM, most importantly the full store coordinate list on the
    store-locator page.
 
-Historical note: older Action builds used a single ``__NEXT_DATA__`` JSON blob
+Historical note: older Action.com builds used a single ``__NEXT_DATA__`` JSON blob
 (Next.js Pages Router). The current build no longer ships it, so
 :func:`extract_next_data` is kept only as a backward-compatible shim and
 :func:`extract_flight_payload` is the primary entry point.
@@ -38,7 +38,7 @@ from ..domain.models import (
     ProductRecall,
 )
 
-# A 7-digit number uniquely identifies an Action article across every market.
+# A 7-digit number uniquely identifies an Action.com article across every market.
 ARTICLE_CODE_RE = re.compile(r"\b(\d{7})\b")
 # Product detail URLs follow ``/{hreflang}/p/{7-digit-code}/{slug}/`` in all markets.
 PRODUCT_PATH_RE = re.compile(r"/p/(\d{7})(?:/|$)")
@@ -103,7 +103,7 @@ def extract_flight_payload(html: str) -> str:
 def extract_next_data(html: str) -> dict | None:
     """Return the legacy Next.js ``__NEXT_DATA__`` JSON blob if a page still ships one.
 
-    Current Action builds use the App Router flight payload instead; prefer
+    Current Action.com builds use the App Router flight payload instead; prefer
     :func:`extract_flight_payload`. Retained for resilience against mixed builds.
     """
     soup = BeautifulSoup(html, "html.parser")
@@ -185,7 +185,7 @@ def parse_product_cards(
 ) -> list[ProductItem]:
     """Parse server-rendered ``product-card`` elements into :class:`ProductItem` objects.
 
-    Note: Action does not publish prices on its web catalog, so ``price`` stays ``None``;
+    Note: Action.com does not publish prices on its web catalog, so ``price`` stays ``None``;
     only title, optional description, article code, image and URL are available online.
     """
     soup = BeautifulSoup(html, "html.parser")

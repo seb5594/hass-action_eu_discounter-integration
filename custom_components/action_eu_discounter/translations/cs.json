@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Obchod Action",
+        "title": "🛒 Obchod Action.com",
         "description": "Vyberte regionální obchod zjištěný podle zóny, země a časového pásma Home Assistant.",
         "data": {
           "hreflang": "Regionální obchod",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Přihlásit se k Action?",
+        "title": "🔐 Přihlásit se k Action.com?",
         "description": "Veřejné funkce nevyžadují účet. Účtenky a oblíbené položky ano.",
         "menu_options": {
           "direct_password": "🔐 Přihlásit přímo e-mailem a heslem",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Oddělte výrazy čárkami.",
-          "categories": "Stálé kategorie vybraného obchodu.",
+          "categories": "Kategorie ze sitemap vybraného obchodu. 📁 označuje hlavní kategorii; ↳ podkategorii.",
           "product_watch": "Vyberte sledované seznamy.",
           "auto_notify": "Upozornit na nové odpovídající produkty."
         }
       },
       "profile_weeks": {
         "title": "📅 Upozornění na produkt: období",
-        "description": "Budoucí nabídky pouze pokud je Action zveřejní.",
+        "description": "Budoucí nabídky pouze pokud je Action.com zveřejní.",
         "data": {
           "deal_weeks": "Sledované týdny"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Přihlásit přímo e-mailem a heslem",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Hlavička cookies relace"
         }
       },
       "direct_password": {
         "title": "🔐 Přihlášení e-mailem a heslem",
-        "description": "Přihlaste se ke svému účtu Action přímo. Home Assistant jednorázově odešle vaše údaje do přihlašovacího koncového bodu action.com a ponechá si pouze výsledný sezóvý soubor cookie — vaše heslo se nikdy neukládá.",
+        "description": "Přihlaste se ke svému účtu Action.com přímo. Home Assistant jednorázově odešle vaše údaje do přihlašovacího koncového bodu action.com a ponechá si pouze výsledný sezóvý soubor cookie — vaše heslo se nikdy neukládá.",
         "data": {
-          "username": "📧 E-mail Action",
+          "username": "📧 E-mail Action.com",
           "password": "🔑 Heslo"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
       "action_required": "Vyberte alespoň jednu akci upozornění.",
-      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám.",
+      "invalid_session": "Relaci Action.com se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám.",
       "direct_invalid_credentials": "Tato kombinace e-mailu a hesla nebyla přijata.",
-      "direct_pending_verification": "Váš účet Action stále vyžaduje ověření e-mailu. Nejprve otevřete odkaz v příchozí poště.",
+      "direct_pending_verification": "Váš účet Action.com stále vyžaduje ověření e-mailu. Nejprve otevřete odkaz v příchozí poště.",
       "direct_rate_limited": "Příliš mnoho pokusů o přihlášení. Vyčkejte několik minut a zkuste to znovu.",
-      "direct_recaptcha": "Přihlašovací formulář Action vyvolal kontrolu reCAPTCHA. Zkuste místo toho krok Browser Capture.",
+      "direct_recaptcha": "Přihlašovací formulář Action.com vyvolal kontrolu reCAPTCHA. Zkuste místo toho krok Browser Capture.",
       "direct_transport": "Nepodařilo se navázat spojení s action.com. Zkontrolujte připojení Home Assistant k internetu.",
       "direct_unexpected": "action.com vrátil neočekávanou odpověď. Zkuste to za chvíli znovu."
     },
     "abort": {
       "already_configured": "Tento obchod je již nastaven.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Možnosti Action",
+        "title": "⚙️ Možnosti Action.com",
         "menu_options": {
           "settings": "📍 Hledání prodejen",
           "login": "🍪 Nahradit cookies relace",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Oddělte výrazy čárkami.",
-          "categories": "Stálé kategorie vybraného obchodu.",
+          "categories": "Kategorie ze sitemap vybraného obchodu. 📁 označuje hlavní kategorii; ↳ podkategorii.",
           "product_watch": "Vyberte sledované seznamy.",
           "auto_notify": "Upozornit na nové odpovídající produkty."
         }
       },
       "profile_weeks": {
         "title": "📅 Upozornění na produkt: období",
-        "description": "Budoucí nabídky pouze pokud je Action zveřejní.",
+        "description": "Budoucí nabídky pouze pokud je Action.com zveřejní.",
         "data": {
           "deal_weeks": "Sledované týdny"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",
       "action_required": "Vyberte alespoň jednu akci upozornění.",
-      "invalid_session": "Relaci Action se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
+      "invalid_session": "Relaci Action.com se nepodařilo ověřit. Přihlaste se znovu a zkontrolujte přístup k účtenkám."
     },
     "abort": {
       "no_profiles": "Dosud nejsou nastaveny profily."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Položka integrace",
-          "description": "Vyberte při více položkách Action."
+          "description": "Vyberte při více položkách Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Položka integrace",
-          "description": "Vyberte při více položkách Action."
+          "description": "Vyberte při více položkách Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Položka integrace",
-          "description": "Vyberte při více položkách Action."
+          "description": "Vyberte při více položkách Action.com."
         },
         "receipt_id": {
           "name": "ID účtenky",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Položka integrace",
-          "description": "Vyberte při více položkách Action."
+          "description": "Vyberte při více položkách Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "K účtenkám Action mají přístup pouze správci Home Assistant."
+      "message": "K účtenkám Action.com mají přístup pouze správci Home Assistant."
     },
     "select_entry": {
-      "message": "Vyberte jednu načtenou integraci Action."
+      "message": "Vyberte jednu načtenou integraci Action.com."
     },
     "catalog_unavailable": {
-      "message": "Katalog Action ještě nebyl načten."
+      "message": "Katalog Action.com ještě nebyl načten."
     },
     "receipt_not_found": {
       "message": "Účtenka nebyla v tomto účtu nalezena."
     },
     "no_entry": {
-      "message": "Není načtena žádná integrace Action."
+      "message": "Není načtena žádná integrace Action.com."
     },
     "receipt_auth_required": {
-      "message": "Pro přístup k účtenkám se přihlaste k účtu Action."
+      "message": "Pro přístup k účtenkám se přihlaste k účtu Action.com."
     },
     "receipt_api_failed": {
       "message": "Požadavek na API účtenek selhal. Zkontrolujte relaci a zkuste to znovu."

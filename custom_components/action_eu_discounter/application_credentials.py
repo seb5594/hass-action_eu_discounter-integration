@@ -1,4 +1,4 @@
-"""Home Assistant application credentials for the Action browser login."""
+"""Home Assistant application credentials for the Action.com browser login."""
 
 from homeassistant.components.application_credentials import ClientCredential
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -12,7 +12,7 @@ class ActionOAuthImplementation(LocalOAuth2ImplementationWithPkce):
 
     def __init__(self, hass, auth_domain: str, credential: ClientCredential):
         super().__init__(hass, auth_domain, credential.client_id, AUTHORIZE_URL, TOKEN_URL)
-        self._name = credential.name or "Action"
+        self._name = credential.name or "Action.com"
         self.client = OAuthAuthorizationClient(
             async_get_clientsession(hass), credential.client_id, credential.client_secret
         )

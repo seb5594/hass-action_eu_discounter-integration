@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Negozio Action",
+        "title": "🛒 Negozio Action.com",
         "description": "Scegli il negozio regionale rilevato tramite zona, paese e fuso orario di Home Assistant.",
         "data": {
           "hreflang": "Negozio regionale",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Accedere ad Action?",
+        "title": "🔐 Accedere ad Action.com?",
         "description": "Le funzioni pubbliche non richiedono un account. Scontrini e preferiti sì.",
         "menu_options": {
           "direct_password": "🔐 Accedi direttamente con email e password",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Separa i termini con virgole.",
-          "categories": "Categorie fisse del negozio scelto.",
+          "categories": "Categorie dalla sitemap del negozio scelto. 📁 indica una categoria principale; ↳ una sottocategoria.",
           "product_watch": "Scegli le liste da monitorare.",
           "auto_notify": "Notifica nuovi prodotti corrispondenti."
         }
       },
       "profile_weeks": {
         "title": "📅 Avviso prodotto: periodo",
-        "description": "Le offerte future sono incluse solo se pubblicate da Action.",
+        "description": "Le offerte future sono incluse solo se pubblicate da Action.com.",
         "data": {
           "deal_weeks": "Settimane da monitorare"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Accedi direttamente con email e password",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Intestazione cookie di sessione"
         }
       },
       "direct_password": {
         "title": "🔐 Accesso con email e password",
-        "description": "Accedi direttamente al tuo account Action. Home Assistant invia una sola volta le credenziali all'endpoint di login di action.com e conserva solo il cookie di sessione — la password non viene mai memorizzata.",
+        "description": "Accedi direttamente al tuo account Action.com. Home Assistant invia una sola volta le credenziali all'endpoint di login di action.com e conserva solo il cookie di sessione — la password non viene mai memorizzata.",
         "data": {
-          "username": "📧 Email Action",
+          "username": "📧 Email Action.com",
           "password": "🔑 Password"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
       "action_required": "Scegli almeno un’azione di notifica.",
-      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini.",
+      "invalid_session": "Impossibile verificare la sessione Action.com. Accedi di nuovo e verifica gli scontrini.",
       "direct_invalid_credentials": "Email e password non sono state accettate.",
-      "direct_pending_verification": "L'account Action necessita ancora della verifica email.",
+      "direct_pending_verification": "L'account Action.com necessita ancora della verifica email.",
       "direct_rate_limited": "Troppi tentativi. Attendi qualche minuto.",
-      "direct_recaptcha": "Action ha richiesto una verifica reCAPTCHA. Prova Browser Capture.",
+      "direct_recaptcha": "Action.com ha richiesto una verifica reCAPTCHA. Prova Browser Capture.",
       "direct_transport": "Impossibile raggiungere action.com.",
       "direct_unexpected": "action.com ha risposto in modo inatteso."
     },
     "abort": {
       "already_configured": "Questo negozio è già configurato.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Opzioni Action",
+        "title": "⚙️ Opzioni Action.com",
         "menu_options": {
           "settings": "📍 Ricerca negozi",
           "login": "🍪 Sostituisci cookie di sessione",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Separa i termini con virgole.",
-          "categories": "Categorie fisse del negozio scelto.",
+          "categories": "Categorie dalla sitemap del negozio scelto. 📁 indica una categoria principale; ↳ una sottocategoria.",
           "product_watch": "Scegli le liste da monitorare.",
           "auto_notify": "Notifica nuovi prodotti corrispondenti."
         }
       },
       "profile_weeks": {
         "title": "📅 Avviso prodotto: periodo",
-        "description": "Le offerte future sono incluse solo se pubblicate da Action.",
+        "description": "Le offerte future sono incluse solo se pubblicate da Action.com.",
         "data": {
           "deal_weeks": "Settimane da monitorare"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",
       "action_required": "Scegli almeno un’azione di notifica.",
-      "invalid_session": "Impossibile verificare la sessione Action. Accedi di nuovo e verifica gli scontrini."
+      "invalid_session": "Impossibile verificare la sessione Action.com. Accedi di nuovo e verifica gli scontrini."
     },
     "abort": {
       "no_profiles": "Nessun profilo configurato."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Voce integrazione",
-          "description": "Scegli se ci sono più voci Action."
+          "description": "Scegli se ci sono più voci Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Voce integrazione",
-          "description": "Scegli se ci sono più voci Action."
+          "description": "Scegli se ci sono più voci Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Voce integrazione",
-          "description": "Scegli se ci sono più voci Action."
+          "description": "Scegli se ci sono più voci Action.com."
         },
         "receipt_id": {
           "name": "ID scontrino",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Voce integrazione",
-          "description": "Scegli se ci sono più voci Action."
+          "description": "Scegli se ci sono più voci Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Solo gli amministratori di Home Assistant possono accedere agli scontrini Action."
+      "message": "Solo gli amministratori di Home Assistant possono accedere agli scontrini Action.com."
     },
     "select_entry": {
-      "message": "Seleziona una sola integrazione Action caricata."
+      "message": "Seleziona una sola integrazione Action.com caricata."
     },
     "catalog_unavailable": {
-      "message": "Il catalogo Action non è ancora caricato."
+      "message": "Il catalogo Action.com non è ancora caricato."
     },
     "receipt_not_found": {
       "message": "Scontrino non trovato in questo account."
     },
     "no_entry": {
-      "message": "Nessuna integrazione Action caricata."
+      "message": "Nessuna integrazione Action.com caricata."
     },
     "receipt_auth_required": {
-      "message": "Accedi al tuo account Action per consultare gli scontrini digitali."
+      "message": "Accedi al tuo account Action.com per consultare gli scontrini digitali."
     },
     "receipt_api_failed": {
       "message": "Richiesta API degli scontrini non riuscita. Controlla la sessione e riprova."

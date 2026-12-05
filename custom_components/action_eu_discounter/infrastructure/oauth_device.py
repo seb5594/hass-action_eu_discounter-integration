@@ -1,6 +1,6 @@
 """Opt-in OAuth 2.0 device authorization for an explicitly registered public client.
 
-No private app credentials are embedded. Endpoints are obtained from Action's
+No private app credentials are embedded. Endpoints are obtained from Action.com's
 observed issuer discovery documents, not guessed. RFC 8628 polling is rate limited.
 """
 
@@ -76,7 +76,7 @@ def parse_token(result, *, now=None, previous=None):
 
 
 class OAuthClient:
-    """Shared token and userinfo transport for Action OAuth clients."""
+    """Shared token and userinfo transport for Action.com OAuth clients."""
 
     def __init__(self, session, client_id):
         self.session = session
@@ -140,7 +140,7 @@ class OAuthClient:
 
 
 class OAuthDeviceClient(OAuthClient):
-    """Device grant client for an Action-authorized client ID, supplied by the user."""
+    """Device grant client for an Action.com-authorized client ID, supplied by the user."""
 
     def __init__(self, session, issuer, client_id):
         if issuer not in ISSUERS or not isinstance(client_id, str) or not client_id.strip():

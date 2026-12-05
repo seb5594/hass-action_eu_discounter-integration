@@ -1,4 +1,4 @@
-"""Sitemap-first discovery of public Action storefront URLs.
+"""Sitemap-first discovery of public Action.com storefront URLs.
 
 XML indexes describe available pages, not prices, promotion membership or inventory.
 Only the selected locale is fetched; no product or store-detail crawl is performed.
@@ -36,7 +36,7 @@ class SitemapEntry:
 
 
 def locale_path(locale: LocaleInfo, url: str) -> tuple[str, ...] | None:
-    """Accept only HTTPS URLs belonging to this exact Action storefront."""
+    """Accept only HTTPS URLs belonging to this exact Action.com storefront."""
     try:
         parsed = urlsplit(url)
         base = urlsplit(locale.base_url)
@@ -129,9 +129,13 @@ def endpoints_from_sitemaps(
     for entry in documents.get("category-sitemap.xml", []):
         parts = locale_path(locale, entry.url)
         if parts and len(parts) >= 2 and parts[0] == "c":
-            # Keep top-level slugs compatible with existing alert profiles.
-            if len(parts) == 2:
-                categories.append(CategoryNode(parts[1], _label(parts[1]), entry.url))
+            # Keep the complete category path so profiles can target sitemap-listed
+            # subcategories without collapsing them into their parent category.
+            path = parts[1:]
+            slug = "/".join(path)
+            parent_slug = "/".join(path[:-1]) or None
+            categories.append(CategoryNode(slug, _label(path[-1]), entry.url, parent_slug))
+    categories.sort(key=lambda category: tuple(category.slug.casefold().split("/")))
     for entry in documents.get("content-sitemap.xml", []):
         parts = locale_path(locale, entry.url)
         if not parts:

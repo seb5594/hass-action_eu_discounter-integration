@@ -1,4 +1,4 @@
-"""Sensor platform for Action Discounter."""
+"""Sensor platform for Action.com Non-Food-Discounter."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Action Discounter sensors."""
+    """Set up Action.com Non-Food-Discounter sensors."""
     coordinator: ActionDataUpdateCoordinator = entry.runtime_data
     entities: list[SensorEntity] = [
         ActionWeeklyDealsSensor(coordinator, entry),
@@ -36,7 +36,7 @@ async def async_setup_entry(
 
 
 class _BaseActionSensor(CoordinatorEntity[ActionDataUpdateCoordinator], SensorEntity):
-    """Shared base entity for Action Discounter sensors."""
+    """Shared base entity for Action.com Non-Food-Discounter sensors."""
 
     _attr_has_entity_name = True
 
@@ -158,7 +158,7 @@ class ActionProductRecallsSensor(_BaseActionSensor):
 
 
 class ActionNearestStoreSensor(_BaseActionSensor):
-    """Reports distance to the closest Action store relative to zone.home."""
+    """Reports distance to the closest Action.com store relative to zone.home."""
 
     _attr_native_unit_of_measurement = "km"
 
@@ -240,7 +240,7 @@ class ActionUserMatchesSensor(_BaseActionSensor):
 
 
 class ActionApiHealthSensor(_BaseActionSensor):
-    """Reports when the Action storefront was last successfully queried.
+    """Reports when the Action.com storefront was last successfully queried.
 
     The sensor state is the ISO-8601 timestamp of the last successful fetch; its attributes
     expose the last failure reason and the consecutive-failure counter so users (and the

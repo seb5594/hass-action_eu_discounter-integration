@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Sklep Action",
+        "title": "🛒 Sklep Action.com",
         "description": "Wybierz sklep regionalny wykryty na podstawie strefy, kraju i strefy czasowej Home Assistant.",
         "data": {
           "hreflang": "Sklep regionalny",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Zalogować się do Action?",
+        "title": "🔐 Zalogować się do Action.com?",
         "description": "Funkcje publiczne nie wymagają konta. Paragony i ulubione wymagają konta.",
         "menu_options": {
           "direct_password": "🔐 Zaloguj się bezpośrednio e-mailem i hasłem",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Oddziel słowa przecinkami.",
-          "categories": "Stałe kategorie wybranego sklepu.",
+          "categories": "Kategorie z mapy witryny wybranego sklepu. 📁 oznacza kategorię główną; ↳ podkategorię.",
           "product_watch": "Wybierz listy do obserwowania.",
           "auto_notify": "Powiadamiaj o nowych pasujących produktach."
         }
       },
       "profile_weeks": {
         "title": "📅 Alert produktowy: okres",
-        "description": "Przyszłe oferty tylko gdy Action je udostępnia.",
+        "description": "Przyszłe oferty tylko gdy Action.com je udostępnia.",
         "data": {
           "deal_weeks": "Obserwowane tygodnie"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Zaloguj się bezpośrednio e-mailem i hasłem",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Nagłówek cookie sesji"
         }
       },
       "direct_password": {
         "title": "🔐 Logowanie e-mailem i hasłem",
-        "description": "Zaloguj się bezpośrednio do swojego konta Action. Home Assistant wyśle Twoje dane raz do punktu logowania action.com i zachowa tylko wynikowy plik cookie sesji — hasło nigdy nie jest zapisywane.",
+        "description": "Zaloguj się bezpośrednio do swojego konta Action.com. Home Assistant wyśle Twoje dane raz do punktu logowania action.com i zachowa tylko wynikowy plik cookie sesji — hasło nigdy nie jest zapisywane.",
         "data": {
-          "username": "📧 E-mail Action",
+          "username": "📧 E-mail Action.com",
           "password": "🔑 Hasło"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
-      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
+      "invalid_session": "Nie udało się zweryfikować sesji Action.com. Zaloguj się ponownie i sprawdź dostęp do paragonów.",
       "direct_invalid_credentials": "Ta kombinacja e-maila i hasła nie została zaakceptowana.",
-      "direct_pending_verification": "Konto Action wymaga weryfikacji e-mailem.",
+      "direct_pending_verification": "Konto Action.com wymaga weryfikacji e-mailem.",
       "direct_rate_limited": "Zbyt wiele prób logowania. Odczekaj chwilę.",
-      "direct_recaptcha": "Action zażądał weryfikacji reCAPTCHA. Wypróbuj Browser Capture.",
+      "direct_recaptcha": "Action.com zażądał weryfikacji reCAPTCHA. Wypróbuj Browser Capture.",
       "direct_transport": "Nie udało się połączyć z action.com.",
       "direct_unexpected": "action.com zwrócił nieoczekiwaną odpowiedź."
     },
     "abort": {
       "already_configured": "Ten sklep jest już skonfigurowany.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Opcje Action",
+        "title": "⚙️ Opcje Action.com",
         "menu_options": {
           "settings": "📍 Wyszukiwanie sklepów",
           "login": "🍪 Zastąp cookie sesji",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Oddziel słowa przecinkami.",
-          "categories": "Stałe kategorie wybranego sklepu.",
+          "categories": "Kategorie z mapy witryny wybranego sklepu. 📁 oznacza kategorię główną; ↳ podkategorię.",
           "product_watch": "Wybierz listy do obserwowania.",
           "auto_notify": "Powiadamiaj o nowych pasujących produktach."
         }
       },
       "profile_weeks": {
         "title": "📅 Alert produktowy: okres",
-        "description": "Przyszłe oferty tylko gdy Action je udostępnia.",
+        "description": "Przyszłe oferty tylko gdy Action.com je udostępnia.",
         "data": {
           "deal_weeks": "Obserwowane tygodnie"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",
       "action_required": "Wybierz co najmniej jedną akcję powiadomień.",
-      "invalid_session": "Nie udało się zweryfikować sesji Action. Zaloguj się ponownie i sprawdź dostęp do paragonów."
+      "invalid_session": "Nie udało się zweryfikować sesji Action.com. Zaloguj się ponownie i sprawdź dostęp do paragonów."
     },
     "abort": {
       "no_profiles": "Nie skonfigurowano profili."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Wpis integracji",
-          "description": "Wybierz przy wielu wpisach Action."
+          "description": "Wybierz przy wielu wpisach Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Wpis integracji",
-          "description": "Wybierz przy wielu wpisach Action."
+          "description": "Wybierz przy wielu wpisach Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Wpis integracji",
-          "description": "Wybierz przy wielu wpisach Action."
+          "description": "Wybierz przy wielu wpisach Action.com."
         },
         "receipt_id": {
           "name": "ID paragonu",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Wpis integracji",
-          "description": "Wybierz przy wielu wpisach Action."
+          "description": "Wybierz przy wielu wpisach Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Tylko administratorzy Home Assistant mają dostęp do paragonów Action."
+      "message": "Tylko administratorzy Home Assistant mają dostęp do paragonów Action.com."
     },
     "select_entry": {
-      "message": "Wybierz jedną załadowaną integrację Action."
+      "message": "Wybierz jedną załadowaną integrację Action.com."
     },
     "catalog_unavailable": {
-      "message": "Katalog Action nie został jeszcze załadowany."
+      "message": "Katalog Action.com nie został jeszcze załadowany."
     },
     "receipt_not_found": {
       "message": "Nie znaleziono paragonu na tym koncie."
     },
     "no_entry": {
-      "message": "Nie załadowano integracji Action."
+      "message": "Nie załadowano integracji Action.com."
     },
     "receipt_auth_required": {
-      "message": "Zaloguj się na konto Action, aby uzyskać dostęp do paragonów cyfrowych."
+      "message": "Zaloguj się na konto Action.com, aby uzyskać dostęp do paragonów cyfrowych."
     },
     "receipt_api_failed": {
       "message": "Zapytanie do API paragonów nie powiodło się. Sprawdź sesję i spróbuj ponownie."

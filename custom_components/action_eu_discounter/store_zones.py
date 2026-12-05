@@ -72,10 +72,10 @@ async def async_setup_store_zones(hass, entry, coordinator):
                         owned[store_id] = {"id": record["id"], "spec": spec}
                         await storage.async_save(owned)
             except Exception:
-                _LOGGER.exception("Could not synchronize Action store zones")
+                _LOGGER.exception("Could not synchronize Action.com store zones")
 
     def schedule():
-        entry.async_create_background_task(hass, sync(), "Synchronize Action store zones")
+        entry.async_create_background_task(hass, sync(), "Synchronize Action.com store zones")
 
     entry.async_on_unload(coordinator.async_add_listener(schedule))
     await sync()

@@ -1,8 +1,8 @@
-"""Action's production OAuth authorization-code endpoints and token transport."""
+"""Action.com's production OAuth authorization-code endpoints and token transport."""
 
 from .oauth_device import OAuthClient, OAuthError
 
-# Action's production OpenID Connect discovery document advertises these endpoints.
+# Action.com's production OpenID Connect discovery document advertises these endpoints.
 OIDC_ENDPOINT = "https://gigya-api.login.action.com/oidc/op/v1.0/4_biN1HflUZMQEQFsg9m60VA"
 AUTHORIZE_URL = f"{OIDC_ENDPOINT}/authorize"
 TOKEN_URL = f"{OIDC_ENDPOINT}/token"

@@ -49,7 +49,7 @@ class ActionRecallGateway(Protocol):
 
 
 class ActionStoreLocatorGateway(Protocol):
-    """Port for retrieving nearby Action store locations."""
+    """Port for retrieving nearby Action.com store locations."""
 
     async def fetch_stores_near(
         self,
@@ -63,7 +63,7 @@ class ActionStoreLocatorGateway(Protocol):
 
 
 class ActionAuthGateway(Protocol):
-    """Port for authenticating a customer against 'My Action'."""
+    """Port for authenticating a customer against 'My Action.com'."""
 
     async def authenticate(
         self,

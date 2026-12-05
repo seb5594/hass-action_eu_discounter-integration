@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Loja Action",
+        "title": "🛒 Loja Action.com",
         "description": "Escolha a loja regional detetada pela zona, país e fuso horário do Home Assistant.",
         "data": {
           "hreflang": "Loja regional",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Iniciar sessão na Action?",
+        "title": "🔐 Iniciar sessão na Action.com?",
         "description": "As funções públicas não exigem conta. Recibos e favoritos exigem conta.",
         "menu_options": {
           "direct_password": "🔐 Iniciar sessão diretamente com e-mail e palavra-passe",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Separe os termos por vírgulas.",
-          "categories": "Categorias fixas da loja escolhida.",
+          "categories": "Categorias do sitemap da loja escolhida. 📁 indica uma categoria principal; ↳ uma subcategoria.",
           "product_watch": "Escolha as listas a monitorizar.",
           "auto_notify": "Notificar novos produtos correspondentes."
         }
       },
       "profile_weeks": {
         "title": "📅 Alerta de produto: período",
-        "description": "Ofertas futuras só são incluídas quando a Action as publica.",
+        "description": "Ofertas futuras só são incluídas quando a Action.com as publica.",
         "data": {
           "deal_weeks": "Semanas a monitorizar"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Iniciar sessão diretamente com e-mail e palavra-passe",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Cabeçalho de cookies de sessão"
         }
       },
       "direct_password": {
         "title": "🔐 Iniciar sessão com e-mail e palavra-passe",
-        "description": "Inicia sessão diretamente na tua conta Action. O Home Assistant envia uma vez as credenciais para o endpoint de login da action.com e guarda apenas o cookie de sessão — a tua palavra-passe nunca é armazenada.",
+        "description": "Inicia sessão diretamente na tua conta Action.com. O Home Assistant envia uma vez as credenciais para o endpoint de login da action.com e guarda apenas o cookie de sessão — a tua palavra-passe nunca é armazenada.",
         "data": {
-          "username": "📧 E-mail Action",
+          "username": "📧 E-mail Action.com",
           "password": "🔑 Palavra-passe"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",
       "action_required": "Escolha pelo menos uma ação de notificação.",
-      "invalid_session": "Não foi possível verificar a sessão Action. Inicia sessão novamente e verifica os recibos.",
+      "invalid_session": "Não foi possível verificar a sessão Action.com. Inicia sessão novamente e verifica os recibos.",
       "direct_invalid_credentials": "A combinação de e-mail e palavra-passe não foi aceite.",
-      "direct_pending_verification": "A tua conta Action precisa de verificação por e-mail.",
+      "direct_pending_verification": "A tua conta Action.com precisa de verificação por e-mail.",
       "direct_rate_limited": "Demasiadas tentativas. Aguarda uns minutos.",
-      "direct_recaptcha": "A Action pediu uma verificação reCAPTCHA.",
+      "direct_recaptcha": "A Action.com pediu uma verificação reCAPTCHA.",
       "direct_transport": "Não foi possível contactar o action.com.",
       "direct_unexpected": "action.com respondeu de forma inesperada."
     },
     "abort": {
       "already_configured": "Esta loja já está configurada.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Opções Action",
+        "title": "⚙️ Opções Action.com",
         "menu_options": {
           "settings": "📍 Pesquisa de lojas",
           "login": "🍪 Substituir cookies de sessão",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Separe os termos por vírgulas.",
-          "categories": "Categorias fixas da loja escolhida.",
+          "categories": "Categorias do sitemap da loja escolhida. 📁 indica uma categoria principal; ↳ uma subcategoria.",
           "product_watch": "Escolha as listas a monitorizar.",
           "auto_notify": "Notificar novos produtos correspondentes."
         }
       },
       "profile_weeks": {
         "title": "📅 Alerta de produto: período",
-        "description": "Ofertas futuras só são incluídas quando a Action as publica.",
+        "description": "Ofertas futuras só são incluídas quando a Action.com as publica.",
         "data": {
           "deal_weeks": "Semanas a monitorizar"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",
       "action_required": "Escolha pelo menos uma ação de notificação.",
-      "invalid_session": "Não foi possível verificar a sessão Action. Inicia sessão novamente e verifica os recibos."
+      "invalid_session": "Não foi possível verificar a sessão Action.com. Inicia sessão novamente e verifica os recibos."
     },
     "abort": {
       "no_profiles": "Ainda não há perfis configurados."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Entrada da integração",
-          "description": "Escolha quando houver várias entradas Action."
+          "description": "Escolha quando houver várias entradas Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Entrada da integração",
-          "description": "Escolha quando houver várias entradas Action."
+          "description": "Escolha quando houver várias entradas Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Entrada da integração",
-          "description": "Escolha quando houver várias entradas Action."
+          "description": "Escolha quando houver várias entradas Action.com."
         },
         "receipt_id": {
           "name": "ID do recibo",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Entrada da integração",
-          "description": "Escolha quando houver várias entradas Action."
+          "description": "Escolha quando houver várias entradas Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Só os administradores do Home Assistant podem aceder aos recibos Action."
+      "message": "Só os administradores do Home Assistant podem aceder aos recibos Action.com."
     },
     "select_entry": {
-      "message": "Seleciona uma única integração Action carregada."
+      "message": "Seleciona uma única integração Action.com carregada."
     },
     "catalog_unavailable": {
-      "message": "O catálogo Action ainda não foi carregado."
+      "message": "O catálogo Action.com ainda não foi carregado."
     },
     "receipt_not_found": {
       "message": "Recibo não encontrado nesta conta."
     },
     "no_entry": {
-      "message": "Nenhuma integração Action carregada."
+      "message": "Nenhuma integração Action.com carregada."
     },
     "receipt_auth_required": {
-      "message": "Inicia sessão na tua conta Action para aceder aos recibos digitais."
+      "message": "Inicia sessão na tua conta Action.com para aceder aos recibos digitais."
     },
     "receipt_api_failed": {
       "message": "O pedido à API de recibos falhou. Verifica a sessão e tenta novamente."

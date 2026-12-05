@@ -1,7 +1,7 @@
-"""Direct POST login against Action's Next.js API route.
+"""Direct POST login against Action.com's Next.js API route.
 
 This module provides the **shortest possible** path from an operator's email and
-password to a usable Action session: a single HTTPS POST to
+password to a usable Action.com session: a single HTTPS POST to
 ``https://www.action.com/api/auth/login`` with ``{"email": "...", "password": "..."}``.
 No external worker, no managed browser, no Chromium add-on, no Supervisor dependency.
 
@@ -17,7 +17,7 @@ What this module explicitly does **not** do:
   exactly once, we authenticate and return cookies; afterwards the integration keeps
   only the resulting session + refresh cookie on its config entry.
 * It never fabricates a reCAPTCHA token or spoofs browser fingerprinting beyond a
-  plausible desktop ``User-Agent``. If Action's endpoint requires an interactive check,
+  plausible desktop ``User-Agent``. If Action.com's endpoint requires an interactive check,
   the direct method reports that condition and the user can choose the session-cookie
   method instead.
 * It does not refresh tokens on its own - the coordinator schedules that.
@@ -120,7 +120,7 @@ class DirectLoginClient:
         password: str,
         hreflang: str,
     ) -> DirectLoginResult:
-        """POST the credentials to the Action backend and return the resulting session.
+        """POST the credentials to the Action.com backend and return the resulting session.
 
         Raises :class:`DirectLoginError` with one of the ``ERR_*`` codes above.
         """
@@ -145,7 +145,7 @@ class DirectLoginClient:
             ) as response:
                 status = response.status
                 # The cookie jar on the response captures the Set-Cookie headers even
-                # on 4xx because Action hands the Gigya fingerprint back on failed
+                # on 4xx because Action.com hands the Gigya fingerprint back on failed
                 # attempts too; we only keep them on 2xx.
                 if status == 200:
                     cookie_header = _cookie_header_from_jar(response.cookies)
@@ -168,7 +168,7 @@ class DirectLoginClient:
 
 
 def _extract_error_code(body: object) -> str:
-    """Return Action's ``error.code`` if present, otherwise empty string."""
+    """Return Action.com's ``error.code`` if present, otherwise empty string."""
     if isinstance(body, dict):
         error = body.get("error")
         if isinstance(error, dict):
@@ -179,7 +179,7 @@ def _extract_error_code(body: object) -> str:
 
 
 def _map_error(status: int, code: str) -> str:
-    """Translate HTTP status + Action's error code to one of our stable codes."""
+    """Translate HTTP status + Action.com's error code to one of our stable codes."""
     normalized = code.upper()
     if normalized == "LOGIN_ERROR_PENDING_VERIFICATION":
         return ERR_PENDING_VERIFICATION

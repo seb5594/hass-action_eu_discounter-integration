@@ -1,4 +1,4 @@
-"""Pure domain models for the Action Discounter integration."""
+"""Pure domain models for the Action.com Non-Food-Discounter integration."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from datetime import date, datetime
 
 @dataclass(frozen=True, slots=True)
 class LocaleInfo:
-    """Represents a supported Action regional storefront."""
+    """Represents a supported Action.com regional storefront."""
 
     hreflang: str
     country_code: str
@@ -84,7 +84,7 @@ class ProductRecall:
 
 @dataclass(frozen=True, slots=True)
 class StoreLocation:
-    """Represents a physical Action retail store."""
+    """Represents a physical Action.com retail store."""
 
     store_id: str
     name: str

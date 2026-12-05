@@ -7,7 +7,7 @@ only ever uses the direct POST login never pays for DBH at all.
 
 If DBH is unavailable at the time of use, the proxy falls back to a minimal in-line
 bookmarklet with the same observable shape. This fallback is **functionally
-equivalent** but intentionally lives here so the Action integration can keep
+equivalent** but intentionally lives here so the Action.com integration can keep
 operating in degraded mode (manual cookie paste) while the user installs DBH.
 """
 
@@ -42,9 +42,9 @@ def _fallback_bookmarklet(hass_base_url: str, request_id: str) -> str:
         "(function(){"
         "try{"
         "var c=document.cookie||'';"
-        f"if(!c){{alert('No Action cookie found.');return;}}"
+        f"if(!c){{alert('No Action.com cookie found.');return;}}"
         f"location.href='{capture_url}'+'&cookies='+encodeURIComponent(c);"
-        "}catch(e){alert('Action cookie transfer failed: '+e.message);}"
+        "}catch(e){alert('Action.com cookie transfer failed: '+e.message);}"
         "})();"
     )
     return "javascript:" + quote(body, safe="(){}[].,:;=+-_'<>?!/")

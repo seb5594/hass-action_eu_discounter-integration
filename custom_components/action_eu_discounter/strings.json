@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Action storefront",
-        "description": "Pick the regional Action storefront. This is auto-detected from your Home Assistant zone, country and time zone — adjust it only if the preselection is wrong.",
+        "title": "🛒 Action.com storefront",
+        "description": "Pick the regional Action.com storefront. This is auto-detected from your Home Assistant zone, country and time zone — adjust it only if the preselection is wrong.",
         "data": {
           "hreflang": "Regional storefront",
           "setup_product_alerts": "Set up product alerts"
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Sign in to your Action account?",
+        "title": "🔐 Sign in to your Action.com account?",
         "description": "All public features (store map, weekly deals, new arrivals, moments, product recalls, per-profile alerts and custom notifications) work **without** an account. Sign in only if you also want the **digital receipt search** (\"Bonsuche\") or your **favorites**.",
         "menu_options": {
           "direct_password": "🔐 Sign in directly with HTTPS POST",
@@ -23,7 +23,7 @@
       },
       "settings": {
         "title": "📍 Store search",
-        "description": "How far around your **home zone** should the integration look for Action stores, and how many should it plot on the map?",
+        "description": "How far around your **home zone** should the integration look for Action.com stores, and how many should it plot on the map?",
         "data": {
           "store_radius_km": "Search radius (km)",
           "max_stores": "Maximum stores to plot"
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Separate search terms with commas.",
-          "categories": "Permanent categories of the selected storefront.",
+          "categories": "Categories from the selected storefront sitemap. 📁 marks a main category; ↳ marks a subcategory.",
           "product_watch": "Choose which product lists to watch.",
           "auto_notify": "Notify on newly matching products."
         }
       },
       "profile_weeks": {
         "title": "📅 Product alert: offer period",
-        "description": "Upcoming offers are included only when Action makes their data available.",
+        "description": "Upcoming offers are included only when Action.com makes their data available.",
         "data": {
           "deal_weeks": "Weeks to watch"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Sign in directly with HTTPS POST",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "🍪 Session cookie header"
         }
       },
       "direct_password": {
         "title": "🔐 Sign in directly with HTTPS POST",
-        "description": "Sign in to your Action account directly. Home Assistant sends your credentials once to action.com's sign-in endpoint and keeps only the resulting session cookie — your password is never stored.",
+        "description": "Sign in to your Action.com account directly. Home Assistant sends your credentials once to action.com's sign-in endpoint and keeps only the resulting session cookie — your password is never stored.",
         "data": {
-          "username": "📧 Action email",
+          "username": "📧 Action.com email",
           "password": "🔑 Password"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
       "action_required": "Select at least one notification action.",
-      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access.",
+      "invalid_session": "The Action.com session could not be verified. Sign in again and check receipt access.",
       "direct_invalid_credentials": "That email and password combination was not accepted.",
-      "direct_pending_verification": "Your Action account still needs email verification. Open the link in your inbox first.",
+      "direct_pending_verification": "Your Action.com account still needs email verification. Open the link in your inbox first.",
       "direct_rate_limited": "Too many sign-in attempts. Wait a few minutes before trying again.",
-      "direct_recaptcha": "Action requires an interactive check. Use the Session cookie method instead.",
+      "direct_recaptcha": "Action.com requires an interactive check. Use the Session cookie method instead.",
       "direct_transport": "Could not reach action.com. Check Home Assistant's internet connection.",
       "direct_unexpected": "action.com returned an unexpected response. Try again shortly."
     },
     "abort": {
-      "already_configured": "This Action storefront is already configured.",
-      "reconfigure_successful": "The Action account was updated."
+      "already_configured": "This Action.com storefront is already configured.",
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Action Discounter options",
+        "title": "⚙️ Action.com Non-Food-Discounter options",
         "menu_options": {
           "settings": "📍 Store search",
           "login": "🍪 Replace session cookie",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Separate search terms with commas.",
-          "categories": "Permanent categories of the selected storefront.",
+          "categories": "Categories from the selected storefront sitemap. 📁 marks a main category; ↳ marks a subcategory.",
           "product_watch": "Choose which product lists to watch.",
           "auto_notify": "Notify on newly matching products."
         }
       },
       "profile_weeks": {
         "title": "📅 Product alert: offer period",
-        "description": "Upcoming offers are included only when Action makes their data available.",
+        "description": "Upcoming offers are included only when Action.com makes their data available.",
         "data": {
           "deal_weeks": "Weeks to watch"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
       "action_required": "Select at least one notification action.",
-      "invalid_session": "The Action session could not be verified. Sign in again and check receipt access."
+      "invalid_session": "The Action.com session could not be verified. Sign in again and check receipt access."
     },
     "abort": {
       "no_profiles": "No profiles are configured yet."
@@ -229,7 +229,7 @@
       "fields": {
         "query": {
           "name": "Search query",
-          "description": "Product name keyword, 7-digit Action article number, or EAN barcode."
+          "description": "Product name keyword, 7-digit Action.com article number, or EAN barcode."
         },
         "max_receipts": {
           "name": "Maximum receipts",
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Integration entry",
-          "description": "Select when more than one Action entry is loaded."
+          "description": "Select when more than one Action.com entry is loaded."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Integration entry",
-          "description": "Select when more than one Action entry is loaded."
+          "description": "Select when more than one Action.com entry is loaded."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Integration entry",
-          "description": "Select when more than one Action entry is loaded."
+          "description": "Select when more than one Action.com entry is loaded."
         },
         "receipt_id": {
           "name": "Receipt ID",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Integration entry",
-          "description": "Select when more than one Action entry is loaded."
+          "description": "Select when more than one Action.com entry is loaded."
         }
       }
     }
@@ -343,25 +343,25 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Only Home Assistant administrators can access Action receipts."
+      "message": "Only Home Assistant administrators can access Action.com receipts."
     },
     "select_entry": {
-      "message": "Select a unique loaded Action integration entry."
+      "message": "Select a unique loaded Action.com integration entry."
     },
     "catalog_unavailable": {
-      "message": "Action catalog has not loaded yet."
+      "message": "Action.com catalog has not loaded yet."
     },
     "receipt_not_found": {
       "message": "Receipt not found in this account."
     },
     "no_entry": {
-      "message": "No Action integration entry is loaded."
+      "message": "No Action.com integration entry is loaded."
     },
     "receipt_auth_required": {
-      "message": "Sign in to your Action account to access digital receipts."
+      "message": "Sign in to your Action.com account to access digital receipts."
     },
     "receipt_api_failed": {
-      "message": "Action receipt API request failed. Check the session and try again."
+      "message": "Action.com receipt API request failed. Check the session and try again."
     },
     "notify_person_without_user": {
       "message": "The selected person has no associated Home Assistant user."

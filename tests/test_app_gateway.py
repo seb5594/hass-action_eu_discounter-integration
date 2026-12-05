@@ -37,7 +37,7 @@ def test_store_merge():
     assert result.postal_code == "12345"
     assert result.city == "Example"
     assert result.opening_hours == {"2026-11-30": "09:00–20:00", "2026-12-01": "closed"}
-    assert result.details_source == "Action GraphQL"
+    assert result.details_source == "Action.com GraphQL"
     assert result.latitude == marker().latitude
 
 

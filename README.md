@@ -1,15 +1,15 @@
 <!-- header:begin (generated from project metadata) -->
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/custom_components/action_eu_discounter/brand/logo@2x.png" alt="Action (European Discounter)" width="128" height="128">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/custom_components/action_eu_discounter/brand/logo@2x.png" alt="Action.com (European Non-Food-Discounter)" width="128" height="128">
   <br>
-  Action (European Discounter)
+  Action.com (European Non-Food-Discounter)
 </h1>
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-action_eu_discounter-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.8.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"><br>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.05.2"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.2&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.05.2/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.05.3"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.3&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.05.3/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-action_eu_discounter-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=120%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-action_eu_discounter-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -24,8 +24,8 @@
 [![action.com API](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/api_status_badge.json)](.github/api_status.json)
 
 > **⚠️ Disclaimer / Unofficial project.** This integration is **not** affiliated with,
-> sponsored by, or endorsed by Action. All Action trademarks, logos and brand names
-> remain the sole property of Action. See [`DISCLAIMER.md`](DISCLAIMER.md) for the full
+> sponsored by, or endorsed by Action.com. All Action.com trademarks, logos and brand names
+> remain the sole property of Action.com. See [`DISCLAIMER.md`](DISCLAIMER.md) for the full
 > legal notice.
 
 ---
@@ -42,12 +42,12 @@ parents or anyone else you want to keep informed.
   (`de-de`, `de-at`, `de-ch`, `nl-nl`, `nl-be`, `fr-fr`, `fr-be`, `fr-ch`, `fr-lu`,
   `es-es`, `pt-pt`, `it-it`, `it-ch`, `pl-pl`, `cz-cs`, `sk-sk`, `hr-hr`, `sl-si`,
   `ro-ro`, `bg-bg`).
-- 🗺️ **Nearest stores on the map** — Action publishes its full ~3 700-store European
+- 🗺️ **Nearest stores on the map** — Action.com publishes its full ~3 700-store European
   network as a single coordinate dataset; we pick the nearest ones around your home via
   Haversine, with a one-click Google-Maps directions link.
 - 🏷️ **Weekly deals, 🆕 new arrivals, 🎄 moments, ⚠️ product recalls** — all
   language-agnostic, works for every market without hardcoded German slugs.
-- 👨‍👩‍👧 **Multi-profile alerts:** one Action account per config entry, but **as many
+- 👨‍👩‍👧 **Multi-profile alerts:** one Action.com account per config entry, but **as many
   alert profiles as you like** (one per person). Each profile has its own nickname,
   optional `person` binding, keywords, category watch list — and its own **custom
   notification channel**: any HA service with Jinja `{{ title }}` / `{{ message }}`
@@ -57,10 +57,10 @@ parents or anyone else you want to keep informed.
   any item by keyword / article code / EAN — invaluable for warranty & exchange lookups.
 - ❤️ **API health badge** — a weekly GitHub Actions workflow runs our parsers against
   the live site; the [action.com API](#) badge above shows the date of the last green
-  run. If Action changes their markup, you (and I) see it immediately.
+  run. If Action.com changes their markup, you (and I) see it immediately.
 
 
-Store details: When Action does not supply a unique store URL, only public store coordinates (not the Home zone) are sent to Overpass for a cached lookup. Address and hours may originate from [OpenStreetMap](https://www.openstreetmap.org/copyright); missing data is not fabricated. Data © OpenStreetMap contributors.
+Store details: When Action.com does not supply a unique store URL, only public store coordinates (not the Home zone) are sent to Overpass for a cached lookup. Address and hours may originate from [OpenStreetMap](https://www.openstreetmap.org/copyright); missing data is not fabricated. Data © OpenStreetMap contributors.
 
 ## 📦 Installation
 
@@ -69,10 +69,10 @@ Store details: When Action does not supply a unique store URL, only public store
 1. Open **Settings → Marketplace → Add from link** and enter
    `https://github.com/seb5594/hass-action_eu_discounter-integration`.
    Connect GitHub when prompted. Select **Integration** if asked for the type.
-2. Open **Action (European Discounter)** in Marketplace and select **Install** or
+2. Open **Action.com (European Non-Food-Discounter)** in Marketplace and select **Install** or
    **Update**. The Marketplace downloads the release asset itself.
 3. Restart Home Assistant when prompted. For a first installation, go to
-   **Settings → Devices & services → Add integration → Action (European Discounter)**.
+   **Settings → Devices & services → Add integration → Action.com (European Non-Food-Discounter)**.
 
 On earlier Home Assistant versions with HACS, use **HACS → Custom repositories**,
 add the same URL with the **Integration** category, and install it there.
@@ -83,9 +83,9 @@ Download `action_eu_discounter.zip` from the [release page](https://github.com/s
 Extract its contents into `config/custom_components/action_eu_discounter/` so
 `manifest.json` is directly inside that folder, then restart Home Assistant.
 
-## 🔐 Two ways to sign in to your Action account
+## 🔐 Two ways to sign in to your Action.com account
 
-Every path verifies the resulting session against Action's localized account hub
+Every path verifies the resulting session against Action.com's localized account hub
 before saving. **Your password is never stored in Home Assistant.**
 
 | Path | Best for | What it uses |
@@ -101,7 +101,7 @@ The guided setup takes under a minute:
    zone — change it only if the pre-selection is wrong.
 2. **🔐 Account choice.** You can skip the login entirely — **all public features**
    (store map, deals, new arrivals, recalls, per-profile alerts) work **without** an
-   Action account. Only receipt search and favorites need one.
+   Action.com account. Only receipt search and favorites need one.
 3. **🔑 Sign in (optional).** Choose **Direct sign-in** or **Session cookie**. [Set up the login](#sign-in-on-actioncom).
 4. **📍 Store search.** Set a search radius (default 25 km) and how many stores to plot.
 5. **👤 Profiles.** Add one profile per person (see below).
@@ -119,9 +119,9 @@ Each profile has:
 | ✨ **Nickname** | Label used in sensor names ("Partner", "Alex", "Mum", …) |
 | 🏠 **HA person** *(optional)* | Bind to an existing `person.*` entity |
 | 🔎 **Keywords** | Comma-separated list, matched case-insensitively against title / code / EAN / category name |
-| 🗂️ **Categories** | Category slugs (`multimedia`, `essen--trinken`, …) or their display names |
+| 🗂️ **Categories** | The complete category sitemap, including subcategories such as `wohnen/bettwasche`; the selector marks main categories with `📁` and subcategories with `↳`. |
 | 🆕 **Watch new arrivals** / 🏷️ **Watch weekly deals** | Toggle per source |
-| 📅 **Deal scope** | Current week only, or current + next week (next week comes from the Action app and remains an experimental hook) |
+| 📅 **Deal scope** | Current week only, or current + next week (next week comes from the Action.com app and remains an experimental hook) |
 | 📣 **Notification service** *(optional)* | ANY Home Assistant service: `notify.mobile_app_alex`, `script.notify_partner`, `telegram_bot.send_message`, `notify.family_group`, … |
 | ⚙️ **Notification data template** *(YAML, optional)* | Freeform YAML sent as the service call's payload. Two variables are always available: `{{ title }}` and `{{ message }}` |
 
@@ -139,9 +139,9 @@ YAML data template:
 | `{{ match_count }}` | integer | thresholds, logic |
 
 Every product URL is a plain `https://www.action.com/{hreflang}/p/{code}/{slug}/` link.
-That **is** already a smart link: Action publishes an [Android App Links manifest](https://www.action.com/.well-known/assetlinks.json)
+That **is** already a smart link: Action.com publishes an [Android App Links manifest](https://www.action.com/.well-known/assetlinks.json)
 (package `com.action.consumerapp`) and an [iOS Universal Links manifest](https://www.action.com/.well-known/apple-app-site-association),
-so the same URL opens the **Action app on phones when installed** and the **browser
+so the same URL opens the **Action.com app on phones when installed** and the **browser
 everywhere else** — no custom scheme needed. For the rare case where an Android
 messenger hijacks the link and never forwards it to the app, each match also carries an
 explicit `android_intent_url` fallback.
@@ -157,7 +157,7 @@ Profile fields:
 - **Notification data template:**
 
   ```yaml
-  title: "Neue Action-Treffer für dich 💙 ({{ match_count }})"
+  title: "Neue Action.com-Treffer für dich 💙 ({{ match_count }})"
   message: "{{ message }}"
   data:
     tag: action-partner
@@ -168,7 +168,7 @@ Profile fields:
 
 That's it. Whenever a relevant product appears in the catalog cycle, the integration
 fires `script.notify_partner` with the rendered title, the match digest as `message`
-(every product line is clickable on the receiver's phone and opens the Action app),
+(every product line is clickable on the receiver's phone and opens the Action.com app),
 plus whatever you added to `data:`. Combine it with the bundled automation blueprint
 ([`blueprints/automation/action_notify_profile.yaml`](blueprints/automation/action_notify_profile.yaml))
 to trigger a notification only on *new* matches.
@@ -223,20 +223,20 @@ python -I tests/live_api_validation.py   # run live checks against action.com
 
 ## 🙏 Acknowledgements
 
-The `custom_components/action_eu_discounter/brand/logo*.png` wordmark is Action's own
+The `custom_components/action_eu_discounter/brand/logo*.png` wordmark is Action.com's own
 official logo, used solely for nominative identification as permitted by EU trademark
 law — see [`DISCLAIMER.md`](DISCLAIMER.md).
 
 ## 📝 License
 
-[MIT](LICENSE) — the integration code is free as in beer 🍻 (ironically, since Action
+[MIT](LICENSE) — the integration code is free as in beer 🍻 (ironically, since Action.com
 has really cheap beer 😉).
 
 ## Lovelace cards
 
-Both cards are registered automatically by the integration when Home Assistant starts. No manual dashboard resource is required. Reload the browser or Companion App after updating; choose an Action card in the card picker, or use YAML:
+Both cards are registered automatically by the integration when Home Assistant starts. No manual dashboard resource is required. Reload the browser or Companion App after updating; choose an Action.com card in the card picker, or use YAML:
 
-The picker names are **Action.com Discounter · Weekly deals** and **Action.com Discounter · Receipts** (localized to the Home Assistant language). Receipt rows show the first three matching products by default in the order `quantity × article code description`, with the item price on the right. Use **Details** to load and expand the complete receipt; the same control becomes **Collapse** while it is expanded. The receipt date and store are shown on one metadata line separated by `•`.
+The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). Receipt rows show the first three matching products by default in the order `quantity × article code description`, with the item price on the right. Use **Details** to load and expand the complete receipt; the same control becomes **Collapse** while it is expanded. The receipt date and store are shown on one metadata line separated by `•`.
 
 ```yaml
 type: custom:action-weekly-deals-card
@@ -261,15 +261,15 @@ Nearby stores are also synchronized to native Home Assistant `zone.*` entities (
 
 ### Sign in on action.com
 
-1. In the Companion App, open **Settings → Devices & services → Action → Reconfigure**, or add the integration.
-2. Select **Direct sign-in** and enter your Action email address and password. Home Assistant sends one HTTPS POST to Action's `/api/auth/login` endpoint.
+1. In the Companion App, open **Settings → Devices & services → Action.com → Reconfigure**, or add the integration.
+2. Select **Direct sign-in** and enter your Action.com email address and password. Home Assistant sends one HTTPS POST to Action.com's `/api/auth/login` endpoint.
 3. Home Assistant saves the session only after verifying access to the digital receipt API.
 
 The config entry does not store your password. Use **Reconfigure** when the session expires.
 
 ### Session cookie
 
-Sign in on the Action website. In the browser developer tools, open **Network** and
+Sign in on the Action.com website. In the browser developer tools, open **Network** and
 copy the **Cookie** request header from an authenticated request to `www.action.com`.
 Choose **Session cookie** during setup or under **Reconfigure**. Home Assistant verifies
 access to receipts before saving the cookie.

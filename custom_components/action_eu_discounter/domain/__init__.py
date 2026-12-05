@@ -1,1 +1,1 @@
-"""Domain layer for Action Discounter (pure Python, framework-independent)."""
+"""Domain layer for Action.com Non-Food-Discounter (pure Python, framework-independent)."""

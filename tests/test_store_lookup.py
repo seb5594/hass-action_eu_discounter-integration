@@ -87,7 +87,7 @@ def test_official_route_address_requires_independent_match():
     store = apply_osm_tags(marker(), element()["tags"])
     detail = enrich_store_from_official_link(store, url, page)
     assert detail.store_url == url
-    assert detail.details_source == "Action"
+    assert detail.details_source == "Action.com"
     assert detail.opening_hours["Sonntag"] == "Geschlossen"
     assert len(detail.opening_hours) == 7
     assert enrich_store_from_official_link(marker(), url, page,

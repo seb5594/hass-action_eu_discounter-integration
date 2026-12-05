@@ -1,4 +1,4 @@
-"""Binary sensor platform for Action Discounter alerts and recall warnings."""
+"""Binary sensor platform for Action.com Non-Food-Discounter alerts and recall warnings."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Action Discounter binary sensors."""
+    """Set up Action.com Non-Food-Discounter binary sensors."""
     coordinator: ActionDataUpdateCoordinator = entry.runtime_data
     entities: list[BinarySensorEntity] = [
         ActionRecallAlertBinarySensor(coordinator, entry),

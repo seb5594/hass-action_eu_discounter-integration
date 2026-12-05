@@ -2,7 +2,7 @@
 
 This document preserves every requirement, architectural constraint, verified domain
 fact, and pending reverse-engineering task for the next developer or AI agent continuing
-the **Action Discounter** Home Assistant HACS integration
+the **Action.com Non-Food-Discounter** Home Assistant HACS integration
 (`custom_components/action_eu_discounter`).
 
 > Status legend used throughout: ✅ implemented & verified · 🟡 partially implemented ·

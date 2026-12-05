@@ -1,7 +1,7 @@
 """Coordinate-based store enrichment using an optional, bounded OpenStreetMap query.
 
-Only public Action store coordinates are sent. No Home Assistant home coordinates or
-Action authentication cookies are included. OSM data is a fallback, not proof of a
+Only public Action.com store coordinates are sent. No Home Assistant home coordinates or
+Action.com authentication cookies are included. OSM data is a fallback, not proof of a
 store absent from the official map.
 """
 from __future__ import annotations
@@ -59,7 +59,7 @@ def _position(element):
 
 
 def match_osm_store(store, elements):
-    """Match a uniquely nearby Action shop, never an arbitrary nearest building."""
+    """Match a uniquely nearby Action.com shop, never an arbitrary nearest building."""
     matches = []
     for element in elements:
         if not isinstance(element, dict):
@@ -98,7 +98,7 @@ def apply_osm_tags(store, tags):
     hours = _text(tags.get("opening_hours"))
     return replace(store,
         name=store.name if not store.name.startswith("Store ") else
-             (f"Action {city}" if city else store.name),
+             (f"Action.com {city}" if city else store.name),
         street=store.street or street,
         postal_code=store.postal_code or _text(tags.get("addr:postcode")),
         city=store.city or city,

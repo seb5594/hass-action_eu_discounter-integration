@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Obchod Action",
+        "title": "🛒 Obchod Action.com",
         "description": "Vyberte regionálny obchod zistený podľa zóny, krajiny a časového pásma Home Assistant.",
         "data": {
           "hreflang": "Regionálny obchod",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Prihlásiť sa do Action?",
+        "title": "🔐 Prihlásiť sa do Action.com?",
         "description": "Verejné funkcie nevyžadujú účet. Doklady a obľúbené položky áno.",
         "menu_options": {
           "direct_password": "🔐 Prihlásiť priamo e-mailom a heslom",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Oddeľte výrazy čiarkami.",
-          "categories": "Stále kategórie vybraného obchodu.",
+          "categories": "Kategórie zo sitemapy vybraného obchodu. 📁 označuje hlavnú kategóriu; ↳ podkategóriu.",
           "product_watch": "Vyberte zoznamy na sledovanie.",
           "auto_notify": "Upozorniť na nové zodpovedajúce produkty."
         }
       },
       "profile_weeks": {
         "title": "📅 Upozornenie na produkt: obdobie",
-        "description": "Budúce ponuky iba ak ich Action zverejní.",
+        "description": "Budúce ponuky iba ak ich Action.com zverejní.",
         "data": {
           "deal_weeks": "Sledované týždne"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Prihlásiť priamo e-mailom a heslom",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Hlavička cookies relácie"
         }
       },
       "direct_password": {
         "title": "🔐 Prihlásenie e-mailom a heslom",
-        "description": "Prihláste sa priamo do svojho účtu Action. Home Assistant jednorazovo odošle údaje do prihlasovacieho koncového bodu action.com a ponechá iba výsledný cookie relácie — vaše heslo sa nikdy neukladá.",
+        "description": "Prihláste sa priamo do svojho účtu Action.com. Home Assistant jednorazovo odošle údaje do prihlasovacieho koncového bodu action.com a ponechá iba výsledný cookie relácie — vaše heslo sa nikdy neukladá.",
         "data": {
-          "username": "📧 E-mail Action",
+          "username": "📧 E-mail Action.com",
           "password": "🔑 Heslo"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
       "action_required": "Vyberte aspoň jednu akciu upozornenia.",
-      "invalid_session": "Reláciu Action sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom.",
+      "invalid_session": "Reláciu Action.com sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom.",
       "direct_invalid_credentials": "Kombinácia e-mailu a hesla nebola prijatá.",
-      "direct_pending_verification": "Účet Action stále vyžaduje overenie e-mailu.",
+      "direct_pending_verification": "Účet Action.com stále vyžaduje overenie e-mailu.",
       "direct_rate_limited": "Príliš veľa pokusov. Počkajte niekoľko minút.",
-      "direct_recaptcha": "Action požiadal o overenie reCAPTCHA.",
+      "direct_recaptcha": "Action.com požiadal o overenie reCAPTCHA.",
       "direct_transport": "Nepodarilo sa kontaktovať action.com.",
       "direct_unexpected": "action.com vrátil neočakávanú odpoveď."
     },
     "abort": {
       "already_configured": "Tento obchod je už nastavený.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Možnosti Action",
+        "title": "⚙️ Možnosti Action.com",
         "menu_options": {
           "settings": "📍 Hľadanie predajní",
           "login": "🍪 Nahradiť cookies relácie",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Oddeľte výrazy čiarkami.",
-          "categories": "Stále kategórie vybraného obchodu.",
+          "categories": "Kategórie zo sitemapy vybraného obchodu. 📁 označuje hlavnú kategóriu; ↳ podkategóriu.",
           "product_watch": "Vyberte zoznamy na sledovanie.",
           "auto_notify": "Upozorniť na nové zodpovedajúce produkty."
         }
       },
       "profile_weeks": {
         "title": "📅 Upozornenie na produkt: obdobie",
-        "description": "Budúce ponuky iba ak ich Action zverejní.",
+        "description": "Budúce ponuky iba ak ich Action.com zverejní.",
         "data": {
           "deal_weeks": "Sledované týždne"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",
       "action_required": "Vyberte aspoň jednu akciu upozornenia.",
-      "invalid_session": "Reláciu Action sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom."
+      "invalid_session": "Reláciu Action.com sa nepodarilo overiť. Prihláste sa znova a skontrolujte prístup k dokladom."
     },
     "abort": {
       "no_profiles": "Zatiaľ nie sú nastavené profily."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Položka integrácie",
-          "description": "Vyberte pri viacerých položkách Action."
+          "description": "Vyberte pri viacerých položkách Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Položka integrácie",
-          "description": "Vyberte pri viacerých položkách Action."
+          "description": "Vyberte pri viacerých položkách Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Položka integrácie",
-          "description": "Vyberte pri viacerých položkách Action."
+          "description": "Vyberte pri viacerých položkách Action.com."
         },
         "receipt_id": {
           "name": "ID dokladu",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Položka integrácie",
-          "description": "Vyberte pri viacerých položkách Action."
+          "description": "Vyberte pri viacerých položkách Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "K dokladom Action majú prístup iba správcovia Home Assistant."
+      "message": "K dokladom Action.com majú prístup iba správcovia Home Assistant."
     },
     "select_entry": {
-      "message": "Vyberte jednu načítanú integráciu Action."
+      "message": "Vyberte jednu načítanú integráciu Action.com."
     },
     "catalog_unavailable": {
-      "message": "Katalóg Action ešte nebol načítaný."
+      "message": "Katalóg Action.com ešte nebol načítaný."
     },
     "receipt_not_found": {
       "message": "Doklad sa v tomto účte nenašiel."
     },
     "no_entry": {
-      "message": "Nie je načítaná žiadna integrácia Action."
+      "message": "Nie je načítaná žiadna integrácia Action.com."
     },
     "receipt_auth_required": {
-      "message": "Prihláste sa do účtu Action na prístup k digitálnym dokladom."
+      "message": "Prihláste sa do účtu Action.com na prístup k digitálnym dokladom."
     },
     "receipt_api_failed": {
       "message": "Požiadavka na API dokladov zlyhala. Skontrolujte reláciu a skúste to znova."

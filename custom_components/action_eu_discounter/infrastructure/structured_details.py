@@ -110,7 +110,7 @@ def enrich_store_from_jsonld(store: StoreLocation, url: str, html: str) -> Store
             postal_code=str(address.get("postalCode") or store.postal_code),
             city=str(address.get("addressLocality") or store.city),
             store_url=url, opening_hours=hours or store.opening_hours,
-            details_source="Action" if address.get("streetAddress") and address.get("postalCode") and address.get("addressLocality") and hours else "Action / OpenStreetMap" if store.details_source == "OpenStreetMap" else "Action")
+            details_source="Action.com" if address.get("streetAddress") and address.get("postalCode") and address.get("addressLocality") and hours else "Action.com / OpenStreetMap" if store.details_source == "OpenStreetMap" else "Action.com")
     return store
 
 
@@ -164,6 +164,6 @@ def enrich_store_from_official_link(store, url, html, *, website_confirmed=False
         return replace(store, name=heading.get_text(" ", strip=True) if heading else store.name,
             street=street, postal_code=postal_code, city=city, store_url=url,
             opening_hours=hours if len(hours) == 7 else store.opening_hours,
-            details_source="Action" if len(hours) == 7 or store.details_source != "OpenStreetMap"
-                           else "Action / OpenStreetMap")
+            details_source="Action.com" if len(hours) == 7 or store.details_source != "OpenStreetMap"
+                           else "Action.com / OpenStreetMap")
     return store

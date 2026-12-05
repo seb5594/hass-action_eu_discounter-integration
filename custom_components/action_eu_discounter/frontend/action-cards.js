@@ -1,6 +1,6 @@
 /* Dependency-free Home Assistant cards. Data is rendered as text, not HTML. */
 const DOMAIN = "action_eu_discounter";
-const CARD_BRAND = "Action.com Discounter";
+const CARD_BRAND = "Action.com Non-Food-Discounter";
 const labels = {
   en: ["Weekly deals","Current week","Next week","Search products","Refresh","Receipts","Search receipts","All receipts","Search","No records","Loading…","Error","Details","List","Grid","No preview available","More","Search all receipts","Sign in to see upcoming offers"],
   de: ["Wochenangebote","Aktuelle Woche","Nächste Woche","Produkte suchen","Aktualisieren","Kassenbons","Bonsuche","Alle Kassenbons","Suchen","Keine Einträge","Laden…","Fehler","Details","Liste","Raster","Keine Vorschau verfügbar","Mehr anzeigen","Alle Kassenbons durchsuchen","Anmelden, um kommende Angebote zu sehen"],

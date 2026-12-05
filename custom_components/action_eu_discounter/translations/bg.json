@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "🛒 Магазин Action",
+        "title": "🛒 Магазин Action.com",
         "description": "Изберете регионален магазин според зоната, държавата и часовата зона на Home Assistant.",
         "data": {
           "hreflang": "Регионален магазин",
@@ -13,7 +13,7 @@
         }
       },
       "account": {
-        "title": "🔐 Вход в Action?",
+        "title": "🔐 Вход в Action.com?",
         "description": "Публичните функции не изискват акаунт. Касовите бележки и любимите продукти изискват акаунт.",
         "menu_options": {
           "direct_password": "🔐 Директен вход с имейл и парола",
@@ -64,14 +64,14 @@
         },
         "data_description": {
           "keywords": "Разделете думите със запетаи.",
-          "categories": "Постоянни категории на избрания магазин.",
+          "categories": "Категории от картата на сайта на избрания магазин. 📁 е основна категория; ↳ е подкатегория.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти."
         }
       },
       "profile_weeks": {
         "title": "📅 Продуктово известие: период",
-        "description": "Бъдещи оферти само ако Action ги публикува.",
+        "description": "Бъдещи оферти само ако Action.com ги публикува.",
         "data": {
           "deal_weeks": "Седмици за наблюдение"
         }
@@ -83,7 +83,7 @@
         }
       },
       "reconfigure": {
-        "title": "🔐 Reconnect your Action account",
+        "title": "🔐 Reconnect your Action.com account",
         "menu_options": {
           "direct_password": "🔐 Директен вход с имейл и парола",
           "login": "🍪 Use a session cookie"
@@ -91,16 +91,16 @@
       },
       "login": {
         "title": "🍪 Use a session cookie",
-        "description": "Sign in to [Action]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
+        "description": "Sign in to [Action.com]({login_url}) and paste the Cookie header from your web session. In the browser developer tools, look under **Network → request to action.com → Request Headers → Cookie**. The [login helper]({login_helper_url}) may also work.",
         "data": {
           "session_cookie": "Заглавка с бисквитки на сесията"
         }
       },
       "direct_password": {
         "title": "🔐 Вход с имейл и парола",
-        "description": "Влезте директно в акаунта си в Action. Home Assistant изпраща еднократно идентификационните данни към крайната точка за вход на action.com и запазва само получилата се сесийна бисквитка — паролата ви никога не се съхранява.",
+        "description": "Влезте директно в акаунта си в Action.com. Home Assistant изпраща еднократно идентификационните данни към крайната точка за вход на action.com и запазва само получилата се сесийна бисквитка — паролата ви никога не се съхранява.",
         "data": {
-          "username": "📧 Имейл в Action",
+          "username": "📧 Имейл в Action.com",
           "password": "🔑 Парола"
         }
       }
@@ -110,24 +110,24 @@
       "profile_needs_identity": "Изберете псевдоним или лице в HA.",
       "week_required": "Изберете поне една седмица.",
       "action_required": "Изберете поне едно действие за известяване.",
-      "invalid_session": "Сесията на Action не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки.",
+      "invalid_session": "Сесията на Action.com не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки.",
       "direct_invalid_credentials": "Тази комбинация от имейл и парола не беше приета.",
       "direct_pending_verification": "Акаунтът ви все още изисква имейл потвърждение.",
       "direct_rate_limited": "Твърде много опити. Изчакайте няколко минути.",
-      "direct_recaptcha": "Action изиска reCAPTCHA проверка.",
+      "direct_recaptcha": "Action.com изиска reCAPTCHA проверка.",
       "direct_transport": "Не можахме да стигнем до action.com.",
       "direct_unexpected": "action.com върна неочакван отговор."
     },
     "abort": {
       "already_configured": "Този магазин вече е конфигуриран.",
-      "reconfigure_successful": "The Action account was updated."
+      "reconfigure_successful": "The Action.com account was updated."
     },
     "progress": {}
   },
   "options": {
     "step": {
       "init": {
-        "title": "⚙️ Настройки на Action",
+        "title": "⚙️ Настройки на Action.com",
         "menu_options": {
           "settings": "📍 Търсене на магазини",
           "login": "🍪 Подмяна на бисквитките на сесията",
@@ -198,14 +198,14 @@
         },
         "data_description": {
           "keywords": "Разделете думите със запетаи.",
-          "categories": "Постоянни категории на избрания магазин.",
+          "categories": "Категории от картата на сайта на избрания магазин. 📁 е основна категория; ↳ е подкатегория.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти."
         }
       },
       "profile_weeks": {
         "title": "📅 Продуктово известие: период",
-        "description": "Бъдещи оферти само ако Action ги публикува.",
+        "description": "Бъдещи оферти само ако Action.com ги публикува.",
         "data": {
           "deal_weeks": "Седмици за наблюдение"
         }
@@ -216,7 +216,7 @@
       "profile_needs_identity": "Изберете псевдоним или лице в HA.",
       "week_required": "Изберете поне една седмица.",
       "action_required": "Изберете поне едно действие за известяване.",
-      "invalid_session": "Сесията на Action не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки."
+      "invalid_session": "Сесията на Action.com не можа да бъде проверена. Влезте отново и проверете достъпа до касовите бележки."
     },
     "abort": {
       "no_profiles": "Няма конфигурирани профили."
@@ -237,7 +237,7 @@
         },
         "entry_id": {
           "name": "Запис на интеграцията",
-          "description": "Изберете при няколко записа на Action."
+          "description": "Изберете при няколко записа на Action.com."
         }
       }
     },
@@ -265,7 +265,7 @@
       "fields": {
         "entry_id": {
           "name": "Запис на интеграцията",
-          "description": "Изберете при няколко записа на Action."
+          "description": "Изберете при няколко записа на Action.com."
         }
       }
     },
@@ -275,7 +275,7 @@
       "fields": {
         "entry_id": {
           "name": "Запис на интеграцията",
-          "description": "Изберете при няколко записа на Action."
+          "description": "Изберете при няколко записа на Action.com."
         },
         "receipt_id": {
           "name": "ID на бележката",
@@ -289,7 +289,7 @@
       "fields": {
         "entry_id": {
           "name": "Запис на интеграцията",
-          "description": "Изберете при няколко записа на Action."
+          "description": "Изберете при няколко записа на Action.com."
         }
       }
     }
@@ -343,22 +343,22 @@
   },
   "exceptions": {
     "receipt_admin": {
-      "message": "Само администратори на Home Assistant могат да отварят касови бележки на Action."
+      "message": "Само администратори на Home Assistant могат да отварят касови бележки на Action.com."
     },
     "select_entry": {
-      "message": "Изберете една заредена интеграция Action."
+      "message": "Изберете една заредена интеграция Action.com."
     },
     "catalog_unavailable": {
-      "message": "Каталогът на Action още не е зареден."
+      "message": "Каталогът на Action.com още не е зареден."
     },
     "receipt_not_found": {
       "message": "Касовата бележка не е намерена в този профил."
     },
     "no_entry": {
-      "message": "Няма заредена интеграция Action."
+      "message": "Няма заредена интеграция Action.com."
     },
     "receipt_auth_required": {
-      "message": "Влезте в профила си в Action за достъп до цифровите касови бележки."
+      "message": "Влезте в профила си в Action.com за достъп до цифровите касови бележки."
     },
     "receipt_api_failed": {
       "message": "Заявката към API за касови бележки е неуспешна. Проверете сесията и опитайте отново."

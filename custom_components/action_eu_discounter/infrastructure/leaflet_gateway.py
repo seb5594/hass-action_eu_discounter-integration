@@ -51,7 +51,7 @@ def spread_paths(count, layout):
 
 
 def product_from_hotspot(locale, obj, base, promotion, scope):
-    """Do not assume the Publitas internal product ID is an Action article code."""
+    """Do not assume the Publitas internal product ID is an Action.com article code."""
     if not isinstance(obj, dict) or obj.get("stub"):
         return None
     title = str(obj.get("title") or obj.get("name") or "").strip()

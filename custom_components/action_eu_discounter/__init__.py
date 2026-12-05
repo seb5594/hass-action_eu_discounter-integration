@@ -1,4 +1,4 @@
-"""The Action Discounter integration."""
+"""The Action.com Non-Food-Discounter integration."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Action Discounter from a config entry."""
+    """Set up Action.com Non-Food-Discounter from a config entry."""
     coordinator = ActionDataUpdateCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
 
@@ -103,7 +103,7 @@ async def _setup_product_alerts(hass, entry, coordinator):
             await store.async_save(sent)
 
     def schedule():
-        entry.async_create_background_task(hass, dispatch(), "Action product alerts")
+        entry.async_create_background_task(hass, dispatch(), "Action.com product alerts")
 
     entry.async_on_unload(coordinator.async_add_listener(schedule))
     schedule()

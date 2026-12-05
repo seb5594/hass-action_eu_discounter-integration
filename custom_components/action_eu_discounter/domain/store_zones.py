@@ -13,9 +13,9 @@ def zone_spec(store):
     if store.latitude == 0 and store.longitude == 0:
         return None
     location = " ".join(part for part in (store.city, store.street) if part)
-    label = location or store.name.removeprefix("Action ").strip() or store.store_id
+    label = location or store.name.removeprefix("Action.com ").removeprefix("Action ").strip() or store.store_id
     return {
-        "name": f"Action {label} ({store.store_id})",
+        "name": f"Action.com {label} ({store.store_id})",
         "latitude": round(store.latitude, 5),
         "longitude": round(store.longitude, 5),
         "radius": 75.0,

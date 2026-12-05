@@ -1,4 +1,4 @@
-"""Pair one Action config flow with the user's local browser companion."""
+"""Pair one Action.com config flow with the user's local browser companion."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ class WebsiteSession:
         webhook.async_register(
             hass,
             DOMAIN,
-            "Action browser session",
+            "Action.com browser session",
             self._webhook_id,
             self._handle,
             local_only=False,

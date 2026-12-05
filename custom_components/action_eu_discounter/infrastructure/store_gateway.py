@@ -1,4 +1,4 @@
-"""Store locator gateway built on Action's embedded store coordinate dataset."""
+"""Store locator gateway built on Action.com's embedded store coordinate dataset."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ USE_STORE_LOCATOR_API = False
 
 
 class ActionWebStoreGateway(ActionStoreLocatorGateway):
-    """Retrieves Action store locations for a locale from the embedded coordinate set."""
+    """Retrieves Action.com store locations for a locale from the embedded coordinate set."""
 
     def __init__(self, http_client: ActionHttpClient, discovery: SitemapDiscovery | None = None,
                  coordinate_lookup=None, app_gateway=None) -> None:
@@ -78,7 +78,7 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
                     store_url=stores_url,
                 )
             )
-        _LOGGER.debug("Parsed %d active Action stores for %s", len(stores), locale.hreflang)
+        _LOGGER.debug("Parsed %d active Action.com stores for %s", len(stores), locale.hreflang)
         nearby = sort_stores_by_distance(stores, home_lat=latitude, home_lon=longitude, radius_km=radius_km, limit=limit)
         # Prefer the APK-derived, live-verified official numeric-ID API.
         if self._app:
@@ -199,7 +199,7 @@ class ActionWebStoreGateway(ActionStoreLocatorGateway):
     ) -> list[StoreLocation]:
         """Extension point for detail-enriched store results.
 
-        TODO(next-entity): Action's numeric store id (from the coordinate dataset) has no
+        TODO(next-entity): Action.com's numeric store id (from the coordinate dataset) has no
         public URL mapping, so opening hours and the official store name require resolving
         each store's detail page (``/{hreflang}/laden/{store-slug}/``), whose JSON-LD
         ``Store`` object carries ``name``, ``address``, ``geo`` and a 7-day

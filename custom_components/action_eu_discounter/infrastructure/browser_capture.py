@@ -1,12 +1,12 @@
 """Browser-side cookie capture via the Dynamic Browser Helper v2 API.
 
-This is the second user-facing sign-in path offered by the Action integration. Unlike
+This is the second user-facing sign-in path offered by the Action.com integration. Unlike
 :mod:`direct_login`, it never asks for the operator's password. The flow instead:
 
 1. Reserves a cookie-capture job on the Dynamic Browser Helper
    (``get_api(hass, version=2).start_capture(...)``) which returns the per-request
    bookmarklet URL the helper's panel will display.
-2. Hands the operator a numbered walk-through: tap the sign-in link, log in to Action
+2. Hands the operator a numbered walk-through: tap the sign-in link, log in to Action.com
    as usual in your own browser, then tap the bookmark that got saved.
 3. The bookmark navigates back to Home Assistant's ``/api/dynamic_browser_helper/capture``
    endpoint with the ``Cookie`` header as a query parameter; the helper validates and
@@ -51,7 +51,7 @@ class BrowserCaptureFailed(Exception):
 
 @dataclass(frozen=True, slots=True)
 class BrowserCaptureResult:
-    """What the Action coordinator stores after a successful capture."""
+    """What the Action.com coordinator stores after a successful capture."""
 
     cookie_header: str = field(repr=False)
     origin: str = ""
@@ -59,7 +59,7 @@ class BrowserCaptureResult:
 
 
 def _signin_url(hreflang: str) -> str:
-    """Return the localized Action sign-in URL used as the capture ``start_url``."""
+    """Return the localized Action.com sign-in URL used as the capture ``start_url``."""
     return f"{WEBSITE_ORIGIN}/{hreflang}/{_localised_signin_path(hreflang)}"
 
 

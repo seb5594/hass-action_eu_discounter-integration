@@ -18,7 +18,7 @@ from .models import (
 
 MAX_PREVIEW_LINES = 10
 
-# Action's Android app package name, published at
+# Action.com's Android app package name, published at
 # https://www.action.com/.well-known/assetlinks.json as the handler for
 # ``delegate_permission/common.handle_all_urls``. iOS Universal Links are declared in
 # ``/.well-known/apple-app-site-association`` under team ``J7UJY46V6B`` and cover every
@@ -27,14 +27,14 @@ ANDROID_APP_PACKAGE = "com.action.consumerapp"
 
 
 def build_android_intent_url(https_url: str) -> str:
-    """Return an ``intent://`` URL that targets the Action Android app with a web fallback.
+    """Return an ``intent://`` URL that targets the Action.com Android app with a web fallback.
 
     A plain ``https://www.action.com/…`` link is already the right answer on every
     device: Android resolves it through the registered **App Link**, iOS through its
     **Universal Link**, so the native app opens when installed and the browser opens
     otherwise - with **no custom URL scheme**. Use this helper only for Android
     recipients where the standard https link has been hijacked by another app and never
-    reaches the Action app (rare edge case for e.g. link-preview rewriters). The URL
+    reaches the Action.com app (rare edge case for e.g. link-preview rewriters). The URL
     carries an explicit ``S.browser_fallback_url`` so devices without the app still
     reach the web version.
     """
@@ -109,7 +109,7 @@ def sort_stores_by_distance(
 def compute_weekly_deal_window(now: datetime) -> WeeklyDealPeriod:
     """Compute the active Wednesday-to-Tuesday deal window and Tuesday 19:30 switch state.
 
-    Action promotions run from Wednesday 00:00 until Tuesday 23:59, with website
+    Action.com promotions run from Wednesday 00:00 until Tuesday 23:59, with website
     banners/feeds rolling over around Tuesday 19:30 for the upcoming Wednesday.
     """
     today = now.date()
@@ -259,9 +259,9 @@ def render_match_digest(
 ) -> MatchDigest:
     """Build a notification-ready digest for a profile's current matches.
 
-    Each matched product carries its action.com URL - the same URL that Action's Android
+    Each matched product carries its action.com URL - the same URL that Action.com's Android
     App Links and iOS Universal Links are registered for, so a user tapping the link on
-    a phone jumps straight into the Action app when installed, or the browser otherwise.
+    a phone jumps straight into the Action.com app when installed, or the browser otherwise.
     No custom URL scheme is needed for that.
 
     The returned :class:`MatchDigest` carries three ready-to-use shapes:
@@ -278,13 +278,13 @@ def render_match_digest(
 
     if not matches:
         return MatchDigest(
-            title=f"No new Action matches for {label}",
+            title=f"No new Action.com matches for {label}",
             message="Nothing matched your watch list in this update cycle.",
             markdown="_Nothing matched your watch list in this update cycle._",
             matches=(),
         )
 
-    title = f"Action alert for {label}{scope_hint}"
+    title = f"Action.com alert for {label}{scope_hint}"
     preview = matches[:MAX_PREVIEW_LINES]
     overflow = len(matches) - len(preview)
 

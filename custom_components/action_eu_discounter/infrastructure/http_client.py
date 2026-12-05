@@ -27,7 +27,7 @@ def _parse_retry_after(header_value: str | None) -> int:
 
 
 class ActionHttpError(Exception):
-    """Raised when an upstream Action HTTP request fails."""
+    """Raised when an upstream Action.com HTTP request fails."""
 
     def __init__(self, message: str, retry_after: int | None = None) -> None:
         super().__init__(message)
@@ -43,7 +43,7 @@ class ActionHttpClient:
         self._bearer: str | None = None
 
     def set_bearer(self, token: str | None) -> None:
-        """Set an explicitly authorized token for the private Action API only."""
+        """Set an explicitly authorized token for the private Action.com API only."""
         self._cookies.clear()
         self._bearer = token
 
