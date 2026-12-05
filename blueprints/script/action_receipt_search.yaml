@@ -1,7 +1,7 @@
 blueprint:
-  name: Action Digital Receipt Search (Bonsuche)
+  name: Action.com Digital Receipt Search (Bonsuche)
   description: >
-    Searches your Action digital receipts by product keyword, 7-digit article number
+    Searches your Action.com digital receipts by product keyword, 7-digit article number
     or EAN and returns matching receipt dates. Useful for exchange / warranty lookups
     when a purchased item is defective.
   domain: script

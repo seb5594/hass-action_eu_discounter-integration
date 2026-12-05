@@ -1,7 +1,7 @@
 blueprint:
-  name: Action - Notify a profile on new matches
+  name: Action.com - Notify a profile on new matches
   description: >
-    Every time an Action profile's match counter changes (new relevant deal, new arrival,
+    Every time an Action.com profile's match counter changes (new relevant deal, new arrival,
     etc.), dispatch its current matches through its configured notification channel.
     The channel itself is defined per profile in the integration's Options flow
     (service + YAML data template with {{ title }} / {{ message }} variables). This

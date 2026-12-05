@@ -106,8 +106,8 @@ class ActionReceiptsCard extends BaseActionCard {
         : "Scanned: "+this._scan.scanned_receipts+" receipts · "+this._scan.scanned_items+" line items","small"));
       if(this._scan.status==="no_receipts_returned"||this._scan.status==="no_items_returned")
         body.append(node("div",de
-          ? "Action hat keine Bons oder Artikelpositionen geliefert. Prüfe die Anmeldung und deine digitalen Kassenbons."
-          : "Action returned no receipts or line items. Check your account session and digital receipts.","error"));
+          ? "Action.com hat keine Bons oder Artikelpositionen geliefert. Prüfe die Anmeldung und deine digitalen Kassenbons."
+          : "Action.com returned no receipts or line items. Check your account session and digital receipts.","error"));
     }
     if(this._mode){body.append(node("strong",String(this._rows.length)+" · "+(this._mode==="search"?t[6]:t[7])))}
     const collapseLabel=t[19]||((this._hass.language||"").startsWith("de")?"Einklappen":"Collapse");
@@ -126,8 +126,8 @@ window.customCards=window.customCards||[];
 const pickerLang=(document.documentElement.lang||navigator.language||"en").split("-")[0];
 const pickerLabels=labels[pickerLang]||labels.en;
 // Former literal English card names are retained as reference:
-// ["action-weekly-deals-card","Action Weekly Deals","Current and upcoming offers"]
-// ["action-receipts-card","Action Receipts","Private receipt search and details"]
+// ["action-weekly-deals-card","Action.com Non-Food-Discounter Weekly Deals","Current and upcoming offers"]
+// ["action-receipts-card","Action.com Non-Food-Discounter Receipts","Private receipt search and details"]
 for(const [type,name,description] of [
   ["action-weekly-deals-card",CARD_BRAND+" · "+pickerLabels[0],pickerLabels[1]+" / "+pickerLabels[2]],
   ["action-receipts-card",CARD_BRAND+" · "+pickerLabels[5],pickerLabels[6]+" / "+pickerLabels[12]]
