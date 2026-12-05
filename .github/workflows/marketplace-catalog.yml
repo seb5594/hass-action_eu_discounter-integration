@@ -1,11 +1,6 @@
 name: Marketplace catalog
 
 on:
-  # Validate every numbered release on the exact tag commit. The HACS submission
-  # step remains manual because it requires the owner's catalog token and a
-  # publishing-documentation acknowledgement.
-  push:
-    tags: ['[0-9]*']
   workflow_dispatch:
     inputs:
       submit:
