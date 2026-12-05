@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
 import asyncio
 import logging
@@ -18,6 +19,8 @@ from .services import async_register_services, async_dispatch_product_alert
 from .domain.services import render_match_digest
 
 _LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.empty_config_schema
 
 
 async def async_setup(hass, config):

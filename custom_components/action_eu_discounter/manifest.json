@@ -9,6 +9,9 @@
     "@seb5594"
   ],
   "config_flow": true,
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
   "dependencies": [
     "application_credentials",
     "http",
@@ -23,5 +26,5 @@
   "requirements": [
     "beautifulsoup4>=4.12.0"
   ],
-  "version": "2026.12.05"
+  "version": "2026.12.05.1"
 }
