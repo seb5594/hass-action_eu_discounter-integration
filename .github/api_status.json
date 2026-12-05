@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-02T18:22:13Z",
+  "last_checked_utc": "2026-12-05T18:22:50Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -26,7 +26,7 @@
     },
     "stores.coordinates": {
       "ok": true,
-      "note": "3700 store coordinates"
+      "note": "3722 store coordinates"
     }
   },
   "app_api_probe": {
