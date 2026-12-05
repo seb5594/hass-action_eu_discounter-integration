@@ -5,13 +5,13 @@
     "hassio",
     "mobile_app"
   ],
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
   "codeowners": [
     "@seb5594"
   ],
   "config_flow": true,
-  "categories": [
-    "productivity_information.shopping_groceries"
-  ],
   "dependencies": [
     "application_credentials",
     "http",
