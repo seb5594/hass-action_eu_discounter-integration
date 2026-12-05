@@ -248,7 +248,7 @@ page_size: 20
 max_receipts: 0
 ```
 
-Die ersten drei Positionen werden standardmäßig zweizeilig dargestellt: `Menge × Bezeichnung`, darunter die Artikelnummer und rechts der vom Dienst gelieferte Einzelpreis. Mit **Details** werden alle Positionen geladen; der gleiche Knopf heißt dann **Einklappen** und blendet sie wieder aus. Wenn Action.com die Daten liefert, stehen unter Datum und Filiale zusätzlich genaue Straße/Ort und Kaufzeit. In der aufgeklappten Ansicht öffnet **🔳 QR-Code** den QR-Code des Bons, sofern Action.com dafür eine Payload liefert. Das Popup fordert nach Möglichkeit Vollbild, Bildschirm-Wake-Lock und eine helle Darstellung zum Scannen an; echte Gerätehelligkeit kann ein Browser aus Sicherheitsgründen nicht erzwingen.
+Die ersten drei Positionen werden standardmäßig zweizeilig dargestellt: `Menge × Bezeichnung`, darunter die Artikelnummer und rechts der vom Dienst gelieferte Einzelpreis. Mit **Details** werden alle Positionen geladen; der gleiche Knopf heißt dann **Einklappen** und blendet sie wieder aus. Wenn Action.com die Daten liefert, stehen unter Datum und Filiale zusätzlich genaue Straße/Ort und Kaufzeit. Oberhalb der Positionen öffnet **Original Bon anzeigen** eine helle, scanfreundliche Bonvorschau aus den verifizierten Daten. In der aufgeklappten Ansicht öffnet **🔳 QR-Code** den QR-Code des Bons, sofern Action.com dafür eine Payload liefert. Beide Popups fordern nach Möglichkeit Vollbild und Bildschirm-Wake-Lock an; echte Gerätehelligkeit kann ein Browser aus Sicherheitsgründen nicht erzwingen.
 
 Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA-Administratoren vorgesehen; private Bons werden nicht in Sensorattributen gespeichert.
 
