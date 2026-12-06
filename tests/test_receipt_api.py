@@ -117,6 +117,9 @@ def test_original_receipt_does_not_guess_unverified_storefront_routes():
 def test_coordinator_reuses_the_receipt_index_while_search_batches_run():
     from types import SimpleNamespace
 
+    homeassistant_core = pytest.importorskip("homeassistant.core")
+    if not hasattr(homeassistant_core, "HomeAssistant"):
+        pytest.skip("Full Home Assistant is not installed in this test environment")
     from custom_components.action_eu_discounter.coordinator import ActionDataUpdateCoordinator
 
     async def run():
