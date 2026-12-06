@@ -30,6 +30,27 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Validate release tag against manifest version
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          tag = os.environ["TAG_NAME"]
+          manifest = json.loads(
+              Path("custom_components/action_eu_discounter/manifest.json").read_text()
+          )
+          version = manifest["version"]
+          if tag != version:
+              print(f"::error::Release tag {tag} does not match manifest version {version}")
+              sys.exit(1)
+          print(f"Release tag and manifest both use {version}")
+          PY
       # Reuse the shared engine instead of duplicating workflow code in every project.
       - uses: actions/checkout@v7
         with:
