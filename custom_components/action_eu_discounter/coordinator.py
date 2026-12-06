@@ -347,10 +347,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             self.locale, summary, include_qr=include_qr
         )
 
-    async def async_get_original_receipt_page(self, summary):
-        """Load Action.com's original receipt page for an account receipt."""
+    async def async_get_original_receipt_url(self, summary):
+        """Build Action.com's genuine receipt URL for an account receipt."""
         await self._ensure_oauth()
-        return await self._auth_gateway.fetch_original_receipt_page(self.locale, summary)
+        return await self._auth_gateway.fetch_original_receipt_url(self.locale, summary)
 
     async def async_search_receipts(
         self,

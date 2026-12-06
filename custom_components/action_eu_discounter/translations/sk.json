@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Načítať pôvodný doklad Action.com",
-      "description": "Vráti pôvodnú stránku dokladu Action.com v izolovanom ráme.",
+      "name": "Otvoriť originálny doklad Action.com",
+      "description": "Vráti priamu adresu URL originálneho dokladu na otvorenie na samostatnej karte prehliadača.",
       "fields": {
         "entry_id": {
           "name": "Záznam integrácie",

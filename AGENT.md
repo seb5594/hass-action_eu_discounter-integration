@@ -209,24 +209,27 @@ interactive check for a direct request, the user can use the session-cookie meth
   device. The config_flow login step's description now links to this page as the
   recommended path; developer-tools instructions are kept as the computer-only fallback.
 
-### 2.6 Authenticated "My Action" & Receipt Search ("Bonsuche") — ⛔
-- `de-de` paths: login `/de-de/anmelden/` (interactive provider sign-in; CAPTCHA has not been observed for this account), hub
-  `/de-de/mein-action/`, favorites `/de-de/favoriten/`, digital receipts under the hub.
-- Receipt list shows weekday, date, store, total; it is paginated via a "Mehr anzeigen"
-  (show more) control; the detail view lists line items (description, 7-digit article code,
-  EAN, quantity, price). Models already exist (`DigitalReceipt*`, `ReceiptSearchHit`).
-- **Primary use case ("Bonsuche"):** a purchased item is defective / needs exchange. The
-  user calls `action_eu_discounter.receipt_search` (or the script blueprint) with a keyword
-  or article number/EAN and receives matching receipt dates (+ store, total) via
-  `SupportsResponse.ONLY`. The domain search (`filter_receipts_by_query`, newest-first) is
-  implemented and unit-tested; only the authenticated fetch is a stub.
-- **Authentication boundary:** direct HTTPS POST sign-in and explicit session-cookie
-  sign-in are the only config-flow methods. The recommended session-cookie branch in
-  `ActionWebAuthGateway.authenticate` accepts a valid `mein-action` session cookie,
-  verifies it against the account hub, then parses favorites/receipts.
-  TODO(next-entity): with a captured authenticated session, implement
-  `fetch_favorites`, `fetch_receipt_summaries` (+ "Mehr anzeigen" pagination), and
-  `fetch_receipt_detail`.
+### 2.6 Authenticated "My Action" & Receipt Search ("Bonsuche") — ✅
+- `de-de` routes include login `/de-de/anmelden/`, hub `/de-de/mein-action/`, favorites
+  `/de-de/favoriten/`, and digital receipt details at
+  `/de-de/mein-action/meine-kassenbons/details/?receiptId={receiptId}`.
+- The saved Action.com page bundles expose the actual `ReceiptList` and `ReceiptDetails`
+  GraphQL operations. `ReceiptDetails` includes receipt number, store/address, return period,
+  formatted subtotal/discount/VAT totals, total quantity, QR payload (`qrCode`), barcode,
+  line-item `totalPriceFormat`, payment methods and warranty years. Do not infer line totals
+  from quantity when Action supplies `totalPriceFormat`; retain its sign and locale format.
+- Search first retrieves summaries, then fetches minimal item details in asynchronous
+  batches. The expanded detail request uses Action.com's complete receipt query and exposes
+  the official fields to the Lovelace card. QR is generated only when a detail is opened.
+- **Original receipt:** the card builds the genuine German Action.com detail URL and opens
+  it as a top-level browser page. Action.com's response uses `X-Frame-Options: SAMEORIGIN`
+  and a restrictive `frame-ancestors` CSP, so it cannot render inside a Home Assistant
+  iframe. The end user's browser needs its own Action.com session; HA's server-side cookie
+  cannot be shared with a separate browser origin.
+- Private receipt data is returned only through the authenticated receipt services and is
+  never stored as sensor attributes. The service and card include receipt date, location,
+  item totals, taxes, payment method and return/warranty metadata when the account supplies
+  them.
 
 ---
 

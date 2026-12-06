@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Originalen Action.com-Bon laden",
-      "description": "Liefert die Originalseite von Action.com für einen Bon zur Anzeige in einem isolierten Fenster.",
+      "name": "Originalbon auf Action.com öffnen",
+      "description": "Gibt die echte Beleg-URL zum Öffnen in einem eigenen Browser-Tab zurück.",
       "fields": {
         "entry_id": {
           "name": "Integrationseintrag",

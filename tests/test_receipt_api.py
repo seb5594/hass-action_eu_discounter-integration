@@ -36,6 +36,9 @@ def test_cursor_and_product_search():
         assert [s.receipt_id for s in summaries] == ["a", "b"]
         assert http.post_json.call_args_list[1].args[1]["variables"]["offset"] == "next"
         detail = await api.detail(LOCALE, summaries[0])
+        search_query = http.post_json.call_args_list[2].args[1]["query"]
+        assert "totalPriceFormat" in search_query
+        assert "qrCode" not in search_query
         assert len(filter_receipts_by_query([detail], "wifi")) == 1
         assert len(filter_receipts_by_query([detail], "1234567")) == 1
         assert detail.line_items[0].quantity == 2
@@ -57,12 +60,33 @@ def test_receipt_prices_and_metadata_are_normalized():
     assert summary.store_street == "Frankfurter Straße 39-45"
     assert summary.store_postal_code == "63065"
     assert summary.store_city == "Offenbach am Main"
-    detail = parse_detail(summary, {"id": "meta", "qrCode": "receipt-qr", "products": [
-        {"description": "Milka Oreo", "code": "2558074", "quantity": 1,
-         "price": {"salesPrice": "1,79"}},
-    ]})
+    detail = parse_detail(summary, {
+        "id": "meta", "receiptNumber": "701", "totalQuantity": 4,
+        "qrCode": "receipt-qr", "paymentMethods": ["Karte"], "warrantyYears": 2,
+        "price": {
+            "subTotal": "18,22 €",
+            "vat": {"format": {"perPercentage": [{"percentage": 19, "specification": {
+                "vatAmount": "2,39 €", "totalIncludingVat": "14,95 €",
+                "totalExcludingVat": "12,56 €",
+            }}]}},
+        },
+        "returningPeriod": {"totalDays": 7, "daysLeft": 3, "returnable": True,
+                            "lastReturnDateFormat": "11. Dezember 2026"},
+        "products": [{"description": "Milka Oreo", "code": "2558074", "quantity": 1,
+                      "totalPriceFormat": "1,79 €", "price": {"salesPrice": "1,79"}}],
+    })
     assert detail.barcode == "receipt-qr"
+    assert detail.receipt_number == "701"
+    assert detail.total_quantity == 4
+    assert detail.subtotal_amount == 18.22
+    assert detail.vat_breakdown[0].total_excluding_vat == 12.56
+    assert detail.vat_breakdown[0].total_including_vat == 14.95
+    assert detail.payment_methods == ("Karte",)
+    assert detail.return_days_left == 3
+    assert detail.last_return_date == "11. Dezember 2026"
+    assert detail.warranty_years == 2
     assert detail.line_items[0].unit_price == 1.79
+    assert detail.line_items[0].total_price == 1.79
     assert number("1.234,56") == 1234.56
 
 
@@ -75,43 +99,28 @@ def test_explicit_detail_qr_probe_is_best_effort():
         ]
         summary = parse_summary(row("qr"))
         detail = await ReceiptAPI(http).detail(LOCALE, summary, include_qr=True)
+        full_query = http.post_json.call_args_list[0].args[1]["query"]
+        assert all(field in full_query for field in ("receiptNumber", "barcodeBase64Svg", "qrCode", "totalPriceFormat", "paymentMethods", "warrantyYears"))
         assert detail.barcode == "scan-me"
         assert http.post_json.await_count == 2
     asyncio.run(run())
 
 
-def test_original_receipt_uses_the_action_com_page_and_strips_scripts():
-    async def run():
-        http = AsyncMock()
-        http.get_authenticated_action_html.return_value = (
-            "<!doctype html><html><head><title>Action receipt</title></head>"
-            "<body><main>Original Action receipt</main>"
-            "<script>window.stealAccountData()</script></body></html>"
-        )
-        summary = parse_summary(row("577_20261125164824_101_3454"))
+def test_original_receipt_link_points_to_the_genuine_action_com_page():
+    summary = parse_summary(row("577_20261125164824_101_3454"))
 
-        html = await ReceiptAPI(http).original_page(LOCALE, summary)
+    url = ReceiptAPI(AsyncMock()).original_page_url(LOCALE, summary)
 
-        http.get_authenticated_action_html.assert_awaited_once_with(
-            "https://www.action.com/de-de/mein-action/meine-kassenbons/details/"
-            "?receiptId=577_20261125164824_101_3454"
-        )
-        assert "Original Action receipt" in html
-        assert '<base href="https://www.action.com/"' in html
-        assert "stealAccountData" not in html
-
-    asyncio.run(run())
+    assert url == (
+        "https://www.action.com/de-de/mein-action/meine-kassenbons/details/"
+        "?receiptId=577_20261125164824_101_3454"
+    )
 
 
 def test_original_receipt_does_not_guess_unverified_storefront_routes():
-    async def run():
-        http = AsyncMock()
-        summary = parse_summary(row("receipt-1"))
-        with pytest.raises(ActionHttpError, match="route is not verified"):
-            await ReceiptAPI(http).original_page(get_locale("fr-fr"), summary)
-        http.get_authenticated_action_html.assert_not_awaited()
-
-    asyncio.run(run())
+    summary = parse_summary(row("receipt-1"))
+    with pytest.raises(ActionHttpError, match="route is not verified"):
+        ReceiptAPI(AsyncMock()).original_page_url(get_locale("fr-fr"), summary)
 
 
 def test_coordinator_reuses_the_receipt_index_while_search_batches_run():

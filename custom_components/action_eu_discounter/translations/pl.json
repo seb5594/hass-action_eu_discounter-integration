@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Wczytaj oryginalny paragon Action.com",
-      "description": "Zwraca oryginalną stronę paragonu Action.com w odizolowanej ramce.",
+      "name": "Otwórz oryginalny paragon Action.com",
+      "description": "Zwraca adres URL oryginalnego paragonu do otwarcia w osobnej karcie przeglądarki.",
       "fields": {
         "entry_id": {
           "name": "Wpis integracji",

@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Originele Action.com-kassabon laden",
-      "description": "Geeft de originele pagina van de Action.com-kassabon weer in een geïsoleerd kader.",
+      "name": "Originele kassabon van Action.com openen",
+      "description": "Geeft de URL van de echte kassabon terug om die in een eigen browsertabblad te openen.",
       "fields": {
         "entry_id": {
           "name": "Integratie-item",

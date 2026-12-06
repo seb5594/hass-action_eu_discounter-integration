@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Charger le ticket original Action.com",
-      "description": "Renvoie la page originale du ticket Action.com dans un cadre isolé.",
+      "name": "Ouvrir le ticket original Action.com",
+      "description": "Renvoie l’URL du ticket original à ouvrir dans un onglet indépendant du navigateur.",
       "fields": {
         "entry_id": {
           "name": "Entrée de l'intégration",

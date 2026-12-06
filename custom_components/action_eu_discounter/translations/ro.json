@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Încarcă bonul original Action.com",
-      "description": "Returnează pagina originală a bonului Action.com într-un cadru izolat.",
+      "name": "Deschide bonul original Action.com",
+      "description": "Returnează adresa URL a bonului original pentru a fi deschisă într-o filă separată a browserului.",
       "fields": {
         "entry_id": {
           "name": "Intrare de integrare",

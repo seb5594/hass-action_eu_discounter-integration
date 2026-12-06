@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Carica lo scontrino originale Action.com",
-      "description": "Restituisce la pagina originale dello scontrino Action.com in un riquadro isolato.",
+      "name": "Apri lo scontrino originale Action.com",
+      "description": "Restituisce l’URL dello scontrino originale da aprire in una scheda separata del browser.",
       "fields": {
         "entry_id": {
           "name": "Voce dell'integrazione",

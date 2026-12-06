@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Cargar el recibo original de Action.com",
-      "description": "Devuelve la página original del recibo de Action.com en un marco aislado.",
+      "name": "Abrir recibo original de Action.com",
+      "description": "Devuelve la URL del recibo original para abrirlo en una pestaña independiente del navegador.",
       "fields": {
         "entry_id": {
           "name": "Entrada de integración",

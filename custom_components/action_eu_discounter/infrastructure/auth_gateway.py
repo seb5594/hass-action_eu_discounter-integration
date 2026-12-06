@@ -185,12 +185,12 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
             _LOGGER.debug("Could not enrich receipt %s with store address: %s", summary.receipt_id, err)
             return detail
 
-    async def fetch_original_receipt_page(
+    async def fetch_original_receipt_url(
         self,
         locale: LocaleInfo,
         summary: DigitalReceiptSummary,
     ) -> str:
-        """Return Action.com's own server-rendered receipt page."""
+        """Return the genuine Action.com receipt URL for top-level navigation."""
         if not self._authenticated:
             raise PermissionError("Action.com account authentication is required")
-        return await self._receipts.original_page(locale, summary)
+        return self._receipts.original_page_url(locale, summary)

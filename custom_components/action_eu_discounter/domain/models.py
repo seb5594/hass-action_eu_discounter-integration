@@ -192,12 +192,35 @@ class DigitalReceiptSummary:
 
 
 @dataclass(frozen=True, slots=True)
+class DigitalReceiptVat:
+    """VAT totals exactly as supplied for one receipt tax rate."""
+
+    percentage: str | None = None
+    vat_amount: float | None = None
+    total_including_vat: float | None = None
+    total_excluding_vat: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class DigitalReceiptDetail:
     """Full receipt details including line items."""
 
     summary: DigitalReceiptSummary
     line_items: tuple[DigitalReceiptLineItem, ...] = ()
     barcode: str | None = None
+    receipt_number: str | None = None
+    total_quantity: float | None = None
+    subtotal_amount: float | None = None
+    employee_discount_amount: float | None = None
+    other_discount_amount: float | None = None
+    vat_breakdown: tuple[DigitalReceiptVat, ...] = ()
+    payment_methods: tuple[str, ...] = ()
+    membership_id: str | None = None
+    warranty_years: float | None = None
+    returnable: bool | None = None
+    return_days: int | None = None
+    return_days_left: int | None = None
+    last_return_date: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

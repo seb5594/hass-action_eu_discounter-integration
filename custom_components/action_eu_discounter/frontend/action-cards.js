@@ -44,17 +44,32 @@ const css = `
   .line-code {margin-top:2px}
   .line-price {white-space:nowrap;align-self:start}
   .receipt-actions {display:flex;gap:8px;flex-wrap:wrap}
-  .qr-overlay {position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;
-    background:rgba(255,255,255,.97);color:#111;filter:brightness(1.12)}
-  .qr-dialog {width:min(92vw,430px);max-height:92vh;overflow:auto;box-sizing:border-box;padding:22px;
-    display:grid;gap:14px;justify-items:center;text-align:center;background:#fff;border-radius:22px;
-    box-shadow:0 12px 50px rgba(0,0,0,.35)}
-  .qr-dialog h3 {margin:0;font-size:1.25rem}
-  .qr-code {display:block;width:min(78vw,320px);min-height:180px;background:#fff;padding:8px}
-  .qr-payload {max-width:100%;word-break:break-all;font-size:.75rem;color:#444}
-  .qr-note {font-size:.82rem;color:#555}
-  .original-dialog {width:min(96vw,760px);height:min(94vh,960px);max-height:94vh;overflow:hidden;padding:10px}
-  .original-frame {display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#fff}
+  .qr-overlay {position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:14px;
+    background:#fff;color:#15243a}
+  .qr-dialog {width:min(94vw,480px);max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;
+    padding:clamp(18px,4vw,28px);display:grid;align-content:center;justify-items:center;gap:18px;
+    text-align:center;background:linear-gradient(180deg,#f3f7ff 0%,#fff 34%);border:1px solid #dce5f1;
+    border-top:5px solid #073c87;border-radius:26px;box-shadow:0 16px 48px rgba(18,45,82,.18)}
+  .qr-dialog:fullscreen {width:100%;height:100%;max-height:100%;padding:20px 20px max(20px,env(safe-area-inset-bottom));
+    grid-template-rows:auto 4px minmax(0,1fr) auto auto;align-content:stretch;border:0;border-top:6px solid #073c87;
+    border-radius:0;box-shadow:none;background:linear-gradient(180deg,#f3f7ff 0%,#fff 36%)}
+  .dialog-header {align-items:center;width:100%}
+  .dialog-title {margin:0;font-size:clamp(1.2rem,4vw,1.5rem);font-weight:750;color:#12366b}
+  .dialog-close {width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;
+    background:#12366b;color:#fff;font-size:1.8rem;line-height:1;box-shadow:0 3px 10px rgba(18,54,107,.2)}
+  .qr-brandbar {width:100%;height:4px;border-radius:999px;background:linear-gradient(90deg,#063b87 0%,#41a7ff 55%,#f3a229 100%)}
+  .qr-code {display:block;width:min(76vw,344px);height:auto;aspect-ratio:1/1;min-height:0;box-sizing:border-box;
+    object-fit:contain;background:#fff;padding:12px;border:1px solid #e3eaf3;border-radius:20px;
+    box-shadow:0 8px 26px rgba(21,51,89,.1)}
+  .qr-dialog:fullscreen .qr-code {align-self:center;justify-self:center;width:min(76vw,48vh,410px)}
+  .qr-payload {max-width:100%;box-sizing:border-box;padding:10px 14px;overflow-wrap:anywhere;word-break:break-all;
+    border-radius:12px;background:#f0f4fa;color:#36465b;font-family:ui-monospace,monospace;font-size:.78rem}
+  .qr-note {padding:14px 18px;border-radius:14px;background:#f0f4fa;color:#4b5c70;font-size:.88rem}
+  .qr-location {max-width:100%;padding:9px 14px;border:1px solid #e2e8f0;border-radius:999px;
+    background:#fff;color:#5a6878;font-size:.88rem}
+  .original-dialog {width:min(94vw,480px);max-height:calc(100dvh - 28px);padding:24px}
+  .original-link {display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;
+    border:0;border-radius:16px;background:#073c87;color:#fff;font-weight:650;text-align:center}
   .original-action {display:block}
   .original-action button {width:100%;border-radius:14px}
   .small {font-size:.84rem;color:var(--secondary-text-color)}
@@ -63,25 +78,116 @@ const css = `
   .price {font-size:1.2rem;font-weight:700;white-space:nowrap}
   .period {padding:9px 12px;border-radius:15px;background:var(--secondary-background-color)}
   .footer {display:flex;justify-content:center}
+  .deal-controls {display:grid;gap:12px;padding:14px;border:1px solid var(--divider-color);
+    border-radius:20px;background:var(--card-background-color)}
+  .deal-week-tabs {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+  .deal-week-tab {display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;
+    border-radius:14px;font-weight:650}
+  .deal-week-tab .count {font-size:.78rem;opacity:.82}
+  .deal-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px) minmax(120px,160px);gap:8px}
+  .deal-filters input,.deal-filters select {width:100%;min-width:0;box-sizing:border-box;font:inherit;color:inherit;
+    padding:11px 13px;border:1px solid var(--divider-color);border-radius:14px;background:var(--secondary-background-color)}
+  .deal-filters select {font-size:.9rem;padding:10px 24px 10px 11px}
+  .deal-result-count {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;color:var(--secondary-text-color)}
+  .deal-section {display:grid;gap:12px;margin-top:12px}
+  .deal-section-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:14px 16px;border:1px solid var(--divider-color);border-radius:18px;
+    background:linear-gradient(115deg,var(--secondary-background-color),var(--card-background-color))}
+  .deal-section-title {display:grid;gap:3px;min-width:0}
+  .deal-section-title strong {font-size:1.08rem}
+  .deal-section-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .deal-leaflet {display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+    background:var(--primary-color);color:var(--text-primary-color,#fff);font-size:.84rem;font-weight:650}
+  .deal-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));gap:12px}
+  .deal-card {padding:0;overflow:hidden;border:1px solid var(--divider-color);border-radius:20px;
+    background:var(--card-background-color);display:flex;flex-direction:column;transition:transform .16s ease,box-shadow .16s ease}
+  .deal-card:hover {transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.1)}
+  .deal-image-shell {position:relative;display:grid;place-items:center;min-height:178px;padding:12px;
+    background:linear-gradient(145deg,#f3f6fb,#fbfcfe)}
+  .deal-card .deal-image {display:block;width:100%;height:174px;object-fit:contain;background:transparent}
+  .deal-image-placeholder {display:grid;place-items:center;width:100%;height:174px;color:#8b9bb0;font-size:2.2rem}
+  .deal-week-badge {position:absolute;top:10px;left:10px;padding:6px 9px;border-radius:999px;
+    background:#fff;color:#12366b;font-size:.73rem;font-weight:700;box-shadow:0 2px 8px rgba(18,45,82,.12)}
+  .deal-copy {display:grid;align-content:start;gap:8px;flex:1;padding:13px}
+  .deal-category {justify-self:start;max-width:100%;padding:5px 9px;border-radius:999px;background:var(--secondary-background-color);
+    color:var(--secondary-text-color);font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .deal-title {display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+    color:var(--primary-text-color);font-size:.98rem;font-weight:650;line-height:1.35}
+  .deal-card-footer {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+  .deal-article-code {font-size:.78rem;color:var(--secondary-text-color)}
+  .deal-open {display:inline-flex;align-items:center;gap:5px;max-width:55%;font-size:.8rem;font-weight:650;white-space:nowrap}
+  .deal-grid.deal-list {grid-template-columns:1fr}
+  .deal-grid.deal-list.has-images .deal-card {display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);flex-direction:unset}
+  .deal-grid.deal-list.has-images .deal-image-shell {grid-row:1;grid-column:1;min-height:150px}
+  .deal-grid.deal-list.has-images .deal-card .deal-image,.deal-grid.deal-list.has-images .deal-image-placeholder {height:140px}
+  .deal-grid.deal-list.has-images .deal-copy {grid-row:1;grid-column:2;padding:12px}
+  .deal-grid.deal-list:not(.has-images) .deal-card {display:block}
+  .deal-grid.deal-list:not(.has-images) .deal-copy {padding:12px}
+  .deal-empty {padding:26px 16px;text-align:center;border:1px dashed var(--divider-color);border-radius:18px;color:var(--secondary-text-color)}
+  .receipt-breakdown {display:grid;gap:8px;margin-top:4px;padding:12px;border-top:1px solid var(--divider-color);
+    border-radius:0 0 12px 12px;background:var(--secondary-background-color)}
+  .receipt-breakdown-row {display:flex;justify-content:space-between;gap:12px;font-size:.84rem}
+  .receipt-breakdown-row strong {text-align:right}
+  .receipt-tax-grid {display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:5px 8px;align-items:center;font-size:.73rem}
+  .receipt-tax-grid .tax-head {color:var(--secondary-text-color);font-weight:650}
+  .receipt-tax-grid .tax-value {font-variant-numeric:tabular-nums;white-space:nowrap}
+  .receipt-grand-total {padding-top:7px;border-top:1px solid var(--divider-color);font-size:1rem;font-weight:750}
+  @media(max-width:620px){.deal-filters{grid-template-columns:1fr 1fr}.deal-filters input{grid-column:1/-1}}
+  @media(max-width:420px){.deal-grid.deal-list .deal-card{grid-template-columns:100px minmax(0,1fr)}
+    .deal-grid.deal-list .deal-image-shell{min-height:118px}.deal-grid.deal-list .deal-card .deal-image,
+    .deal-grid.deal-list .deal-image-placeholder{height:110px}.deal-grid.deal-list .deal-copy{padding:10px}
+    .receipt-tax-grid{font-size:.65rem;gap:5px 4px}}
 `;
 const node = (tag, text, cls) => { const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e; };
 const button = (title, fn, cls) => {const b=node("button",title,cls);b.type="button";b.addEventListener("click",fn);return b;};
 function safeLink(url) {try {const u=new URL(url);return u.protocol==="https:" && (u.hostname==="www.action.com" || u.hostname.endsWith(".publications.action.com")) ? u.href:null;}catch{return null;}}
 const receiptActionLabels = {
-  en: {collapse:"Collapse", qr:"🔳 QR code", original:"Show original receipt", originalTitle:"Original receipt", originalLoading:"Loading the Action.com receipt…", originalError:"The original Action.com receipt could not be loaded. Check the account session and try again.", unavailable:"No QR code was supplied for this receipt."},
-  de: {collapse:"Einklappen", qr:"🔳 QR-Code", original:"Original Bon anzeigen", originalTitle:"Original Bon", originalLoading:"Action.com-Originalbon wird geladen…", originalError:"Der Originalbon von Action.com konnte nicht geladen werden. Prüfe die Kontoanmeldung und versuche es erneut.", unavailable:"Für diesen Bon wurde kein QR-Code geliefert."},
-  cs: {collapse:"Sbalit", qr:"🔳 QR kód", original:"Zobrazit originální doklad", originalTitle:"Originální doklad", unavailable:"Pro tento doklad nebyl dodán QR kód."},
-  es: {collapse:"Contraer", qr:"🔳 Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", unavailable:"Este recibo no contiene un código QR."},
-  fr: {collapse:"Réduire", qr:"🔳 Code QR", original:"Afficher le ticket original", originalTitle:"Ticket original", unavailable:"Aucun code QR n’a été fourni pour ce ticket."},
-  it: {collapse:"Comprimi", qr:"🔳 Codice QR", original:"Mostra scontrino originale", originalTitle:"Scontrino originale", unavailable:"Per questo scontrino non è disponibile alcun codice QR."},
-  nl: {collapse:"Inklappen", qr:"🔳 QR-code", original:"Originele kassabon tonen", originalTitle:"Originele kassabon", unavailable:"Voor deze kassabon is geen QR-code geleverd."},
-  pl: {collapse:"Zwiń", qr:"🔳 Kod QR", original:"Pokaż oryginalny paragon", originalTitle:"Oryginalny paragon", unavailable:"Dla tego paragonu nie otrzymano kodu QR."},
-  pt: {collapse:"Recolher", qr:"🔳 Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", unavailable:"Este recibo não forneceu um código QR."},
-  ro: {collapse:"Restrânge", qr:"🔳 Cod QR", original:"Afișează bonul original", originalTitle:"Bon original", unavailable:"Pentru acest bon nu a fost furnizat niciun cod QR."},
-  sk: {collapse:"Zbaliť", qr:"🔳 QR kód", original:"Zobraziť originálny doklad", originalTitle:"Originálny doklad", unavailable:"Pre tento doklad nebol dodaný QR kód."},
-  hr: {collapse:"Sažmi", qr:"🔳 QR kod", original:"Prikaži izvorni račun", originalTitle:"Izvorni račun", unavailable:"Za ovaj račun nije dostavljen QR kod."},
-  sl: {collapse:"Strni", qr:"🔳 Koda QR", original:"Prikaži izvirni račun", originalTitle:"Izvirni račun", unavailable:"Za ta račun QR-koda ni bilo."},
-  bg: {collapse:"Свиване", qr:"🔳 QR код", original:"Покажи оригиналната бележка", originalTitle:"Оригинална бележка", unavailable:"За тази бележка няма предоставен QR код."},
+  en: {collapse:"Collapse", qr:"QR code", original:"Show original receipt", originalTitle:"Original receipt", originalLoading:"Opening Action.com…", originalError:"The original Action.com receipt could not be opened.", originalOpen:"Open original receipt on Action.com", originalBlocked:"Your browser blocked the new tab. Use the button below to open the genuine Action.com page.", originalSession:"Action.com uses your browser's own session. Sign in there if prompted.", unavailable:"No QR code was supplied for this receipt."},
+  de: {collapse:"Einklappen", qr:"QR-Code", original:"Original Bon anzeigen", originalTitle:"Original Bon", originalLoading:"Action.com wird geöffnet…", originalError:"Der Originalbon von Action.com konnte nicht geöffnet werden.", originalOpen:"Originalbon auf Action.com öffnen", originalBlocked:"Dein Browser hat den neuen Tab blockiert. Öffne die echte Action.com-Seite über den Button unten.", originalSession:"Action.com verwendet die Anmeldung deines Browsers. Falls eine Anmeldung verlangt wird, melde dich dort an.", unavailable:"Für diesen Bon wurde kein QR-Code geliefert."},
+  cs: {collapse:"Sbalit", qr:"QR kód", original:"Zobrazit originální doklad", originalTitle:"Originální doklad", originalOpen:"Otevřít originální doklad na Action.com", originalBlocked:"Prohlížeč zablokoval novou kartu. Otevři skutečnou stránku Action.com tlačítkem níže.", originalSession:"Action.com používá relaci tohoto prohlížeče. Pokud budeš vyzván, přihlas se.", unavailable:"Pro tento doklad nebyl dodán QR kód."},
+  es: {collapse:"Contraer", qr:"Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", originalOpen:"Abrir recibo original en Action.com", originalBlocked:"El navegador bloqueó la nueva pestaña. Abre la página real de Action.com con el botón de abajo.", originalSession:"Action.com utiliza la sesión de este navegador. Inicia sesión si te lo solicita.", unavailable:"Este recibo no contiene un código QR."},
+  fr: {collapse:"Réduire", qr:"Code QR", original:"Afficher le ticket original", originalTitle:"Ticket original", originalOpen:"Ouvrir le ticket original sur Action.com", originalBlocked:"Le navigateur a bloqué le nouvel onglet. Ouvre la vraie page Action.com avec le bouton ci-dessous.", originalSession:"Action.com utilise la session de ce navigateur. Connecte-toi si le site le demande.", unavailable:"Aucun code QR n’a été fourni pour ce ticket."},
+  it: {collapse:"Comprimi", qr:"Codice QR", original:"Mostra scontrino originale", originalTitle:"Scontrino originale", originalOpen:"Apri lo scontrino originale su Action.com", originalBlocked:"Il browser ha bloccato la nuova scheda. Apri la pagina Action.com con il pulsante qui sotto.", originalSession:"Action.com usa la sessione di questo browser. Accedi se richiesto.", unavailable:"Per questo scontrino non è disponibile alcun codice QR."},
+  nl: {collapse:"Inklappen", qr:"QR-code", original:"Originele kassabon tonen", originalTitle:"Originele kassabon", originalOpen:"Originele kassabon openen op Action.com", originalBlocked:"Je browser heeft het nieuwe tabblad geblokkeerd. Open de echte Action.com-pagina met de knop hieronder.", originalSession:"Action.com gebruikt de sessie van deze browser. Log in als daarom wordt gevraagd.", unavailable:"Voor deze kassabon is geen QR-code geleverd."},
+  pl: {collapse:"Zwiń", qr:"Kod QR", original:"Pokaż oryginalny paragon", originalTitle:"Oryginalny paragon", originalOpen:"Otwórz oryginalny paragon w Action.com", originalBlocked:"Przeglądarka zablokowała nową kartę. Otwórz prawdziwą stronę Action.com przyciskiem poniżej.", originalSession:"Action.com używa sesji tej przeglądarki. Zaloguj się, jeśli pojawi się prośba.", unavailable:"Dla tego paragonu nie otrzymano kodu QR."},
+  pt: {collapse:"Recolher", qr:"Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", originalOpen:"Abrir recibo original em Action.com", originalBlocked:"O navegador bloqueou o novo separador. Abra a página real da Action.com com o botão abaixo.", originalSession:"A Action.com usa a sessão deste navegador. Inicie sessão se for solicitado.", unavailable:"Este recibo não forneceu um código QR."},
+  ro: {collapse:"Restrânge", qr:"Cod QR", original:"Afișează bonul original", originalTitle:"Bon original", originalOpen:"Deschide bonul original pe Action.com", originalBlocked:"Browserul a blocat fila nouă. Deschide pagina reală Action.com cu butonul de mai jos.", originalSession:"Action.com folosește sesiunea acestui browser. Autentifică-te dacă ți se cere.", unavailable:"Pentru acest bon nu a fost furnizat niciun cod QR."},
+  sk: {collapse:"Zbaliť", qr:"QR kód", original:"Zobraziť originálny doklad", originalTitle:"Originálny doklad", originalOpen:"Otvoriť originálny doklad na Action.com", originalBlocked:"Prehliadač zablokoval novú kartu. Otvor skutočnú stránku Action.com tlačidlom nižšie.", originalSession:"Action.com používa reláciu tohto prehliadača. Ak sa zobrazí výzva, prihlás sa.", unavailable:"Pre tento doklad nebol dodaný QR kód."},
+  hr: {collapse:"Sažmi", qr:"QR kod", original:"Prikaži izvorni račun", originalTitle:"Izvorni račun", originalOpen:"Otvori izvorni račun na Action.com", originalBlocked:"Preglednik je blokirao novu karticu. Otvori pravu stranicu Action.com gumbom ispod.", originalSession:"Action.com koristi sesiju ovog preglednika. Prijavi se ako se to zatraži.", unavailable:"Za ovaj račun nije dostavljen QR kod."},
+  sl: {collapse:"Strni", qr:"Koda QR", original:"Prikaži izvirni račun", originalTitle:"Izvirni račun", originalOpen:"Odpri izvirni račun na Action.com", originalBlocked:"Brskalnik je blokiral nov zavihek. Pravo stran Action.com odpri s spodnjim gumbom.", originalSession:"Action.com uporablja sejo tega brskalnika. Če je zahtevano, se prijavi.", unavailable:"Za ta račun QR-koda ni bilo."},
+  bg: {collapse:"Свиване", qr:"QR код", original:"Покажи оригиналната бележка", originalTitle:"Оригинална бележка", originalOpen:"Отвори оригиналната бележка в Action.com", originalBlocked:"Браузърът блокира новия раздел. Отвори истинската страница на Action.com с бутона по-долу.", originalSession:"Action.com използва сесията на този браузър. Влез, ако сайтът поиска.", unavailable:"За тази бележка няма предоставен QR код."},
+};
+const receiptDetailsLabels = {
+  en:{subtotal:"Subtotal",discount:"Discount",vat:"VAT",excluded:"Excl.",included:"Incl.",total:"Total",receiptNumber:"Receipt no.",payment:"Payment",returnUntil:"Return until",daysLeft:"days left",notReturnable:"Not returnable",warranty:"Warranty"},
+  de:{subtotal:"Zwischensumme",discount:"Rabatt",vat:"MwSt.",excluded:"Exkl.",included:"Inkl.",total:"Gesamt",receiptNumber:"Bon-Nr.",payment:"Zahlungsart",returnUntil:"Rückgabe bis",daysLeft:"Tage übrig",notReturnable:"Nicht umtauschbar",warranty:"Garantie"},
+  cs:{subtotal:"Mezisoučet",discount:"Sleva",vat:"DPH",excluded:"Bez DPH",included:"Vč. DPH",total:"Celkem",receiptNumber:"Č. účtenky",payment:"Platba",returnUntil:"Vrátit do",daysLeft:"dní zbývá",notReturnable:"Nelze vrátit",warranty:"Záruka"},
+  es:{subtotal:"Subtotal",discount:"Descuento",vat:"IVA",excluded:"Sin IVA",included:"Con IVA",total:"Total",receiptNumber:"N.º de recibo",payment:"Pago",returnUntil:"Devolver antes de",daysLeft:"días restantes",notReturnable:"No se puede devolver",warranty:"Garantía"},
+  fr:{subtotal:"Sous-total",discount:"Réduction",vat:"TVA",excluded:"HT",included:"TTC",total:"Total",receiptNumber:"Nº de ticket",payment:"Paiement",returnUntil:"Retour avant le",daysLeft:"jours restants",notReturnable:"Non retournable",warranty:"Garantie"},
+  it:{subtotal:"Subtotale",discount:"Sconto",vat:"IVA",excluded:"Imponibile",included:"Totale IVA incl.",total:"Totale",receiptNumber:"N. scontrino",payment:"Pagamento",returnUntil:"Restituire entro",daysLeft:"giorni rimanenti",notReturnable:"Non restituibile",warranty:"Garanzia"},
+  nl:{subtotal:"Subtotaal",discount:"Korting",vat:"BTW",excluded:"Excl.",included:"Incl.",total:"Totaal",receiptNumber:"Bonnummer",payment:"Betaalwijze",returnUntil:"Retour uiterlijk",daysLeft:"dagen over",notReturnable:"Niet retourneerbaar",warranty:"Garantie"},
+  pl:{subtotal:"Suma częściowa",discount:"Rabat",vat:"VAT",excluded:"Netto",included:"Brutto",total:"Razem",receiptNumber:"Nr paragonu",payment:"Płatność",returnUntil:"Zwrot do",daysLeft:"dni pozostało",notReturnable:"Brak możliwości zwrotu",warranty:"Gwarancja"},
+  pt:{subtotal:"Subtotal",discount:"Desconto",vat:"IVA",excluded:"Sem IVA",included:"Com IVA",total:"Total",receiptNumber:"N.º do recibo",payment:"Pagamento",returnUntil:"Devolver até",daysLeft:"dias restantes",notReturnable:"Não devolvível",warranty:"Garantia"},
+  ro:{subtotal:"Subtotal",discount:"Reducere",vat:"TVA",excluded:"Fără TVA",included:"Cu TVA",total:"Total",receiptNumber:"Nr. bonului",payment:"Plată",returnUntil:"Returnare până la",daysLeft:"zile rămase",notReturnable:"Nereturnabil",warranty:"Garanție"},
+  sk:{subtotal:"Medzisúčet",discount:"Zľava",vat:"DPH",excluded:"Bez DPH",included:"S DPH",total:"Spolu",receiptNumber:"Č. dokladu",payment:"Platba",returnUntil:"Vrátiť do",daysLeft:"dní zostáva",notReturnable:"Nemožno vrátiť",warranty:"Záruka"},
+  hr:{subtotal:"Međuzbroj",discount:"Popust",vat:"PDV",excluded:"Bez PDV-a",included:"S PDV-om",total:"Ukupno",receiptNumber:"Br. računa",payment:"Plaćanje",returnUntil:"Povrat do",daysLeft:"dana preostalo",notReturnable:"Nije moguće vratiti",warranty:"Jamstvo"},
+  sl:{subtotal:"Vmesni seštevek",discount:"Popust",vat:"DDV",excluded:"Brez DDV",included:"Z DDV",total:"Skupaj",receiptNumber:"Št. računa",payment:"Plačilo",returnUntil:"Vrniti do",daysLeft:"dni preostalo",notReturnable:"Vračilo ni mogoče",warranty:"Garancija"},
+  bg:{subtotal:"Междинна сума",discount:"Отстъпка",vat:"ДДС",excluded:"Без ДДС",included:"С ДДС",total:"Общо",receiptNumber:"Номер на бележка",payment:"Плащане",returnUntil:"Връщане до",daysLeft:"дни остават",notReturnable:"Не подлежи на връщане",warranty:"Гаранция"},
+};
+const dealUiLabels = {
+  en:{category:"Category",allCategories:"All categories",sort:"Sort",nameSort:"Name A–Z",categorySort:"Category",offers:"offers",view:"View on Action.com",leaflet:"Open leaflet",noCategory:"Other"},
+  de:{category:"Kategorie",allCategories:"Alle Kategorien",sort:"Sortierung",nameSort:"Name A–Z",categorySort:"Kategorie",offers:"Angebote",view:"Auf Action.com ansehen",leaflet:"Prospekt öffnen",noCategory:"Weitere"},
+  cs:{category:"Kategorie",allCategories:"Všechny kategorie",sort:"Řadit",nameSort:"Název A–Z",categorySort:"Kategorie",offers:"nabídky",view:"Zobrazit na Action.com",leaflet:"Otevřít leták",noCategory:"Ostatní"},
+  es:{category:"Categoría",allCategories:"Todas las categorías",sort:"Ordenar",nameSort:"Nombre A–Z",categorySort:"Categoría",offers:"ofertas",view:"Ver en Action.com",leaflet:"Abrir folleto",noCategory:"Otros"},
+  fr:{category:"Catégorie",allCategories:"Toutes les catégories",sort:"Trier",nameSort:"Nom A–Z",categorySort:"Catégorie",offers:"offres",view:"Voir sur Action.com",leaflet:"Ouvrir le prospectus",noCategory:"Autres"},
+  it:{category:"Categoria",allCategories:"Tutte le categorie",sort:"Ordina",nameSort:"Nome A–Z",categorySort:"Categoria",offers:"offerte",view:"Vedi su Action.com",leaflet:"Apri volantino",noCategory:"Altro"},
+  nl:{category:"Categorie",allCategories:"Alle categorieën",sort:"Sorteren",nameSort:"Naam A–Z",categorySort:"Categorie",offers:"aanbiedingen",view:"Bekijk op Action.com",leaflet:"Folder openen",noCategory:"Overig"},
+  pl:{category:"Kategoria",allCategories:"Wszystkie kategorie",sort:"Sortuj",nameSort:"Nazwa A–Z",categorySort:"Kategoria",offers:"oferty",view:"Zobacz w Action.com",leaflet:"Otwórz gazetkę",noCategory:"Inne"},
+  pt:{category:"Categoria",allCategories:"Todas as categorias",sort:"Ordenar",nameSort:"Nome A–Z",categorySort:"Categoria",offers:"ofertas",view:"Ver na Action.com",leaflet:"Abrir folheto",noCategory:"Outros"},
+  ro:{category:"Categorie",allCategories:"Toate categoriile",sort:"Sortare",nameSort:"Nume A–Z",categorySort:"Categorie",offers:"oferte",view:"Vezi pe Action.com",leaflet:"Deschide pliantul",noCategory:"Altele"},
+  sk:{category:"Kategória",allCategories:"Všetky kategórie",sort:"Zoradiť",nameSort:"Názov A–Z",categorySort:"Kategória",offers:"ponuky",view:"Zobraziť na Action.com",leaflet:"Otvoriť leták",noCategory:"Ostatné"},
+  hr:{category:"Kategorija",allCategories:"Sve kategorije",sort:"Sortiraj",nameSort:"Naziv A–Z",categorySort:"Kategorija",offers:"ponude",view:"Pogledaj na Action.com",leaflet:"Otvori letak",noCategory:"Ostalo"},
+  sl:{category:"Kategorija",allCategories:"Vse kategorije",sort:"Razvrsti",nameSort:"Ime A–Ž",categorySort:"Kategorija",offers:"ponudbe",view:"Poglej na Action.com",leaflet:"Odpri letak",noCategory:"Drugo"},
+  bg:{category:"Категория",allCategories:"Всички категории",sort:"Сортиране",nameSort:"Име А–Я",categorySort:"Категория",offers:"оферти",view:"Виж в Action.com",leaflet:"Отвори брошурата",noCategory:"Други"},
 };
 class BaseActionCard extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});this._rows=[];this._limit=30;this._loading=false;this._error="";}
@@ -104,26 +210,113 @@ class BaseActionCard extends HTMLElement {
 }
 class ActionDealsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-weekly-deals-card",show_images:true,page_size:30,layout:"grid"};}
-  setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout||"grid";super.setConfig(c)}
+  setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout==="list"?"list":"grid";this._category=this._category||"";this._sort=this._sort||"name";super.setConfig(c)}
   set hass(h){super.hass=h;if(this._ready&&!this._started){this._started=true;this.load()}}
   load(){return this.run(async()=>{const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{};this._counts=r.offer_counts_by_week||{};this._authed=!!r.is_authenticated})}
   // Upcoming week offers live behind the authenticated account; keep the chip
   // visible but inert when the user is not signed in.
   get _nextEffective(){return this._next&&this._authed}
-  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[0]);header.append(button(t[4],()=>this.load()));
-    const toolbar=node("div",undefined,"toolbar");
-    const chip=(text,active,fn)=>{const b=button(text,fn,"chip"+(active?" active":""));b.setAttribute("aria-pressed",String(active));return b};
-    const nextLabel=this._authed?t[2]:(t[2]+" 🔒");
-    toolbar.append(chip(t[1],this._current,()=>{this._current=!this._current;this.render()}),chip(nextLabel,this._nextEffective,()=>{if(!this._authed)return;this._next=!this._next;this.render()}),
-      chip(this._layout==="grid"?t[13]:t[14],false,()=>{this._layout=this._layout==="grid"?"list":"grid";this.render()}));
-    body.append(toolbar);const input=node("input");input.type="search";input.placeholder=t[3];input.value=this._query||"";input.addEventListener("input",()=>{this._query=input.value;draw()});body.append(input);
-    for(const key of ["current","next"]){if((key==="current"&&!this._current)||(key==="next"&&!this._nextEffective))continue;const p=this._periods?.[key];if(p){const line=node("div",undefined,"period");const scope=key==="current"?"current_week":"next_week";const count=this._counts?.[scope]??this._rows.filter(x=>x.scope===scope).length;line.append(node("strong",(key==="current"?t[1]:t[2])+" ("+count+")"),node("div",p.label||this.date(p.valid_from)+" – "+this.date(p.valid_to),"small"));const url=safeLink(p.leaflet_url);if(url){const a=node("a",t[12]);a.href=url;a.target="_blank";a.rel="noopener noreferrer";line.append(a)}body.append(line)}}
-    this.error(body);if(this._nextEffective&&this._sources&&this._sources.next_week!=="leaflet"&&!this._rows.some(x=>x.scope==="next_week"))body.append(node("div",t[15],"small"));
-    if(this._next&&!this._authed)body.append(node("div",(t[18]||"Sign in to see upcoming offers."),"small"));
-    const results=node("div");body.append(results);const draw=()=>{results.replaceChildren();const q=(this._query||"").toLocaleLowerCase();const rows=this._rows.filter(x=>(x.scope==="current_week"?this._current:x.scope==="next_week"?this._nextEffective:false)&&[x.title,x.article_code,x.ean].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
-      const grid=node("div",undefined,"records"+(this._layout==="grid"?" grid":""));for(const x of rows.slice(0,this._limit)){const item=node("div",undefined,"item");if(this._config.show_images!==false&&x.image_url){try{const url=new URL(x.image_url);if(url.protocol==="https:"){const img=node("img");img.src=url.href;img.loading="lazy";img.alt="";item.append(img)}}catch{}}
-        const a=safeLink(x.url);if(a){const link=node("a",x.title);link.href=a;link.target="_blank";link.rel="noopener noreferrer";item.append(link)}else item.append(node("strong",x.title));item.append(node("div",x.scope==="current_week"?t[1]:t[2],"small"));if(x.article_code)item.append(node("div","#"+x.article_code,"small"));if(x.price!==null&&x.price!==undefined)item.append(node("div",this.money(x.price,x.currency),"price"));grid.append(item)}
-      if(!rows.length&&!this._loading)grid.append(node("div",t[9],"small"));results.append(grid);this.more(results,rows.length)};draw();
+  get dealsUi(){return dealUiLabels[(this._hass?.language||"en").split("-")[0]]||dealUiLabels.en}
+  render(){
+    if(!this._config||!this._hass)return;
+    const t=this.t,ui=this.dealsUi,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[0]);
+    header.append(button(t[4],()=>this.load(),"primary"));
+    this.error(body);
+
+    const controls=node("div",undefined,"deal-controls"),weekTabs=node("div",undefined,"deal-week-tabs");
+    const weekTab=(label,count,active,disabled,onClick)=>{
+      const b=button("",onClick,"deal-week-tab chip"+(active?" active":""));
+      b.disabled=disabled;b.setAttribute("aria-pressed",String(active));
+      b.append(node("span",label),node("span",String(count),"count"));return b;
+    };
+    const currentCount=this._counts?.current_week??this._rows.filter(x=>x.scope==="current_week").length;
+    const nextCount=this._counts?.next_week??this._rows.filter(x=>x.scope==="next_week").length;
+    weekTabs.append(
+      weekTab(t[1],currentCount,this._current,false,()=>{this._current=!this._current;this.render()}),
+      weekTab(this._authed?t[2]:(t[2]+" 🔒"),nextCount,this._nextEffective,!this._authed,()=>{if(this._authed){this._next=!this._next;this.render()}}),
+    );
+    controls.append(weekTabs);
+
+    const filters=node("div",undefined,"deal-filters"),input=node("input");
+    input.type="search";input.placeholder=t[3];input.value=this._query||"";input.setAttribute("aria-label",t[3]);
+    input.addEventListener("input",()=>{this._query=input.value;draw()});filters.append(input);
+    const categories=[...new Set(this._rows.map(x=>String(x.category_name||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,this._hass.language));
+    const category=node("select");category.setAttribute("aria-label",ui.category);
+    const all=node("option",ui.allCategories);all.value="";category.append(all);
+    for(const name of categories){const option=node("option",name);option.value=name;category.append(option)}
+    category.value=this._category;category.addEventListener("change",()=>{this._category=category.value;draw()});filters.append(category);
+    const sort=node("select");sort.setAttribute("aria-label",ui.sort);
+    for(const [value,label] of [["name",ui.nameSort],["category",ui.categorySort]]){const option=node("option",label);option.value=value;sort.append(option)}
+    sort.value=this._sort;sort.addEventListener("change",()=>{this._sort=sort.value;draw()});filters.append(sort);
+    controls.append(filters);body.append(controls);
+    if(this._next&&!this._authed)body.append(node("div",t[18]||"Sign in to see upcoming offers.","small"));
+
+    const results=node("div",undefined,"deal-results");body.append(results);
+    const draw=()=>{
+      results.replaceChildren();
+      const q=(this._query||"").toLocaleLowerCase(this._hass.language);
+      let rows=this._rows.filter(x=>
+        (x.scope==="current_week"?this._current:x.scope==="next_week"?this._nextEffective:false)
+        &&(!this._category||x.category_name===this._category)
+        &&[x.title,x.article_code,x.ean,x.category_name].some(v=>String(v||"").toLocaleLowerCase(this._hass.language).includes(q))
+      );
+      rows.sort((a,b)=>this._sort==="category"
+        ?String(a.category_name||"").localeCompare(String(b.category_name||""),this._hass.language)||String(a.title||"").localeCompare(String(b.title||""),this._hass.language)
+        :String(a.title||"").localeCompare(String(b.title||""),this._hass.language));
+      const count=node("div",undefined,"deal-result-count");
+      count.append(node("strong",rows.length+" "+ui.offers));
+      if(this._category)count.append(node("span",this._category,"small"));
+      results.append(count);
+      if(!rows.length){
+        if(!this._loading)results.append(node("div",t[9],"deal-empty"));
+        return;
+      }
+      for(const key of ["current","next"]){
+        if((key==="current"&&!this._current)||(key==="next"&&!this._nextEffective))continue;
+        const scope=key==="current"?"current_week":"next_week",weekRows=rows.filter(x=>x.scope===scope);
+        if(!weekRows.length)continue;
+        const period=this._periods?.[key]||{},section=node("section",undefined,"deal-section");
+        const sectionHead=node("div",undefined,"deal-section-head"),title=node("div",undefined,"deal-section-title");
+        title.append(node("strong",key==="current"?t[1]:t[2]));
+        const range=period.label||[period.valid_from&&this.date(period.valid_from),period.valid_to&&this.date(period.valid_to)].filter(Boolean).join(" – ");
+        if(range)title.append(node("span",range,"small"));
+        sectionHead.append(title);
+        const actions=node("div",undefined,"deal-section-actions");
+        actions.append(node("span",weekRows.length+" "+ui.offers,"small"));
+        const leaflet=safeLink(period.leaflet_url);
+        if(leaflet){const link=node("a",ui.leaflet+" →","deal-leaflet");link.href=leaflet;link.target="_blank";link.rel="noopener noreferrer";actions.append(link)}
+        sectionHead.append(actions);section.append(sectionHead);
+
+        const grid=node("div",undefined,"deal-grid"+(this._layout==="list"?" deal-list":"")+(this._config.show_images!==false?" has-images":""));
+        for(const product of weekRows.slice(0,this._limit)){
+          const item=node("article",undefined,"deal-card"),hasImage=this._config.show_images!==false;
+          if(hasImage){
+            const media=node("div",undefined,"deal-image-shell");
+            media.append(node("span",key==="current"?t[1]:t[2],"deal-week-badge"));
+            let imageUrl=null;
+            try{const parsed=new URL(product.image_url||"");if(parsed.protocol==="https:")imageUrl=parsed.href}catch{}
+            if(imageUrl){const image=node("img");image.className="deal-image";image.src=imageUrl;image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";image.alt=product.title||"";image.addEventListener("error",()=>image.replaceWith(node("div","🛍️","deal-image-placeholder")),{once:true});media.append(image)}
+            else media.append(node("div","🛍️","deal-image-placeholder"));
+            item.append(media);
+          }
+          const copy=node("div",undefined,"deal-copy");
+          if(product.category_name)copy.append(node("span",product.category_name,"deal-category"));
+          const productUrl=safeLink(product.url);
+          if(productUrl){const titleLink=node("a",product.title,"deal-title");titleLink.href=productUrl;titleLink.target="_blank";titleLink.rel="noopener noreferrer";copy.append(titleLink)}
+          else copy.append(node("strong",product.title,"deal-title"));
+          const footer=node("div",undefined,"deal-card-footer");
+          const code=product.article_code||product.ean;
+          if(code)footer.append(node("span","#"+code,"deal-article-code"));
+          if(product.price!==null&&product.price!==undefined)footer.append(node("strong",this.money(product.price,product.currency),"price"));
+          if(productUrl){const open=node("a",ui.view+" →","deal-open");open.href=productUrl;open.target="_blank";open.rel="noopener noreferrer";footer.append(open)}
+          copy.append(footer);item.append(copy);grid.append(item);
+        }
+        section.append(grid);this.more(section,weekRows.length);results.append(section);
+      }
+      if(this._nextEffective&&this._sources?.next_week!=="leaflet"&&!this._rows.some(x=>x.scope==="next_week"))
+        results.append(node("div",t[15],"deal-empty"));
+    };
+    draw();
   }
 }
 class ActionReceiptsCard extends BaseActionCard {
@@ -131,6 +324,7 @@ class ActionReceiptsCard extends BaseActionCard {
   constructor(){super();this._details=new Map();this._expanded=new Set();this._qrOverlay=null;this._wakeLock=null;this._qrFullscreen=null;this._previousFilter="";this._brightnessActive=false;}
   disconnectedCallback(){this.closeQr();}
   get receiptUi(){return receiptActionLabels[(this._hass?.language||"en").split("-")[0]]||receiptActionLabels.en}
+  get receiptDetailsUi(){return receiptDetailsLabels[(this._hass?.language||"en").split("-")[0]]||receiptDetailsLabels.en}
   load(){this._query="";return this.search()}
   // Blank queries previously returned early; allow browsing all receipts.
   // search(){const q=this._query?.trim();if(!q)return;...}
@@ -178,17 +372,19 @@ class ActionReceiptsCard extends BaseActionCard {
     if(this._qrOverlay?.isConnected)this._qrOverlay.remove();
     this._qrOverlay=null;
   }
-  popup(title, className="qr-dialog"){
+  popup(title, className="qr-dialog", scanMode=false){
     this.closeQr();
     const overlay=node("div",undefined,"qr-overlay"),dialog=node("div",undefined,className);
     overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
-    const heading=node("h3",title),close=button("×",()=>this.closeQr());close.setAttribute("aria-label",this.receiptUi.collapse);
-    const headingRow=node("div",undefined,"row");headingRow.style.width="100%";headingRow.append(heading,close);dialog.append(headingRow);
+    const heading=node("h3",title,"dialog-title"),close=button("×",()=>this.closeQr(),"dialog-close");close.setAttribute("aria-label",this.receiptUi.collapse);
+    const headingRow=node("div",undefined,"row dialog-header");headingRow.append(heading,close);dialog.append(headingRow);
     overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)this.closeQr()});
-    this.shadowRoot.append(overlay);this._qrOverlay=overlay;this._qrFullscreen=dialog;
-    this._previousFilter=document.documentElement?.style.filter||"";if(document.documentElement){document.documentElement.style.filter="brightness(1.25)";this._brightnessActive=true;}
-    const fullscreen=dialog.requestFullscreen?.();fullscreen?.catch?.(()=>{});
-    if(navigator.wakeLock?.request)navigator.wakeLock.request("screen").then(lock=>{this._wakeLock=lock}).catch(()=>{});
+    this.shadowRoot.append(overlay);this._qrOverlay=overlay;this._qrFullscreen=scanMode?dialog:null;
+    if(scanMode){
+      this._previousFilter=document.documentElement?.style.filter||"";if(document.documentElement){document.documentElement.style.filter="brightness(1.25)";this._brightnessActive=true;}
+      const fullscreen=dialog.requestFullscreen?.();fullscreen?.catch?.(()=>{});
+      if(navigator.wakeLock?.request)navigator.wakeLock.request("screen").then(lock=>{this._wakeLock=lock}).catch(()=>{});
+    }
     close.focus?.();
     return dialog;
   }
@@ -196,20 +392,63 @@ class ActionReceiptsCard extends BaseActionCard {
     const qr=node("img",undefined,className);qr.alt=this.receiptUi.qr;qr.loading="eager";qr.decoding="sync";qr.src=String(detail.barcode_svg||"");return qr;
   }
   openQr(row){
-    const detail=this._details?.get(row.receipt_id)||{},ui=this.receiptUi,dialog=this.popup(ui.qr);
-    if(detail.barcode&&detail.barcode_svg){dialog.append(this.qrElement(detail),node("div","Payload: "+String(detail.barcode),"qr-payload"));}
+    const detail=this._details?.get(row.receipt_id)||{},ui=this.receiptUi,dialog=this.popup(ui.qr,"qr-dialog",true);
+    dialog.append(node("div",undefined,"qr-brandbar"));
+    if(detail.barcode&&detail.barcode_svg){dialog.append(this.qrElement(detail),node("div",String(detail.barcode),"qr-payload"));}
     else dialog.append(node("div",ui.unavailable,"qr-note"));
-    dialog.append(node("div",(row.store_name||"")+((row.purchase_time)?" · "+row.purchase_time:""),"small"));
+    const location=[row.store_city||row.store_name,row.purchase_time].filter(Boolean).join(" · ");
+    if(location)dialog.append(node("div","📍 "+location,"qr-location"));
   }
   async openOriginal(row){
-    const ui=this.receiptUi,dialog=this.popup(ui.originalTitle,"qr-dialog original-dialog"),loading=node("div",ui.originalLoading||"Loading the Action.com receipt…","small");dialog.append(loading);
+    const ui=this.receiptUi;
+    let target=null;
+    try{target=window.open("about:blank","_blank");if(target)target.opener=null;}catch{}
+    const dialog=this.popup(ui.originalTitle,"qr-dialog original-dialog"),loading=node("div",ui.originalLoading||"Opening Action.com…","small");dialog.append(loading);
     try{
       const result=await this.service("receipt_original",{receipt_id:row.receipt_id});
-      if(!dialog.isConnected)return;
-      if(typeof result.html!=="string"||!result.html.includes("<html"))throw Error("Invalid receipt page response");
-      const frame=node("iframe",undefined,"original-frame");frame.title=ui.originalTitle;frame.referrerPolicy="no-referrer";frame.setAttribute("sandbox","");frame.srcdoc=result.html;
-      loading.remove();dialog.append(frame);
-    }catch(error){if(dialog.isConnected)loading.textContent=(ui.originalError||"The original Action.com receipt could not be loaded.")+" "+(error.message||String(error));}
+      if(!dialog.isConnected){target?.close();return;}
+      const url=safeLink(result.url),parsed=url?new URL(url):null;
+      if(!parsed||parsed.hostname!=="www.action.com"||!parsed.pathname.includes("/mein-action/meine-kassenbons/details/")||parsed.searchParams.get("receiptId")!==row.receipt_id)throw Error("Invalid Action.com receipt URL");
+      if(target&&!target.closed){target.location.replace(url);this.closeQr();return;}
+      loading.textContent=ui.originalBlocked||"Your browser blocked the new tab. Use the button below to open the genuine Action.com page.";
+      const link=node("a",ui.originalOpen||"Open original receipt on Action.com","original-link");link.href=url;link.target="_blank";link.rel="noopener noreferrer";dialog.append(link);
+      dialog.append(node("div",ui.originalSession||"Action.com uses your browser's own session. Sign in there if prompted.","small"));
+    }catch(error){target?.close();if(dialog.isConnected)loading.textContent=(ui.originalError||"The original Action.com receipt could not be opened.")+" "+(error.message||String(error));}
+  }
+  appendReceiptBreakdown(item,row,detail){
+    if(!detail)return;
+    const ui=this.receiptDetailsUi,box=node("div",undefined,"receipt-breakdown");let populated=false;
+    const addRow=(label,value,className="")=>{
+      if(value===null||value===undefined||value==="")return;
+      const line=node("div",undefined,"receipt-breakdown-row"+(className?" "+className:""));
+      line.append(node("span",label),node("strong",value));box.append(line);populated=true;
+    };
+    addRow(ui.receiptNumber,detail.receipt_number);
+    if(detail.subtotal_amount!==null&&detail.subtotal_amount!==undefined)
+      addRow(ui.subtotal,this.money(detail.subtotal_amount,row.currency));
+    for(const amount of [detail.employee_discount_amount,detail.other_discount_amount])
+      if(amount!==null&&amount!==undefined&&amount!==0)addRow(ui.discount,this.money(amount,row.currency));
+    const taxes=Array.isArray(detail.vat_breakdown)?detail.vat_breakdown:[];
+    if(taxes.length){
+      const table=node("div",undefined,"receipt-tax-grid");
+      for(const heading of ["%",ui.vat,ui.excluded,ui.included])table.append(node("strong",heading,"tax-head"));
+      for(const tax of taxes){
+        table.append(node("span",tax.percentage?String(tax.percentage)+"%":"—","tax-value"));
+        table.append(node("span",tax.vat_amount===null||tax.vat_amount===undefined?"—":this.money(tax.vat_amount,row.currency),"tax-value"));
+        table.append(node("span",tax.total_excluding_vat===null||tax.total_excluding_vat===undefined?"—":this.money(tax.total_excluding_vat,row.currency),"tax-value"));
+        table.append(node("span",tax.total_including_vat===null||tax.total_including_vat===undefined?"—":this.money(tax.total_including_vat,row.currency),"tax-value"));
+      }
+      box.append(table);populated=true;
+    }
+    if(detail.payment_methods?.length)addRow(ui.payment,detail.payment_methods.join(", "));
+    if(detail.returnable===false)addRow(ui.returnUntil,ui.notReturnable);
+    else if(detail.returnable===true){
+      const timing=[detail.last_return_date,detail.return_days_left===null||detail.return_days_left===undefined?"":detail.return_days_left+" "+ui.daysLeft].filter(Boolean).join(" · ");
+      addRow(ui.returnUntil,timing||detail.return_days);
+    }
+    if(detail.warranty_years!==null&&detail.warranty_years!==undefined)addRow(ui.warranty,detail.warranty_years);
+    addRow(ui.total,this.money(row.total_amount,row.currency),"receipt-grand-total");
+    if(populated)item.append(box);
   }
   render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.disabled=this._loading;input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
     if(this._scan && Number.isInteger(this._scan.scanned_receipts)){
@@ -233,7 +472,8 @@ class ActionReceiptsCard extends BaseActionCard {
       const location=[address,row.purchase_time].filter(Boolean).join(" · ");if(location)item.append(node("div",location,"receipt-location small"));
       const expanded=this._expanded?.has(row.receipt_id);const detail=this._details?.get(row.receipt_id);const allLines=detail?.items||row.matched_items||[];const lines=expanded?allLines:allLines.slice(0,3);
       if(expanded){const originalAction=node("div",undefined,"original-action");originalAction.append(button(this.receiptUi.original,()=>this.openOriginal(row)));item.append(originalAction)}
-      for(const line of lines){const r=node("div",undefined,"receipt-line"),copy=node("div",undefined,"line-copy"),title=node("div",undefined,"line-title");title.textContent=[(line.quantity??1)+"x",line.description].filter(Boolean).join(" ");copy.append(title);const code=line.article_code||line.ean;if(code)copy.append(node("div",code,"line-code small"));const amount=line.unit_price??line.total_price;r.append(copy,node("span",amount===null||amount===undefined?"":this.money(amount,row.currency),"line-price small"));item.append(r)}
+      for(const line of lines){const r=node("div",undefined,"receipt-line"),copy=node("div",undefined,"line-copy"),title=node("div",undefined,"line-title");title.textContent=[(line.quantity??1)+"x",line.description].filter(Boolean).join(" ");copy.append(title);const code=line.article_code||line.ean;if(code)copy.append(node("div",code,"line-code small"));const amount=line.total_price??line.unit_price;r.append(copy,node("span",amount===null||amount===undefined?"":this.money(amount,row.currency),"line-price small"));item.append(r)}
+      if(expanded)this.appendReceiptBreakdown(item,row,detail);
       const actions=node("div",undefined,"receipt-actions");actions.append(button(expanded?collapseLabel:t[12],()=>this.detail(row)));if(expanded)actions.append(button(this.receiptUi.qr,()=>this.openQr(row)));item.append(actions);list.append(item)}
     if(this._mode&&!this._rows.length&&!this._loading)list.append(node("div",t[9],"small"));body.append(list);this.more(body,this._rows.length)
   }

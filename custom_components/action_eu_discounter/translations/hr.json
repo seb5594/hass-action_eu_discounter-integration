@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Učitaj izvorni račun Action.com",
-      "description": "Vraća izvornu stranicu računa Action.com u izoliranom okviru.",
+      "name": "Otvori izvorni račun Action.com",
+      "description": "Vraća izvornu URL adresu računa za otvaranje u zasebnoj kartici preglednika.",
       "fields": {
         "entry_id": {
           "name": "Unos integracije",

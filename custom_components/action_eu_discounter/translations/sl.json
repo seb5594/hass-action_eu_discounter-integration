@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Naloži izvirni račun Action.com",
-      "description": "Vrne izvirno stran računa Action.com v izoliranem okvirju.",
+      "name": "Odpri izvirni račun Action.com",
+      "description": "Vrne neposredni URL izvirnega računa za odprtje v ločenem zavihku brskalnika.",
       "fields": {
         "entry_id": {
           "name": "Vnos integracije",

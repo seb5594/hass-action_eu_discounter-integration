@@ -187,7 +187,7 @@ Dienste:
 | `action_eu_discounter.refresh_data` | Erzwingt die sofortige Aktualisierung von Angeboten, Neuheiten, Rückrufen und Filialen |
 | `action_eu_discounter.notify_profile` | Sendet die aktuellen Matches eines Profils über seinen Benachrichtigungskanal (`profile_id` + optional `force`) |
 | `action_eu_discounter.receipt_search` | Durchsucht digitale Kassenbons per Stichwort / Artikelnummer / EAN (Konto nötig) |
-| `action_eu_discounter.receipt_original` | Lädt die Originalseite des deutschen Action.com-Bons |
+| `action_eu_discounter.receipt_original` | Gibt die URL des echten deutschen Action.com-Bons zum Öffnen im Browser-Tab zurück |
 
 Außerdem enthalten: ein [Bonsuche-Skript-Blueprint](blueprints/script/action_receipt_search.yaml)
 und ein [Profil-Benachrichtigungs-Automation-Blueprint](blueprints/automation/action_notify_profile.yaml).
@@ -234,6 +234,8 @@ gibt's wirklich günstiges Bier 😉).
 
 Beide Karten werden beim Start von Home Assistant automatisch durch die Integration registriert. Eine manuelle Dashboard-Ressource ist nicht notwendig. Nach einem Update Browser bzw. Companion-App neu laden und eine Action.com-Karte über die Kartenauswahl hinzufügen oder YAML verwenden:
 
+Die Wochenangebote-Karte gruppiert die Angebote nach aktueller und nächster Woche, zeigt Gültigkeitszeitraum und verlinkt den Prospekt. Suchfeld, Kategorieauswahl, Sortierung sowie responsives Kachel- und Listenlayout helfen beim Filtern und Durchsehen.
+
 ```yaml
 type: custom:action-weekly-deals-card
 layout: grid
@@ -249,7 +251,7 @@ page_size: 20
 max_receipts: 0
 ```
 
-Die Suche lädt zuerst die Bonübersicht und prüft dann die Artikelpositionen asynchron in Dreiergruppen. Treffer und der Fortschritt „durchsucht/gesamt“ erscheinen bereits, während weitere Bons geprüft werden. Die ersten drei Positionen werden standardmäßig zweizeilig dargestellt: `Menge × Bezeichnung`, darunter die Artikelnummer und rechts der vom Dienst gelieferte Einzelpreis. Mit **Details** werden alle Positionen geladen; der gleiche Knopf heißt dann **Einklappen** und blendet sie wieder aus. Wenn Action.com die Daten liefert, stehen unter Datum und Filiale zusätzlich genaue Straße/Ort und Kaufzeit. **Original Bon anzeigen** lädt die echte deutsche Originalseite von Action.com mit der in der Integration gespeicherten Sitzung und zeigt sie in einem isolierten Fenster. **🔳 QR-Code** rendert aus der vom Dienst gelieferten QR-Payload einen scanbaren SVG-Code. Beide Popups fordern nach Möglichkeit Vollbild und Bildschirm-Wake-Lock an; echte Gerätehelligkeit kann ein Browser aus Sicherheitsgründen nicht erzwingen.
+Die Suche lädt zuerst die Bonübersicht und prüft dann die Artikelpositionen asynchron in Dreiergruppen. Treffer und der Fortschritt „durchsucht/gesamt“ erscheinen bereits, während weitere Bons geprüft werden. Die ersten drei Positionen werden standardmäßig zweizeilig dargestellt: `Menge × Bezeichnung`, darunter die Artikelnummer und rechts der vom Dienst gelieferte Positionsgesamtpreis. Mit **Details** werden alle Positionen geladen; der gleiche Knopf heißt dann **Einklappen** und blendet sie wieder aus. Wenn Action.com die Daten liefert, zeigt die Detailansicht zusätzlich Bonnummer, Zwischensumme, Zahlungsart, MwSt.-Aufschlüsselung, Rückgabefrist und Garantie aus derselben ReceiptDetails-Abfrage wie die Action.com-Webseite. Unter Datum und Filiale stehen genaue Straße/Ort und Kaufzeit. **Original Bon anzeigen** öffnet die echte Action.com-Detail-URL in einem eigenen Browser-Tab. Action.com verbietet das Einbetten seiner Website per CSP; der Browser benötigt deshalb eine eigene Action.com-Anmeldung, wenn die Seite diese anfordert. **🔳 QR-Code** rendert aus der vom Dienst gelieferten QR-Payload einen scanbaren SVG-Code in einer hellen Scanansicht. Das QR-Fenster fordert nach Möglichkeit Vollbild und Bildschirm-Wake-Lock an; echte Gerätehelligkeit kann ein Browser aus Sicherheitsgründen nicht erzwingen.
 
 Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA-Administratoren vorgesehen; private Bons werden nicht in Sensorattributen gespeichert.
 

@@ -4,11 +4,10 @@ from __future__ import annotations
 from datetime import date, datetime
 from dataclasses import replace
 from decimal import Decimal, InvalidOperation
+import re
 from urllib.parse import quote
 
-from bs4 import BeautifulSoup
-
-from ..domain.models import DigitalReceiptDetail, DigitalReceiptLineItem, DigitalReceiptSummary
+from ..domain.models import DigitalReceiptDetail, DigitalReceiptLineItem, DigitalReceiptSummary, DigitalReceiptVat
 from .http_client import ActionHttpError
 
 LIST_QUERY = """query ReceiptList($limit: Int, $offset: String) {
@@ -19,7 +18,38 @@ LIST_QUERY = """query ReceiptList($limit: Int, $offset: String) {
 }"""
 DETAIL_QUERY = """query ReceiptDetails($receiptId: String!) {
   receipt(id: $receiptId) {
-    id products { code description quantity price { adjustedSalesPrice regularSalesPrice } }
+    id receiptNumber dateTimeFormat
+    store { id name address }
+    returningPeriod {
+      totalDays daysLeft remainingDays returnable lastReturnDate lastReturnDateFormat
+    }
+    price {
+      total subTotal employeeDiscount otherDiscounts currency
+      format { total subTotal employeeDiscount otherDiscounts }
+      vat {
+        format {
+          perPercentage {
+            percentage
+            specification { vatAmount totalIncludingVat totalExcludingVat }
+          }
+          total { vatAmount totalIncludingVat totalExcludingVat }
+        }
+      }
+    }
+    totalQuantity barcode qrCode dateTime barcodeBase64Svg
+    products {
+      code description totalPriceFormat quantity
+      price { adjustedSalesPrice regularSalesPrice }
+    }
+    paymentMethods membershipId warrantyYears
+  }
+}"""
+SEARCH_DETAIL_QUERY = """query ReceiptDetails($receiptId: String!) {
+  receipt(id: $receiptId) {
+    id products {
+      code description totalPriceFormat quantity
+      price { adjustedSalesPrice regularSalesPrice }
+    }
   }
 }"""
 _QR_FIELDS = ("qrCode", "barcode", "barcodeValue", "returnQrCode")
@@ -45,6 +75,16 @@ def number(value):
 
 def _text(value):
     return str(value).strip() if value is not None else ""
+
+
+def _formatted_number(value):
+    """Parse an Action.com localized price string without its currency symbol."""
+    parsed = number(value)
+    if parsed is not None:
+        return parsed
+    raw = _text(value).replace("−", "-")
+    match = re.search(r"[-+]?[0-9][0-9.,\s\u00a0]*", raw)
+    return number(re.sub(r"\s+", "", match.group(0))) if match else None
 
 
 def _store_fields(store):
@@ -129,11 +169,13 @@ def parse_detail(summary, obj):
             "adjustedSalesPrice", "regularSalesPrice", "salesPrice", "unitPrice",
             "amount", "value", "total",
         ) if number(price.get(key)) is not None), None)
+        total_price = _formatted_number(item.get("totalPriceFormat"))
         lines.append(DigitalReceiptLineItem(
             description=str(item["description"]),
             article_code=str(item["code"]) if item.get("code") is not None else None,
             quantity=quantity if quantity is not None else 1.0,
             unit_price=item_price,
+            total_price=total_price,
         ))
     detail_summary = summary
     if obj.get("dateTime") or isinstance(obj.get("store"), dict):
@@ -145,10 +187,61 @@ def parse_detail(summary, obj):
         if updates:
             detail_summary = replace(summary, **updates)
 
-    # QR payload names differ between Action.com contract revisions.  Consume a
-    # value only when the server actually supplies one; never derive a scannable
-    # code from the receipt ID because that would not be accepted at the till.
-    return DigitalReceiptDetail(summary=detail_summary, line_items=tuple(lines), barcode=_barcode(obj))
+    price = obj.get("price") if isinstance(obj.get("price"), dict) else {}
+    price_format = price.get("format") if isinstance(price.get("format"), dict) else {}
+    returning = obj.get("returningPeriod") if isinstance(obj.get("returningPeriod"), dict) else {}
+    vat = price.get("vat") if isinstance(price.get("vat"), dict) else {}
+    vat_format = vat.get("format") if isinstance(vat.get("format"), dict) else {}
+    raw_rates = vat_format.get("perPercentage")
+    if not isinstance(raw_rates, list):
+        raw_rates = []
+    vat_breakdown = []
+    for rate in raw_rates:
+        if not isinstance(rate, dict):
+            continue
+        specification = rate.get("specification") if isinstance(rate.get("specification"), dict) else {}
+        vat_breakdown.append(DigitalReceiptVat(
+            percentage=_text(rate.get("percentage")) or None,
+            vat_amount=_formatted_number(specification.get("vatAmount")),
+            total_including_vat=_formatted_number(specification.get("totalIncludingVat")),
+            total_excluding_vat=_formatted_number(specification.get("totalExcludingVat")),
+        ))
+    raw_methods = obj.get("paymentMethods")
+    if isinstance(raw_methods, str):
+        raw_methods = [raw_methods]
+    elif not isinstance(raw_methods, list):
+        raw_methods = []
+    remaining_days = returning.get("daysLeft")
+    if remaining_days is None:
+        remaining_days = returning.get("remainingDays")
+    payment_methods = tuple(
+        label for value in raw_methods
+        if (label := _text(
+            value.get("name") or value.get("label") or value.get("type")
+            if isinstance(value, dict) else value
+        ))
+    )
+
+    # QR payload names differ between Action.com contract revisions. The official
+    # receipt query supplies qrCode and barcode; never derive a code from the ID.
+    return DigitalReceiptDetail(
+        summary=detail_summary,
+        line_items=tuple(lines),
+        barcode=_barcode(obj),
+        receipt_number=_text(obj.get("receiptNumber")) or None,
+        total_quantity=number(obj.get("totalQuantity")),
+        subtotal_amount=_formatted_number(price.get("subTotal")) or _formatted_number(price_format.get("subTotal")),
+        employee_discount_amount=_formatted_number(price.get("employeeDiscount")) or _formatted_number(price_format.get("employeeDiscount")),
+        other_discount_amount=_formatted_number(price.get("otherDiscounts")) or _formatted_number(price_format.get("otherDiscounts")),
+        vat_breakdown=tuple(vat_breakdown),
+        payment_methods=payment_methods,
+        membership_id=_text(obj.get("membershipId")) or None,
+        warranty_years=_formatted_number(obj.get("warrantyYears")),
+        returnable=returning.get("returnable") if isinstance(returning.get("returnable"), bool) else None,
+        return_days=int(number(returning.get("totalDays"))) if number(returning.get("totalDays")) is not None else None,
+        return_days_left=int(number(remaining_days)) if number(remaining_days) is not None else None,
+        last_return_date=_text(returning.get("lastReturnDateFormat") or returning.get("lastReturnDate")) or None,
+    )
 
 
 class ReceiptAPI:
@@ -204,7 +297,8 @@ class ReceiptAPI:
             seen.add(cursor)
 
     async def detail(self, locale, summary, include_qr=False):
-        data = await self.query(locale, "ReceiptDetails", DETAIL_QUERY,
+        query = DETAIL_QUERY if include_qr else SEARCH_DETAIL_QUERY
+        data = await self.query(locale, "ReceiptDetails", query,
                                 {"receiptId": summary.receipt_id})
         detail = parse_detail(summary, data.get("receipt"))
         if not include_qr or detail.barcode:
@@ -229,13 +323,8 @@ class ReceiptAPI:
                     return replace(detail, barcode=barcode)
         return detail
 
-    async def original_page(self, locale, summary):
-        """Fetch Action.com's own receipt detail page for the supported German route.
-
-        This intentionally returns the source page instead of rebuilding a receipt
-        from the smaller GraphQL detail response. Only verified German route slugs
-        are enabled; other storefronts fail clearly instead of guessing a URL.
-        """
+    def original_page_url(self, locale, summary):
+        """Build Action.com's genuine receipt detail URL for verified German routes."""
         if not str(locale.hreflang).lower().startswith("de-"):
             raise ActionHttpError(
                 f"The original receipt page route is not verified for {locale.hreflang}"
@@ -248,20 +337,4 @@ class ReceiptAPI:
             f"{locale.hreflang.lower()}/mein-action/meine-kassenbons/details/"
             f"?receiptId={quote(receipt_id, safe='')}"
         )
-        html = await self.http.get_authenticated_action_html(url)
-        soup = BeautifulSoup(html, "html.parser")
-        if soup.html is None:
-            raise ActionHttpError("Action.com returned an invalid receipt page")
-
-        # Display the site's own page in a sandboxed iframe. Remove executable
-        # content; its server-rendered receipt stays intact while the Home Assistant
-        # frontend never executes third-party scripts with account-page data.
-        for element in soup.find_all(("script", "iframe", "object", "embed")):
-            element.decompose()
-        head = soup.head
-        if head is None:
-            head = soup.new_tag("head")
-            soup.html.insert(0, head)
-        base = soup.new_tag("base", href="https://www.action.com/")
-        head.insert(0, base)
-        return str(soup)
+        return url

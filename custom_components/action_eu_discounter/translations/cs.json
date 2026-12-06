@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Načíst původní účtenku Action.com",
-      "description": "Vrátí původní stránku účtenky Action.com v izolovaném okně.",
+      "name": "Otevřít originální účtenku Action.com",
+      "description": "Vrací přímou adresu URL originální účtenky pro otevření v samostatné kartě prohlížeče.",
       "fields": {
         "entry_id": {
           "name": "Záznam integrace",

@@ -417,6 +417,8 @@ def _serialize_product(item):
     return {
         "title": item.title, "article_code": item.article_code, "ean": item.ean,
         "url": item.url, "price": item.price, "currency": item.currency,
+        "category_slug": item.category_slug, "category_name": item.category_name,
+        "category_slugs": list(item.category_slugs),
         "image_url": item.image_url, "scope": item.deal_week_scope,
         "valid_from": item.valid_from.isoformat() if item.valid_from else None,
         "valid_to": item.valid_to.isoformat() if item.valid_to else None,
@@ -450,7 +452,7 @@ def _build_data_handler(hass, name):
             if name == "receipt_original":
                 return {
                     "receipt_id": summary.receipt_id,
-                    "html": await coordinator.async_get_original_receipt_page(summary),
+                    "url": await coordinator.async_get_original_receipt_url(summary),
                 }
             detail = await coordinator.async_get_receipt(
                 summary, include_qr=call.data.get("include_qr", True)
@@ -461,6 +463,18 @@ def _build_data_handler(hass, name):
                 "items": [asdict(item) for item in detail.line_items],
                 "barcode": detail.barcode,
                 "barcode_svg": receipt_qr_svg_data_uri(detail.barcode),
+                "receipt_number": detail.receipt_number,
+                "total_quantity": detail.total_quantity,
+                "subtotal_amount": detail.subtotal_amount,
+                "employee_discount_amount": detail.employee_discount_amount,
+                "other_discount_amount": detail.other_discount_amount,
+                "vat_breakdown": [asdict(row) for row in detail.vat_breakdown],
+                "payment_methods": list(detail.payment_methods),
+                "warranty_years": detail.warranty_years,
+                "returnable": detail.returnable,
+                "return_days": detail.return_days,
+                "return_days_left": detail.return_days_left,
+                "last_return_date": detail.last_return_date,
                 "purchase_date": receipt_summary.purchase_date.isoformat(),
                 "purchase_time": receipt_summary.purchase_time,
                 "store_name": receipt_summary.store_name,

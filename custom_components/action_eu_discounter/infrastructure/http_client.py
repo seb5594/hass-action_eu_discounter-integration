@@ -82,39 +82,6 @@ class ActionHttpClient:
             _LOGGER.debug("HTTP GET failed for %s: %s", url, err)
             raise ActionHttpError(f"Failed to fetch {url}: {err}") from err
 
-    async def get_authenticated_action_html(self, url: str) -> str:
-        """Fetch an authenticated Action.com page without forwarding cookies elsewhere."""
-        parsed = urlsplit(url)
-        if parsed.scheme != "https" or parsed.netloc != "www.action.com":
-            raise ActionHttpError("Unexpected Action.com receipt page URL")
-        if not self._cookies:
-            raise ActionHttpError("The original receipt page requires an Action.com session cookie")
-        try:
-            async with self._session.get(
-                url,
-                headers={
-                    "User-Agent": DEFAULT_USER_AGENT,
-                    "Accept": "text/html,application/xhtml+xml",
-                },
-                cookies=self._cookies,
-                allow_redirects=False,
-                timeout=20,
-            ) as response:
-                if response.status == 429:
-                    raise ActionHttpError(
-                        "Action.com receipt page is rate limited",
-                        retry_after=_parse_retry_after(response.headers.get("Retry-After")),
-                    )
-                if response.status in (301, 302, 303, 307, 308):
-                    raise ActionHttpError("Action.com redirected the receipt page; check the session cookie")
-                response.raise_for_status()
-                if "html" not in response.headers.get("Content-Type", "").lower():
-                    raise ActionHttpError("Action.com did not return an HTML receipt page")
-                return await response.text()
-        except (ClientError, TimeoutError) as err:
-            _LOGGER.debug("Could not fetch original Action.com receipt page: %s", err)
-            raise ActionHttpError("Failed to fetch the original Action.com receipt page") from err
-
     async def post_json(
         self,
         url: str,

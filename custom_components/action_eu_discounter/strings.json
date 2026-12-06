@@ -301,8 +301,8 @@
       }
     },
     "receipt_original": {
-      "name": "Load original Action.com receipt",
-      "description": "Returns Action.com's original receipt page for display in a sandboxed frontend frame.",
+      "name": "Open original Action.com receipt",
+      "description": "Returns the genuine receipt URL for opening in a top-level browser tab.",
       "fields": {
         "entry_id": {
           "name": "Integration entry",
