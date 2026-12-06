@@ -10,14 +10,30 @@ not imported by the test suite.
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import sys
 import types
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "custom_components.action_eu_discounter"
 PACKAGE_PATH = ROOT / "custom_components" / "action_eu_discounter"
+
+if importlib.util.find_spec("homeassistant") is not None:
+
+    @pytest.fixture(autouse=True)
+    def enable_event_loop_debug():
+        """Create the loop expected by HA's plugin on Python 3.13+ for each test."""
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        loop.set_debug(True)
+        yield loop
+        loop.run_until_complete(loop.shutdown_asyncgens())
+        loop.close()
+        asyncio.set_event_loop(None)
 
 if importlib.util.find_spec("homeassistant") is None:
     for name, path in (

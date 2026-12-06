@@ -270,11 +270,13 @@ interactive check for a direct request, the user can use the session-cookie meth
 ## 5. Development & Testing
 
 ```bash
-pip install -e ".[dev]"
-pytest                 # pure domain + parser tests (no HA / network required)
+pip install -e ".[dev]" -r requirements-dev.txt
+pytest                 # pure domain/parser + mocked Home Assistant setup tests
 ruff check custom_components tests
 ```
 
+The Home Assistant setup tests exercise config-entry creation, login, platform setup,
+and the temporary first-refresh failure path without making live Action.com requests.
 Parser tests run against **trimmed real responses** captured from `action.com` under
 `tests/fixtures/` — keep them in sync when the markup changes. When updating a parser,
 re-capture a fixture rather than hand-editing it, so tests keep verifying reality.
