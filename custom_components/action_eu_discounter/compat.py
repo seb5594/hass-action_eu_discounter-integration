@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.helpers.storage import Store
+try:
+    from homeassistant.helpers.storage import Store
+except ModuleNotFoundError:  # Keep parser/config-flow unit tests importable without Core.
+    Store = None
 
 from .const import DOMAIN
 
@@ -32,14 +35,18 @@ def set_coordinator(hass: Any, entry: Any, coordinator: Any | None) -> None:
         domain_data[entry.entry_id] = coordinator
 
 
-def create_store(hass: Any, version: int, key: str, *, private: bool = False) -> Store:
+def create_store(hass: Any, version: int, key: str, *, private: bool = False) -> Any:
     """Create a Store, falling back when older Core versions lack ``private``."""
+    store_type = Store
+    if store_type is None:
+        from homeassistant.helpers.storage import Store as store_type
+
     if private:
         try:
-            return Store(hass, version, key, private=True)
+            return store_type(hass, version, key, private=True)
         except TypeError:
             pass
-    return Store(hass, version, key)
+    return store_type(hass, version, key)
 
 
 def create_entry_task(hass: Any, entry: Any, coroutine: Any, name: str) -> Any:

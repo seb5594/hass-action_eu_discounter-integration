@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+
+import pytest
 
 from custom_components.action_eu_discounter.infrastructure.http_client import ActionHttpClient
 
@@ -91,6 +94,13 @@ def test_invalid_refresh_session_falls_back_to_relogin():
 
 
 def test_coordinator_relogs_in_with_persisted_credentials_after_restart(monkeypatch):
+    try:
+        ha_spec = importlib.util.find_spec("homeassistant")
+    except ValueError:
+        ha_spec = None
+    if ha_spec is None:
+        pytest.skip("Coordinator startup test requires Home Assistant Core")
+
     from custom_components.action_eu_discounter.const import CONF_HREFLANG
     from custom_components.action_eu_discounter.coordinator import (
         ActionDataUpdateCoordinator,

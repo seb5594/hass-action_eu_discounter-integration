@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
+import importlib.util
 from types import SimpleNamespace
+
+import pytest
+
+try:
+    _ha_spec = importlib.util.find_spec("homeassistant")
+except ValueError:
+    _ha_spec = None
+if _ha_spec is None:
+    pytest.skip("Home Assistant is installed only in the compatibility job", allow_module_level=True)
 
 from custom_components.action_eu_discounter import compat
 
