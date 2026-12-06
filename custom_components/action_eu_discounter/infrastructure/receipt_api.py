@@ -4,6 +4,9 @@ from __future__ import annotations
 from datetime import date, datetime
 from dataclasses import replace
 from decimal import Decimal, InvalidOperation
+from urllib.parse import quote
+
+from bs4 import BeautifulSoup
 
 from ..domain.models import DigitalReceiptDetail, DigitalReceiptLineItem, DigitalReceiptSummary
 from .http_client import ActionHttpError
@@ -225,3 +228,40 @@ class ReceiptAPI:
                 if barcode:
                     return replace(detail, barcode=barcode)
         return detail
+
+    async def original_page(self, locale, summary):
+        """Fetch Action.com's own receipt detail page for the supported German route.
+
+        This intentionally returns the source page instead of rebuilding a receipt
+        from the smaller GraphQL detail response. Only verified German route slugs
+        are enabled; other storefronts fail clearly instead of guessing a URL.
+        """
+        if not str(locale.hreflang).lower().startswith("de-"):
+            raise ActionHttpError(
+                f"The original receipt page route is not verified for {locale.hreflang}"
+            )
+        receipt_id = str(summary.receipt_id)
+        if not receipt_id or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" for char in receipt_id):
+            raise ActionHttpError("Invalid Action.com receipt ID")
+        url = (
+            "https://www.action.com/"
+            f"{locale.hreflang.lower()}/mein-action/meine-kassenbons/details/"
+            f"?receiptId={quote(receipt_id, safe='')}"
+        )
+        html = await self.http.get_authenticated_action_html(url)
+        soup = BeautifulSoup(html, "html.parser")
+        if soup.html is None:
+            raise ActionHttpError("Action.com returned an invalid receipt page")
+
+        # Display the site's own page in a sandboxed iframe. Remove executable
+        # content; its server-rendered receipt stays intact while the Home Assistant
+        # frontend never executes third-party scripts with account-page data.
+        for element in soup.find_all(("script", "iframe", "object", "embed")):
+            element.decompose()
+        head = soup.head
+        if head is None:
+            head = soup.new_tag("head")
+            soup.html.insert(0, head)
+        base = soup.new_tag("base", href="https://www.action.com/")
+        head.insert(0, base)
+        return str(soup)

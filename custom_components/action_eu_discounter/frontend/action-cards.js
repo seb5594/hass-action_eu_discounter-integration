@@ -53,21 +53,8 @@ const css = `
   .qr-code {display:block;width:min(78vw,320px);min-height:180px;background:#fff;padding:8px}
   .qr-payload {max-width:100%;word-break:break-all;font-size:.75rem;color:#444}
   .qr-note {font-size:.82rem;color:#555}
-  .original-dialog {width:min(94vw,560px);max-height:94vh;overflow:auto}
-  .original-paper {width:100%;box-sizing:border-box;padding:24px 20px;background:#fff;color:#111;
-    font-family:Arial,sans-serif;text-align:left;box-shadow:0 2px 12px rgba(0,0,0,.18)}
-  .original-brand {font-size:2rem;font-weight:800;letter-spacing:-.08em;text-align:center;color:#111;margin-bottom:12px}
-  .original-center {text-align:center}
-  .original-heading {font-weight:700;font-size:1.15rem}
-  .original-subtitle {font-size:.78rem;margin-top:3px}
-  .original-lines {margin-top:20px;border-top:1px solid #ddd}
-  .original-line {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
-  .original-description {font-size:.9rem;font-weight:500}
-  .original-code {font-size:.75rem;color:#555;margin-top:3px}
-  .original-price {white-space:nowrap;font-size:.9rem}
-  .original-total {display:flex;justify-content:space-between;font-size:1.05rem;font-weight:700;padding-top:14px}
-  .original-qr {display:block;width:min(62vw,250px);margin:18px auto 4px;background:#fff}
-  .original-footnote {font-size:.75rem;text-align:center;color:#555;margin-top:12px}
+  .original-dialog {width:min(96vw,760px);height:min(94vh,960px);max-height:94vh;overflow:hidden;padding:10px}
+  .original-frame {display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#fff}
   .original-action {display:block}
   .original-action button {width:100%;border-radius:14px}
   .small {font-size:.84rem;color:var(--secondary-text-color)}
@@ -81,8 +68,8 @@ const node = (tag, text, cls) => { const e=document.createElement(tag);if(text!=
 const button = (title, fn, cls) => {const b=node("button",title,cls);b.type="button";b.addEventListener("click",fn);return b;};
 function safeLink(url) {try {const u=new URL(url);return u.protocol==="https:" && (u.hostname==="www.action.com" || u.hostname.endsWith(".publications.action.com")) ? u.href:null;}catch{return null;}}
 const receiptActionLabels = {
-  en: {collapse:"Collapse", qr:"🔳 QR code", original:"Show original receipt", originalTitle:"Original receipt", unavailable:"No QR code was supplied for this receipt."},
-  de: {collapse:"Einklappen", qr:"🔳 QR-Code", original:"Original Bon anzeigen", originalTitle:"Original Bon", unavailable:"Für diesen Bon wurde kein QR-Code geliefert."},
+  en: {collapse:"Collapse", qr:"🔳 QR code", original:"Show original receipt", originalTitle:"Original receipt", originalLoading:"Loading the Action.com receipt…", originalError:"The original Action.com receipt could not be loaded. Check the account session and try again.", unavailable:"No QR code was supplied for this receipt."},
+  de: {collapse:"Einklappen", qr:"🔳 QR-Code", original:"Original Bon anzeigen", originalTitle:"Original Bon", originalLoading:"Action.com-Originalbon wird geladen…", originalError:"Der Originalbon von Action.com konnte nicht geladen werden. Prüfe die Kontoanmeldung und versuche es erneut.", unavailable:"Für diesen Bon wurde kein QR-Code geliefert."},
   cs: {collapse:"Sbalit", qr:"🔳 QR kód", original:"Zobrazit originální doklad", originalTitle:"Originální doklad", unavailable:"Pro tento doklad nebyl dodán QR kód."},
   es: {collapse:"Contraer", qr:"🔳 Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", unavailable:"Este recibo no contiene un código QR."},
   fr: {collapse:"Réduire", qr:"🔳 Code QR", original:"Afficher le ticket original", originalTitle:"Ticket original", unavailable:"Aucun code QR n’a été fourni pour ce ticket."},
@@ -172,28 +159,24 @@ class ActionReceiptsCard extends BaseActionCard {
     close.focus?.();
     return dialog;
   }
-  qrElement(payload, className="qr-code"){
-    const qr=node("ha-qr-code");qr.className=className;qr.style.setProperty("--rgb-card-background-color","255,255,255");qr.style.setProperty("--rgb-primary-text-color","0,0,0");qr.setAttribute("data",String(payload));qr.setAttribute("width","320");qr.setAttribute("scale","4");qr.setAttribute("margin","2");qr.data=String(payload);qr.width=320;qr.scale=4;qr.margin=2;return qr;
+  qrElement(detail, className="qr-code"){
+    const qr=node("img",undefined,className);qr.alt=this.receiptUi.qr;qr.loading="eager";qr.decoding="sync";qr.src=String(detail.barcode_svg||"");return qr;
   }
   openQr(row){
     const detail=this._details?.get(row.receipt_id)||{},ui=this.receiptUi,dialog=this.popup(ui.qr);
-    if(detail.barcode){dialog.append(this.qrElement(detail.barcode),node("div","Payload: "+String(detail.barcode),"qr-payload"));}
+    if(detail.barcode&&detail.barcode_svg){dialog.append(this.qrElement(detail),node("div","Payload: "+String(detail.barcode),"qr-payload"));}
     else dialog.append(node("div",ui.unavailable,"qr-note"));
     dialog.append(node("div",(row.store_name||"")+((row.purchase_time)?" · "+row.purchase_time:""),"small"));
   }
-  openOriginal(row){
-    const detail=this._details?.get(row.receipt_id)||{},ui=this.receiptUi,dialog=this.popup(ui.originalTitle,"qr-dialog original-dialog"),paper=node("div",undefined,"original-paper");
-    const address=[row.store_street,[row.store_postal_code,row.store_city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-    paper.append(node("div","/// ACTION","original-brand"));
-    paper.append(node("div",row.store_name||"Action.com","original-center original-heading"));
-    if(address)paper.append(node("div",address,"original-center original-subtitle"));
-    const dateTime=[this.date(row.purchase_date),row.purchase_time].filter(Boolean).join(" · ");
-    if(dateTime)paper.append(node("div",dateTime,"original-center original-subtitle"));
-    const lines=detail.items||row.matched_items||[],lineList=node("div",undefined,"original-lines");
-    for(const line of lines){const lineRow=node("div",undefined,"original-line"),copy=node("div"),title=node("div",[(line.quantity??1)+"x",line.description].filter(Boolean).join(" "),"original-description"),code=line.article_code||line.ean;copy.append(title);if(code)copy.append(node("div",code,"original-code"));const amount=line.unit_price??line.total_price;lineRow.append(copy,node("div",amount===null||amount===undefined?"":this.money(amount,row.currency),"original-price"));lineList.append(lineRow)}
-    paper.append(lineList);const total=node("div",undefined,"original-total");total.append(node("span","Gesamt"),node("span",this.money(row.total_amount,row.currency)));paper.append(total);
-    if(detail.barcode)paper.append(this.qrElement(detail.barcode,"original-qr"));
-    paper.append(node("div","Originale Action.com-Bondaten, soweit vom Dienst verfügbar.","original-footnote"));dialog.append(paper);
+  async openOriginal(row){
+    const ui=this.receiptUi,dialog=this.popup(ui.originalTitle,"qr-dialog original-dialog"),loading=node("div",ui.originalLoading||"Loading the Action.com receipt…","small");dialog.append(loading);
+    try{
+      const result=await this.service("receipt_original",{receipt_id:row.receipt_id});
+      if(!dialog.isConnected)return;
+      if(typeof result.html!=="string"||!result.html.includes("<html"))throw Error("Invalid receipt page response");
+      const frame=node("iframe",undefined,"original-frame");frame.title=ui.originalTitle;frame.referrerPolicy="no-referrer";frame.setAttribute("sandbox","");frame.srcdoc=result.html;
+      loading.remove();dialog.append(frame);
+    }catch(error){if(dialog.isConnected)loading.textContent=(ui.originalError||"The original Action.com receipt could not be loaded.")+" "+(error.message||String(error));}
   }
   render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
     if(this._scan && Number.isInteger(this._scan.scanned_receipts)){

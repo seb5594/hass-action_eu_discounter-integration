@@ -8,10 +8,10 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-action_eu_discounter-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.8.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"><br>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.06.3"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.3&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.06.3/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.06.4"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.4&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.06.4/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-action_eu_discounter-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
-  <img src="https://img.shields.io/static/v1?label=tests&amp;message=122%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
+  <img src="https://img.shields.io/static/v1?label=tests&amp;message=129%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-action_eu_discounter-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
   <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
   <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
@@ -191,6 +191,7 @@ Services:
 | `action_eu_discounter.refresh_data` | Force a refresh of deals, new arrivals, recalls and stores |
 | `action_eu_discounter.notify_profile` | Dispatch a profile's current matches through its notification channel (`profile_id` + optional `force`) |
 | `action_eu_discounter.receipt_search` | Search digital receipts by keyword / article code / EAN (requires account) |
+| `action_eu_discounter.receipt_original` | Load Action.com's original German receipt page for the selected receipt |
 
 Also included: a [receipt-search script blueprint](blueprints/script/action_receipt_search.yaml)
 and a [profile-notify automation blueprint](blueprints/automation/action_notify_profile.yaml).
@@ -236,7 +237,7 @@ has really cheap beer 😉).
 
 Both cards are registered automatically by the integration when Home Assistant starts. No manual dashboard resource is required. Reload the browser or Companion App after updating; choose an Action.com card in the card picker, or use YAML:
 
-The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). Receipt rows show the first three products by default. Each position uses two lines: `quantity × description`, then the article number underneath, with the supplied item price aligned on the right. Use **Details** to load and expand the complete receipt; the same control becomes **Collapse** and hides it again. When Action.com supplies them, the next line contains the exact store address and purchase time. In the expanded view, **Show original receipt** opens a bright, scan-friendly receipt preview built from the verified receipt data; **QR code** is available when Action.com supplies a receipt payload. Both popups request fullscreen and a screen wake lock (browser permissions determine which features are available).
+The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). Receipt rows show the first three products by default. Each position uses two lines: `quantity × description`, then the article number underneath, with the supplied item price aligned on the right. Use **Details** to load and expand the complete receipt; the same control becomes **Collapse** and hides it again. When Action.com supplies them, the next line contains the exact store address and purchase time. In the expanded view, **Show original receipt** fetches Action.com's own German receipt page with the configured session and shows it in an isolated frame; **QR code** renders a scannable SVG from the receipt payload supplied by Action.com. Both popups request fullscreen and a screen wake lock (browser permissions determine which features are available).
 
 ```yaml
 type: custom:action-weekly-deals-card

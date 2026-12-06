@@ -38,6 +38,7 @@ from .const import (
 )
 from .coordinator import ActionDataUpdateCoordinator
 from .infrastructure.http_client import ActionHttpError
+from .infrastructure.qr_code import svg_data_uri as receipt_qr_svg_data_uri
 from .domain.models import MatchDigest, UserAlertProfile
 from .domain.services import build_android_intent_url, render_match_digest
 
@@ -65,9 +66,9 @@ def async_register_services(hass: HomeAssistant) -> None:
     if hass.services.has_service(DOMAIN, SERVICE_RECEIPT_SEARCH):
         return
 
-    for name in ("receipt_list", "receipt_detail", "weekly_deals_list"):
+    for name in ("receipt_list", "receipt_detail", "receipt_original", "weekly_deals_list"):
         schema = vol.Schema({vol.Optional("entry_id"): str, **(
-            {vol.Required("receipt_id"): str} if name == "receipt_detail" else {}
+            {vol.Required("receipt_id"): str} if name in ("receipt_detail", "receipt_original") else {}
         )})
         hass.services.async_register(DOMAIN, name, _build_data_handler(hass, name),
             schema=schema, supports_response=SupportsResponse.ONLY)
@@ -443,12 +444,18 @@ def _build_data_handler(hass, name):
             summary = next((i for i in summaries if i.receipt_id == call.data["receipt_id"]), None)
             if summary is None:
                 raise HomeAssistantError("Receipt not found in this account.", translation_domain=DOMAIN, translation_key="receipt_not_found")
+            if name == "receipt_original":
+                return {
+                    "receipt_id": summary.receipt_id,
+                    "html": await coordinator.async_get_original_receipt_page(summary),
+                }
             detail = await coordinator.async_get_receipt(summary, include_qr=True)
             receipt_summary = detail.summary
             return {
                 "receipt_id": summary.receipt_id,
                 "items": [asdict(item) for item in detail.line_items],
                 "barcode": detail.barcode,
+                "barcode_svg": receipt_qr_svg_data_uri(detail.barcode),
                 "purchase_date": receipt_summary.purchase_date.isoformat(),
                 "purchase_time": receipt_summary.purchase_time,
                 "store_name": receipt_summary.store_name,

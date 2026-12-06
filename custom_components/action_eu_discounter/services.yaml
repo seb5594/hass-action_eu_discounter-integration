@@ -79,6 +79,22 @@ receipt_detail:
       selector:
         text:
 
+receipt_original:
+  name: Original receipt page
+  description: Returns Action.com's own receipt detail page for display in a sandboxed frontend frame.
+  fields:
+    entry_id:
+      name: Integration entry
+      description: Select when more than one Action entry is loaded.
+      selector:
+        text:
+    receipt_id:
+      name: Receipt ID
+      description: ID returned by the receipt list for this account.
+      required: true
+      selector:
+        text:
+
 weekly_deals_list:
   name: List weekly deals
   description: Returns all loaded product records and available offer periods.

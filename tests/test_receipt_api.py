@@ -80,6 +80,40 @@ def test_explicit_detail_qr_probe_is_best_effort():
     asyncio.run(run())
 
 
+def test_original_receipt_uses_the_action_com_page_and_strips_scripts():
+    async def run():
+        http = AsyncMock()
+        http.get_authenticated_action_html.return_value = (
+            "<!doctype html><html><head><title>Action receipt</title></head>"
+            "<body><main>Original Action receipt</main>"
+            "<script>window.stealAccountData()</script></body></html>"
+        )
+        summary = parse_summary(row("577_20261125164824_101_3454"))
+
+        html = await ReceiptAPI(http).original_page(LOCALE, summary)
+
+        http.get_authenticated_action_html.assert_awaited_once_with(
+            "https://www.action.com/de-de/mein-action/meine-kassenbons/details/"
+            "?receiptId=577_20261125164824_101_3454"
+        )
+        assert "Original Action receipt" in html
+        assert '<base href="https://www.action.com/"' in html
+        assert "stealAccountData" not in html
+
+    asyncio.run(run())
+
+
+def test_original_receipt_does_not_guess_unverified_storefront_routes():
+    async def run():
+        http = AsyncMock()
+        summary = parse_summary(row("receipt-1"))
+        with pytest.raises(ActionHttpError, match="route is not verified"):
+            await ReceiptAPI(http).original_page(get_locale("fr-fr"), summary)
+        http.get_authenticated_action_html.assert_not_awaited()
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("response", [{"errors": [{"message": "Denied"}]},
                                     {"data": {"receiptList": None}},
                                     page([], True, None)])

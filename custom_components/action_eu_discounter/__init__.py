@@ -109,6 +109,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "notify_profile",
             "receipt_list",
             "receipt_detail",
+            "receipt_original",
             "weekly_deals_list",
         ):
             hass.services.async_remove(DOMAIN, service)
