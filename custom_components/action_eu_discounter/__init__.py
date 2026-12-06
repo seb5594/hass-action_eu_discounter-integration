@@ -10,7 +10,6 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
 
@@ -63,33 +62,42 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
-    initial_refresh_failed = False
-    try:
-        await coordinator.async_config_entry_first_refresh()
-    except ConfigEntryNotReady as err:
-        # Action.com is a remote service and can be briefly unavailable during a
-        # Home Assistant restart. Keep the entry loaded with unavailable entities;
-        # adding their coordinator listeners below schedules the normal retry loop.
-        initial_refresh_failed = True
-        _LOGGER.warning(
-            "Initial Action.com refresh failed; keeping the entry loaded and "
-            "retrying in the background: %s",
-            err,
-        )
-
     async_register_services(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_setup_store_zones(hass, entry, coordinator)
     await _setup_product_alerts(hass, entry, coordinator)
-    if initial_refresh_failed:
-        # Do not wait for the full polling interval after a transient startup
-        # outage. The coordinator debouncer prevents a request storm.
-        entry.async_create_background_task(
-            hass,
-            coordinator.async_request_refresh(),
-            "Action.com initial refresh retry",
-        )
+
+    # Config-entry creation waits for async_setup_entry to finish. Fetching the
+    # whole Action.com catalog here can outlast the frontend request and leave the
+    # user on an "Unknown error" screen even though Home Assistant created the
+    # entry. Start the first fetch only after setup has returned; entities become
+    # available as soon as the background refresh publishes its data.
+    entry.async_create_background_task(
+        hass,
+        _async_initial_refresh(coordinator),
+        "Action.com initial refresh",
+    )
     return True
+
+
+async def _async_initial_refresh(coordinator: ActionDataUpdateCoordinator) -> None:
+    """Fetch Action.com data after config-entry setup has returned."""
+    _LOGGER.debug(
+        "Starting initial Action.com data refresh for entry %s",
+        coordinator.config_entry.entry_id,
+    )
+    await coordinator.async_refresh()
+    if coordinator.last_update_success:
+        _LOGGER.info(
+            "Initial Action.com data refresh completed for entry %s",
+            coordinator.config_entry.entry_id,
+        )
+    else:
+        _LOGGER.warning(
+            "Initial Action.com data refresh failed for entry %s: %s",
+            coordinator.config_entry.entry_id,
+            coordinator.last_failure_reason or coordinator.last_exception,
+        )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

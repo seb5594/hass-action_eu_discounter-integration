@@ -116,6 +116,8 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self._oauth_storage = Store(hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True)
         self._oauth_token = None
         self._oauth_lock = asyncio.Lock()
+        self._setup_lock = asyncio.Lock()
+        self._setup_complete = False
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(
             catalog_gateway=self._catalog_gateway,
@@ -196,6 +198,14 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
 
     async def _async_setup(self) -> None:
         """Initialize optional customer authentication before first refresh."""
+        async with self._setup_lock:
+            if self._setup_complete:
+                return
+            await self._async_initialize_auth()
+            self._setup_complete = True
+
+    async def _async_initialize_auth(self) -> None:
+        """Initialize optional customer authentication once per coordinator."""
         initial = self.config_entry.options.get(
             "oauth_token", self.config_entry.data.get("oauth_token"))
         if initial:
@@ -284,6 +294,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         )
 
         try:
+            # Normal refreshes also pass through this guard. This matters when
+            # the first refresh is deliberately scheduled in the background
+            # after config-entry setup has returned.
+            await self._async_setup()
             snapshot = await self._sync_use_case.execute(
                 locale=self.locale,
                 home_lat=home_lat,
