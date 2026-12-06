@@ -192,7 +192,9 @@ Setup and reconfiguration expose only two account methods:
 1. **Direct sign-in** — the integration sends the supplied email address and password in
    one HTTPS POST to Action's `/api/auth/login` endpoint and verifies receipt access. The
    password is persisted in Home Assistant private integration storage (not config-entry
-   data/options) so startup can sign in again after a Core restart.
+   data/options) so startup can sign in again after a Core restart. Rotated session cookies
+   are saved in that private store as well; do not call `async_update_entry()` to persist
+   them, because its update listener reloads the config entry and can create a setup loop.
 2. **Session cookie** — the user signs in on the official Action website and pastes the
    authenticated `Cookie` request header. The integration verifies receipt access before
    saving it and uses Action.com's refresh endpoint when refresh-token cookies are present.

@@ -242,7 +242,8 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         )
         password = credentials.get("password")
         session_cookie = (
-            self.config_entry.options.get(CONF_SESSION_COOKIE)
+            credentials.get("session_cookie")
+            or self.config_entry.options.get(CONF_SESSION_COOKIE)
             or self.config_entry.data.get(CONF_SESSION_COOKIE)
         )
 
@@ -260,7 +261,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             if await self._auth_gateway.authenticate(
                 self.locale, username, None, current_cookie
             ):
-                self._save_session_cookie(current_cookie, session_cookie)
+                await self._save_session_cookie(current_cookie, session_cookie)
                 return
 
         if username and password:
@@ -273,7 +274,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 if await self._auth_gateway.authenticate(
                     self.locale, str(username), None, result.cookie_header
                 ):
-                    self._save_session_cookie(result.cookie_header, session_cookie)
+                    await self._save_session_cookie(result.cookie_header, session_cookie)
                     _LOGGER.info(
                         "Restored Action.com receipt authentication for %s",
                         self.locale.hreflang,
@@ -292,14 +293,13 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 self.locale.hreflang,
             )
 
-    def _save_session_cookie(self, cookie: str, previous: str | None) -> None:
-        """Persist rotated cookies without triggering an options reload."""
+    async def _save_session_cookie(self, cookie: str, previous: str | None) -> None:
+        """Persist rotated cookies privately without reloading the config entry."""
         if cookie == previous:
             return
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data={**self.config_entry.data, CONF_SESSION_COOKIE: cookie},
-        )
+        credentials = await self._credential_storage.async_load() or {}
+        credentials["session_cookie"] = cookie
+        await self._credential_storage.async_save(credentials)
 
     async def _ensure_oauth(self):
         """Refresh OAuth credentials without causing config-entry reloads."""

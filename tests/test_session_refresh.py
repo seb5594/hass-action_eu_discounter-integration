@@ -129,7 +129,8 @@ def test_coordinator_relogs_in_with_persisted_credentials_after_restart(monkeypa
             async_load=AsyncMock(return_value={
                 "username": "user@example.com",
                 "password": "stored-password",
-            })
+            }),
+            async_save=AsyncMock(),
         )
         coordinator._oauth_session = object()
         coordinator._auth_gateway = SimpleNamespace(
@@ -149,8 +150,62 @@ def test_coordinator_relogs_in_with_persisted_credentials_after_restart(monkeypa
         assert login.await_args.args == (
             "user@example.com", "stored-password", "de-de"
         )
-        assert hass.config_entries.async_update_entry.call_args.kwargs["data"][
-            "session_cookie"
-        ] == "session=fresh"
+        hass.config_entries.async_update_entry.assert_not_called()
+        coordinator._credential_storage.async_save.assert_awaited_once_with({
+            "username": "user@example.com",
+            "password": "stored-password",
+            "session_cookie": "session=fresh",
+        })
+
+    asyncio.run(run())
+
+
+def test_rotated_cookie_is_saved_without_triggering_entry_reload():
+    try:
+        ha_spec = importlib.util.find_spec("homeassistant")
+    except ValueError:
+        ha_spec = None
+    if ha_spec is None:
+        pytest.skip("Coordinator startup test requires Home Assistant Core")
+
+    from custom_components.action_eu_discounter.const import CONF_HREFLANG
+    from custom_components.action_eu_discounter.coordinator import (
+        ActionDataUpdateCoordinator,
+    )
+
+    async def run():
+        hass = SimpleNamespace(
+            config_entries=SimpleNamespace(async_update_entry=Mock())
+        )
+        entry = SimpleNamespace(
+            entry_id="entry-id",
+            unique_id="action_eu_discounter_de-de",
+            data={CONF_HREFLANG: "de-de", "session_cookie": "session=old"},
+            options={},
+        )
+        coordinator = object.__new__(ActionDataUpdateCoordinator)
+        coordinator.hass = hass
+        coordinator.config_entry = entry
+        coordinator._oauth_token = None
+        coordinator._oauth_storage = SimpleNamespace(async_remove=AsyncMock())
+        coordinator._credential_storage = SimpleNamespace(
+            async_load=AsyncMock(return_value={}),
+            async_save=AsyncMock(),
+        )
+        coordinator._auth_gateway = SimpleNamespace(
+            refresh_session_cookie=AsyncMock(return_value="session=rotated"),
+            authenticate=AsyncMock(return_value=True),
+        )
+        coordinator._oauth_session = object()
+
+        await coordinator._async_initialize_auth()
+
+        coordinator._auth_gateway.authenticate.assert_awaited_once_with(
+            coordinator.locale, None, None, "session=rotated"
+        )
+        coordinator._credential_storage.async_save.assert_awaited_once_with(
+            {"session_cookie": "session=rotated"}
+        )
+        hass.config_entries.async_update_entry.assert_not_called()
 
     asyncio.run(run())

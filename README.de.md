@@ -9,7 +9,7 @@
 [![HACS · Marketplace](https://img.shields.io/badge/HACS-Marketplace-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&repository=hass-action_eu_discounter-integration&category=integration)
 [![Mindest-Home-Assistant](https://img.shields.io/badge/HA-%E2%89%A5%202023.12-03a9f4?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
 [![action.com API](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/api_status_badge.json)](.github/api_status.json)
-[![Tests](https://img.shields.io/badge/tests-146%20bestanden-157F71)](tests/)
+[![Tests](https://img.shields.io/badge/tests-147%20bestanden-157F71)](tests/)
 [![Lizenz MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Buy me a Beer](https://img.shields.io/badge/Support-Buy%20me%20a%20B̶e̶e̶r̶-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/seb5594)
 [![PayPal](https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=QMQPNRENXDN26)
@@ -81,10 +81,11 @@ Entpacke den Inhalt in `config/custom_components/action_eu_discounter/`, sodass
 ## 🔐 Zwei Wege, sich bei Action.com anzumelden
 
 Jeder Pfad verifiziert die Session über die Action.com-Kassenbon-API, bevor sie gespeichert
-wird. Für die automatische Anmeldung nach Core-Neustarts liegen Zugangsdaten im privaten
-Integrationsspeicher von Home Assistant. Sie stehen nicht im Konfigurationseintrag oder
-dessen Optionen. Session-Cookies werden über den offiziellen Action.com-Refresh-Endpunkt
-erneuert, wenn sie ein Refresh-Token enthalten.
+wird. Zugangsdaten und erneuerte Session-Cookies liegen für die automatische Anmeldung
+nach Core-Neustarts im privaten Integrationsspeicher von Home Assistant. Sie stehen nicht
+im Konfigurationseintrag oder dessen Optionen; eine Cookie-Erneuerung löst deshalb keinen
+erneuten Setup-Ladevorgang aus. Session-Cookies werden über den offiziellen
+Action.com-Refresh-Endpunkt erneuert, wenn sie ein Refresh-Token enthalten.
 
 | Weg | Am besten für | Was er nutzt |
 | --- | --- | --- |
