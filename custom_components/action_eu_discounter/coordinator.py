@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from time import time
 from datetime import datetime
+from time import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .application.use_cases import (
@@ -20,10 +19,10 @@ from .application.use_cases import (
     SearchReceiptsUseCase,
     SyncCatalogAndDealsUseCase,
 )
+from .compat import create_store
 from .const import (
     CONF_HREFLANG,
     CONF_MAX_STORES,
-    CONF_PASSWORD,
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
     CONF_PROFILE_ID,
@@ -50,12 +49,14 @@ from .domain.models import (
     ReceiptSearchHit,
     UserAlertProfile,
 )
-from .infrastructure.auth_gateway import ActionWebAuthGateway
-from .infrastructure.oauth_device import OAuthDeviceClient, OAuthError
 from .infrastructure.app_gateway import ActionAppGateway
+from .infrastructure.auth_gateway import ActionWebAuthGateway
 from .infrastructure.catalog_gateway import ActionWebCatalogGateway
 from .infrastructure.http_client import ActionHttpClient, ActionHttpError
 from .infrastructure.locale_registry import get_locale
+from .infrastructure.oauth_device import OAuthDeviceClient, OAuthError
+from .infrastructure.receipt_api import parse_detail
+from .infrastructure.receipt_archive import ReceiptArchive
 from .infrastructure.sitemap_discovery import SitemapDiscovery
 from .infrastructure.store_gateway import ActionWebStoreGateway
 from .infrastructure.store_lookup import StoreCoordinateLookup
@@ -107,13 +108,19 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self._catalog_gateway = ActionWebCatalogGateway(self._http_client, discovery, self._app_gateway)
         # Use a separate transport with no Action.com account cookie for public OSM lookups.
         lookup = StoreCoordinateLookup(ActionHttpClient(session),
-            Store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
+            create_store(hass, 1, f"{DOMAIN}.store_lookup.{entry.entry_id}"))
         self._store_gateway = ActionWebStoreGateway(self._http_client, discovery, lookup, self._app_gateway)
         self._auth_gateway = ActionWebAuthGateway(
             ActionHttpClient(session), app_gateway=self._app_gateway
         )
         self._oauth_session = session
-        self._oauth_storage = Store(hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True)
+        self._oauth_storage = create_store(
+            hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True
+        )
+        credential_id = entry.unique_id or entry.entry_id
+        self._credential_storage = create_store(
+            hass, 1, f"{DOMAIN}.credentials.{credential_id}", private=True
+        )
         self._oauth_token = None
         self._oauth_lock = asyncio.Lock()
         self._setup_lock = asyncio.Lock()
@@ -121,6 +128,8 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self._receipt_summaries_cache: list | None = None
         self._receipt_summaries_expires_at = 0.0
         self._receipt_summaries_lock = asyncio.Lock()
+        self._receipt_archive = ReceiptArchive(hass, entry.entry_id)
+        self._receipt_archive_ready = False
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(
             catalog_gateway=self._catalog_gateway,
@@ -204,6 +213,9 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         async with self._setup_lock:
             if self._setup_complete:
                 return
+            if not self._receipt_archive_ready:
+                await self._receipt_archive.async_initialize()
+                self._receipt_archive_ready = True
             await self._async_initialize_auth()
             self._setup_complete = True
 
@@ -222,25 +234,72 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 _LOGGER.warning("Action.com OAuth authorization could not be verified; public features remain enabled")
             return
         await self._oauth_storage.async_remove()
-        username = self.config_entry.options.get(
-            CONF_USERNAME,
-            self.config_entry.data.get(CONF_USERNAME),
+        credentials = await self._credential_storage.async_load() or {}
+        username = (
+            credentials.get("username")
+            or self.config_entry.options.get(CONF_USERNAME)
+            or self.config_entry.data.get(CONF_USERNAME)
         )
-        password = self.config_entry.options.get(
-            CONF_PASSWORD,
-            self.config_entry.data.get(CONF_PASSWORD),
+        password = credentials.get("password")
+        session_cookie = (
+            self.config_entry.options.get(CONF_SESSION_COOKIE)
+            or self.config_entry.data.get(CONF_SESSION_COOKIE)
         )
-        session_cookie = self.config_entry.options.get(
-            CONF_SESSION_COOKIE,
-            self.config_entry.data.get(CONF_SESSION_COOKIE),
-        )
-        if username or session_cookie:
-            await self._auth_gateway.authenticate(
-                locale=self.locale,
-                username=username,
-                password=password,
-                session_cookie=session_cookie,
+
+        if session_cookie:
+            current_cookie = str(session_cookie)
+            try:
+                rotated_cookie = await self._auth_gateway.refresh_session_cookie(
+                    self.locale, current_cookie
+                )
+            except ActionHttpError as err:
+                _LOGGER.debug("Action.com token refresh unavailable: %s", err)
+                rotated_cookie = None
+            if rotated_cookie:
+                current_cookie = rotated_cookie
+            if await self._auth_gateway.authenticate(
+                self.locale, username, None, current_cookie
+            ):
+                self._save_session_cookie(current_cookie, session_cookie)
+                return
+
+        if username and password:
+            from .infrastructure.direct_login import DirectLoginClient, DirectLoginError
+
+            try:
+                result = await DirectLoginClient(self._oauth_session).login(
+                    str(username), str(password), self.locale.hreflang
+                )
+                if await self._auth_gateway.authenticate(
+                    self.locale, str(username), None, result.cookie_header
+                ):
+                    self._save_session_cookie(result.cookie_header, session_cookie)
+                    _LOGGER.info(
+                        "Restored Action.com receipt authentication for %s",
+                        self.locale.hreflang,
+                    )
+                    return
+            except (DirectLoginError, ActionHttpError) as err:
+                _LOGGER.warning(
+                    "Automatic Action.com sign-in failed for %s (%s); public features remain available",
+                    self.locale.hreflang,
+                    type(err).__name__,
+                )
+
+        if session_cookie or password:
+            _LOGGER.warning(
+                "Action.com receipt session could not be restored for %s; reconfigure the account to sign in again",
+                self.locale.hreflang,
             )
+
+    def _save_session_cookie(self, cookie: str, previous: str | None) -> None:
+        """Persist rotated cookies without triggering an options reload."""
+        if cookie == previous:
+            return
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            data={**self.config_entry.data, CONF_SESSION_COOKIE: cookie},
+        )
 
     async def _ensure_oauth(self):
         """Refresh OAuth credentials without causing config-entry reloads."""
@@ -253,7 +312,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 if not expires_soon and self._auth_gateway.is_authenticated:
                     return
                 if "auth_implementation" in token:
-                    from homeassistant.helpers.config_entry_oauth2_flow import async_get_implementations
+                    from homeassistant.helpers.config_entry_oauth2_flow import (
+                        async_get_implementations,
+                    )
+
                     from .application_credentials import ActionOAuthImplementation
 
                     implementations = await async_get_implementations(self.hass, DOMAIN)
@@ -329,28 +391,66 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         return snapshot
 
     async def async_list_receipts(self):
-        """Load the customer's receipt index, caching it during an incremental card search."""
+        """Merge newly discovered receipts with the local two-year receipt archive."""
         await self._ensure_oauth()
         if self._receipt_summaries_cache is None or time() >= self._receipt_summaries_expires_at:
             async with self._receipt_summaries_lock:
                 if self._receipt_summaries_cache is None or time() >= self._receipt_summaries_expires_at:
-                    self._receipt_summaries_cache = await self._auth_gateway.fetch_receipt_summaries(
-                        self.locale, 0
+                    if not self._receipt_archive_ready:
+                        await self._receipt_archive.async_initialize()
+                        self._receipt_archive_ready = True
+                    cached = await self._receipt_archive.async_summaries()
+                    cached_ids = await self._receipt_archive.async_receipt_ids()
+                    discovered = []
+                    if self._auth_gateway.is_authenticated:
+                        try:
+                            discovered = await self._auth_gateway.fetch_receipt_summaries(
+                                self.locale, 0, stop_on_ids=cached_ids
+                            )
+                        except ActionHttpError:
+                            if not cached:
+                                raise
+                            _LOGGER.warning(
+                                "Action.com receipt list unavailable; using %s archived receipts",
+                                len(cached),
+                            )
+                    elif not cached:
+                        raise PermissionError("Action.com account authentication is required")
+                    merged = {item.receipt_id: item for item in cached}
+                    merged.update({item.receipt_id: item for item in discovered})
+                    self._receipt_summaries_cache = sorted(
+                        merged.values(),
+                        key=lambda item: (item.purchase_date, item.receipt_id),
+                        reverse=True,
                     )
                     self._receipt_summaries_expires_at = time() + 60
         return list(self._receipt_summaries_cache)
 
     async def async_get_receipt(self, summary, include_qr=False):
-        """Load a receipt belonging to the current account."""
+        """Load one receipt from SQLite or capture and save it from Action.com."""
         await self._ensure_oauth()
-        return await self._auth_gateway.fetch_receipt_detail(
+        if not self._receipt_archive_ready:
+            await self._receipt_archive.async_initialize()
+            self._receipt_archive_ready = True
+
+        payload = await self._receipt_archive.async_get_payload(summary.receipt_id)
+        if payload is not None:
+            detail = parse_detail(summary, payload)
+            if detail.barcode or not include_qr or not self._auth_gateway.is_authenticated:
+                return detail
+
+        if not self._auth_gateway.is_authenticated:
+            raise PermissionError("Action.com account authentication is required")
+
+        detail, payload = await self._auth_gateway.fetch_receipt_record(
             self.locale, summary, include_qr=include_qr
         )
+        await self._receipt_archive.async_save(detail.summary, payload)
+        return detail
 
-    async def async_get_original_receipt_url(self, summary):
-        """Build Action.com's genuine receipt URL for an account receipt."""
-        await self._ensure_oauth()
-        return await self._auth_gateway.fetch_original_receipt_url(self.locale, summary)
+    async def async_delete_receipt_archive(self) -> None:
+        """Delete all archived receipt data for this config entry."""
+        await self._receipt_archive.async_delete()
 
     async def async_search_receipts(
         self,
@@ -358,18 +458,24 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         max_receipts: int = 50,
     ) -> list[ReceiptSearchHit]:
         """Execute digital receipt search for authenticated customers."""
-        await self._ensure_oauth()
-        return await self._receipt_search_use_case.execute(
-            locale=self.locale,
-            query=query,
-            max_receipts=max_receipts,
-        )
+        report = await self.async_search_receipts_report(query, max_receipts)
+        return report.hits
 
     async def async_search_receipts_report(self, query: str, max_receipts: int = 0):
         """Return receipt matches and scan diagnostics for the response service."""
         await self._ensure_oauth()
+        if not self._receipt_archive_ready:
+            await self._receipt_archive.async_initialize()
+            self._receipt_archive_ready = True
+
+        async def archive_receipt(summary, payload):
+            await self._receipt_archive.async_save(summary, payload)
+
         return await self._receipt_search_use_case.execute_report(
-            self.locale, query, max_receipts
+            self.locale,
+            query,
+            max_receipts,
+            on_receipt=archive_receipt,
         )
 
     def _get_home_coordinates(self) -> tuple[float, float]:

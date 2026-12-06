@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .compat import create_entry_task, get_coordinator
 from .const import DOMAIN
 from .coordinator import ActionDataUpdateCoordinator
 from .domain.models import StoreLocation
@@ -22,7 +23,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Action.com store map markers from a config entry."""
-    coordinator: ActionDataUpdateCoordinator = entry.runtime_data
+    coordinator: ActionDataUpdateCoordinator = get_coordinator(hass, entry)
     known: dict[str, ActionStoreGeoLocation] = {}
 
     @callback
@@ -42,8 +43,9 @@ async def async_setup_entry(
         for store_id in set(known) - stores.keys():
             entity = known.pop(store_id)
             if entity.hass is not None:
-                entry.async_create_background_task(
-                    hass, entity.async_remove(force_remove=True), f"Remove Action.com store {store_id}"
+                create_entry_task(
+                    hass, entry, entity.async_remove(force_remove=True),
+                    f"Remove Action.com store {store_id}",
                 )
 
     entry.async_on_unload(coordinator.async_add_listener(sync_entities))

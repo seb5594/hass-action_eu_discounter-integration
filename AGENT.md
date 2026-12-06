@@ -12,6 +12,8 @@ the **Action.com Non-Food-Discounter** Home Assistant HACS integration
 
 ## 1. Strict Language & Clean Code Rules
 
+- **Home Assistant compatibility:** Support Home Assistant Core 2023.12.0 and newer, covering the three-year Core range as of December 2026. Preserve fallbacks for `ConfigEntry.runtime_data`, background-task scheduling, static frontend paths, and private `Store` construction where Core APIs differ. Python 3.11 is the minimum runtime.
+
 - **User-facing conversation:** Always reply to the repository owner in **German**.
 - **Repository contents:** Every identifier, file name, folder name, comment, docstring,
   translation key, `README.md`, and `AGENT.md` MUST be strictly in **English**. User-facing
@@ -188,11 +190,12 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
 Setup and reconfiguration expose only two account methods:
 
 1. **Direct sign-in** — the integration sends the supplied email address and password in
-   one HTTPS POST to Action's `/api/auth/login` endpoint, verifies receipt access, and
-   stores only the returned session cookie. The password is never persisted.
+   one HTTPS POST to Action's `/api/auth/login` endpoint and verifies receipt access. The
+   password is persisted in Home Assistant private integration storage (not config-entry
+   data/options) so startup can sign in again after a Core restart.
 2. **Session cookie** — the user signs in on the official Action website and pastes the
    authenticated `Cookie` request header. The integration verifies receipt access before
-   saving it.
+   saving it and uses Action.com's refresh endpoint when refresh-token cookies are present.
 
 The config flow intentionally does not depend on a Chromium add-on, a managed browser
 worker, Dynamic Browser Helper, Home Assistant OS, or Supervisor. If Action requires an
@@ -218,18 +221,24 @@ interactive check for a direct request, the user can use the session-cookie meth
   formatted subtotal/discount/VAT totals, total quantity, QR payload (`qrCode`), barcode,
   line-item `totalPriceFormat`, payment methods and warranty years. Do not infer line totals
   from quantity when Action supplies `totalPriceFormat`; retain its sign and locale format.
-- Search first retrieves summaries, then fetches minimal item details in asynchronous
-  batches. The expanded detail request uses Action.com's complete receipt query and exposes
-  the official fields to the Lovelace card. QR is generated only when a detail is opened.
-- **Original receipt:** the card builds the genuine German Action.com detail URL and opens
-  it as a top-level browser page. Action.com's response uses `X-Frame-Options: SAMEORIGIN`
-  and a restrictive `frame-ancestors` CSP, so it cannot render inside a Home Assistant
-  iframe. The end user's browser needs its own Action.com session; HA's server-side cookie
-  cannot be shared with a separate browser origin.
-- Private receipt data is returned only through the authenticated receipt services and is
-  never stored as sensor attributes. The service and card include receipt date, location,
-  item totals, taxes, payment method and return/warranty metadata when the account supplies
-  them.
+- Search first retrieves summaries, then fetches item details asynchronously in batches.
+  The expanded detail request uses Action.com's `ReceiptDetails` GraphQL contract. QR is
+  generated from the official QR payload supplied by Action.com.
+- **Receipt-only archive:** each receipt detail read during a search or opened in the card
+  is stored in a per-config-entry SQLite file
+  under `.storage/`. The record contains a searchable summary and a whitelist of fields from
+  exactly one `receipt` object (`id`, date, store, line items, prices/tax, payment, returns,
+  warranty and QR). Unexpected response fields are discarded. No Action.com HTML document,
+  site header, navigation, advertising, scripts or tracking resources are stored. Entries
+  older than two years are pruned on archive initialization; the database is removed when
+  the config entry is removed.
+- `receipt_original` returns the selected receipt's official data and QR payload to the
+  embedded Home Assistant card. The UI displays only that receipt in a print-style panel;
+  it does not navigate to the complete Action.com page. The receipt is sourced from the
+  authenticated `ReceiptDetails` response, not reconstructed from catalog data.
+- Receipt services are administrator-only and data is never exposed through sensor
+  attributes. The local archive allows searches and detail viewing after Action.com removes
+  older receipts from the account.
 
 ---
 
@@ -252,23 +261,21 @@ interactive check for a direct request, the user can use the session-cookie meth
 
 ## 4. Pending Tasks for the Next Entity
 
-1. ⛔ **Authenticated account flow** (§2.6): implement session-cookie verification, favorites,
-   and receipt list/detail parsing in `infrastructure/auth_gateway.py`.
-2. 🟡 **Store detail enrichment** (§2.5): resolve nearest coordinates → detail pages
-   (via `store-sitemap.xml`) to fill name/address/opening hours.
-3. ⛔ **Next-week deals** (§2.2): locate the Action mobile-app upcoming-deals endpoint and
-   populate `_fetch_next_week_deals_app_branch`.
-4. ⛔ **Algolia search branch** (optional): extract the Algolia App-ID + public Search-Only
-   key from the JS bundle; query `Production_products_{hreflang}`; flip
-   `USE_GRAPHQL_OR_ALGOLIA_API`. Keep SSR parsing as the robust fallback. (Externally the
-   backend was reported as `clientapi.prod.sothelabs.com`; not confirmed in the current
-   build — verify before relying on it.)
-5. 🟡 **Recall label parsing** (§2.4): fill `sales_period` and `batch_or_best_before` from
-   the localized card labels.
-6. **HACS catalog polish:** add `brand/icon.png` (256×256) and `brand/logo.png`; confirm
-   `manifest.json` category/metadata before submitting to the HACS default catalog.
-
----
+1. 🟡 **Receipt HTML provenance:** the uploaded archive contains page assets but no `.html`,
+   `.htm`, or `.mhtml` receipt documents. If the owner later needs pixel-identical upstream
+   print markup, obtain a sanitized single-receipt HTML fixture (remove cookies and account
+   identifiers) before implementing fragment extraction. Current storage intentionally keeps
+   only official receipt JSON and does not claim to archive the Action.com website page.
+2. 🟡 **Store detail enrichment:** resolve nearest coordinates through the store sitemap to
+   fill street/address/opening hours as described in §2.5.
+3. ⛔ **Next-week deals:** locate the Action mobile-app upcoming-deals endpoint and populate
+   `_fetch_next_week_deals_app_branch` once the app contract is known.
+4. ⛔ **Algolia search branch (optional):** verify the public key and `Production_products_*`
+   index before relying on it; keep SSR parsing as the fallback.
+5. 🟡 **Recall label parsing:** fill `sales_period` and `batch_or_best_before` from localized
+   recall card labels.
+6. **Marketplace catalog polish:** confirm `brand/icon.png`, `brand/logo.png`, manifest
+   metadata and release assets before catalog submission.
 
 ## 5. Development & Testing
 

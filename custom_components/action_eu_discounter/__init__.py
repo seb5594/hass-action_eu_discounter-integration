@@ -7,16 +7,16 @@ import logging
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
-from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.storage import Store
 
+from .compat import create_entry_task, create_store, get_coordinator, set_coordinator
 from .const import DOMAIN, PLATFORMS
 from .coordinator import ActionDataUpdateCoordinator
 from .domain.services import render_match_digest
+from .infrastructure.receipt_archive import ReceiptArchive
 from .services import async_dispatch_product_alert, async_register_services
 from .store_zones import async_remove_store_zones, async_setup_store_zones
 
@@ -28,9 +28,17 @@ CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 async def async_setup(hass, config):
     """Serve the integration's dependency-free dashboard cards."""
     path = Path(__file__).parent / "frontend" / "action-cards.js"
-    await hass.http.async_register_static_paths([
-        StaticPathConfig("/action_eu_discounter/cards.js", str(path), False)
-    ])
+    static_url = "/action_eu_discounter/cards.js"
+    register_paths = getattr(hass.http, "async_register_static_paths", None)
+    if register_paths is not None:
+        from homeassistant.components.http import StaticPathConfig
+
+        await register_paths([StaticPathConfig(static_url, str(path), False)])
+    elif hasattr(hass.http, "async_register_static_path"):
+        await hass.http.async_register_static_path(static_url, str(path), False)
+    else:
+        # Home Assistant Core 2023.12 exposes the synchronous registration API.
+        hass.http.register_static_path(static_url, str(path), False)
     # Register the module for every frontend, including storage and YAML dashboards.
     # One module registers both custom cards; no dashboard or resource file is modified.
     add_extra_js_url(hass, "/action_eu_discounter/cards.js")
@@ -59,8 +67,9 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # ``supports_unload`` is normally detected by Home Assistant before this
     # function runs. Older cores can retain a stale ``False`` value after a
     # failed setup, so make the capability explicit once the component is active.
-    entry.supports_unload = True
-    entry.runtime_data = coordinator
+    if hasattr(entry, "supports_unload"):
+        entry.supports_unload = True
+    set_coordinator(hass, entry, coordinator)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     # Keep the setup order from the last known working .05.9 release: complete
@@ -86,8 +95,9 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if initial_refresh_failed:
         # Avoid waiting for the regular polling interval after a transient
         # startup outage. The coordinator debouncer prevents a request storm.
-        entry.async_create_background_task(
+        create_entry_task(
             hass,
+            entry,
             coordinator.async_request_refresh(),
             "Action.com initial refresh retry",
         )
@@ -99,7 +109,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     other_loaded_entries = any(
         candidate.entry_id != entry.entry_id
-        and getattr(candidate, "runtime_data", None) is not None
+        and get_coordinator(hass, candidate) is not None
         for candidate in hass.config_entries.async_entries(DOMAIN)
     )
     if unload_ok and not other_loaded_entries:
@@ -113,13 +123,19 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "weekly_deals_list",
         ):
             hass.services.async_remove(DOMAIN, service)
+    if unload_ok:
+        set_coordinator(hass, entry, None)
     return unload_ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Remove only the native zones created by this integration entry."""
+    """Remove entry-owned zones, credentials, and its individual receipt archive."""
     await async_remove_store_zones(hass, entry)
-    await Store(hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True).async_remove()
+    await create_store(hass, 1, f"{DOMAIN}.oauth.{entry.entry_id}", private=True).async_remove()
+    await create_store(
+        hass, 1, f"{DOMAIN}.credentials.{entry.unique_id or entry.entry_id}", private=True
+    ).async_remove()
+    await ReceiptArchive(hass, entry.entry_id).async_delete()
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -129,7 +145,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
 
 async def _setup_product_alerts(hass, entry, coordinator):
     """Send new matches once across refreshes and restarts for explicitly opted-in profiles."""
-    store = Store(hass, 1, f"{DOMAIN}.alerts.{entry.entry_id}")
+    store = create_store(hass, 1, f"{DOMAIN}.alerts.{entry.entry_id}")
     sent = await store.async_load() or {}
     lock = asyncio.Lock()
 
@@ -162,7 +178,7 @@ async def _setup_product_alerts(hass, entry, coordinator):
             await store.async_save(sent)
 
     def schedule():
-        entry.async_create_background_task(hass, dispatch(), "Action.com product alerts")
+        create_entry_task(hass, entry, dispatch(), "Action.com product alerts")
 
     entry.async_on_unload(coordinator.async_add_listener(schedule))
     schedule()

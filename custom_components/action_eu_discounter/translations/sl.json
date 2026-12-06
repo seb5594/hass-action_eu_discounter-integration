@@ -57,16 +57,17 @@
         "title": "🔎 Obvestilo o izdelku: spremljanje",
         "description": "Izberite ključne besede ali stalne kategorije. Prazen seznam ne da zadetkov.",
         "data": {
-          "keywords": "Ključne besede (ločene z vejicami)",
-          "categories": "Kategorije",
+          "keywords": "🔎 Ključne besede",
+          "categories": "Glavne kategorije",
           "product_watch": "Spremljanje izdelkov",
-          "auto_notify": "Samodejno pošiljanje obvestil"
+          "auto_notify": "Samodejno pošiljanje obvestil",
+          "_category_roots": "Glavne kategorije"
         },
         "data_description": {
-          "keywords": "Ločite izraze z vejicami.",
-          "categories": "Kategorije iz zemljevida spletnega mesta izbrane trgovine. 📁 označuje glavno kategorijo; ↳ podkategorijo.",
+          "keywords": "Vnesite izraz in pritisnite Enter, da ga dodate kot oznako.",
           "product_watch": "Izberite sezname za spremljanje.",
-          "auto_notify": "Obvesti o novih ustreznih izdelkih."
+          "auto_notify": "Obvesti o novih ustreznih izdelkih.",
+          "_category_roots": "Izberite glavne kategorije. V naslednjem koraku lahko uredite posamezne podkategorije."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Prijava z e-pošto in geslom",
-        "description": "Prijavite se neposredno v svoj račun Action.com. Home Assistant enkrat pošlje vaše podatke na končno točko za prijavo na action.com in shrani le posledični piškotek seje — vaše geslo se nikoli ne shrani.",
+        "description": "Prijavite se neposredno v račun Action.com. Home Assistant pošlje zahtevo HTTPS na prijavno končno točko in shrani podatke v zasebno shrambo integracije, da se lahko po ponovnem zagonu Core znova prijavi.",
         "data": {
           "username": "📧 E-pošta Action.com",
           "password": "🔑 Geslo"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Opozorilo o izdelkih: kategorije",
+        "description": "Z izbiro glavne kategorije izberete tudi njene podkategorije. Posamezne kategorije lahko odznačite in tako zožite izbor.",
+        "data": {
+          "categories": "Kategorije za spremljanje"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Obvestilo o izdelku: spremljanje",
         "description": "Izberite ključne besede ali stalne kategorije. Prazen seznam ne da zadetkov.",
         "data": {
-          "keywords": "Ključne besede (ločene z vejicami)",
-          "categories": "Kategorije",
+          "keywords": "🔎 Ključne besede",
+          "categories": "Glavne kategorije",
           "product_watch": "Spremljanje izdelkov",
-          "auto_notify": "Samodejno pošiljanje obvestil"
+          "auto_notify": "Samodejno pošiljanje obvestil",
+          "_category_roots": "Glavne kategorije"
         },
         "data_description": {
-          "keywords": "Ločite izraze z vejicami.",
-          "categories": "Kategorije iz zemljevida spletnega mesta izbrane trgovine. 📁 označuje glavno kategorijo; ↳ podkategorijo.",
+          "keywords": "Vnesite izraz in pritisnite Enter, da ga dodate kot oznako.",
           "product_watch": "Izberite sezname za spremljanje.",
-          "auto_notify": "Obvesti o novih ustreznih izdelkih."
+          "auto_notify": "Obvesti o novih ustreznih izdelkih.",
+          "_category_roots": "Izberite glavne kategorije. V naslednjem koraku lahko uredite posamezne podkategorije."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Prihodnje ponudbe samo, če jih Action.com objavi.",
         "data": {
           "deal_weeks": "Tedni za spremljanje"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Opozorilo o izdelkih: kategorije",
+        "description": "Z izbiro glavne kategorije izberete tudi njene podkategorije. Posamezne kategorije lahko odznačite in tako zožite izbor.",
+        "data": {
+          "categories": "Kategorije za spremljanje"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Odpri izvirni račun Action.com",
-      "description": "Vrne neposredni URL izvirnega računa za odprtje v ločenem zavihku brskalnika.",
+      "name": "Naloži izbrani račun",
+      "description": "Vrne uradne podatke Action.com in QR-kodo enega računa. Kartica Home Assistant prikaže samo ta račun in ne odpre strani Action.com.",
       "fields": {
         "entry_id": {
           "name": "Vnos integracije",

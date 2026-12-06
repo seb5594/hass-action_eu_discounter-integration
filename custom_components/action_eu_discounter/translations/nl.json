@@ -57,16 +57,17 @@
         "title": "🔎 Productmelding: productbewaking",
         "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
         "data": {
-          "keywords": "Zoekwoorden (komma-gescheiden)",
-          "categories": "Categorieën",
+          "keywords": "🔎 Zoekwoorden",
+          "categories": "Hoofdcategorieën",
           "product_watch": "Productbewaking",
-          "auto_notify": "Automatisch meldingen versturen"
+          "auto_notify": "Automatisch meldingen versturen",
+          "_category_roots": "Hoofdcategorieën"
         },
         "data_description": {
-          "keywords": "Scheid zoekwoorden met komma’s.",
-          "categories": "Categorieën uit de sitemap van de gekozen webwinkel. 📁 markeert een hoofdcategorie; ↳ een subcategorie.",
+          "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
           "product_watch": "Kies de te volgen productlijsten.",
-          "auto_notify": "Meld nieuwe passende producten."
+          "auto_notify": "Meld nieuwe passende producten.",
+          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Inloggen met e-mail en wachtwoord",
-        "description": "Log direct in op je Action.com-account. Home Assistant stuurt je gegevens één keer naar het inlog-eindpunt van action.com en bewaart alleen de sessiecookie — je wachtwoord wordt nooit opgeslagen.",
+        "description": "Meld je rechtstreeks aan bij je Action.com-account. Home Assistant stuurt een HTTPS-verzoek naar het aanmeldpunt en bewaart de gegevens in de privéopslag van de integratie, zodat het na een Core-herstart opnieuw kan aanmelden.",
         "data": {
           "username": "📧 Action.com-e-mail",
           "password": "🔑 Wachtwoord"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Productmelding: categorieën",
+        "description": "Als je een hoofdcategorie kiest, worden de bijbehorende subcategorieën geselecteerd. Je kunt categorieën afzonderlijk uitvinken om de selectie te verfijnen.",
+        "data": {
+          "categories": "Categorieën om te volgen"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Productmelding: productbewaking",
         "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
         "data": {
-          "keywords": "Zoekwoorden (komma-gescheiden)",
-          "categories": "Categorieën",
+          "keywords": "🔎 Zoekwoorden",
+          "categories": "Hoofdcategorieën",
           "product_watch": "Productbewaking",
-          "auto_notify": "Automatisch meldingen versturen"
+          "auto_notify": "Automatisch meldingen versturen",
+          "_category_roots": "Hoofdcategorieën"
         },
         "data_description": {
-          "keywords": "Scheid zoekwoorden met komma’s.",
-          "categories": "Categorieën uit de sitemap van de gekozen webwinkel. 📁 markeert een hoofdcategorie; ↳ een subcategorie.",
+          "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
           "product_watch": "Kies de te volgen productlijsten.",
-          "auto_notify": "Meld nieuwe passende producten."
+          "auto_notify": "Meld nieuwe passende producten.",
+          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.com.",
         "data": {
           "deal_weeks": "Te volgen weken"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Productmelding: categorieën",
+        "description": "Als je een hoofdcategorie kiest, worden de bijbehorende subcategorieën geselecteerd. Je kunt categorieën afzonderlijk uitvinken om de selectie te verfijnen.",
+        "data": {
+          "categories": "Categorieën om te volgen"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Originele kassabon van Action.com openen",
-      "description": "Geeft de URL van de echte kassabon terug om die in een eigen browsertabblad te openen.",
+      "name": "Geselecteerde bon laden",
+      "description": "Geeft de officiële Action.com-gegevens en QR-code van één bon terug. De Home Assistant-kaart toont alleen die bon en opent geen Action.com-pagina.",
       "fields": {
         "entry_id": {
           "name": "Integratie-item",

@@ -2,7 +2,8 @@ receipt_search:
   name: Receipt Search
   description: >
     Searches authenticated customer digital receipts by product keyword,
-    7-digit article number, or EAN and returns matching receipt dates.
+    7-digit article number, or EAN and returns matching receipt dates. Each
+    receipt opened during the scan is archived as an individual record for two years.
   fields:
     entry_id:
       name: Integration entry
@@ -86,8 +87,8 @@ receipt_detail:
         boolean:
 
 receipt_original:
-  name: Open original receipt on Action.com
-  description: Returns the genuine receipt URL for opening in a top-level browser tab.
+  name: Load selected receipt
+  description: Returns the official Action.com data and QR payload for one receipt; the Home Assistant card displays only that receipt.
   fields:
     entry_id:
       name: Integration entry

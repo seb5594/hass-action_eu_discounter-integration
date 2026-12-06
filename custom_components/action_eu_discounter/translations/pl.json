@@ -57,16 +57,17 @@
         "title": "🔎 Alert produktowy: obserwowanie",
         "description": "Wybierz słowa kluczowe lub stałe kategorie. Pusta lista nie daje wyników.",
         "data": {
-          "keywords": "Słowa kluczowe (oddzielone przecinkami)",
-          "categories": "Kategorie",
+          "keywords": "🔎 Słowa kluczowe",
+          "categories": "Kategorie główne",
           "product_watch": "Obserwowane produkty",
-          "auto_notify": "Wysyłaj powiadomienia automatycznie"
+          "auto_notify": "Wysyłaj powiadomienia automatycznie",
+          "_category_roots": "Kategorie główne"
         },
         "data_description": {
-          "keywords": "Oddziel słowa przecinkami.",
-          "categories": "Kategorie z mapy witryny wybranego sklepu. 📁 oznacza kategorię główną; ↳ podkategorię.",
+          "keywords": "Wpisz hasło i naciśnij Enter, aby dodać je jako tag.",
           "product_watch": "Wybierz listy do obserwowania.",
-          "auto_notify": "Powiadamiaj o nowych pasujących produktach."
+          "auto_notify": "Powiadamiaj o nowych pasujących produktach.",
+          "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Logowanie e-mailem i hasłem",
-        "description": "Zaloguj się bezpośrednio do swojego konta Action.com. Home Assistant wyśle Twoje dane raz do punktu logowania action.com i zachowa tylko wynikowy plik cookie sesji — hasło nigdy nie jest zapisywane.",
+        "description": "Zaloguj się bezpośrednio na konto Action.com. Home Assistant wysyła żądanie HTTPS do punktu logowania i przechowuje dane w prywatnym magazynie integracji, aby ponownie zalogować się po restarcie Core.",
         "data": {
           "username": "📧 E-mail Action.com",
           "password": "🔑 Hasło"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alert produktowy: kategorie",
+        "description": "Wybranie kategorii głównej zaznacza jej podkategorie. Możesz odznaczyć wybrane kategorie, aby zawęzić wybór.",
+        "data": {
+          "categories": "Obserwowane kategorie"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Alert produktowy: obserwowanie",
         "description": "Wybierz słowa kluczowe lub stałe kategorie. Pusta lista nie daje wyników.",
         "data": {
-          "keywords": "Słowa kluczowe (oddzielone przecinkami)",
-          "categories": "Kategorie",
+          "keywords": "🔎 Słowa kluczowe",
+          "categories": "Kategorie główne",
           "product_watch": "Obserwowane produkty",
-          "auto_notify": "Wysyłaj powiadomienia automatycznie"
+          "auto_notify": "Wysyłaj powiadomienia automatycznie",
+          "_category_roots": "Kategorie główne"
         },
         "data_description": {
-          "keywords": "Oddziel słowa przecinkami.",
-          "categories": "Kategorie z mapy witryny wybranego sklepu. 📁 oznacza kategorię główną; ↳ podkategorię.",
+          "keywords": "Wpisz hasło i naciśnij Enter, aby dodać je jako tag.",
           "product_watch": "Wybierz listy do obserwowania.",
-          "auto_notify": "Powiadamiaj o nowych pasujących produktach."
+          "auto_notify": "Powiadamiaj o nowych pasujących produktach.",
+          "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Przyszłe oferty tylko gdy Action.com je udostępnia.",
         "data": {
           "deal_weeks": "Obserwowane tygodnie"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alert produktowy: kategorie",
+        "description": "Wybranie kategorii głównej zaznacza jej podkategorie. Możesz odznaczyć wybrane kategorie, aby zawęzić wybór.",
+        "data": {
+          "categories": "Obserwowane kategorie"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Otwórz oryginalny paragon Action.com",
-      "description": "Zwraca adres URL oryginalnego paragonu do otwarcia w osobnej karcie przeglądarki.",
+      "name": "Wczytaj wybrany paragon",
+      "description": "Zwraca oficjalne dane Action.com i kod QR jednego paragonu. Karta Home Assistant wyświetla tylko ten paragon i nie otwiera strony Action.com.",
       "fields": {
         "entry_id": {
           "name": "Wpis integracji",

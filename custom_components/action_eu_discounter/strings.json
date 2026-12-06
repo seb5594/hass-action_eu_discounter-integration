@@ -57,16 +57,17 @@
         "title": "🔎 Product alert: product watch",
         "description": "Choose keywords or permanent categories. An empty watch list does not match every product.",
         "data": {
-          "keywords": "🔎 Keywords (comma-separated)",
-          "categories": "Categories",
+          "keywords": "🔎 Keywords",
+          "categories": "Main categories",
           "product_watch": "Product watch",
-          "auto_notify": "Send notifications automatically"
+          "auto_notify": "Send notifications automatically",
+          "_category_roots": "Main categories"
         },
         "data_description": {
-          "keywords": "Separate search terms with commas.",
-          "categories": "Categories from the selected storefront sitemap. 📁 marks a main category; ↳ marks a subcategory.",
+          "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
-          "auto_notify": "Notify on newly matching products."
+          "auto_notify": "Notify on newly matching products.",
+          "_category_roots": "Choose main categories. You can refine individual subcategories in the next step."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Sign in directly with HTTPS POST",
-        "description": "Sign in to your Action.com account directly. Home Assistant sends your credentials once to action.com's sign-in endpoint and keeps only the resulting session cookie — your password is never stored.",
+        "description": "Sign in directly with your Action.com account. Home Assistant sends an HTTPS request to Action.com's login endpoint, then keeps the credentials in private integration storage so it can sign in again after a Core restart.",
         "data": {
           "username": "📧 Action.com email",
           "password": "🔑 Password"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Product alert: category details",
+        "description": "Select which categories to watch. Selecting a main category includes all of its listed subcategories; clear individual categories to narrow the selection.",
+        "data": {
+          "categories": "Categories to watch"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Product alert: product watch",
         "description": "Choose keywords or permanent categories. An empty watch list does not match every product.",
         "data": {
-          "keywords": "🔎 Keywords (comma-separated)",
-          "categories": "Categories",
+          "keywords": "🔎 Keywords",
+          "categories": "Main categories",
           "product_watch": "Product watch",
-          "auto_notify": "Send notifications automatically"
+          "auto_notify": "Send notifications automatically",
+          "_category_roots": "Main categories"
         },
         "data_description": {
-          "keywords": "Separate search terms with commas.",
-          "categories": "Categories from the selected storefront sitemap. 📁 marks a main category; ↳ marks a subcategory.",
+          "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
-          "auto_notify": "Notify on newly matching products."
+          "auto_notify": "Notify on newly matching products.",
+          "_category_roots": "Choose main categories. You can refine individual subcategories in the next step."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Upcoming offers are included only when Action.com makes their data available.",
         "data": {
           "deal_weeks": "Weeks to watch"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Product alert: category details",
+        "description": "Select which categories to watch. Selecting a main category includes all of its listed subcategories; clear individual categories to narrow the selection.",
+        "data": {
+          "categories": "Categories to watch"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Open original Action.com receipt",
-      "description": "Returns the genuine receipt URL for opening in a top-level browser tab.",
+      "name": "Load selected receipt",
+      "description": "Returns official Action.com data and its QR payload for one receipt. The Home Assistant card displays only that receipt; no Action.com page is opened.",
       "fields": {
         "entry_id": {
           "name": "Integration entry",

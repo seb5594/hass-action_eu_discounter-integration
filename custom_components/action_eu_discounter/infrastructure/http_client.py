@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from http.cookies import SimpleCookie
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
@@ -57,6 +58,60 @@ class ActionHttpClient:
             if "=" in part:
                 k, v = part.split("=", 1)
                 self._cookies[k.strip()] = v.strip()
+
+    def cookie_header(self) -> str:
+        """Return the currently retained Action.com cookie header."""
+        return "; ".join(f"{key}={value}" for key, value in self._cookies.items())
+
+    async def refresh_auth_cookie(self, hreflang: str) -> str | None:
+        """Use Action.com's own cookie refresh endpoint and retain rotated cookies."""
+        if not self._cookies.get("tokensId") or not self._cookies.get("refreshToken"):
+            return None
+
+        use_oidc = self._cookies.get("oidcMigration", "").casefold() == "true"
+        refresh_path = "/api/auth/oidc/refresh" if use_oidc else "/api/auth/refresh"
+        url = f"https://www.action.com{refresh_path}"
+        headers = {
+            "User-Agent": DEFAULT_USER_AGENT,
+            "Accept": "application/json",
+            "Origin": "https://www.action.com",
+            "Referer": f"https://www.action.com/{hreflang}/",
+        }
+        try:
+            async with self._session.post(
+                url,
+                headers=headers,
+                cookies=self._cookies,
+                allow_redirects=False,
+                timeout=20,
+            ) as response:
+                if response.status == 401:
+                    return None
+                if response.status == 429:
+                    raise ActionHttpError(
+                        "Action.com session refresh rate limited",
+                        retry_after=_parse_retry_after(response.headers.get("Retry-After")),
+                    )
+                response.raise_for_status()
+                self._merge_set_cookie_headers(response.headers.getall("Set-Cookie", []))
+                return self.cookie_header()
+        except (ClientError, TimeoutError) as err:
+            _LOGGER.debug("Action.com session refresh failed: %s", err)
+            raise ActionHttpError("Action.com session refresh request failed") from err
+
+    def _merge_set_cookie_headers(self, headers: list[str]) -> None:
+        """Merge token rotations and deletions into the retained request cookies."""
+        for header in headers:
+            parsed = SimpleCookie()
+            try:
+                parsed.load(header)
+            except Exception:  # noqa: BLE001 - malformed upstream cookie is ignored
+                continue
+            for name, morsel in parsed.items():
+                if morsel["max-age"] == "0" or not morsel.value:
+                    self._cookies.pop(name, None)
+                else:
+                    self._cookies[name] = morsel.value
 
     async def get_text(self, url: str, headers: dict[str, str] | None = None) -> str:
         """Perform an HTTP GET request and return UTF-8 HTML/text."""

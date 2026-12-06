@@ -28,6 +28,7 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
+from .compat import create_store
 from .const import (
     CONF_COUNTRY_CODE,
     CONF_HREFLANG,
@@ -64,6 +65,8 @@ _LOGGER = logging.getLogger(__name__)
 LOGIN_HELPER_URL = (
     "https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/"
 )
+_PROFILE_CATEGORY_ROOTS = "_category_roots"
+_PROFILE_CATEGORY_ROOTS_INITIAL = "_category_roots_initial"
 
 # Localized paths to ``my Action.com`` are not predictable per market, so we always link users
 # to the storefront's root login URL; the English instructions are kept concise and work
@@ -154,6 +157,20 @@ def _parse_notify_data_yaml(raw: str) -> dict[str, str]:
     return {str(k): str(v) for k, v in parsed.items()}
 
 
+def _normalize_profile_values(value: Any) -> list[str]:
+    """Normalize current tag lists and legacy comma-separated profile values."""
+    values = value if isinstance(value, (list, tuple, set)) else str(value or "").split(",")
+    output = []
+    seen = set()
+    for item in values:
+        normalized = str(item).strip()
+        key = normalized.casefold()
+        if normalized and key not in seen:
+            output.append(normalized)
+            seen.add(key)
+    return output
+
+
 def _profile_schema(
     *,
     defaults: dict[str, Any] | None = None,
@@ -231,16 +248,12 @@ def _commit_profile(
         CONF_PROFILE_ID: user_input.get(CONF_PROFILE_ID) or nickname.lower().replace(" ", "_") or uuid.uuid4().hex[:8],
         CONF_PROFILE_NICKNAME: nickname,
         CONF_PROFILE_PERSON: person,
-        CONF_PROFILE_KEYWORDS: [
-            kw.strip()
-            for kw in str(user_input.get(CONF_PROFILE_KEYWORDS, "")).split(",")
-            if kw.strip()
-        ],
-        CONF_PROFILE_CATEGORIES: [
-            cat.strip()
-            for cat in (user_input.get(CONF_PROFILE_CATEGORIES) or [] if isinstance(user_input.get(CONF_PROFILE_CATEGORIES), list) else str(user_input.get(CONF_PROFILE_CATEGORIES, "")).split(","))
-            if cat.strip()
-        ],
+        CONF_PROFILE_KEYWORDS: _normalize_profile_values(
+            user_input.get(CONF_PROFILE_KEYWORDS)
+        ),
+        CONF_PROFILE_CATEGORIES: _normalize_profile_values(
+            user_input.get(CONF_PROFILE_CATEGORIES)
+        ),
         CONF_PROFILE_INCLUDE_NEW: bool(user_input.get(CONF_PROFILE_INCLUDE_NEW, True)),
         CONF_PROFILE_INCLUDE_DEALS: bool(user_input.get(CONF_PROFILE_INCLUDE_DEALS, True)),
         CONF_PROFILE_DEAL_SCOPE: user_input.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT),
@@ -313,7 +326,7 @@ class ProductAlertFlow:
         })
 
     async def _category_options(self):
-        """Load the complete sitemap category tree with visible hierarchy markers."""
+        """Load the complete Action.com sitemap category hierarchy."""
         if getattr(self, "_category_cache", None) is None:
             from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -326,7 +339,7 @@ class ProductAlertFlow:
                     async_get_clientsession(self.hass)
                 )).get_endpoints(locale)
                 self._category_cache = {
-                    item.slug: ("📁 " if item.parent_slug is None else "  ↳ ") + item.name
+                    item.slug: item
                     for item in sorted(
                         result.categories,
                         key=lambda item: tuple(item.slug.casefold().split("/")),
@@ -337,37 +350,120 @@ class ProductAlertFlow:
                 self._category_cache = {}
         return self._category_cache
 
+    @staticmethod
+    def _category_roots(nodes, selected_categories):
+        selected = set(_normalize_profile_values(selected_categories))
+        return sorted({
+            category.slug.split("/", 1)[0]
+            for category in nodes.values()
+            if category.slug in selected
+        } | {
+            category.split("/", 1)[0]
+            for category in selected
+            if category
+        })
+
+    async def async_step_profile_categories(self, user_input=None):
+        """Preselect each chosen root and its descendants for individual refinement."""
+        draft = self._profile_draft
+        if user_input is not None:
+            draft[CONF_PROFILE_CATEGORIES] = _normalize_profile_values(
+                user_input.get(CONF_PROFILE_CATEGORIES)
+            )
+            draft.pop(_PROFILE_CATEGORY_ROOTS, None)
+            draft.pop(_PROFILE_CATEGORY_ROOTS_INITIAL, None)
+            if draft.get(CONF_PROFILE_INCLUDE_DEALS):
+                return await self.async_step_profile_weeks()
+            return await self._finish_profile()
+
+        nodes = await self._category_options()
+        roots = _normalize_profile_values(draft.get(_PROFILE_CATEGORY_ROOTS))
+        if not roots:
+            roots = self._category_roots(nodes, draft.get(CONF_PROFILE_CATEGORIES, []))
+        visible = {
+            slug: item
+            for slug, item in nodes.items()
+            if any(slug == root or slug.startswith(root + "/") for root in roots)
+        }
+        current = _normalize_profile_values(draft.get(CONF_PROFILE_CATEGORIES))
+        initial_roots = set(_normalize_profile_values(
+            draft.get(_PROFILE_CATEGORY_ROOTS_INITIAL)
+        ))
+        added_roots = set(roots) - initial_roots
+        if not current:
+            selected = set(visible)
+        else:
+            selected = {slug for slug in current if slug in visible}
+            for root in added_roots:
+                selected.update(
+                    slug for slug in visible
+                    if slug == root or slug.startswith(root + "/")
+                )
+        options = [
+            {
+                "value": slug,
+                "label": ("📁 " if "/" not in slug else "  ↳ ") + item.name,
+            }
+            for slug, item in visible.items()
+        ]
+        return self.async_show_form(
+            step_id="profile_categories",
+            data_schema=vol.Schema({
+                vol.Optional(
+                    CONF_PROFILE_CATEGORIES,
+                    default=sorted(selected),
+                ): selector.SelectSelector(selector.SelectSelectorConfig(
+                    options=options,
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )),
+            }),
+        )
+
     async def async_step_profile_watch(self, user_input=None):
-        """Group product watches and use a conditional week-selection step."""
+        """Collect keyword tags and main-category branches for the watch profile."""
         draft = self._profile_draft
         if user_input is not None:
             draft.update(user_input)
             watches = user_input["product_watch"]
             draft[CONF_PROFILE_INCLUDE_NEW] = "new" in watches
             draft[CONF_PROFILE_INCLUDE_DEALS] = "deals" in watches
+            roots = _normalize_profile_values(user_input.get(_PROFILE_CATEGORY_ROOTS))
+            draft[_PROFILE_CATEGORY_ROOTS] = roots
+            if roots:
+                return await self.async_step_profile_categories()
+            draft[CONF_PROFILE_CATEGORIES] = []
             if draft[CONF_PROFILE_INCLUDE_DEALS]:
                 return await self.async_step_profile_weeks()
             return await self._finish_profile()
-        options = dict(await self._category_options())
+        nodes = await self._category_options()
         current = draft.get(CONF_PROFILE_CATEGORIES, [])
-        if isinstance(current, str):
-            current = [x.strip() for x in current.split(",") if x.strip()]
-        options.update({x: options.get(x, x) for x in current})
+        if not isinstance(current, list):
+            current = _normalize_profile_values(current)
+        roots = self._category_roots(nodes, current)
+        if _PROFILE_CATEGORY_ROOTS_INITIAL not in draft:
+            draft[_PROFILE_CATEGORY_ROOTS_INITIAL] = roots.copy()
+        top_level = [
+            item for item in nodes.values() if "/" not in item.slug
+        ]
         watches = [key for key, field in (
             ("new", CONF_PROFILE_INCLUDE_NEW), ("deals", CONF_PROFILE_INCLUDE_DEALS)
         ) if draft.get(field, True)]
         schema = vol.Schema({
-            vol.Optional(CONF_PROFILE_KEYWORDS, default=draft.get(CONF_PROFILE_KEYWORDS, "")): str,
-            vol.Optional(CONF_PROFILE_CATEGORIES, default=current): selector.SelectSelector(
+            vol.Optional(
+                CONF_PROFILE_KEYWORDS,
+                default=_normalize_profile_values(draft.get(CONF_PROFILE_KEYWORDS)),
+            ): selector.SelectSelector(selector.SelectSelectorConfig(
+                options=[], multiple=True, custom_value=True,
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            )),
+            vol.Optional(_PROFILE_CATEGORY_ROOTS, default=roots): selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=[
-                        {"value": key, "label": label}
-                        for key, label in sorted(
-                            options.items(),
-                            key=lambda item: tuple(item[0].casefold().split("/")),
-                        )
+                        {"value": item.slug, "label": item.name}
+                        for item in top_level
                     ],
-                    multiple=True, mode=selector.SelectSelectorMode.DROPDOWN,
+                    multiple=True, mode=selector.SelectSelectorMode.LIST,
                 )
             ),
             vol.Required("product_watch", default=watches): selector.SelectSelector(
@@ -424,6 +520,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._profiles: list[dict[str, Any]] = []
         self._profile_draft: dict[str, Any] = {}
         self._entry_creation_started = False
+        self._pending_credentials: dict[str, str] | None = None
 
     @staticmethod
     @callback
@@ -571,6 +668,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 }.get(err.code, "direct_unexpected")
             else:
                 del password
+                self._pending_credentials = {"username": email, "password": user_input[CONF_PASSWORD]}
                 return await self._async_save_account({
                     CONF_SESSION_COOKIE: result.cookie_header,
                     CONF_USERNAME: result.account_label,
@@ -606,6 +704,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             data.pop(CONF_PASSWORD, None)
             data.pop("oauth_token", None)
             data.pop("auth_implementation", None)
+            credential_store = create_store(
+                self.hass,
+                1,
+                f"{DOMAIN}.credentials.{entry.unique_id or entry.entry_id}",
+                private=True,
+            )
+            if self._pending_credentials:
+                await credential_store.async_save(self._pending_credentials)
+            else:
+                await credential_store.async_remove()
             self.hass.config_entries.async_update_entry(
                 entry, data={**data, **account_data}, options=options
             )
@@ -733,6 +841,14 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 self.unique_id,
             )
             return self.async_abort(reason="already_configured")
+        if self._pending_credentials:
+            credential_store = create_store(
+                self.hass,
+                1,
+                f"{DOMAIN}.credentials.{unique_id}",
+                private=True,
+            )
+            await credential_store.async_save(self._pending_credentials)
         self._entry_creation_started = True
         _LOGGER.info("Creating Action.com config entry for storefront %s", locale.hreflang)
         return self.async_create_entry(title=f"Action.com ({locale.hreflang})", data=self._data)
@@ -898,7 +1014,7 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
             return self.async_abort(reason="no_profiles")
         self._profile_draft = {
             **current,
-            CONF_PROFILE_KEYWORDS: ",".join(current.get(CONF_PROFILE_KEYWORDS, [])),
+            CONF_PROFILE_KEYWORDS: current.get(CONF_PROFILE_KEYWORDS, []),
             CONF_PROFILE_NOTIFY_DATA: yaml.safe_dump(current.get(CONF_PROFILE_NOTIFY_DATA, {})),
         }
         return await self.async_step_add_profile()

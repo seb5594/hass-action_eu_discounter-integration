@@ -68,8 +68,32 @@ const css = `
   .qr-location {max-width:100%;padding:9px 14px;border:1px solid #e2e8f0;border-radius:999px;
     background:#fff;color:#5a6878;font-size:.88rem}
   .original-dialog {width:min(94vw,480px);max-height:calc(100dvh - 28px);padding:24px}
-  .original-link {display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;
-    border:0;border-radius:16px;background:#073c87;color:#fff;font-weight:650;text-align:center}
+  .receipt-original-dialog {width:min(96vw,620px);max-height:calc(100dvh - 20px);padding:18px;
+    align-content:start;justify-items:stretch;text-align:left;background:#f3f5f8}
+  .receipt-original-dialog:fullscreen {width:100%;height:100%;max-height:100%;padding:12px 12px max(12px,env(safe-area-inset-bottom));
+    align-content:start;border:0;border-radius:0;box-shadow:none;background:#eef2f6}
+  .original-paper {width:min(100%,520px);box-sizing:border-box;margin:0 auto;padding:clamp(20px,5vw,36px);
+    display:grid;gap:14px;background:#fff;color:#161616;border-radius:4px;box-shadow:0 3px 14px rgba(0,0,0,.12);
+    font-family:Arial,Helvetica,sans-serif;font-size:.88rem}
+  .original-logo {justify-self:center;font-size:1.75rem;font-weight:900;font-style:italic;letter-spacing:-.08em}
+  .original-store {display:grid;gap:4px;text-align:center}
+  .original-store strong {font-size:1.08rem}
+  .original-store span,.original-note {font-size:.77rem;color:#565656}
+  .original-items {display:grid;border-top:1px solid #ddd}
+  .original-line {display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:12px;align-items:start;
+    padding:10px 0;border-bottom:1px solid #eee}
+  .original-item {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0}
+  .original-table-head {color:#454545;font-weight:700;font-size:.76rem}
+  .original-quantity {text-align:center;font-variant-numeric:tabular-nums}
+  .original-item-copy {display:grid;gap:3px;min-width:0}
+  .original-item-code {color:#666;font-size:.76rem}
+  .original-total {display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #bbb;font-weight:750}
+  .original-vat {display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:5px;font-size:.7rem}
+  .original-vat strong,.original-vat span {text-align:right}
+  .original-vat strong:first-child,.original-vat span:nth-child(4n+1) {text-align:left}
+  .original-qr {display:grid;justify-items:center;gap:8px;margin:8px 0}
+  .original-qr img {width:min(64vw,280px);height:auto;padding:8px;background:#fff}
+  .original-source {padding-top:8px;border-top:1px solid #eee;text-align:center;color:#767676;font-size:.72rem}
   .original-action {display:block}
   .original-action button {width:100%;border-radius:14px}
   .small {font-size:.84rem;color:var(--secondary-text-color)}
@@ -142,20 +166,20 @@ const node = (tag, text, cls) => { const e=document.createElement(tag);if(text!=
 const button = (title, fn, cls) => {const b=node("button",title,cls);b.type="button";b.addEventListener("click",fn);return b;};
 function safeLink(url) {try {const u=new URL(url);return u.protocol==="https:" && (u.hostname==="www.action.com" || u.hostname.endsWith(".publications.action.com")) ? u.href:null;}catch{return null;}}
 const receiptActionLabels = {
-  en: {collapse:"Collapse", qr:"QR code", original:"Show original receipt", originalTitle:"Original receipt", originalLoading:"Opening Action.com…", originalError:"The original Action.com receipt could not be opened.", originalOpen:"Open original receipt on Action.com", originalBlocked:"Your browser blocked the new tab. Use the button below to open the genuine Action.com page.", originalSession:"Action.com uses your browser's own session. Sign in there if prompted.", unavailable:"No QR code was supplied for this receipt."},
-  de: {collapse:"Einklappen", qr:"QR-Code", original:"Original Bon anzeigen", originalTitle:"Original Bon", originalLoading:"Action.com wird geöffnet…", originalError:"Der Originalbon von Action.com konnte nicht geöffnet werden.", originalOpen:"Originalbon auf Action.com öffnen", originalBlocked:"Dein Browser hat den neuen Tab blockiert. Öffne die echte Action.com-Seite über den Button unten.", originalSession:"Action.com verwendet die Anmeldung deines Browsers. Falls eine Anmeldung verlangt wird, melde dich dort an.", unavailable:"Für diesen Bon wurde kein QR-Code geliefert."},
-  cs: {collapse:"Sbalit", qr:"QR kód", original:"Zobrazit originální doklad", originalTitle:"Originální doklad", originalOpen:"Otevřít originální doklad na Action.com", originalBlocked:"Prohlížeč zablokoval novou kartu. Otevři skutečnou stránku Action.com tlačítkem níže.", originalSession:"Action.com používá relaci tohoto prohlížeče. Pokud budeš vyzván, přihlas se.", unavailable:"Pro tento doklad nebyl dodán QR kód."},
-  es: {collapse:"Contraer", qr:"Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", originalOpen:"Abrir recibo original en Action.com", originalBlocked:"El navegador bloqueó la nueva pestaña. Abre la página real de Action.com con el botón de abajo.", originalSession:"Action.com utiliza la sesión de este navegador. Inicia sesión si te lo solicita.", unavailable:"Este recibo no contiene un código QR."},
-  fr: {collapse:"Réduire", qr:"Code QR", original:"Afficher le ticket original", originalTitle:"Ticket original", originalOpen:"Ouvrir le ticket original sur Action.com", originalBlocked:"Le navigateur a bloqué le nouvel onglet. Ouvre la vraie page Action.com avec le bouton ci-dessous.", originalSession:"Action.com utilise la session de ce navigateur. Connecte-toi si le site le demande.", unavailable:"Aucun code QR n’a été fourni pour ce ticket."},
-  it: {collapse:"Comprimi", qr:"Codice QR", original:"Mostra scontrino originale", originalTitle:"Scontrino originale", originalOpen:"Apri lo scontrino originale su Action.com", originalBlocked:"Il browser ha bloccato la nuova scheda. Apri la pagina Action.com con il pulsante qui sotto.", originalSession:"Action.com usa la sessione di questo browser. Accedi se richiesto.", unavailable:"Per questo scontrino non è disponibile alcun codice QR."},
-  nl: {collapse:"Inklappen", qr:"QR-code", original:"Originele kassabon tonen", originalTitle:"Originele kassabon", originalOpen:"Originele kassabon openen op Action.com", originalBlocked:"Je browser heeft het nieuwe tabblad geblokkeerd. Open de echte Action.com-pagina met de knop hieronder.", originalSession:"Action.com gebruikt de sessie van deze browser. Log in als daarom wordt gevraagd.", unavailable:"Voor deze kassabon is geen QR-code geleverd."},
-  pl: {collapse:"Zwiń", qr:"Kod QR", original:"Pokaż oryginalny paragon", originalTitle:"Oryginalny paragon", originalOpen:"Otwórz oryginalny paragon w Action.com", originalBlocked:"Przeglądarka zablokowała nową kartę. Otwórz prawdziwą stronę Action.com przyciskiem poniżej.", originalSession:"Action.com używa sesji tej przeglądarki. Zaloguj się, jeśli pojawi się prośba.", unavailable:"Dla tego paragonu nie otrzymano kodu QR."},
-  pt: {collapse:"Recolher", qr:"Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", originalOpen:"Abrir recibo original em Action.com", originalBlocked:"O navegador bloqueou o novo separador. Abra a página real da Action.com com o botão abaixo.", originalSession:"A Action.com usa a sessão deste navegador. Inicie sessão se for solicitado.", unavailable:"Este recibo não forneceu um código QR."},
-  ro: {collapse:"Restrânge", qr:"Cod QR", original:"Afișează bonul original", originalTitle:"Bon original", originalOpen:"Deschide bonul original pe Action.com", originalBlocked:"Browserul a blocat fila nouă. Deschide pagina reală Action.com cu butonul de mai jos.", originalSession:"Action.com folosește sesiunea acestui browser. Autentifică-te dacă ți se cere.", unavailable:"Pentru acest bon nu a fost furnizat niciun cod QR."},
-  sk: {collapse:"Zbaliť", qr:"QR kód", original:"Zobraziť originálny doklad", originalTitle:"Originálny doklad", originalOpen:"Otvoriť originálny doklad na Action.com", originalBlocked:"Prehliadač zablokoval novú kartu. Otvor skutočnú stránku Action.com tlačidlom nižšie.", originalSession:"Action.com používa reláciu tohto prehliadača. Ak sa zobrazí výzva, prihlás sa.", unavailable:"Pre tento doklad nebol dodaný QR kód."},
-  hr: {collapse:"Sažmi", qr:"QR kod", original:"Prikaži izvorni račun", originalTitle:"Izvorni račun", originalOpen:"Otvori izvorni račun na Action.com", originalBlocked:"Preglednik je blokirao novu karticu. Otvori pravu stranicu Action.com gumbom ispod.", originalSession:"Action.com koristi sesiju ovog preglednika. Prijavi se ako se to zatraži.", unavailable:"Za ovaj račun nije dostavljen QR kod."},
-  sl: {collapse:"Strni", qr:"Koda QR", original:"Prikaži izvirni račun", originalTitle:"Izvirni račun", originalOpen:"Odpri izvirni račun na Action.com", originalBlocked:"Brskalnik je blokiral nov zavihek. Pravo stran Action.com odpri s spodnjim gumbom.", originalSession:"Action.com uporablja sejo tega brskalnika. Če je zahtevano, se prijavi.", unavailable:"Za ta račun QR-koda ni bilo."},
-  bg: {collapse:"Свиване", qr:"QR код", original:"Покажи оригиналната бележка", originalTitle:"Оригинална бележка", originalOpen:"Отвори оригиналната бележка в Action.com", originalBlocked:"Браузърът блокира новия раздел. Отвори истинската страница на Action.com с бутона по-долу.", originalSession:"Action.com използва сесията на този браузър. Влез, ако сайтът поиска.", unavailable:"За тази бележка няма предоставен QR код."},
+  en: {collapse:"Collapse", qr:"QR code", original:"Show original receipt", originalTitle:"Original receipt", originalLoading:"Loading receipt…", originalError:"The receipt could not be loaded.", article:"Item", quantity:"Qty", price:"Price", source:"Official Action.com receipt data and QR payload.", qrCaption:"QR code for return or exchange", unavailable:"No QR code was supplied for this receipt."},
+  de: {collapse:"Einklappen", qr:"QR-Code", original:"Original Bon anzeigen", originalTitle:"Original Bon", originalLoading:"Kassenbon wird geladen…", originalError:"Der Kassenbon konnte nicht geladen werden.", article:"Artikel", quantity:"Menge", price:"Preis", source:"Offizielle Action.com-Bondaten und QR-Payload.", qrCaption:"QR-Code für Umtausch oder Rückgabe", unavailable:"Für diesen Bon wurde kein QR-Code geliefert."},
+  cs: {collapse:"Sbalit", qr:"QR kód", original:"Zobrazit originální doklad", originalTitle:"Originální doklad", originalLoading:"Načítání dokladu…", originalError:"Doklad se nepodařilo načíst.", article:"Položka", quantity:"Množství", price:"Cena", source:"Oficiální data dokladu Action.com a QR payload.", qrCaption:"QR kód pro vrácení nebo výměnu", unavailable:"Pro tento doklad nebyl dodán QR kód."},
+  es: {collapse:"Contraer", qr:"Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", originalLoading:"Cargando recibo…", originalError:"No se pudo cargar el recibo.", article:"Artículo", quantity:"Cant.", price:"Precio", source:"Datos oficiales del recibo de Action.com y código QR.", qrCaption:"Código QR para devolución o cambio", unavailable:"Este recibo no contiene un código QR."},
+  fr: {collapse:"Réduire", qr:"Code QR", original:"Afficher le ticket original", originalTitle:"Ticket original", originalLoading:"Chargement du ticket…", originalError:"Impossible de charger le ticket.", article:"Article", quantity:"Qté", price:"Prix", source:"Données officielles du ticket Action.com et code QR.", qrCaption:"Code QR pour retour ou échange", unavailable:"Aucun code QR n’a été fourni pour ce ticket."},
+  it: {collapse:"Comprimi", qr:"Codice QR", original:"Mostra scontrino originale", originalTitle:"Scontrino originale", originalLoading:"Caricamento scontrino…", originalError:"Impossibile caricare lo scontrino.", article:"Articolo", quantity:"Qtà", price:"Prezzo", source:"Dati ufficiali dello scontrino Action.com e codice QR.", qrCaption:"Codice QR per reso o cambio", unavailable:"Per questo scontrino non è disponibile alcun codice QR."},
+  nl: {collapse:"Inklappen", qr:"QR-code", original:"Originele kassabon tonen", originalTitle:"Originele kassabon", originalLoading:"Bon wordt geladen…", originalError:"De bon kon niet worden geladen.", article:"Artikel", quantity:"Aantal", price:"Prijs", source:"Officiële Action.com-bongegevens en QR-code.", qrCaption:"QR-code voor retour of omruiling", unavailable:"Voor deze kassabon is geen QR-code geleverd."},
+  pl: {collapse:"Zwiń", qr:"Kod QR", original:"Pokaż oryginalny paragon", originalTitle:"Oryginalny paragon", originalLoading:"Wczytywanie paragonu…", originalError:"Nie udało się wczytać paragonu.", article:"Produkt", quantity:"Ilość", price:"Cena", source:"Oficjalne dane paragonu Action.com i kod QR.", qrCaption:"Kod QR do zwrotu lub wymiany", unavailable:"Dla tego paragonu nie otrzymano kodu QR."},
+  pt: {collapse:"Recolher", qr:"Código QR", original:"Mostrar recibo original", originalTitle:"Recibo original", originalLoading:"A carregar o recibo…", originalError:"Não foi possível carregar o recibo.", article:"Artigo", quantity:"Qtd.", price:"Preço", source:"Dados oficiais do recibo Action.com e código QR.", qrCaption:"Código QR para devolução ou troca", unavailable:"Este recibo não forneceu um código QR."},
+  ro: {collapse:"Restrânge", qr:"Cod QR", original:"Afișează bonul original", originalTitle:"Bon original", originalLoading:"Se încarcă bonul…", originalError:"Bonul nu a putut fi încărcat.", article:"Articol", quantity:"Cant.", price:"Preț", source:"Datele oficiale ale bonului Action.com și codul QR.", qrCaption:"Cod QR pentru retur sau schimb", unavailable:"Pentru acest bon nu a fost furnizat niciun cod QR."},
+  sk: {collapse:"Zbaliť", qr:"QR kód", original:"Zobraziť originálny doklad", originalTitle:"Originálny doklad", originalLoading:"Načítava sa doklad…", originalError:"Doklad sa nepodarilo načítať.", article:"Položka", quantity:"Množstvo", price:"Cena", source:"Oficiálne údaje dokladu Action.com a QR kód.", qrCaption:"QR kód na vrátenie alebo výmenu", unavailable:"Pre tento doklad nebol dodaný QR kód."},
+  hr: {collapse:"Sažmi", qr:"QR kod", original:"Prikaži izvorni račun", originalTitle:"Izvorni račun", originalLoading:"Učitavanje računa…", originalError:"Račun nije moguće učitati.", article:"Artikl", quantity:"Kol.", price:"Cijena", source:"Službeni podaci računa Action.com i QR kod.", qrCaption:"QR kod za povrat ili zamjenu", unavailable:"Za ovaj račun nije dostavljen QR kod."},
+  sl: {collapse:"Strni", qr:"Koda QR", original:"Prikaži izvirni račun", originalTitle:"Izvirni račun", originalLoading:"Nalaganje računa…", originalError:"Računa ni bilo mogoče naložiti.", article:"Izdelek", quantity:"Kol.", price:"Cena", source:"Uradni podatki računa Action.com in koda QR.", qrCaption:"Koda QR za vračilo ali zamenjavo", unavailable:"Za ta račun QR-koda ni bilo."},
+  bg: {collapse:"Свиване", qr:"QR код", original:"Покажи оригиналната бележка", originalTitle:"Оригинална бележка", originalLoading:"Зареждане на касовата бележка…", originalError:"Бележката не може да бъде заредена.", article:"Артикул", quantity:"Кол.", price:"Цена", source:"Официални данни за бележката на Action.com и QR код.", qrCaption:"QR код за връщане или замяна", unavailable:"За тази бележка няма предоставен QR код."},
 };
 const receiptDetailsLabels = {
   en:{subtotal:"Subtotal",discount:"Discount",vat:"VAT",excluded:"Excl.",included:"Incl.",total:"Total",receiptNumber:"Receipt no.",payment:"Payment",returnUntil:"Return until",daysLeft:"days left",notReturnable:"Not returnable",warranty:"Warranty"},
@@ -400,21 +424,52 @@ class ActionReceiptsCard extends BaseActionCard {
     if(location)dialog.append(node("div","📍 "+location,"qr-location"));
   }
   async openOriginal(row){
-    const ui=this.receiptUi;
-    let target=null;
-    try{target=window.open("about:blank","_blank");if(target)target.opener=null;}catch{}
-    const dialog=this.popup(ui.originalTitle,"qr-dialog original-dialog"),loading=node("div",ui.originalLoading||"Opening Action.com…","small");dialog.append(loading);
+    const ui=this.receiptUi,dialog=this.popup(ui.originalTitle,"qr-dialog original-dialog receipt-original-dialog",true);
+    const loading=node("div",ui.originalLoading||"Loading archived receipt…","small");dialog.append(loading);
     try{
-      const result=await this.service("receipt_original",{receipt_id:row.receipt_id});
-      if(!dialog.isConnected){target?.close();return;}
-      const url=safeLink(result.url),parsed=url?new URL(url):null;
-      if(!parsed||parsed.hostname!=="www.action.com"||!parsed.pathname.includes("/mein-action/meine-kassenbons/details/")||parsed.searchParams.get("receiptId")!==row.receipt_id)throw Error("Invalid Action.com receipt URL");
-      if(target&&!target.closed){target.location.replace(url);this.closeQr();return;}
-      loading.textContent=ui.originalBlocked||"Your browser blocked the new tab. Use the button below to open the genuine Action.com page.";
-      const link=node("a",ui.originalOpen||"Open original receipt on Action.com","original-link");link.href=url;link.target="_blank";link.rel="noopener noreferrer";dialog.append(link);
-      dialog.append(node("div",ui.originalSession||"Action.com uses your browser's own session. Sign in there if prompted.","small"));
-    }catch(error){target?.close();if(dialog.isConnected)loading.textContent=(ui.originalError||"The original Action.com receipt could not be opened.")+" "+(error.message||String(error));}
+      const detail=await this.service("receipt_original",{receipt_id:row.receipt_id});
+      if(!dialog.isConnected)return;
+      loading.remove();
+      const paper=node("article",undefined,"original-paper"),summary=[detail.store_street,
+        [detail.store_postal_code,detail.store_city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+      paper.append(node("div","/// ACTION","original-logo"));
+      const store=node("div",undefined,"original-store");store.append(node("strong",detail.store_name||row.store_name));
+      if(summary)store.append(node("span",summary));
+      store.append(node("span",[this.date(detail.purchase_date||row.purchase_date),detail.purchase_time].filter(Boolean).join(" · ")));
+      paper.append(store);
+      const items=node("div",undefined,"original-items"),itemHeader=node("div",undefined,"original-line original-table-head");
+      itemHeader.append(node("strong",ui.article),node("strong",ui.quantity),node("strong",ui.price));items.append(itemHeader);
+      for(const line of detail.items||[]){
+        const entry=node("div",undefined,"original-line"),copy=node("div",undefined,"original-item-copy");
+        copy.append(node("span",line.description));
+        if(line.article_code||line.ean)copy.append(node("span",line.article_code||line.ean,"original-item-code"));
+        const amount=line.total_price??line.unit_price;
+        entry.append(copy,node("span",String(line.quantity??1),"original-quantity"),
+          node("span",amount===null||amount===undefined?"":this.money(amount,detail.currency||row.currency)));
+        items.append(entry);
+      }
+      paper.append(items);
+      const total=node("div",undefined,"original-total");total.append(node("span",this.receiptDetailsUi.total),node("strong",this.money(detail.total_amount??row.total_amount,detail.currency||row.currency)));paper.append(total);
+      if(detail.receipt_number)paper.append(this.originalMeta(this.receiptDetailsUi.receiptNumber,detail.receipt_number));
+      if(detail.payment_methods?.length)paper.append(this.originalMeta(this.receiptDetailsUi.payment,detail.payment_methods.join(", ")));
+      if(detail.returnable===false)paper.append(node("div",this.receiptDetailsUi.notReturnable,"original-note"));
+      else if(detail.returnable===true&&detail.last_return_date)paper.append(node("div",this.receiptDetailsUi.returnUntil+": "+detail.last_return_date,"original-note"));
+      if(detail.warranty_years!==null&&detail.warranty_years!==undefined)paper.append(node("div",this.receiptDetailsUi.warranty+": "+detail.warranty_years,"original-note"));
+      if(Array.isArray(detail.vat_breakdown)&&detail.vat_breakdown.length){
+        const vat=node("div",undefined,"original-vat");
+        for(const label of ["%",this.receiptDetailsUi.vat,this.receiptDetailsUi.excluded,this.receiptDetailsUi.included])vat.append(node("strong",label));
+        for(const tax of detail.vat_breakdown){
+          vat.append(node("span",tax.percentage?String(tax.percentage)+"%":"—"));
+          for(const amount of [tax.vat_amount,tax.total_excluding_vat,tax.total_including_vat])vat.append(node("span",amount===null||amount===undefined?"—":this.money(amount,detail.currency||row.currency)));
+        }
+        paper.append(vat);
+      }
+      if(detail.barcode_svg){const qr=node("div",undefined,"original-qr");qr.append(node("strong",ui.qrCaption),this.qrElement(detail,"qr-code"));paper.append(qr);}
+      paper.append(node("div",ui.source,"original-source"));
+      dialog.append(paper);
+    }catch(error){if(dialog.isConnected)loading.textContent=(ui.originalError||"The archived receipt could not be opened.")+" "+(error.message||String(error));}
   }
+  originalMeta(label,value){const row=node("div",undefined,"original-item");row.append(node("span",label),node("strong",value));return row}
   appendReceiptBreakdown(item,row,detail){
     if(!detail)return;
     const ui=this.receiptDetailsUi,box=node("div",undefined,"receipt-breakdown");let populated=false;

@@ -1,13 +1,17 @@
 """Read-only receipt contract from the Action.com web client (November 2026)."""
 from __future__ import annotations
 
-from datetime import date, datetime
-from dataclasses import replace
-from decimal import Decimal, InvalidOperation
 import re
-from urllib.parse import quote
+from dataclasses import replace
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 
-from ..domain.models import DigitalReceiptDetail, DigitalReceiptLineItem, DigitalReceiptSummary, DigitalReceiptVat
+from ..domain.models import (
+    DigitalReceiptDetail,
+    DigitalReceiptLineItem,
+    DigitalReceiptSummary,
+    DigitalReceiptVat,
+)
 from .http_client import ActionHttpError
 
 LIST_QUERY = """query ReceiptList($limit: Int, $offset: String) {
@@ -41,7 +45,7 @@ DETAIL_QUERY = """query ReceiptDetails($receiptId: String!) {
       code description totalPriceFormat quantity
       price { adjustedSalesPrice regularSalesPrice }
     }
-    paymentMethods membershipId warrantyYears
+    paymentMethods warrantyYears
   }
 }"""
 SEARCH_DETAIL_QUERY = """query ReceiptDetails($receiptId: String!) {
@@ -265,8 +269,9 @@ class ReceiptAPI:
             raise ActionHttpError("Action.com receipt API rejected the request; check the account session")
         return result["data"]
 
-    async def summaries(self, locale, maximum=0):
-        """Zero means all available receipts; stop only at the server's final cursor."""
+    async def summaries(self, locale, maximum=0, stop_on_ids=None):
+        """Load newest-first summaries and optionally stop at a cached receipt."""
+        stop_on_ids = stop_on_ids or set()
         output = []
         ids = set()
         seen = set()
@@ -282,6 +287,8 @@ class ReceiptAPI:
                 raise ActionHttpError("Invalid Action.com receipt list; re-authentication may be required")
             for item in page["receipts"]:
                 summary = parse_summary(item)
+                if summary.receipt_id in stop_on_ids:
+                    return output
                 if summary.receipt_id not in ids:
                     ids.add(summary.receipt_id)
                     output.append(summary)
@@ -297,12 +304,19 @@ class ReceiptAPI:
             seen.add(cursor)
 
     async def detail(self, locale, summary, include_qr=False):
+        """Fetch one parsed Action.com receipt."""
+        detail, _payload = await self.detail_record(locale, summary, include_qr)
+        return detail
+
+    async def detail_record(self, locale, summary, include_qr=True):
+        """Fetch a parsed receipt and the receipt-only object returned by Action.com."""
         query = DETAIL_QUERY if include_qr else SEARCH_DETAIL_QUERY
         data = await self.query(locale, "ReceiptDetails", query,
                                 {"receiptId": summary.receipt_id})
-        detail = parse_detail(summary, data.get("receipt"))
+        payload = data.get("receipt")
+        detail = parse_detail(summary, payload)
         if not include_qr or detail.barcode:
-            return detail
+            return detail, payload
 
         # QR field names have changed between Action.com contract revisions.  Keep
         # the proven product query independent from this optional probe so an
@@ -320,21 +334,7 @@ class ReceiptAPI:
             if isinstance(qr_receipt, dict) and str(qr_receipt.get("id")) == summary.receipt_id:
                 barcode = _barcode(qr_receipt)
                 if barcode:
-                    return replace(detail, barcode=barcode)
-        return detail
-
-    def original_page_url(self, locale, summary):
-        """Build Action.com's genuine receipt detail URL for verified German routes."""
-        if not str(locale.hreflang).lower().startswith("de-"):
-            raise ActionHttpError(
-                f"The original receipt page route is not verified for {locale.hreflang}"
-            )
-        receipt_id = str(summary.receipt_id)
-        if not receipt_id or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" for char in receipt_id):
-            raise ActionHttpError("Invalid Action.com receipt ID")
-        url = (
-            "https://www.action.com/"
-            f"{locale.hreflang.lower()}/mein-action/meine-kassenbons/details/"
-            f"?receiptId={quote(receipt_id, safe='')}"
-        )
-        return url
+                    detail = replace(detail, barcode=barcode)
+                    payload = {**payload, **qr_receipt}
+                    break
+        return detail, payload

@@ -91,6 +91,13 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
             self._http.set_bearer(None)
         return self._authenticated
 
+    async def refresh_session_cookie(
+        self, locale: LocaleInfo, session_cookie: str
+    ) -> str | None:
+        """Refresh and rotate the Action.com session tokens when possible."""
+        self._http.set_cookie_header(session_cookie)
+        return await self._http.refresh_auth_cookie(locale.hreflang)
+
     def clear_authentication(self) -> None:
         """Invalidate runtime credentials without touching public storefront data."""
         self._http.set_bearer(None)
@@ -128,19 +135,14 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         self,
         locale: LocaleInfo,
         max_receipts: int = 50,
+        stop_on_ids: set[str] | None = None,
     ) -> list[DigitalReceiptSummary]:
-        """Fetch paginated digital receipt summaries.
-
-        TODO(next-entity):
-        Inspect '6. Meine digitalen Kassenbons _ Action.com DE.htm' and screenshots
-        'Kassenbons 1.png' & 'Kassenbons 2.png':
-        1. Extract the initial receipt list (weekday, date, store location, total sum).
-        2. Implement pagination matching the 'Mehr anzeigen' (Show more) button/API
-           cursor until max_receipts is reached.
-        """
+        """Fetch paginated digital receipt summaries from Action.com's account API."""
         if not self._authenticated:
             raise PermissionError("Action.com account authentication is required")
-        return await self._receipts.summaries(locale, max_receipts)
+        return await self._receipts.summaries(
+            locale, max_receipts, stop_on_ids=stop_on_ids
+        )
 
     async def fetch_receipt_detail(
         self,
@@ -148,17 +150,28 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         summary: DigitalReceiptSummary,
         include_qr: bool = False,
     ) -> DigitalReceiptDetail:
-        """Fetch line items for a single digital receipt.
-
-        TODO(next-entity):
-        Inspect '7. Meine digitalen Kassenbons Detail _ Action.com DE.htm' and 'Kassenbons 1.png'
-        to extract article descriptions, 7-digit article codes, EANs, quantities, and prices.
-        """
+        """Fetch the product lines for one digital receipt."""
         if not self._authenticated:
             raise PermissionError("Action.com account authentication is required")
-        detail = await self._receipts.detail(locale, summary, include_qr=include_qr)
+        detail, _payload = await self.fetch_receipt_record(
+            locale, summary, include_qr=include_qr
+        )
+        return detail
+
+    async def fetch_receipt_record(
+        self,
+        locale: LocaleInfo,
+        summary: DigitalReceiptSummary,
+        include_qr: bool = True,
+    ) -> tuple[DigitalReceiptDetail, dict]:
+        """Fetch one receipt's official data object, without page-level HTML."""
+        if not self._authenticated:
+            raise PermissionError("Action.com account authentication is required")
+        detail, payload = await self._receipts.detail_record(
+            locale, summary, include_qr=include_qr
+        )
         if not self._app_gateway or not detail.summary.store_id:
-            return detail
+            return detail, payload
 
         store_id = detail.summary.store_id
         try:
@@ -178,19 +191,10 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
                 store_postal_code=str(address.get("postalCode") or "").strip() or detail.summary.store_postal_code,
                 store_city=str(address.get("city") or "").strip() or detail.summary.store_city,
             )
-            return replace(detail, summary=enriched)
+            detail = replace(detail, summary=enriched)
+            return detail, payload
         except (ActionHttpError, KeyError, TypeError, AttributeError) as err:
             # Receipt data remains useful when the optional public enrichment is
             # unavailable or Action changes the store-details contract.
             _LOGGER.debug("Could not enrich receipt %s with store address: %s", summary.receipt_id, err)
-            return detail
-
-    async def fetch_original_receipt_url(
-        self,
-        locale: LocaleInfo,
-        summary: DigitalReceiptSummary,
-    ) -> str:
-        """Return the genuine Action.com receipt URL for top-level navigation."""
-        if not self._authenticated:
-            raise PermissionError("Action.com account authentication is required")
-        return self._receipts.original_page_url(locale, summary)
+            return detail, payload

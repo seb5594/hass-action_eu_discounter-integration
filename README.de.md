@@ -7,9 +7,9 @@
 🇩🇪 Deutsch · [🇬🇧 English](README.md)
 
 [![HACS · Marketplace](https://img.shields.io/badge/HACS-Marketplace-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&repository=hass-action_eu_discounter-integration&category=integration)
-[![Mindest-Home-Assistant](https://img.shields.io/badge/HA-%E2%89%A5%202025.8-03a9f4?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
+[![Mindest-Home-Assistant](https://img.shields.io/badge/HA-%E2%89%A5%202023.12-03a9f4?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
 [![action.com API](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/api_status_badge.json)](.github/api_status.json)
-[![Tests](https://img.shields.io/badge/tests-130%20bestanden-157F71)](tests/)
+[![Tests](https://img.shields.io/badge/tests-146%20bestanden-157F71)](tests/)
 [![Lizenz MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Buy me a Beer](https://img.shields.io/badge/Support-Buy%20me%20a%20B̶e̶e̶r̶-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/seb5594)
 [![PayPal](https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=QMQPNRENXDN26)
@@ -69,7 +69,7 @@ Filialdetails: Falls Action.com keine eindeutige Filial-URL liefert, werden auss
 3. Starte Home Assistant neu, wenn er dazu auffordert. Füge bei einer Erstinstallation
    **Action.com (European Non-Food-Discounter)** unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** hinzu.
 
-Auf älteren Home-Assistant-Versionen mit HACS kannst du dieselbe URL unter
+Die Integration unterstützt Home Assistant Core ab 2023.12.0 und damit die Core-Versionen der letzten drei Jahre. Auf älteren Home-Assistant-Versionen mit HACS kannst du dieselbe URL unter
 **HACS → Benutzerdefinierte Repositorys** mit der Kategorie **Integration** hinzufügen.
 
 ### Manuell
@@ -80,12 +80,15 @@ Entpacke den Inhalt in `config/custom_components/action_eu_discounter/`, sodass
 
 ## 🔐 Zwei Wege, sich bei Action.com anzumelden
 
-Jeder Pfad verifiziert die entstandene Session gegen den lokalisierten
-Action.com-Konto-Hub, bevor gespeichert wird. **Dein Passwort wird nie in Home Assistant abgelegt.**
+Jeder Pfad verifiziert die Session über die Action.com-Kassenbon-API, bevor sie gespeichert
+wird. Für die automatische Anmeldung nach Core-Neustarts liegen Zugangsdaten im privaten
+Integrationsspeicher von Home Assistant. Sie stehen nicht im Konfigurationseintrag oder
+dessen Optionen. Session-Cookies werden über den offiziellen Action.com-Refresh-Endpunkt
+erneuert, wenn sie ein Refresh-Token enthalten.
 
 | Weg | Am besten für | Was er nutzt |
 | --- | --- | --- |
-| 🔐 **Direkt anmelden** *(Standard)* | Jede Installation — Core, Container, Supervisor und HA Companion App | Ein HTTPS-POST an `/api/auth/login`. Home Assistant speichert nur die daraus entstandene Session. |
+| 🔐 **Direkt anmelden** *(Standard)* | Jede Installation — Core, Container, Supervisor und HA Companion App | HTTPS-POST an `/api/auth/login`; Zugangsdaten bleiben im privaten HA-Speicher für automatische Anmeldung. |
 | 🍪 **Session-Cookie** *(Experten)* | Skripte / headless Workflows | Füge ein selbst erfasstes Cookie ein. |
 
 ## 🚀 Schnellstart
@@ -113,8 +116,8 @@ Jedes Profil hat:
 | --- | --- |
 | ✨ **Spitzname** | Bezeichnung in Sensor-Namen („Partnerin", „Alex", „Mama"…) |
 | 🏠 **HA-Person** *(optional)* | Bindung an eine bestehende `person.*`-Entität |
-| 🔎 **Stichworte** | Kommagetrennt, case-insensitive gegen Titel / Code / EAN / Kategoriename abgeglichen |
-| 🗂️ **Kategorien** | Die vollständige Kategorie-Sitemap inklusive Unterkategorien wie `wohnen/bettwasche`; im Auswahlfeld sind Hauptkategorien mit `📁` und Unterkategorien mit `↳` markiert. |
+| 🔎 **Stichworte** | Jeder Suchbegriff wird als eigener Chip gespeichert und ohne Beachtung der Groß-/Kleinschreibung mit Titel / Code / EAN / Kategoriename abgeglichen |
+| 🗂️ **Kategorien** | Zuerst Hauptkategorien wählen; im nächsten Schritt sind deren Unterkategorien vorausgewählt und können einzeln angepasst werden. |
 | 🆕 **Neuheiten beobachten** / 🏷️ **Wochenangebote beobachten** | Pro Quelle schaltbar |
 | 📅 **Zeitraum Angebote** | Nur aktuelle Woche, oder aktuelle + nächste Woche (nächste Woche kommt aus der Action.com-App und bleibt ein experimenteller Haken) |
 | 📣 **Benachrichtigungs-Service** *(optional)* | JEDER Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, `notify.familien_gruppe`, … |
@@ -187,7 +190,7 @@ Dienste:
 | `action_eu_discounter.refresh_data` | Erzwingt die sofortige Aktualisierung von Angeboten, Neuheiten, Rückrufen und Filialen |
 | `action_eu_discounter.notify_profile` | Sendet die aktuellen Matches eines Profils über seinen Benachrichtigungskanal (`profile_id` + optional `force`) |
 | `action_eu_discounter.receipt_search` | Durchsucht digitale Kassenbons per Stichwort / Artikelnummer / EAN (Konto nötig) |
-| `action_eu_discounter.receipt_original` | Gibt die URL des echten deutschen Action.com-Bons zum Öffnen im Browser-Tab zurück |
+| `action_eu_discounter.receipt_original` | Liefert die offiziellen Action.com-Daten und den QR-Payload eines ausgewählten Bons für die eingebettete Bonansicht |
 
 Außerdem enthalten: ein [Bonsuche-Skript-Blueprint](blueprints/script/action_receipt_search.yaml)
 und ein [Profil-Benachrichtigungs-Automation-Blueprint](blueprints/automation/action_notify_profile.yaml).
@@ -234,7 +237,7 @@ gibt's wirklich günstiges Bier 😉).
 
 Beide Karten werden beim Start von Home Assistant automatisch durch die Integration registriert. Eine manuelle Dashboard-Ressource ist nicht notwendig. Nach einem Update Browser bzw. Companion-App neu laden und eine Action.com-Karte über die Kartenauswahl hinzufügen oder YAML verwenden:
 
-Die Wochenangebote-Karte gruppiert die Angebote nach aktueller und nächster Woche, zeigt Gültigkeitszeitraum und verlinkt den Prospekt. Suchfeld, Kategorieauswahl, Sortierung sowie responsives Kachel- und Listenlayout helfen beim Filtern und Durchsehen.
+Die Wochenangebote-Karte gruppiert Produkte nach Angebotswoche, zeigt Zeitraum und Prospekt-Link und bietet Textsuche, Kategorieauswahl, Sortierung sowie responsives Kachel- und Listenlayout.
 
 ```yaml
 type: custom:action-weekly-deals-card
@@ -251,7 +254,9 @@ page_size: 20
 max_receipts: 0
 ```
 
-Die Suche lädt zuerst die Bonübersicht und prüft dann die Artikelpositionen asynchron in Dreiergruppen. Treffer und der Fortschritt „durchsucht/gesamt“ erscheinen bereits, während weitere Bons geprüft werden. Die ersten drei Positionen werden standardmäßig zweizeilig dargestellt: `Menge × Bezeichnung`, darunter die Artikelnummer und rechts der vom Dienst gelieferte Positionsgesamtpreis. Mit **Details** werden alle Positionen geladen; der gleiche Knopf heißt dann **Einklappen** und blendet sie wieder aus. Wenn Action.com die Daten liefert, zeigt die Detailansicht zusätzlich Bonnummer, Zwischensumme, Zahlungsart, MwSt.-Aufschlüsselung, Rückgabefrist und Garantie aus derselben ReceiptDetails-Abfrage wie die Action.com-Webseite. Unter Datum und Filiale stehen genaue Straße/Ort und Kaufzeit. **Original Bon anzeigen** öffnet die echte Action.com-Detail-URL in einem eigenen Browser-Tab. Action.com verbietet das Einbetten seiner Website per CSP; der Browser benötigt deshalb eine eigene Action.com-Anmeldung, wenn die Seite diese anfordert. **🔳 QR-Code** rendert aus der vom Dienst gelieferten QR-Payload einen scanbaren SVG-Code in einer hellen Scanansicht. Das QR-Fenster fordert nach Möglichkeit Vollbild und Bildschirm-Wake-Lock an; echte Gerätehelligkeit kann ein Browser aus Sicherheitsgründen nicht erzwingen.
+Die Suche lädt zuerst die Bonübersicht und prüft dann die Artikelpositionen asynchron in Dreiergruppen. Treffer und Fortschritt erscheinen, während weitere Bons geprüft werden. Standardmäßig sind die ersten drei Positionen sichtbar; Artikelnummer und Preis werden aus den Action.com-Daten übernommen. **Details** blendet alle Positionen und Felder wie Bonnummer, Zwischensumme, Zahlungsart, MwSt., Rückgabefrist und Garantie ein; **Einklappen** blendet sie wieder aus. Straße, Ort und Kaufzeit erscheinen unter Datum und Filiale.
+
+**Original Bon anzeigen** öffnet eine eingebettete Bonansicht aus der offiziellen Action.com-`ReceiptDetails`-Antwort einschließlich QR-Payload. Die SQLite-Ablage speichert nur den einzelnen Bon samt Suchindex, niemals die umgebende Action.com-Seite, Menüs, Werbung oder Tracking-Markup. Angesehene Bon-Details bleiben zwei Jahre gespeichert und können danach weiterhin gefunden werden, auch wenn Action.com ältere Bons aus dem Konto entfernt. Das QR-Popup nutzt einen hellen Hintergrund und fordert Vollbild sowie Bildschirm-Wake-Lock an, sofern der Browser dies erlaubt; die Hardware-Helligkeit des Geräts kann eine Webseite nicht erzwingen.
 
 Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA-Administratoren vorgesehen; private Bons werden nicht in Sensorattributen gespeichert.
 
@@ -265,7 +270,7 @@ Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entit
 2. Wähle **Direkt anmelden** und gib deine Action.com-E-Mail-Adresse und dein Passwort ein. Home Assistant sendet einmalig einen HTTPS-POST an den Action.com-Endpunkt `/api/auth/login`.
 3. Home Assistant speichert die Sitzung erst, wenn der Zugriff auf die digitale Kassenbon-API bestätigt ist.
 
-Das Passwort wird nicht im Konfigurationseintrag gespeichert. Bei einer abgelaufenen Sitzung kannst du dich unter **Neu konfigurieren** erneut anmelden.
+Das Passwort steht nicht im Konfigurationseintrag, sondern im privaten Home-Assistant-Integrationsspeicher. So kann sich die Integration nach einem Core-Neustart automatisch erneut anmelden. Wenn Action.com den Login ändert oder du dein Passwort änderst, kannst du es unter **Neu konfigurieren** aktualisieren.
 
 ### Session-Cookie
 

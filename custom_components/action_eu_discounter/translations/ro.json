@@ -57,16 +57,17 @@
         "title": "🔎 Alertă produs: monitorizare",
         "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
         "data": {
-          "keywords": "Cuvinte-cheie (separate prin virgulă)",
-          "categories": "Categorii",
+          "keywords": "🔎 Cuvinte-cheie",
+          "categories": "Categorii principale",
           "product_watch": "Monitorizare produse",
-          "auto_notify": "Trimite automat notificări"
+          "auto_notify": "Trimite automat notificări",
+          "_category_roots": "Categorii principale"
         },
         "data_description": {
-          "keywords": "Separă termenii prin virgule.",
-          "categories": "Categorii din harta site-ului magazinului ales. 📁 indică o categorie principală; ↳ o subcategorie.",
+          "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
-          "auto_notify": "Notifică despre produse noi potrivite."
+          "auto_notify": "Notifică despre produse noi potrivite.",
+          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Autentificare cu e-mail și parolă",
-        "description": "Autentifică-te direct în contul Action.com. Home Assistant trimite o singură dată datele la endpointul de autentificare al action.com și păstrează doar cookie-ul de sesiune — parola nu este niciodată stocată.",
+        "description": "Conectează-te direct la contul Action.com. Home Assistant trimite o solicitare HTTPS către punctul de autentificare și păstrează datele în stocarea privată a integrării pentru a se autentifica din nou după repornirea Core.",
         "data": {
           "username": "📧 E-mail Action.com",
           "password": "🔑 Parolă"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alertă produse: categorii",
+        "description": "Selectarea unei categorii principale selectează subcategoriile acesteia. Poți debifa categorii individuale pentru a restrânge selecția.",
+        "data": {
+          "categories": "Categorii urmărite"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Alertă produs: monitorizare",
         "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
         "data": {
-          "keywords": "Cuvinte-cheie (separate prin virgulă)",
-          "categories": "Categorii",
+          "keywords": "🔎 Cuvinte-cheie",
+          "categories": "Categorii principale",
           "product_watch": "Monitorizare produse",
-          "auto_notify": "Trimite automat notificări"
+          "auto_notify": "Trimite automat notificări",
+          "_category_roots": "Categorii principale"
         },
         "data_description": {
-          "keywords": "Separă termenii prin virgule.",
-          "categories": "Categorii din harta site-ului magazinului ales. 📁 indică o categorie principală; ↳ o subcategorie.",
+          "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
-          "auto_notify": "Notifică despre produse noi potrivite."
+          "auto_notify": "Notifică despre produse noi potrivite.",
+          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Ofertele viitoare sunt incluse numai dacă Action.com le publică.",
         "data": {
           "deal_weeks": "Săptămâni de urmărit"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alertă produse: categorii",
+        "description": "Selectarea unei categorii principale selectează subcategoriile acesteia. Poți debifa categorii individuale pentru a restrânge selecția.",
+        "data": {
+          "categories": "Categorii urmărite"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Deschide bonul original Action.com",
-      "description": "Returnează adresa URL a bonului original pentru a fi deschisă într-o filă separată a browserului.",
+      "name": "Încarcă bonul selectat",
+      "description": "Returnează datele oficiale Action.com și codul QR pentru un singur bon. Cardul Home Assistant afișează doar acel bon și nu deschide pagina Action.com.",
       "fields": {
         "entry_id": {
           "name": "Intrare de integrare",

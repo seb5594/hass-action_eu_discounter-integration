@@ -13,19 +13,20 @@ Three services are exposed:
 
 from __future__ import annotations
 
-from typing import Any
 from dataclasses import asdict
+from typing import Any
 
 import voluptuous as vol
-from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.template import Template
-from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.script import Script
+
 # from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.const import STATE_UNAVAILABLE
-from .notification_targets import resolve_mobile_targets
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.script import Script
+from homeassistant.helpers.template import Template
 
+from .compat import get_coordinator
 from .const import (
     ATTR_FORCE,
     ATTR_MAX_RECEIPTS,
@@ -37,10 +38,11 @@ from .const import (
     SERVICE_REFRESH_DATA,
 )
 from .coordinator import ActionDataUpdateCoordinator
-from .infrastructure.http_client import ActionHttpError
-from .infrastructure.qr_code import svg_data_uri as receipt_qr_svg_data_uri
 from .domain.models import MatchDigest, UserAlertProfile
 from .domain.services import build_android_intent_url, render_match_digest
+from .infrastructure.http_client import ActionHttpError
+from .infrastructure.qr_code import svg_data_uri as receipt_qr_svg_data_uri
+from .notification_targets import resolve_mobile_targets
 
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
     {
@@ -100,10 +102,10 @@ def async_register_services(hass: HomeAssistant) -> None:
 def _first_coordinator(hass: HomeAssistant) -> ActionDataUpdateCoordinator:
     """Return the first loaded coordinator or raise a user-facing error."""
     entries = [entry for entry in hass.config_entries.async_entries(DOMAIN)
-               if getattr(entry, "runtime_data", None) is not None]
+               if get_coordinator(hass, entry) is not None]
     if not entries:
         raise HomeAssistantError("No Action.com Non-Food-Discounter config entry is loaded.", translation_domain=DOMAIN, translation_key="no_entry")
-    return entries[0].runtime_data
+    return get_coordinator(hass, entries[0])
 
 
 def _build_receipt_search_handler(hass: HomeAssistant):
@@ -181,7 +183,7 @@ def _build_refresh_handler(hass: HomeAssistant):
     async def handle(call: ServiceCall) -> None:
         """Force an immediate refresh on all loaded coordinators."""
         for entry in hass.config_entries.async_entries(DOMAIN):
-            coordinator: ActionDataUpdateCoordinator = entry.runtime_data
+            coordinator: ActionDataUpdateCoordinator = get_coordinator(hass, entry)
             await coordinator.async_request_refresh()
 
     return handle
@@ -405,12 +407,12 @@ async def _require_account_access(hass, call):
 
 def _select_coordinator(hass, entry_id=None):
     entries = [entry for entry in hass.config_entries.async_entries(DOMAIN)
-               if getattr(entry, "runtime_data", None) is not None]
+               if get_coordinator(hass, entry) is not None]
     if entry_id:
         entries = [entry for entry in entries if entry.entry_id == entry_id]
     if len(entries) != 1:
         raise HomeAssistantError("Select a unique loaded Action.com integration entry.", translation_domain=DOMAIN, translation_key="select_entry")
-    return entries[0].runtime_data
+    return get_coordinator(hass, entries[0])
 
 
 def _serialize_product(item):
@@ -422,6 +424,40 @@ def _serialize_product(item):
         "image_url": item.image_url, "scope": item.deal_week_scope,
         "valid_from": item.valid_from.isoformat() if item.valid_from else None,
         "valid_to": item.valid_to.isoformat() if item.valid_to else None,
+    }
+
+
+def _serialize_receipt(coordinator, detail):
+    """Return only one Action.com receipt object for the HA card/viewer."""
+    receipt_summary = detail.summary
+    return {
+        "receipt_id": receipt_summary.receipt_id,
+        "items": [asdict(item) for item in detail.line_items],
+        "barcode": detail.barcode,
+        "barcode_svg": receipt_qr_svg_data_uri(detail.barcode),
+        "receipt_number": detail.receipt_number,
+        "total_quantity": detail.total_quantity,
+        "subtotal_amount": detail.subtotal_amount,
+        "employee_discount_amount": detail.employee_discount_amount,
+        "other_discount_amount": detail.other_discount_amount,
+        "vat_breakdown": [asdict(row) for row in detail.vat_breakdown],
+        "payment_methods": list(detail.payment_methods),
+        "warranty_years": detail.warranty_years,
+        "returnable": detail.returnable,
+        "return_days": detail.return_days,
+        "return_days_left": detail.return_days_left,
+        "last_return_date": detail.last_return_date,
+        "purchase_date": receipt_summary.purchase_date.isoformat(),
+        "purchase_time": receipt_summary.purchase_time,
+        "store_name": receipt_summary.store_name,
+        "store_id": receipt_summary.store_id,
+        "store_street": receipt_summary.store_street,
+        "store_postal_code": receipt_summary.store_postal_code,
+        "store_city": receipt_summary.store_city,
+        "total_amount": receipt_summary.total_amount,
+        "currency": receipt_summary.currency or coordinator.locale.currency,
+        "archived": True,
+        "source": "Action.com",
     }
 
 
@@ -450,41 +486,12 @@ def _build_data_handler(hass, name):
             if summary is None:
                 raise HomeAssistantError("Receipt not found in this account.", translation_domain=DOMAIN, translation_key="receipt_not_found")
             if name == "receipt_original":
-                return {
-                    "receipt_id": summary.receipt_id,
-                    "url": await coordinator.async_get_original_receipt_url(summary),
-                }
+                detail = await coordinator.async_get_receipt(summary, include_qr=True)
+                return _serialize_receipt(coordinator, detail)
             detail = await coordinator.async_get_receipt(
                 summary, include_qr=call.data.get("include_qr", True)
             )
-            receipt_summary = detail.summary
-            return {
-                "receipt_id": summary.receipt_id,
-                "items": [asdict(item) for item in detail.line_items],
-                "barcode": detail.barcode,
-                "barcode_svg": receipt_qr_svg_data_uri(detail.barcode),
-                "receipt_number": detail.receipt_number,
-                "total_quantity": detail.total_quantity,
-                "subtotal_amount": detail.subtotal_amount,
-                "employee_discount_amount": detail.employee_discount_amount,
-                "other_discount_amount": detail.other_discount_amount,
-                "vat_breakdown": [asdict(row) for row in detail.vat_breakdown],
-                "payment_methods": list(detail.payment_methods),
-                "warranty_years": detail.warranty_years,
-                "returnable": detail.returnable,
-                "return_days": detail.return_days,
-                "return_days_left": detail.return_days_left,
-                "last_return_date": detail.last_return_date,
-                "purchase_date": receipt_summary.purchase_date.isoformat(),
-                "purchase_time": receipt_summary.purchase_time,
-                "store_name": receipt_summary.store_name,
-                "store_id": receipt_summary.store_id,
-                "store_street": receipt_summary.store_street,
-                "store_postal_code": receipt_summary.store_postal_code,
-                "store_city": receipt_summary.store_city,
-                "total_amount": receipt_summary.total_amount,
-                "currency": receipt_summary.currency or coordinator.locale.currency,
-            }
+            return _serialize_receipt(coordinator, detail)
         except PermissionError as err:
             raise HomeAssistantError(
                 "Action.com account authentication is required.",

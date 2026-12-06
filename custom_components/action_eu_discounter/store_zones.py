@@ -6,10 +6,10 @@ import asyncio
 import logging
 
 from homeassistant.components import zone
-from homeassistant.helpers.storage import Store
 
+from .compat import create_entry_task, create_store
 from .const import DOMAIN
-from .domain.store_zones import zone_spec, is_owned_zone
+from .domain.store_zones import is_owned_zone, zone_spec
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ def _collection(hass):
 
 
 def _store(hass, entry):
-    return Store(hass, 1, f"{DOMAIN}.store_zones.{entry.entry_id}")
+    return create_store(hass, 1, f"{DOMAIN}.store_zones.{entry.entry_id}")
 
 
 async def async_setup_store_zones(hass, entry, coordinator):
@@ -75,7 +75,7 @@ async def async_setup_store_zones(hass, entry, coordinator):
                 _LOGGER.exception("Could not synchronize Action.com store zones")
 
     def schedule():
-        entry.async_create_background_task(hass, sync(), "Synchronize Action.com store zones")
+        create_entry_task(hass, entry, sync(), "Synchronize Action.com store zones")
 
     entry.async_on_unload(coordinator.async_add_listener(schedule))
     await sync()

@@ -57,16 +57,17 @@
         "title": "🔎 Produktalarm: Produktwächter",
         "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
         "data": {
-          "keywords": "🔎 Stichwörter (kommagetrennt)",
-          "categories": "Kategorien",
+          "keywords": "🔎 Stichwörter",
+          "categories": "Hauptkategorien",
           "product_watch": "Produktwächter",
-          "auto_notify": "Benachrichtigungen automatisch senden"
+          "auto_notify": "Benachrichtigungen automatisch senden",
+          "_category_roots": "Hauptkategorien"
         },
         "data_description": {
-          "keywords": "Trenne Suchbegriffe durch Kommas.",
-          "categories": "Kategorien aus der Sitemap des ausgewählten Ländershops. 📁 markiert eine Hauptkategorie, ↳ eine Unterkategorie.",
+          "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
-          "auto_notify": "Bei neuen passenden Produkten benachrichtigen."
+          "auto_notify": "Bei neuen passenden Produkten benachrichtigen.",
+          "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Direkt per HTTPS-POST anmelden",
-        "description": "Melde dich direkt bei deinem Action.com-Konto an. Home Assistant sendet deine Zugangsdaten einmalig an den Anmelde-Endpunkt von action.com und speichert nur das entstehende Session-Cookie — dein Passwort wird nie gespeichert.",
+        "description": "Melde dich direkt bei deinem Action.com-Konto an. Home Assistant sendet eine HTTPS-Anfrage an den Login-Endpunkt und speichert die Zugangsdaten im privaten Integrationsspeicher, damit die Anmeldung nach einem Core-Neustart wiederholt werden kann.",
         "data": {
           "username": "📧 Action.com-E-Mail",
           "password": "🔑 Passwort"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Produktalarm: Kategorien",
+        "description": "Bei Auswahl einer Hauptkategorie werden zunächst alle aufgeführten Unterkategorien markiert. Du kannst einzelne Kategorien abwählen und die Auswahl so verfeinern.",
+        "data": {
+          "categories": "Zu beobachtende Kategorien"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Produktalarm: Produktwächter",
         "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
         "data": {
-          "keywords": "🔎 Stichwörter (kommagetrennt)",
-          "categories": "Kategorien",
+          "keywords": "🔎 Stichwörter",
+          "categories": "Hauptkategorien",
           "product_watch": "Produktwächter",
-          "auto_notify": "Benachrichtigungen automatisch senden"
+          "auto_notify": "Benachrichtigungen automatisch senden",
+          "_category_roots": "Hauptkategorien"
         },
         "data_description": {
-          "keywords": "Trenne Suchbegriffe durch Kommas.",
-          "categories": "Kategorien aus der Sitemap des ausgewählten Ländershops. 📁 markiert eine Hauptkategorie, ↳ eine Unterkategorie.",
+          "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
-          "auto_notify": "Bei neuen passenden Produkten benachrichtigen."
+          "auto_notify": "Bei neuen passenden Produkten benachrichtigen.",
+          "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Kommende Angebote werden nur berücksichtigt, wenn Action.com die entsprechenden Daten bereitstellt.",
         "data": {
           "deal_weeks": "Zeitraum für Wochenangebote"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Produktalarm: Kategorien",
+        "description": "Bei Auswahl einer Hauptkategorie werden zunächst alle aufgeführten Unterkategorien markiert. Du kannst einzelne Kategorien abwählen und die Auswahl so verfeinern.",
+        "data": {
+          "categories": "Zu beobachtende Kategorien"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Originalbon auf Action.com öffnen",
-      "description": "Gibt die echte Beleg-URL zum Öffnen in einem eigenen Browser-Tab zurück.",
+      "name": "Ausgewählten Kassenbon laden",
+      "description": "Liefert die offiziellen Action.com-Daten und den QR-Payload eines einzelnen Bons. Die Home-Assistant-Karte zeigt nur diesen Bon an und öffnet keine Action.com-Seite.",
       "fields": {
         "entry_id": {
           "name": "Integrationseintrag",

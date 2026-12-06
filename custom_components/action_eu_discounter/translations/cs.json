@@ -57,16 +57,17 @@
         "title": "🔎 Upozornění na produkt: sledování",
         "description": "Vyberte klíčová slova nebo stálé kategorie. Prázdný seznam nenajde nic.",
         "data": {
-          "keywords": "Klíčová slova (oddělená čárkami)",
-          "categories": "Kategorie",
+          "keywords": "🔎 Klíčová slova",
+          "categories": "Hlavní kategorie",
           "product_watch": "Sledování produktů",
-          "auto_notify": "Odesílat upozornění automaticky"
+          "auto_notify": "Odesílat upozornění automaticky",
+          "_category_roots": "Hlavní kategorie"
         },
         "data_description": {
-          "keywords": "Oddělte výrazy čárkami.",
-          "categories": "Kategorie ze sitemap vybraného obchodu. 📁 označuje hlavní kategorii; ↳ podkategorii.",
+          "keywords": "Zadejte výraz a stisknutím Enter jej přidejte jako štítek.",
           "product_watch": "Vyberte sledované seznamy.",
-          "auto_notify": "Upozornit na nové odpovídající produkty."
+          "auto_notify": "Upozornit na nové odpovídající produkty.",
+          "_category_roots": "Vyberte hlavní kategorie. V dalším kroku můžete jednotlivé podkategorie upravit."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Přihlášení e-mailem a heslem",
-        "description": "Přihlaste se ke svému účtu Action.com přímo. Home Assistant jednorázově odešle vaše údaje do přihlašovacího koncového bodu action.com a ponechá si pouze výsledný sezóvý soubor cookie — vaše heslo se nikdy neukládá.",
+        "description": "Přihlaste se přímo k účtu Action.com. Home Assistant odešle požadavek HTTPS na přihlašovací koncový bod a uloží přihlašovací údaje do soukromého úložiště integrace, aby se mohl po restartu Core znovu přihlásit.",
         "data": {
           "username": "📧 E-mail Action.com",
           "password": "🔑 Heslo"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Upozornění na produkty: kategorie",
+        "description": "Výběrem hlavní kategorie označíte všechny její uvedené podkategorie. Jednotlivé kategorie můžete odebrat a výběr zúžit.",
+        "data": {
+          "categories": "Sledované kategorie"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Upozornění na produkt: sledování",
         "description": "Vyberte klíčová slova nebo stálé kategorie. Prázdný seznam nenajde nic.",
         "data": {
-          "keywords": "Klíčová slova (oddělená čárkami)",
-          "categories": "Kategorie",
+          "keywords": "🔎 Klíčová slova",
+          "categories": "Hlavní kategorie",
           "product_watch": "Sledování produktů",
-          "auto_notify": "Odesílat upozornění automaticky"
+          "auto_notify": "Odesílat upozornění automaticky",
+          "_category_roots": "Hlavní kategorie"
         },
         "data_description": {
-          "keywords": "Oddělte výrazy čárkami.",
-          "categories": "Kategorie ze sitemap vybraného obchodu. 📁 označuje hlavní kategorii; ↳ podkategorii.",
+          "keywords": "Zadejte výraz a stisknutím Enter jej přidejte jako štítek.",
           "product_watch": "Vyberte sledované seznamy.",
-          "auto_notify": "Upozornit na nové odpovídající produkty."
+          "auto_notify": "Upozornit na nové odpovídající produkty.",
+          "_category_roots": "Vyberte hlavní kategorie. V dalším kroku můžete jednotlivé podkategorie upravit."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Budoucí nabídky pouze pokud je Action.com zveřejní.",
         "data": {
           "deal_weeks": "Sledované týdny"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Upozornění na produkty: kategorie",
+        "description": "Výběrem hlavní kategorie označíte všechny její uvedené podkategorie. Jednotlivé kategorie můžete odebrat a výběr zúžit.",
+        "data": {
+          "categories": "Sledované kategorie"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Otevřít originální účtenku Action.com",
-      "description": "Vrací přímou adresu URL originální účtenky pro otevření v samostatné kartě prohlížeče.",
+      "name": "Načíst vybraný doklad",
+      "description": "Vrátí oficiální data Action.com a QR payload jednoho dokladu. Karta Home Assistant zobrazí pouze tento doklad a neotevře stránku Action.com.",
       "fields": {
         "entry_id": {
           "name": "Záznam integrace",

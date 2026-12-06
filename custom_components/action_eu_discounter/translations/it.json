@@ -57,16 +57,17 @@
         "title": "🔎 Avviso prodotto: monitoraggio",
         "description": "Scegli parole chiave o categorie fisse. Una lista vuota non produce risultati.",
         "data": {
-          "keywords": "Parole chiave (separate da virgole)",
-          "categories": "Categorie",
+          "keywords": "🔎 Parole chiave",
+          "categories": "Categorie principali",
           "product_watch": "Monitoraggio prodotti",
-          "auto_notify": "Invia notifiche automaticamente"
+          "auto_notify": "Invia notifiche automaticamente",
+          "_category_roots": "Categorie principali"
         },
         "data_description": {
-          "keywords": "Separa i termini con virgole.",
-          "categories": "Categorie dalla sitemap del negozio scelto. 📁 indica una categoria principale; ↳ una sottocategoria.",
+          "keywords": "Inserisci un termine e premi Invio per aggiungerlo come tag.",
           "product_watch": "Scegli le liste da monitorare.",
-          "auto_notify": "Notifica nuovi prodotti corrispondenti."
+          "auto_notify": "Notifica nuovi prodotti corrispondenti.",
+          "_category_roots": "Scegli le categorie principali. Nel passaggio successivo puoi modificare le singole sottocategorie."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Accesso con email e password",
-        "description": "Accedi direttamente al tuo account Action.com. Home Assistant invia una sola volta le credenziali all'endpoint di login di action.com e conserva solo il cookie di sessione — la password non viene mai memorizzata.",
+        "description": "Accedi direttamente al tuo account Action.com. Home Assistant invia una richiesta HTTPS all'endpoint di accesso e conserva le credenziali nell'archivio privato dell'integrazione per accedere di nuovo dopo il riavvio di Core.",
         "data": {
           "username": "📧 Email Action.com",
           "password": "🔑 Password"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Avviso prodotti: categorie",
+        "description": "Selezionando una categoria principale vengono selezionate le relative sottocategorie. Puoi deselezionare singole categorie per restringere la scelta.",
+        "data": {
+          "categories": "Categorie da monitorare"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Avviso prodotto: monitoraggio",
         "description": "Scegli parole chiave o categorie fisse. Una lista vuota non produce risultati.",
         "data": {
-          "keywords": "Parole chiave (separate da virgole)",
-          "categories": "Categorie",
+          "keywords": "🔎 Parole chiave",
+          "categories": "Categorie principali",
           "product_watch": "Monitoraggio prodotti",
-          "auto_notify": "Invia notifiche automaticamente"
+          "auto_notify": "Invia notifiche automaticamente",
+          "_category_roots": "Categorie principali"
         },
         "data_description": {
-          "keywords": "Separa i termini con virgole.",
-          "categories": "Categorie dalla sitemap del negozio scelto. 📁 indica una categoria principale; ↳ una sottocategoria.",
+          "keywords": "Inserisci un termine e premi Invio per aggiungerlo come tag.",
           "product_watch": "Scegli le liste da monitorare.",
-          "auto_notify": "Notifica nuovi prodotti corrispondenti."
+          "auto_notify": "Notifica nuovi prodotti corrispondenti.",
+          "_category_roots": "Scegli le categorie principali. Nel passaggio successivo puoi modificare le singole sottocategorie."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Le offerte future sono incluse solo se pubblicate da Action.com.",
         "data": {
           "deal_weeks": "Settimane da monitorare"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Avviso prodotti: categorie",
+        "description": "Selezionando una categoria principale vengono selezionate le relative sottocategorie. Puoi deselezionare singole categorie per restringere la scelta.",
+        "data": {
+          "categories": "Categorie da monitorare"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Apri lo scontrino originale Action.com",
-      "description": "Restituisce l’URL dello scontrino originale da aprire in una scheda separata del browser.",
+      "name": "Carica lo scontrino selezionato",
+      "description": "Restituisce i dati ufficiali di Action.com e il QR di un solo scontrino. La scheda Home Assistant mostra solo quello scontrino e non apre la pagina Action.com.",
       "fields": {
         "entry_id": {
           "name": "Voce dell'integrazione",

@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .compat import get_coordinator
 from .coordinator import ActionDataUpdateCoordinator
 from .domain.models import UserAlertProfile
 
@@ -20,7 +21,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up Action.com Non-Food-Discounter sensors."""
-    coordinator: ActionDataUpdateCoordinator = entry.runtime_data
+    coordinator: ActionDataUpdateCoordinator = get_coordinator(hass, entry)
     entities: list[SensorEntity] = [
         ActionWeeklyDealsSensor(coordinator, entry),
         ActionNewArrivalsSensor(coordinator, entry),

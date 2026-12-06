@@ -7,11 +7,12 @@
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-action_eu_discounter-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
-  <img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202025.8.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"><br>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.06.6"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.6&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.06.6/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202023.12.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"><br>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/latest"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.7&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.06.7/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-action_eu_discounter-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=126%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
+  <img src="https://img.shields.io/static/v1?label=tests&amp;message=146%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-action_eu_discounter-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
   <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
   <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
@@ -85,12 +86,11 @@ Extract its contents into `config/custom_components/action_eu_discounter/` so
 
 ## 🔐 Two ways to sign in to your Action.com account
 
-Every path verifies the resulting session against Action.com's localized account hub
-before saving. **Your password is never stored in Home Assistant.**
+Every path verifies the session against Action.com's receipt API before saving. Direct sign-in credentials are kept in Home Assistant's private integration storage so the integration can sign in again after a Core restart. They are not written into the config entry or its options. Session-cookie logins use Action.com's refresh endpoint when the session contains a refresh token.
 
 | Path | Best for | What it uses |
 | --- | --- | --- |
-| 🔐 **Direct sign-in** *(default)* | Any install, including Core, Container, Supervisor and the Home Assistant Companion App | A single HTTPS POST to `/api/auth/login`. Home Assistant keeps only the resulting session cookie. |
+| 🔐 **Direct sign-in** *(default)* | Any install, including Core, Container, Supervisor and the Home Assistant Companion App | HTTPS POST to `/api/auth/login`; credentials stay in private HA storage for startup sign-in. |
 | 🍪 **Session cookie** *(expert)* | Scripted / headless workflows | Paste a cookie you captured yourself. |
 
 ## 🚀 Quick start
@@ -191,7 +191,7 @@ Services:
 | `action_eu_discounter.refresh_data` | Force a refresh of deals, new arrivals, recalls and stores |
 | `action_eu_discounter.notify_profile` | Dispatch a profile's current matches through its notification channel (`profile_id` + optional `force`) |
 | `action_eu_discounter.receipt_search` | Search digital receipts by keyword / article code / EAN (requires account) |
-| `action_eu_discounter.receipt_original` | Return the genuine receipt URL for opening in a browser tab |
+| `action_eu_discounter.receipt_original` | Return one selected receipt’s official Action.com data and QR payload to the embedded card view |
 
 Also included: a [receipt-search script blueprint](blueprints/script/action_receipt_search.yaml)
 and a [profile-notify automation blueprint](blueprints/automation/action_notify_profile.yaml).
@@ -212,6 +212,9 @@ unit-tested without Home Assistant:
 
 See [`AGENT.md`](AGENT.md) for the verified data map (which endpoints are used, how the
 flight payload is decoded, which parts are deliberately left as documented stubs).
+
+The integration supports Home Assistant Core 2023.12 and newer (three years of Core
+releases as of December 2026), including Core, Container and Supervisor installations.
 
 ## 🧪 Development
 
@@ -237,7 +240,9 @@ has really cheap beer 😉).
 
 Both cards are registered automatically by the integration when Home Assistant starts. No manual dashboard resource is required. Reload the browser or Companion App after updating; choose an Action.com card in the card picker, or use YAML:
 
-The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). The weekly-deals card has separate current/next week sections, validity dates and leaflet links, plus title search, category filtering, sorting and responsive grid/list layouts. Receipt search loads summaries first, then checks product details asynchronously in batches of three; matching receipts and a scanned/total progress count appear while later receipts are still being checked. Receipt rows show the first three products by default. Each position uses two lines: `quantity × description`, then the article number underneath, with the Action.com formatted line total aligned on the right. Use **Details** to load and expand the complete receipt; the same control becomes **Collapse** and hides it again. When Action.com supplies them, the next line contains the exact store address and purchase time. Expanded receipt details use fields from the same `ReceiptDetails` query as Action.com’s website, including receipt number, subtotal, payment method, VAT breakdown, return period and warranty. **Show original receipt** opens the genuine Action.com detail URL in a top-level browser tab. Action.com blocks iframe embedding through its CSP, so the browser needs its own Action.com session if the site asks the user to sign in. **QR code** renders a scannable SVG from the receipt payload supplied by Action.com in a bright scan view; it requests fullscreen and a screen wake lock when browser permissions allow.
+The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). The weekly-deals card groups products by offer week, shows availability dates and leaflet links, and supports text search, category filters, sorting, and responsive grid/list layouts. Receipt search loads summaries first, then checks product details asynchronously in batches of three; matches and progress appear while the rest of the archive is still being scanned. Receipt rows show the first three products by default. Each position uses two lines: `quantity × description`, then the article number underneath, with Action.com’s line price aligned on the right. **Details** expands the receipt; **Collapse** hides it again. When supplied by Action.com, the card also shows the store address and purchase time, receipt number, subtotal, payment method, VAT breakdown, return period and warranty.
+
+**Show original receipt** opens an embedded, receipt-only view using the selected receipt’s official `ReceiptDetails` response, including its Action.com QR payload. The SQLite archive stores the individual receipt record and its searchable summary, never the surrounding Action.com page, menus, ads or tracking markup. Newly viewed receipt details are retained for two years and are available to later searches even after Action.com removes older receipts from the account. The QR popup uses a bright background and requests fullscreen and a screen wake lock when the browser permits; web pages cannot force a device’s hardware brightness.
 
 ```yaml
 type: custom:action-weekly-deals-card
@@ -266,7 +271,7 @@ Nearby stores are also synchronized to native Home Assistant `zone.*` entities (
 2. Select **Direct sign-in** and enter your Action.com email address and password. Home Assistant sends one HTTPS POST to Action.com's `/api/auth/login` endpoint.
 3. Home Assistant saves the session only after verifying access to the digital receipt API.
 
-The config entry does not store your password. Use **Reconfigure** when the session expires.
+The config entry does not store your password; it is kept in private Home Assistant storage for automatic sign-in after restarts. If Action.com changes the login flow or the password changes, use **Reconfigure** to update it.
 
 ### Session cookie
 

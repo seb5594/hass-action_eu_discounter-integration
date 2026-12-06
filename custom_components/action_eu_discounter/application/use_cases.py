@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -16,6 +17,7 @@ from ..domain.models import (
     AlertMatch,
     CategoryNode,
     DigitalReceiptDetail,
+    DigitalReceiptSummary,
     LocaleInfo,
     MomentCollection,
     ProductItem,
@@ -168,9 +170,13 @@ class SearchReceiptsUseCase:
         return (await self.execute_report(locale, query, max_receipts)).hits
 
     async def execute_report(
-        self, locale: LocaleInfo, query: str, max_receipts: int = 0,
+        self,
+        locale: LocaleInfo,
+        query: str,
+        max_receipts: int = 0,
+        on_receipt: Callable[[DigitalReceiptSummary, dict], Awaitable[None]] | None = None,
     ) -> ReceiptSearchReport:
-        """Scan receipts and report how much data was actually searched."""
+        """Scan receipts, optionally archiving each official receipt as it is read."""
         if not self._auth.is_authenticated:
             raise PermissionError(
                 "Customer authentication is required to search digital receipts."
@@ -182,7 +188,15 @@ class SearchReceiptsUseCase:
         )
         details: list[DigitalReceiptDetail] = []
         for summary in summaries:
-            details.append(await self._account.fetch_receipt_detail(locale, summary))
+            fetch_record = getattr(self._account, "fetch_receipt_record", None)
+            if on_receipt is not None and fetch_record is not None:
+                detail, payload = await fetch_record(
+                    locale, summary, include_qr=False
+                )
+                await on_receipt(detail.summary, payload)
+            else:
+                detail = await self._account.fetch_receipt_detail(locale, summary)
+            details.append(detail)
 
         # return filter_receipts_by_query(details, query)
         return ReceiptSearchReport(

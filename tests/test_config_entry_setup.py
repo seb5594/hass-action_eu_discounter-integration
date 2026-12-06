@@ -206,9 +206,21 @@ async def test_direct_login_config_flow_creates_a_loaded_entry(
     assert len(entries) == 1
     assert entries[0].state is ConfigEntryState.LOADED
     assert entries[0].data[CONF_SESSION_COOKIE] == "session=test-cookie"
+    assert CONF_PASSWORD not in entries[0].data
+    assert CONF_PASSWORD not in entries[0].options
     assert entries[0].runtime_data.is_authenticated is True
     assert forwarded_snapshots and forwarded_snapshots[0] is not None
     _assert_platform_entities_created(hass, entries[0].entry_id)
+
+    from homeassistant.helpers.storage import Store
+
+    credentials = await Store(
+        hass, 1, f"{DOMAIN}.credentials.{entries[0].unique_id}", private=True
+    ).async_load()
+    assert credentials == {
+        "username": "user@example.com",
+        "password": "test-only-password",
+    }
 
 
 async def test_entry_remains_loaded_if_first_refresh_is_not_ready(

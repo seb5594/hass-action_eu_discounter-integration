@@ -57,16 +57,17 @@
         "title": "🔎 Alerta de produto: monitorização",
         "description": "Escolha palavras-chave ou categorias fixas. Uma lista vazia não dá resultados.",
         "data": {
-          "keywords": "Palavras-chave (separadas por vírgulas)",
-          "categories": "Categorias",
+          "keywords": "🔎 Palavras-chave",
+          "categories": "Categorias principais",
           "product_watch": "Monitorização de produtos",
-          "auto_notify": "Enviar notificações automaticamente"
+          "auto_notify": "Enviar notificações automaticamente",
+          "_category_roots": "Categorias principais"
         },
         "data_description": {
-          "keywords": "Separe os termos por vírgulas.",
-          "categories": "Categorias do sitemap da loja escolhida. 📁 indica uma categoria principal; ↳ uma subcategoria.",
+          "keywords": "Escreve um termo e prime Enter para o adicionar como etiqueta.",
           "product_watch": "Escolha as listas a monitorizar.",
-          "auto_notify": "Notificar novos produtos correspondentes."
+          "auto_notify": "Notificar novos produtos correspondentes.",
+          "_category_roots": "Escolhe categorias principais. No passo seguinte podes ajustar cada subcategoria."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Iniciar sessão com e-mail e palavra-passe",
-        "description": "Inicia sessão diretamente na tua conta Action.com. O Home Assistant envia uma vez as credenciais para o endpoint de login da action.com e guarda apenas o cookie de sessão — a tua palavra-passe nunca é armazenada.",
+        "description": "Inicia sessão diretamente na tua conta Action.com. O Home Assistant envia um pedido HTTPS para o endpoint de início de sessão e guarda as credenciais no armazenamento privado da integração para voltar a iniciar sessão após reiniciar o Core.",
         "data": {
           "username": "📧 E-mail Action.com",
           "password": "🔑 Palavra-passe"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alerta de produtos: categorias",
+        "description": "Ao selecionar uma categoria principal, as respetivas subcategorias são selecionadas. Podes desmarcar categorias individuais para refinar a seleção.",
+        "data": {
+          "categories": "Categorias monitorizadas"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Alerta de produto: monitorização",
         "description": "Escolha palavras-chave ou categorias fixas. Uma lista vazia não dá resultados.",
         "data": {
-          "keywords": "Palavras-chave (separadas por vírgulas)",
-          "categories": "Categorias",
+          "keywords": "🔎 Palavras-chave",
+          "categories": "Categorias principais",
           "product_watch": "Monitorização de produtos",
-          "auto_notify": "Enviar notificações automaticamente"
+          "auto_notify": "Enviar notificações automaticamente",
+          "_category_roots": "Categorias principais"
         },
         "data_description": {
-          "keywords": "Separe os termos por vírgulas.",
-          "categories": "Categorias do sitemap da loja escolhida. 📁 indica uma categoria principal; ↳ uma subcategoria.",
+          "keywords": "Escreve um termo e prime Enter para o adicionar como etiqueta.",
           "product_watch": "Escolha as listas a monitorizar.",
-          "auto_notify": "Notificar novos produtos correspondentes."
+          "auto_notify": "Notificar novos produtos correspondentes.",
+          "_category_roots": "Escolhe categorias principais. No passo seguinte podes ajustar cada subcategoria."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Ofertas futuras só são incluídas quando a Action.com as publica.",
         "data": {
           "deal_weeks": "Semanas a monitorizar"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alerta de produtos: categorias",
+        "description": "Ao selecionar uma categoria principal, as respetivas subcategorias são selecionadas. Podes desmarcar categorias individuais para refinar a seleção.",
+        "data": {
+          "categories": "Categorias monitorizadas"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Abrir recibo original da Action.com",
-      "description": "Devolve o URL do recibo original para abrir num separador independente do navegador.",
+      "name": "Carregar recibo selecionado",
+      "description": "Devolve os dados oficiais da Action.com e o QR de um único recibo. O cartão Home Assistant mostra apenas esse recibo e não abre a página da Action.com.",
       "fields": {
         "entry_id": {
           "name": "Entrada da integração",

@@ -57,16 +57,17 @@
         "title": "🔎 Alerte produit : surveillance",
         "description": "Choisissez des mots-clés ou catégories permanentes. Une liste vide ne donne aucun résultat.",
         "data": {
-          "keywords": "Mots-clés (séparés par des virgules)",
-          "categories": "Catégories",
+          "keywords": "🔎 Mots-clés",
+          "categories": "Catégories principales",
           "product_watch": "Surveillance des produits",
-          "auto_notify": "Envoyer automatiquement les notifications"
+          "auto_notify": "Envoyer automatiquement les notifications",
+          "_category_roots": "Catégories principales"
         },
         "data_description": {
-          "keywords": "Séparez les termes par des virgules.",
-          "categories": "Catégories du sitemap de la boutique choisie. 📁 indique une catégorie principale ; ↳ une sous-catégorie.",
+          "keywords": "Saisis un terme et appuie sur Entrée pour l’ajouter comme étiquette.",
           "product_watch": "Choisissez les listes à surveiller.",
-          "auto_notify": "Notifier les nouveaux produits correspondants."
+          "auto_notify": "Notifier les nouveaux produits correspondants.",
+          "_category_roots": "Choisis les catégories principales. Tu pourras ajuster chaque sous-catégorie à l’étape suivante."
         }
       },
       "profile_weeks": {
@@ -98,10 +99,17 @@
       },
       "direct_password": {
         "title": "🔐 Connexion avec e-mail et mot de passe",
-        "description": "Connecte-toi directement à ton compte Action.com. Home Assistant envoie une seule fois tes identifiants au point de connexion d'action.com et ne garde que le cookie de session — ton mot de passe n'est jamais stocké.",
+        "description": "Connecte-toi directement à ton compte Action.com. Home Assistant envoie une requête HTTPS au point de connexion et conserve les identifiants dans le stockage privé de l’intégration pour se reconnecter après le redémarrage de Core.",
         "data": {
           "username": "📧 E-mail Action.com",
           "password": "🔑 Mot de passe"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alerte produit : catégories",
+        "description": "Le choix d’une catégorie principale sélectionne ses sous-catégories. Tu peux décocher des catégories individuellement pour affiner la sélection.",
+        "data": {
+          "categories": "Catégories suivies"
         }
       }
     },
@@ -193,16 +201,17 @@
         "title": "🔎 Alerte produit : surveillance",
         "description": "Choisissez des mots-clés ou catégories permanentes. Une liste vide ne donne aucun résultat.",
         "data": {
-          "keywords": "Mots-clés (séparés par des virgules)",
-          "categories": "Catégories",
+          "keywords": "🔎 Mots-clés",
+          "categories": "Catégories principales",
           "product_watch": "Surveillance des produits",
-          "auto_notify": "Envoyer automatiquement les notifications"
+          "auto_notify": "Envoyer automatiquement les notifications",
+          "_category_roots": "Catégories principales"
         },
         "data_description": {
-          "keywords": "Séparez les termes par des virgules.",
-          "categories": "Catégories du sitemap de la boutique choisie. 📁 indique une catégorie principale ; ↳ une sous-catégorie.",
+          "keywords": "Saisis un terme et appuie sur Entrée pour l’ajouter comme étiquette.",
           "product_watch": "Choisissez les listes à surveiller.",
-          "auto_notify": "Notifier les nouveaux produits correspondants."
+          "auto_notify": "Notifier les nouveaux produits correspondants.",
+          "_category_roots": "Choisis les catégories principales. Tu pourras ajuster chaque sous-catégorie à l’étape suivante."
         }
       },
       "profile_weeks": {
@@ -210,6 +219,13 @@
         "description": "Les offres futures sont incluses uniquement si Action.com les publie.",
         "data": {
           "deal_weeks": "Semaines à surveiller"
+        }
+      },
+      "profile_categories": {
+        "title": "🔎 Alerte produit : catégories",
+        "description": "Le choix d’une catégorie principale sélectionne ses sous-catégories. Tu peux décocher des catégories individuellement pour affiner la sélection.",
+        "data": {
+          "categories": "Catégories suivies"
         }
       }
     },
@@ -301,8 +317,8 @@
       }
     },
     "receipt_original": {
-      "name": "Ouvrir le ticket original Action.com",
-      "description": "Renvoie l’URL du ticket original à ouvrir dans un onglet indépendant du navigateur.",
+      "name": "Charger le ticket sélectionné",
+      "description": "Renvoie les données officielles d’Action.com et le QR d’un seul ticket. La carte Home Assistant affiche uniquement ce ticket et n’ouvre pas la page Action.com.",
       "fields": {
         "entry_id": {
           "name": "Entrée de l'intégration",

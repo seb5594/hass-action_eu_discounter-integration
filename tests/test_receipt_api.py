@@ -1,13 +1,19 @@
 """Synthetic account API fixtures; no personal receipts or cookies."""
 import asyncio
+from datetime import date
 from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.action_eu_discounter.infrastructure.receipt_api import ReceiptAPI, number, parse_detail, parse_summary
+from custom_components.action_eu_discounter.domain.services import filter_receipts_by_query
 from custom_components.action_eu_discounter.infrastructure.http_client import ActionHttpError
 from custom_components.action_eu_discounter.infrastructure.locale_registry import get_locale
-from custom_components.action_eu_discounter.domain.services import filter_receipts_by_query
+from custom_components.action_eu_discounter.infrastructure.receipt_api import (
+    ReceiptAPI,
+    number,
+    parse_detail,
+    parse_summary,
+)
 
 LOCALE = get_locale("de-de")
 
@@ -106,21 +112,80 @@ def test_explicit_detail_qr_probe_is_best_effort():
     asyncio.run(run())
 
 
-def test_original_receipt_link_points_to_the_genuine_action_com_page():
-    summary = parse_summary(row("577_20261125164824_101_3454"))
+def test_summary_sync_stops_at_first_fully_archived_receipt():
+    async def run():
+        http = AsyncMock()
+        http.post_json.return_value = page(["new", "known", "older"], True, "next")
+        summaries = await ReceiptAPI(http).summaries(
+            LOCALE, 0, stop_on_ids={"known"}
+        )
+        assert [summary.receipt_id for summary in summaries] == ["new"]
+        http.post_json.assert_awaited_once()
 
-    url = ReceiptAPI(AsyncMock()).original_page_url(LOCALE, summary)
+    asyncio.run(run())
 
-    assert url == (
-        "https://www.action.com/de-de/mein-action/meine-kassenbons/details/"
-        "?receiptId=577_20261125164824_101_3454"
+
+def test_receipt_search_can_archive_each_official_record_as_it_scans():
+    from custom_components.action_eu_discounter.application.use_cases import (
+        SearchReceiptsUseCase,
     )
 
+    async def run():
+        summary = parse_summary(row("receipt-1"))
+        payload = {
+            "id": "receipt-1",
+            "products": [
+                {"description": "WiFi adapter", "code": "1234567", "quantity": 1}
+            ],
+        }
+        detail = parse_detail(summary, payload)
 
-def test_original_receipt_does_not_guess_unverified_storefront_routes():
-    summary = parse_summary(row("receipt-1"))
-    with pytest.raises(ActionHttpError, match="route is not verified"):
-        ReceiptAPI(AsyncMock()).original_page_url(get_locale("fr-fr"), summary)
+        class Gateway:
+            is_authenticated = True
+
+            async def fetch_receipt_summaries(self, **_kwargs):
+                return [summary]
+
+            async def fetch_receipt_record(self, *_args, **_kwargs):
+                return detail, payload
+
+        archived = []
+
+        async def archive(summary, receipt):
+            archived.append((summary.receipt_id, receipt))
+
+        report = await SearchReceiptsUseCase(Gateway(), Gateway()).execute_report(
+            LOCALE, "wifi", on_receipt=archive
+        )
+
+        assert report.scanned_receipts == 1
+        assert len(report.hits) == 1
+        assert archived == [("receipt-1", payload)]
+
+    asyncio.run(run())
+
+
+def test_detail_record_returns_only_the_action_receipt_object():
+    async def run():
+        http = AsyncMock()
+        payload = {
+            "id": "receipt-1",
+            "receiptNumber": "577",
+            "qrCode": "scan-me",
+            "products": [{"description": "Kinderuhr", "code": "3218068", "quantity": 1}],
+        }
+        http.post_json.return_value = {"data": {"receipt": payload}}
+        summary = parse_summary(row("receipt-1"))
+
+        detail, original_receipt = await ReceiptAPI(http).detail_record(
+            LOCALE, summary, include_qr=True
+        )
+
+        assert detail.barcode == "scan-me"
+        assert original_receipt == payload
+        assert "html" not in original_receipt
+
+    asyncio.run(run())
 
 
 def test_coordinator_reuses_the_receipt_index_while_search_batches_run():
@@ -137,20 +202,35 @@ def test_coordinator_reuses_the_receipt_index_while_search_batches_run():
         coordinator._receipt_summaries_cache = None
         coordinator._receipt_summaries_expires_at = 0
         coordinator._receipt_summaries_lock = asyncio.Lock()
+        coordinator._receipt_archive_ready = True
+        coordinator._receipt_archive = SimpleNamespace(
+            async_summaries=AsyncMock(return_value=[]),
+            async_receipt_ids=AsyncMock(return_value=set()),
+        )
         coordinator.config_entry = SimpleNamespace(data={"hreflang": "de-de"})
-        summaries = [object(), object(), object()]
+        summaries = [
+            SimpleNamespace(
+                receipt_id=f"receipt-{index}", purchase_date=date(2026, 12, 1)
+            )
+            for index in range(3)
+        ]
 
-        async def fetch_summaries(*_args):
+        async def fetch_summaries(*_args, **_kwargs):
             await asyncio.sleep(0.01)
             return summaries
 
         coordinator._auth_gateway = SimpleNamespace(
+            is_authenticated=True,
             fetch_receipt_summaries=AsyncMock(side_effect=fetch_summaries)
         )
 
         results = await asyncio.gather(*(coordinator.async_list_receipts() for _ in range(5)))
 
-        assert all(result == summaries for result in results)
+        assert all(
+            {item.receipt_id for item in result}
+            == {item.receipt_id for item in summaries}
+            for result in results
+        )
         coordinator._auth_gateway.fetch_receipt_summaries.assert_awaited_once()
 
     asyncio.run(run())
@@ -179,10 +259,14 @@ def test_repeated_cursor_fails():
 
 def test_blank_query_and_scan_diagnostics():
     from custom_components.action_eu_discounter.application.use_cases import SearchReceiptsUseCase
-    from custom_components.action_eu_discounter.infrastructure.auth_gateway import ActionWebAuthGateway
+    from custom_components.action_eu_discounter.infrastructure.auth_gateway import (
+        ActionWebAuthGateway,
+    )
 
     async def run():
-        from custom_components.action_eu_discounter.infrastructure.http_client import ActionHttpClient
+        from custom_components.action_eu_discounter.infrastructure.http_client import (
+            ActionHttpClient,
+        )
         http = AsyncMock(spec=ActionHttpClient)
         http.post_json.side_effect = [
             page(["a"]),  # Verify the configured account session.
