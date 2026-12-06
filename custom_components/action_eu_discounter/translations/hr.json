@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Postavke pretraživanja trgovina nisu spremljene. Provjerite zapisnik Home Assistanta i pokušajte ponovno.",
+      "entry_creation_in_progress": "Unos se upravo izrađuje. Pričekajte trenutak prije ponovnog pokušaja.",
       "invalid_yaml": "Predložak mora biti valjan YAML.",
       "profile_needs_identity": "Odaberite nadimak ili HA osobu.",
       "week_required": "Odaberite najmanje jedan tjedan.",

@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Setările de căutare a magazinelor nu au putut fi salvate. Verifică jurnalul Home Assistant și încearcă din nou.",
+      "entry_creation_in_progress": "Intrarea este în curs de creare. Așteaptă puțin înainte de a încerca din nou.",
       "invalid_yaml": "Șablonul trebuie să fie YAML valid.",
       "profile_needs_identity": "Alege un pseudonim sau o persoană HA.",
       "week_required": "Alege cel puțin o săptămână.",

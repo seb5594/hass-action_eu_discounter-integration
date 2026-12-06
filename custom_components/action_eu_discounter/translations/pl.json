@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Nie można zapisać ustawień wyszukiwania sklepów. Sprawdź dziennik Home Assistant i spróbuj ponownie.",
+      "entry_creation_in_progress": "Wpis jest właśnie tworzony. Poczekaj chwilę przed ponowną próbą.",
       "invalid_yaml": "Szablon musi być prawidłowym YAML.",
       "profile_needs_identity": "Wybierz pseudonim lub osobę HA.",
       "week_required": "Wybierz co najmniej jeden tydzień.",

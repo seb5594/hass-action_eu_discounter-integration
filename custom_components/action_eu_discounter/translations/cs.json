@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Nastavení hledání prodejen se nepodařilo uložit. Zkontrolujte protokol Home Assistant a zkuste to znovu.",
+      "entry_creation_in_progress": "Záznam se právě vytváří. Před dalším pokusem chvíli počkejte.",
       "invalid_yaml": "Šablona musí být platný YAML.",
       "profile_needs_identity": "Vyberte přezdívku nebo osobu HA.",
       "week_required": "Vyberte alespoň jeden týden.",

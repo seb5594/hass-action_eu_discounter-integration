@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "De winkelzoekinstellingen konden niet worden opgeslagen. Controleer het Home Assistant-logboek en probeer het opnieuw.",
+      "entry_creation_in_progress": "De vermelding wordt aangemaakt. Wacht even voordat je het opnieuw probeert.",
       "invalid_yaml": "Het meldingssjabloon moet geldige YAML zijn.",
       "profile_needs_identity": "Kies een bijnaam of HA-persoon.",
       "week_required": "Kies minstens één week.",

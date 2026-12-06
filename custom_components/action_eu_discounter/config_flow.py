@@ -423,6 +423,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         self._data: dict[str, Any] = {}
         self._profiles: list[dict[str, Any]] = []
         self._profile_draft: dict[str, Any] = {}
+        self._entry_creation_started = False
 
     @staticmethod
     @callback
@@ -619,7 +620,17 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
     ) -> FlowResult:
         """Collect store radius / max-stores, then jump into the profile loop."""
         errors: dict[str, str] = {}
-        if user_input is not None:
+        if self._entry_creation_started:
+            # Home Assistant can deliver a second mobile submit while the first
+            # async_create_entry call is still setting up the config entry. Keep
+            # this flow alive: aborting it here makes the first request finish
+            # with UnknownFlow after its setup succeeds.
+            _LOGGER.debug(
+                "Ignoring repeated Action.com settings submit while entry creation is in progress for %s",
+                self._data.get(CONF_HREFLANG),
+            )
+            errors["base"] = "entry_creation_in_progress"
+        elif user_input is not None:
             try:
                 radius_km = float(user_input[CONF_STORE_RADIUS_KM])
                 max_stores = int(user_input[CONF_MAX_STORES])
@@ -650,11 +661,15 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_STORE_RADIUS_KM, default=DEFAULT_STORE_RADIUS_KM
+                    CONF_STORE_RADIUS_KM,
+                    default=self._data.get(
+                        CONF_STORE_RADIUS_KM, DEFAULT_STORE_RADIUS_KM
+                    ),
                 ): vol.All(vol.Coerce(float), vol.Range(min=1.0, max=200.0)),
-                vol.Required(CONF_MAX_STORES, default=DEFAULT_MAX_STORES): vol.All(
-                    vol.Coerce(int), vol.Range(min=1, max=20)
-                ),
+                vol.Required(
+                    CONF_MAX_STORES,
+                    default=self._data.get(CONF_MAX_STORES, DEFAULT_MAX_STORES),
+                ): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)
@@ -667,6 +682,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         return await self.async_step_profile_more()
 
     async def async_step_profile_more(self, user_input=None):
+        if self._entry_creation_started:
+            _LOGGER.debug(
+                "Ignoring repeated Action.com profile submit while entry creation is in progress for %s",
+                self._data.get(CONF_HREFLANG),
+            )
+            return self.async_show_form(
+                step_id="profile_more",
+                data_schema=vol.Schema({vol.Optional("add_another", default=False): bool}),
+                errors={"base": "entry_creation_in_progress"},
+            )
         if user_input is not None:
             if user_input.get("add_another"):
                 return await self.async_step_add_profile()
@@ -708,6 +733,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 self.unique_id,
             )
             return self.async_abort(reason="already_configured")
+        self._entry_creation_started = True
         _LOGGER.info("Creating Action.com config entry for storefront %s", locale.hreflang)
         return self.async_create_entry(title=f"Action.com ({locale.hreflang})", data=self._data)
 

@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Não foi possível guardar as definições de pesquisa das lojas. Consulte o registo do Home Assistant e tente novamente.",
+      "entry_creation_in_progress": "A entrada está a ser criada. Aguarde um momento antes de tentar novamente.",
       "invalid_yaml": "O modelo deve ser YAML válido.",
       "profile_needs_identity": "Escolha uma alcunha ou pessoa HA.",
       "week_required": "Escolha pelo menos uma semana.",

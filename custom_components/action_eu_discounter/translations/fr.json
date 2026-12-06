@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Impossible d’enregistrer les paramètres de recherche des magasins. Consultez le journal Home Assistant et réessayez.",
+      "entry_creation_in_progress": "L’entrée est en cours de création. Veuillez patienter un instant avant de réessayer.",
       "invalid_yaml": "Le modèle de notification doit être un YAML valide.",
       "profile_needs_identity": "Choisissez un surnom ou une personne HA.",
       "week_required": "Choisissez au moins une semaine.",

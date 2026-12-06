@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Impossibile salvare le impostazioni di ricerca dei negozi. Controlla il registro di Home Assistant e riprova.",
+      "entry_creation_in_progress": "La voce è in fase di creazione. Attendi un momento prima di riprovare.",
       "invalid_yaml": "Il modello deve essere YAML valido.",
       "profile_needs_identity": "Scegli un soprannome o una persona HA.",
       "week_required": "Scegli almeno una settimana.",

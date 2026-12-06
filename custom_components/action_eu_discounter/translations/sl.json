@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Nastavitev iskanja trgovin ni bilo mogoče shraniti. Preverite dnevnik Home Assistant in poskusite znova.",
+      "entry_creation_in_progress": "Vnos se trenutno ustvarja. Pred ponovnim poskusom počakajte trenutek.",
       "invalid_yaml": "Predloga mora biti veljaven YAML.",
       "profile_needs_identity": "Izberite vzdevek ali osebo HA.",
       "week_required": "Izberite vsaj en teden.",

@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Nastavenia vyhľadávania predajní sa nepodarilo uložiť. Skontrolujte protokol Home Assistant a skúste to znova.",
+      "entry_creation_in_progress": "Záznam sa práve vytvára. Pred ďalším pokusom chvíľu počkajte.",
       "invalid_yaml": "Šablóna musí byť platný YAML.",
       "profile_needs_identity": "Vyberte prezývku alebo osobu HA.",
       "week_required": "Vyberte aspoň jeden týždeň.",

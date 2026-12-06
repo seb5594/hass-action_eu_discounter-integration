@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Die Filialsuche-Einstellungen konnten nicht gespeichert werden. Details stehen im Home-Assistant-Protokoll; prüfe die Werte und versuche es erneut.",
+      "entry_creation_in_progress": "Der Eintrag wird gerade erstellt. Bitte warte einen Moment, bevor du es erneut versuchst.",
       "invalid_yaml": "Das Benachrichtigungs-Template muss gültiges YAML sein (eine Zuordnung von Feldern).",
       "profile_needs_identity": "Ein Profil braucht mindestens einen Spitznamen oder eine Home-Assistant-Person.",
       "week_required": "Wähle mindestens eine Woche.",

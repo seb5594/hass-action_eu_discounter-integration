@@ -107,6 +107,7 @@
     },
     "error": {
       "store_settings_failed": "Could not save the store search settings. Check the Home Assistant logs for details and try again.",
+      "entry_creation_in_progress": "This entry is already being created. Please wait a moment before trying again.",
       "invalid_yaml": "The notification data template must be valid YAML (a mapping of fields).",
       "profile_needs_identity": "A profile needs at least a nickname or a Home Assistant person.",
       "week_required": "Select at least one week.",
