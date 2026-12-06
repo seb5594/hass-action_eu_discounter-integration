@@ -295,6 +295,20 @@
           "description": "Odaberite ako postoji više Action.com unosa."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Učitaj izvorni račun Action.com",
+      "description": "Vraća izvornu stranicu računa Action.com u izoliranom okviru.",
+      "fields": {
+        "entry_id": {
+          "name": "Unos integracije",
+          "description": "Odaberite ako je učitano više unosa Action.com."
+        },
+        "receipt_id": {
+          "name": "ID računa",
+          "description": "ID računa s ovog računa."
+        }
+      }
     }
   },
   "selector": {

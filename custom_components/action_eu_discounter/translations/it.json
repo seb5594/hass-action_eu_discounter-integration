@@ -295,6 +295,20 @@
           "description": "Scegli se ci sono più voci Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Carica lo scontrino originale Action.com",
+      "description": "Restituisce la pagina originale dello scontrino Action.com in un riquadro isolato.",
+      "fields": {
+        "entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "Seleziona se sono caricate più voci Action.com."
+        },
+        "receipt_id": {
+          "name": "ID scontrino",
+          "description": "ID dello scontrino di questo account."
+        }
+      }
     }
   },
   "selector": {

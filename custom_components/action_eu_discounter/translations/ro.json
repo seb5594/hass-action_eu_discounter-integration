@@ -295,6 +295,20 @@
           "description": "Alege dacă sunt mai multe intrări Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Încarcă bonul original Action.com",
+      "description": "Returnează pagina originală a bonului Action.com într-un cadru izolat.",
+      "fields": {
+        "entry_id": {
+          "name": "Intrare de integrare",
+          "description": "Selectează dacă sunt încărcate mai multe intrări Action.com."
+        },
+        "receipt_id": {
+          "name": "ID bon",
+          "description": "ID-ul bonului din acest cont."
+        }
+      }
     }
   },
   "selector": {

@@ -295,6 +295,20 @@
           "description": "Choisissez si plusieurs entrées Action.com sont chargées."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Charger le ticket original Action.com",
+      "description": "Renvoie la page originale du ticket Action.com dans un cadre isolé.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de l'intégration",
+          "description": "À choisir si plusieurs entrées Action.com sont chargées."
+        },
+        "receipt_id": {
+          "name": "ID du ticket",
+          "description": "ID du ticket de ce compte."
+        }
+      }
     }
   },
   "selector": {

@@ -295,6 +295,20 @@
           "description": "Izberite pri več vnosih Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Naloži izvirni račun Action.com",
+      "description": "Vrne izvirno stran računa Action.com v izoliranem okvirju.",
+      "fields": {
+        "entry_id": {
+          "name": "Vnos integracije",
+          "description": "Izberite, če je naloženih več vnosov Action.com."
+        },
+        "receipt_id": {
+          "name": "ID računa",
+          "description": "ID računa iz tega računa."
+        }
+      }
     }
   },
   "selector": {

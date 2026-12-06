@@ -295,6 +295,20 @@
           "description": "Select when more than one Action.com entry is loaded."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Load original Action.com receipt",
+      "description": "Returns Action.com's original receipt page for display in a sandboxed frontend frame.",
+      "fields": {
+        "entry_id": {
+          "name": "Integration entry",
+          "description": "Select when more than one Action.com entry is loaded."
+        },
+        "receipt_id": {
+          "name": "Receipt ID",
+          "description": "ID returned by the receipt list for this account."
+        }
+      }
     }
   },
   "selector": {

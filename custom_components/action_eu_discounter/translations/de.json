@@ -295,6 +295,20 @@
           "description": "Bei mehreren Action.com-Einträgen auswählen."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Originalen Action.com-Bon laden",
+      "description": "Liefert die Originalseite von Action.com für einen Bon zur Anzeige in einem isolierten Fenster.",
+      "fields": {
+        "entry_id": {
+          "name": "Integrationseintrag",
+          "description": "Bei mehreren Action.com-Einträgen auswählen."
+        },
+        "receipt_id": {
+          "name": "Kassenbon-ID",
+          "description": "ID aus der Kassenbonliste dieses Kontos."
+        }
+      }
     }
   },
   "selector": {

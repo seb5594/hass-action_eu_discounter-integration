@@ -295,6 +295,20 @@
           "description": "Vyberte při více položkách Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Načíst původní účtenku Action.com",
+      "description": "Vrátí původní stránku účtenky Action.com v izolovaném okně.",
+      "fields": {
+        "entry_id": {
+          "name": "Záznam integrace",
+          "description": "Vyberte při načtení více záznamů Action.com."
+        },
+        "receipt_id": {
+          "name": "ID účtenky",
+          "description": "ID z účtenky v tomto účtu."
+        }
+      }
     }
   },
   "selector": {

@@ -295,6 +295,20 @@
           "description": "Kies bij meerdere Action.com-items."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Originele Action.com-kassabon laden",
+      "description": "Geeft de originele pagina van de Action.com-kassabon weer in een geïsoleerd kader.",
+      "fields": {
+        "entry_id": {
+          "name": "Integratie-item",
+          "description": "Kies dit als er meerdere Action.com-items zijn geladen."
+        },
+        "receipt_id": {
+          "name": "Kassabon-ID",
+          "description": "ID van de kassabon voor dit account."
+        }
+      }
     }
   },
   "selector": {

@@ -295,6 +295,20 @@
           "description": "Vyberte pri viacerých položkách Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Načítať pôvodný doklad Action.com",
+      "description": "Vráti pôvodnú stránku dokladu Action.com v izolovanom ráme.",
+      "fields": {
+        "entry_id": {
+          "name": "Záznam integrácie",
+          "description": "Vyberte pri načítaní viacerých záznamov Action.com."
+        },
+        "receipt_id": {
+          "name": "ID dokladu",
+          "description": "ID dokladu z tohto účtu."
+        }
+      }
     }
   },
   "selector": {

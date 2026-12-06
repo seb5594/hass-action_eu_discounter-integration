@@ -295,6 +295,20 @@
           "description": "Wybierz przy wielu wpisach Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Wczytaj oryginalny paragon Action.com",
+      "description": "Zwraca oryginalną stronę paragonu Action.com w odizolowanej ramce.",
+      "fields": {
+        "entry_id": {
+          "name": "Wpis integracji",
+          "description": "Wybierz, jeśli załadowano kilka wpisów Action.com."
+        },
+        "receipt_id": {
+          "name": "ID paragonu",
+          "description": "ID paragonu z tego konta."
+        }
+      }
     }
   },
   "selector": {

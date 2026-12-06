@@ -295,6 +295,20 @@
           "description": "Изберете при няколко записа на Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Зареди оригиналната касова бележка на Action.com",
+      "description": "Връща оригиналната страница на бележката на Action.com в изолиран прозорец.",
+      "fields": {
+        "entry_id": {
+          "name": "Запис на интеграцията",
+          "description": "Изберете при заредени няколко записа на Action.com."
+        },
+        "receipt_id": {
+          "name": "ID на бележката",
+          "description": "ID на бележката от този акаунт."
+        }
+      }
     }
   },
   "selector": {

@@ -295,6 +295,20 @@
           "description": "Selecciona si hay varias entradas de Action.com."
         }
       }
+    },
+    "receipt_original": {
+      "name": "Cargar el recibo original de Action.com",
+      "description": "Devuelve la página original del recibo de Action.com en un marco aislado.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrada de integración",
+          "description": "Selecciona una entrada si hay varias de Action.com."
+        },
+        "receipt_id": {
+          "name": "ID del recibo",
+          "description": "ID del recibo de esta cuenta."
+        }
+      }
     }
   },
   "selector": {
