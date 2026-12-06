@@ -114,6 +114,36 @@ def test_original_receipt_does_not_guess_unverified_storefront_routes():
     asyncio.run(run())
 
 
+def test_coordinator_reuses_the_receipt_index_while_search_batches_run():
+    from types import SimpleNamespace
+
+    from custom_components.action_eu_discounter.coordinator import ActionDataUpdateCoordinator
+
+    async def run():
+        coordinator = object.__new__(ActionDataUpdateCoordinator)
+        coordinator._ensure_oauth = AsyncMock()
+        coordinator._receipt_summaries_cache = None
+        coordinator._receipt_summaries_expires_at = 0
+        coordinator._receipt_summaries_lock = asyncio.Lock()
+        coordinator.config_entry = SimpleNamespace(data={"hreflang": "de-de"})
+        summaries = [object(), object(), object()]
+
+        async def fetch_summaries(*_args):
+            await asyncio.sleep(0.01)
+            return summaries
+
+        coordinator._auth_gateway = SimpleNamespace(
+            fetch_receipt_summaries=AsyncMock(side_effect=fetch_summaries)
+        )
+
+        results = await asyncio.gather(*(coordinator.async_list_receipts() for _ in range(5)))
+
+        assert all(result == summaries for result in results)
+        coordinator._auth_gateway.fetch_receipt_summaries.assert_awaited_once()
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("response", [{"errors": [{"message": "Denied"}]},
                                     {"data": {"receiptList": None}},
                                     page([], True, None)])

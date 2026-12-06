@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID bon",
           "description": "ID din lista de bonuri a acestui cont."
+        },
+        "include_qr": {
+          "name": "Include codul QR",
+          "description": "Dezactivează pentru a omite codurile QR la căutarea mai multor bonuri."
         }
       }
     },

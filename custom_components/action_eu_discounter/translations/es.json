@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID de recibo",
           "description": "ID de la lista de recibos de esta cuenta."
+        },
+        "include_qr": {
+          "name": "Incluir código QR",
+          "description": "Desactívalo al buscar muchos recibos para omitir la carga de códigos QR."
         }
       }
     },

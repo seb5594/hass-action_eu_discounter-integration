@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID paragonu",
           "description": "ID z listy paragonów tego konta."
+        },
+        "include_qr": {
+          "name": "Dołącz kod QR",
+          "description": "Wyłącz, aby pominąć kody QR podczas wyszukiwania wielu paragonów."
         }
       }
     },

@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "Receipt ID",
           "description": "ID returned by the receipt list for this account."
+        },
+        "include_qr": {
+          "name": "Include QR code",
+          "description": "Set false when searching many receipts to skip QR generation."
         }
       }
     },

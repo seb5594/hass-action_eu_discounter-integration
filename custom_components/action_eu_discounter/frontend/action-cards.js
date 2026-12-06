@@ -131,11 +131,44 @@ class ActionReceiptsCard extends BaseActionCard {
   constructor(){super();this._details=new Map();this._expanded=new Set();this._qrOverlay=null;this._wakeLock=null;this._qrFullscreen=null;this._previousFilter="";this._brightnessActive=false;}
   disconnectedCallback(){this.closeQr();}
   get receiptUi(){return receiptActionLabels[(this._hass?.language||"en").split("-")[0]]||receiptActionLabels.en}
-  load(){return this.run(async()=>{this.closeQr();const r=await this.service("receipt_search",{query:"",max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="list";this._details=new Map();this._expanded=new Set();this._scan=r})}
+  load(){this._query="";return this.search()}
   // Blank queries previously returned early; allow browsing all receipts.
   // search(){const q=this._query?.trim();if(!q)return;...}
-  search(){const q=this._query?.trim()||"";return this.run(async()=>{this.closeQr();this._rows=[];this._mode=null;this._details=new Map();this._expanded=new Set();this._scan=null;const r=await this.service("receipt_search",{query:q,max_receipts:this._config.max_receipts??0});this._rows=r.matches||[];this._mode="search";this._scan=r})}
-  detail(row){if(this._expanded?.has(row.receipt_id)){this._expanded.delete(row.receipt_id);this.closeQr();this.render();return}return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id});if(!this._details)this._details=new Map();if(!this._expanded)this._expanded=new Set();this._details.set(row.receipt_id,{...r,items:r.items||[]});for(const key of ["purchase_time","store_name","store_street","store_postal_code","store_city","currency","total_amount"]){if(r[key]!==undefined&&r[key]!==null)row[key]=r[key];}this._expanded.add(row.receipt_id)})}
+  search(){const q=this._query?.trim()||"";return this.run(async()=>{
+    this.closeQr();this._rows=[];this._mode=q?"search":"list";this._details=new Map();this._expanded=new Set();
+    this._scan={query:q,status:"searching",scanned_receipts:0,scanned_items:0,processed_receipts:0,total_receipts:0,failed_receipts:0,searching:true};this.render();
+    let listed;
+    try{listed=await this.service("receipt_list")}catch(error){this._scan.searching=false;throw error}
+    const maximum=Number(this._config.max_receipts)||0;
+    const fold=value=>String(value||"").toLocaleLowerCase().replaceAll("ß","ss"),summaries=(listed.receipts||[]).slice(0,maximum>0?maximum:undefined),terms=fold(q).trim().split(/\s+/).filter(Boolean);
+    this._scan.total_receipts=summaries.length;
+    if(!terms.length)this._rows=summaries.map(summary=>({...summary,matched_items:[]}));
+    this.render();
+    for(let offset=0;offset<summaries.length;offset+=3){
+      const batch=summaries.slice(offset,offset+3);
+      const details=await Promise.all(batch.map(async summary=>{
+        try{return {summary,detail:await this.service("receipt_detail",{receipt_id:summary.receipt_id,include_qr:false})}}
+        catch(error){return {summary,error}}
+      }));
+      for(const {summary,detail,error} of details){
+        this._scan.processed_receipts++;
+        if(error){this._scan.failed_receipts++;continue}
+        const items=detail.items||[];this._scan.scanned_receipts++;this._scan.scanned_items+=items.length;
+        const matched=items.filter(item=>terms.every(term=>[item.description,item.article_code,item.ean].some(value=>fold(value).includes(term))));
+        if(terms.length&&matched.length)this._rows.push({...summary,...detail,matched_items:matched});
+        else if(!terms.length){
+          const row=this._rows.find(item=>item.receipt_id===summary.receipt_id);
+          if(row){row.matched_items=items;for(const key of ["purchase_time","store_name","store_street","store_postal_code","store_city","currency","total_amount"])if(detail[key]!==undefined&&detail[key]!==null)row[key]=detail[key]}
+        }
+      }
+      this._rows.sort((a,b)=>String(b.purchase_date||"").localeCompare(String(a.purchase_date||"")));
+      this._scan.match_count=this._rows.length;this.render();
+      await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+    }
+    this._scan.searching=false;
+    this._scan.status=!summaries.length?"no_receipts_returned":!this._scan.scanned_items?"no_items_returned":this._rows.length?"matches":"no_matches";
+  })}
+  detail(row){if(this._expanded?.has(row.receipt_id)){this._expanded.delete(row.receipt_id);this.closeQr();this.render();return}return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id,include_qr:true});if(!this._details)this._details=new Map();if(!this._expanded)this._expanded=new Set();this._details.set(row.receipt_id,{...r,items:r.items||[]});for(const key of ["purchase_time","store_name","store_street","store_postal_code","store_city","currency","total_amount"]){if(r[key]!==undefined&&r[key]!==null)row[key]=r[key];}this._expanded.add(row.receipt_id)})}
   closeQr(){
     if(this._wakeLock){const released=this._wakeLock.release?.();released?.catch?.(()=>{});this._wakeLock=null;}
     if(this._qrFullscreen&&document.fullscreenElement===this._qrFullscreen){const exited=document.exitFullscreen?.();exited?.catch?.(()=>{});}
@@ -178,12 +211,15 @@ class ActionReceiptsCard extends BaseActionCard {
       loading.remove();dialog.append(frame);
     }catch(error){if(dialog.isConnected)loading.textContent=(ui.originalError||"The original Action.com receipt could not be loaded.")+" "+(error.message||String(error));}
   }
-  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
+  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.disabled=this._loading;input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
     if(this._scan && Number.isInteger(this._scan.scanned_receipts)){
-      const de=(this._hass.language||"").startsWith("de");
+      const de=(this._hass.language||"").startsWith("de"),processed=this._scan.processed_receipts??this._scan.scanned_receipts,total=this._scan.total_receipts??processed;
       body.append(node("div",de
-        ? "Durchsucht: "+this._scan.scanned_receipts+" Bons · "+this._scan.scanned_items+" Artikelpositionen"
-        : "Scanned: "+this._scan.scanned_receipts+" receipts · "+this._scan.scanned_items+" line items","small"));
+        ? "Durchsucht: "+processed+"/"+total+" Bons · "+this._scan.scanned_items+" Artikelpositionen"+(this._scan.searching?" · Suche läuft …":"")
+        : "Scanned: "+processed+"/"+total+" receipts · "+this._scan.scanned_items+" line items"+(this._scan.searching?" · searching …":""),"small"));
+      if(this._scan.failed_receipts)body.append(node("div",de
+        ? this._scan.failed_receipts+" Bons konnten nicht geladen werden. Die übrigen Treffer bleiben sichtbar."
+        : this._scan.failed_receipts+" receipts could not be loaded. Other matches remain visible.","small"));
       if(this._scan.status==="no_receipts_returned"||this._scan.status==="no_items_returned")
         body.append(node("div",de
           ? "Action.com hat keine Bons oder Artikelpositionen geliefert. Prüfe die Anmeldung und deine digitalen Kassenbons."

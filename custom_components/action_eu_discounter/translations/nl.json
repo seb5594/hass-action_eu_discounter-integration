@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "Bon-ID",
           "description": "ID uit de bonnenlijst van dit account."
+        },
+        "include_qr": {
+          "name": "QR-code opnemen",
+          "description": "Schakel dit uit om QR-codes over te slaan bij het zoeken van veel kassabonnen."
         }
       }
     },

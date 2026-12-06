@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID účtenky",
           "description": "ID ze seznamu účtenek tohoto účtu."
+        },
+        "include_qr": {
+          "name": "Zahrnout QR kód",
+          "description": "Při hledání více účtenek zakažte načítání QR kódů."
         }
       }
     },

@@ -67,9 +67,12 @@ def async_register_services(hass: HomeAssistant) -> None:
         return
 
     for name in ("receipt_list", "receipt_detail", "receipt_original", "weekly_deals_list"):
-        schema = vol.Schema({vol.Optional("entry_id"): str, **(
-            {vol.Required("receipt_id"): str} if name in ("receipt_detail", "receipt_original") else {}
-        )})
+        fields = {vol.Optional("entry_id"): str}
+        if name in ("receipt_detail", "receipt_original"):
+            fields[vol.Required("receipt_id")] = str
+        if name == "receipt_detail":
+            fields[vol.Optional("include_qr", default=True)] = bool
+        schema = vol.Schema(fields)
         hass.services.async_register(DOMAIN, name, _build_data_handler(hass, name),
             schema=schema, supports_response=SupportsResponse.ONLY)
 
@@ -449,7 +452,9 @@ def _build_data_handler(hass, name):
                     "receipt_id": summary.receipt_id,
                     "html": await coordinator.async_get_original_receipt_page(summary),
                 }
-            detail = await coordinator.async_get_receipt(summary, include_qr=True)
+            detail = await coordinator.async_get_receipt(
+                summary, include_qr=call.data.get("include_qr", True)
+            )
             receipt_summary = detail.summary
             return {
                 "receipt_id": summary.receipt_id,

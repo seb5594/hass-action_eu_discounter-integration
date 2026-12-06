@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID računa",
           "description": "ID s popisa računa ovog korisničkog računa."
+        },
+        "include_qr": {
+          "name": "Uključi QR kod",
+          "description": "Isključite za preskakanje QR kodova pri pretraživanju više računa."
         }
       }
     },

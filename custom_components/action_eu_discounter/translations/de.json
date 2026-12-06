@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "Kassenbon-ID",
           "description": "ID aus der Kassenbonliste dieses Kontos."
+        },
+        "include_qr": {
+          "name": "QR-Code einschließen",
+          "description": "Bei der Suche nach vielen Bons deaktivieren, um QR-Daten zu überspringen."
         }
       }
     },

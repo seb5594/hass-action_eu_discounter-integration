@@ -78,6 +78,12 @@ receipt_detail:
       required: true
       selector:
         text:
+    include_qr:
+      name: Include QR code
+      description: Search internally sets this to false to avoid loading QR data for every receipt.
+      default: true
+      selector:
+        boolean:
 
 receipt_original:
   name: Original receipt page

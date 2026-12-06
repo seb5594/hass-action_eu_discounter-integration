@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID dokladu",
           "description": "ID zo zoznamu dokladov tohto účtu."
+        },
+        "include_qr": {
+          "name": "Zahrnúť QR kód",
+          "description": "Pri hľadaní viacerých dokladov vypnite načítavanie QR kódov."
         }
       }
     },

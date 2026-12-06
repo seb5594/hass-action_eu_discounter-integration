@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID scontrino",
           "description": "ID dall’elenco scontrini di questo account."
+        },
+        "include_qr": {
+          "name": "Includi codice QR",
+          "description": "Disattivalo per saltare i codici QR durante la ricerca di più scontrini."
         }
       }
     },

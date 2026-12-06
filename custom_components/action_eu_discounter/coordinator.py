@@ -118,6 +118,9 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self._oauth_lock = asyncio.Lock()
         self._setup_lock = asyncio.Lock()
         self._setup_complete = False
+        self._receipt_summaries_cache: list | None = None
+        self._receipt_summaries_expires_at = 0.0
+        self._receipt_summaries_lock = asyncio.Lock()
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(
             catalog_gateway=self._catalog_gateway,
@@ -326,9 +329,16 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         return snapshot
 
     async def async_list_receipts(self):
-        """Load the customer's complete receipt index."""
+        """Load the customer's receipt index, caching it during an incremental card search."""
         await self._ensure_oauth()
-        return await self._auth_gateway.fetch_receipt_summaries(self.locale, 0)
+        if self._receipt_summaries_cache is None or time() >= self._receipt_summaries_expires_at:
+            async with self._receipt_summaries_lock:
+                if self._receipt_summaries_cache is None or time() >= self._receipt_summaries_expires_at:
+                    self._receipt_summaries_cache = await self._auth_gateway.fetch_receipt_summaries(
+                        self.locale, 0
+                    )
+                    self._receipt_summaries_expires_at = time() + 60
+        return list(self._receipt_summaries_cache)
 
     async def async_get_receipt(self, summary, include_qr=False):
         """Load a receipt belonging to the current account."""

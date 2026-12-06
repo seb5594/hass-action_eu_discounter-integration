@@ -283,6 +283,10 @@
         "receipt_id": {
           "name": "ID du ticket",
           "description": "ID issu de la liste des tickets de ce compte."
+        },
+        "include_qr": {
+          "name": "Inclure le code QR",
+          "description": "Désactivez cette option pour ignorer les codes QR lors d’une recherche de tickets."
         }
       }
     },
