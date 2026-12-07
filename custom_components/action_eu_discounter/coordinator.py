@@ -238,17 +238,23 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             return
         await self._oauth_storage.async_remove()
         credentials = await self._credential_storage.async_load() or {}
-        username = (
-            credentials.get("username")
-            or self.config_entry.options.get(CONF_USERNAME)
-            or self.config_entry.data.get(CONF_USERNAME)
-        )
+        if CONF_USERNAME in self.config_entry.options:
+            username = self.config_entry.options.get(CONF_USERNAME) or None
+        else:
+            username = (
+                credentials.get("username")
+                or self.config_entry.data.get(CONF_USERNAME)
+            )
         password = credentials.get("password")
-        session_cookie = (
-            credentials.get("session_cookie")
-            or self.config_entry.options.get(CONF_SESSION_COOKIE)
-            or self.config_entry.data.get(CONF_SESSION_COOKIE)
-        )
+        if CONF_SESSION_COOKIE in self.config_entry.options:
+            # An explicit cookie saved by the options flow must supersede a stale
+            # private copy. An empty value is also meaningful: it clears the old one.
+            session_cookie = self.config_entry.options.get(CONF_SESSION_COOKIE) or None
+        else:
+            session_cookie = (
+                credentials.get("session_cookie")
+                or self.config_entry.data.get(CONF_SESSION_COOKIE)
+            )
 
         if session_cookie:
             current_cookie = str(session_cookie)

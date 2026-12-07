@@ -16,12 +16,15 @@ from custom_components.action_eu_discounter.config_flow import (
 )
 from custom_components.action_eu_discounter.const import (
     CONF_ENABLE_SIDEBAR_PANEL,
+    CONF_HREFLANG,
     CONF_MAX_STORES,
     CONF_PROFILE_ID,
     CONF_PROFILE_NICKNAME,
     CONF_PROFILE_PERSON,
+    CONF_SESSION_COOKIE,
     CONF_STORE_RADIUS_KM,
     CONF_USER_PROFILES,
+    CONF_USERNAME,
 )
 
 
@@ -117,6 +120,47 @@ def test_product_alert_notifications_require_explicit_opt_in():
     if callable(default):
         default = default()
     assert default is False
+
+
+def test_options_relogin_updates_private_cookie_that_setup_reads(monkeypatch):
+    from custom_components.action_eu_discounter import config_flow
+
+    saved = {}
+    credential_store = SimpleNamespace(
+        async_load=AsyncMock(return_value={
+            "username": "old@example.com",
+            "password": "kept-private",
+            "session_cookie": "stale=session",
+        }),
+        async_save=AsyncMock(side_effect=lambda value: saved.update(value)),
+        async_remove=AsyncMock(),
+    )
+    monkeypatch.setattr(config_flow, "create_store", Mock(return_value=credential_store))
+    monkeypatch.setattr(config_flow, "_validate_cookie", AsyncMock(return_value=True))
+    entry = SimpleNamespace(
+        entry_id="entry-id",
+        unique_id="account-id",
+        data={CONF_HREFLANG: "de-de"},
+        options={},
+    )
+    flow = ActionDiscounterOptionsFlow(entry)
+    flow.hass = object()
+    flow.async_create_entry = Mock(return_value="saved-options")
+
+    result = asyncio.run(flow.async_step_login({
+        CONF_USERNAME: "new@example.com",
+        CONF_SESSION_COOKIE: "fresh=session",
+    }))
+
+    assert result == "saved-options"
+    credential_store.async_save.assert_awaited_once_with({
+        "username": "new@example.com",
+        "password": "kept-private",
+        "session_cookie": "fresh=session",
+    })
+    options = flow.async_create_entry.call_args.kwargs["data"]
+    assert options[CONF_SESSION_COOKIE] == "fresh=session"
+    assert saved["session_cookie"] == "fresh=session"
 
 
 def test_profile_choices_use_friendly_person_name():

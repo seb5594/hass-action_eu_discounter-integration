@@ -209,3 +209,53 @@ def test_rotated_cookie_is_saved_without_triggering_entry_reload():
         hass.config_entries.async_update_entry.assert_not_called()
 
     asyncio.run(run())
+
+
+def test_explicit_options_cookie_overrides_stale_private_cookie(monkeypatch):
+    try:
+        ha_spec = importlib.util.find_spec("homeassistant")
+    except ValueError:
+        ha_spec = None
+    if ha_spec is None:
+        pytest.skip("Coordinator startup test requires Home Assistant Core")
+
+    from custom_components.action_eu_discounter.coordinator import (
+        ActionDataUpdateCoordinator,
+    )
+
+    async def run():
+        entry = SimpleNamespace(
+            entry_id="entry-id",
+            unique_id="account-id",
+            data={"hreflang": "de-de", "session_cookie": "old-entry=session"},
+            options={"session_cookie": "fresh-options=session", "username": "new@example.com"},
+        )
+        coordinator = object.__new__(ActionDataUpdateCoordinator)
+        coordinator.hass = SimpleNamespace()
+        coordinator.config_entry = entry
+        coordinator._oauth_token = None
+        coordinator._oauth_storage = SimpleNamespace(async_remove=AsyncMock())
+        coordinator._credential_storage = SimpleNamespace(
+            async_load=AsyncMock(return_value={
+                "username": "old@example.com",
+                "session_cookie": "stale-private=session",
+            }),
+            async_save=AsyncMock(),
+        )
+        coordinator._save_session_cookie = AsyncMock()
+        coordinator._auth_gateway = SimpleNamespace(
+            refresh_session_cookie=AsyncMock(return_value=None),
+            authenticate=AsyncMock(return_value=True),
+            clear_authentication=Mock(),
+        )
+
+        await coordinator._async_initialize_auth()
+
+        coordinator._auth_gateway.refresh_session_cookie.assert_awaited_once_with(
+            coordinator.locale, "fresh-options=session"
+        )
+        coordinator._auth_gateway.authenticate.assert_awaited_once_with(
+            coordinator.locale, "new@example.com", None, "fresh-options=session"
+        )
+
+    asyncio.run(run())

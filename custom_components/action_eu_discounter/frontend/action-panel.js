@@ -1,6 +1,7 @@
-import "/action_eu_discounter/cards.js?v=2026.12.07.10";
+import "/action_eu_discounter/cards.js?v=2026.12.07.11";
 
-const API = "/api/action_eu_discounter/panel";
+// Home Assistant's hass.callApi prepends /api/ itself.
+const API = "action_eu_discounter/panel";
 const copy = {
   de: {
     title: "Action.com", new: "Neuheiten", deals: "Angebote", receipts: "Kassenbons",
@@ -82,6 +83,7 @@ const css = `
   .app{max-width:1600px;margin:0 auto;padding:clamp(12px,2.4vw,28px);min-height:100%;}
   .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-mark{display:grid;place-items:center;width:46px;height:46px;padding:4px;flex:none;border-radius:14px;background:#fff;box-shadow:0 6px 18px #082c8428}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+  .menu-toggle{flex:none;min-width:44px;padding-inline:10px;font-size:1.15rem;line-height:1}
   .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
   h1{font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.15;margin:0;font-weight:760;letter-spacing:-.02em}
   .sub{margin-top:4px;color:var(--secondary-text-color);font-size:.88rem}
@@ -308,8 +310,14 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.10" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.11" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
+    const sidebarToggle = button("☰", () => {
+      this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
+    }, "icon-btn menu-toggle");
+    sidebarToggle.dataset.sidebarToggle = "";
+    sidebarToggle.setAttribute("aria-label", this._language === "de" ? "Home Assistant-Menü öffnen" : "Open Home Assistant menu");
+    this.shadowRoot.querySelector(".top")?.prepend(sidebarToggle);
     const nav = this.shadowRoot.querySelector(".tabs");
     const tabs = [["new", this.t.new], ["deals", this.t.deals]];
     if (this._data?.receipts_available) tabs.push(["receipts", this.t.receipts]);

@@ -982,9 +982,27 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
             if cookie and not await _validate_cookie(self.hass, hreflang, cookie):
                 errors[CONF_SESSION_COOKIE] = "invalid_session"
             else:
+                username = str(user_input.get(CONF_USERNAME, "")).strip()
+                credential_store = create_store(
+                    self.hass,
+                    1,
+                    f"{DOMAIN}.credentials.{self._entry.unique_id or self._entry.entry_id}",
+                    private=True,
+                )
+                credentials = await credential_store.async_load() or {}
+                if cookie:
+                    credentials["session_cookie"] = cookie
+                    if username:
+                        credentials["username"] = username
+                else:
+                    credentials.pop("session_cookie", None)
+                if credentials:
+                    await credential_store.async_save(credentials)
+                else:
+                    await credential_store.async_remove()
                 merged = dict(self._entry.options)
                 merged[CONF_USER_PROFILES] = self._profiles
-                merged[CONF_USERNAME] = str(user_input.get(CONF_USERNAME, "")).strip()
+                merged[CONF_USERNAME] = username
                 merged[CONF_SESSION_COOKIE] = cookie
                 merged["oauth_token"] = None
                 return self.async_create_entry(title="", data=merged)

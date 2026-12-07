@@ -43,10 +43,10 @@ jobs:
           token: ${{ github.token }}
           draft: ${{ inputs.draft }}
           catalog-token: ${{ secrets.ORCHESTRATION_PAT }}
-      # This calendar build was initially published as stable. Refresh its package
-      # from the verified tag and explicitly restore the requested beta marker.
-      - name: Refresh 2026.12.07.10 beta release
-        if: github.ref == 'refs/tags/2026.12.07.10'
+      # These calendar builds are previews. Refresh their packages from the
+      # verified tags and explicitly restore the beta marker after packaging.
+      - name: Refresh preview release asset and marker
+        if: github.ref == 'refs/tags/2026.12.07.10' || github.ref == 'refs/tags/2026.12.07.11'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
