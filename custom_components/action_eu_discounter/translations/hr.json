@@ -26,7 +26,11 @@
         "description": "Odaberite radijus oko doma i broj trgovina na karti.",
         "data": {
           "store_radius_km": "Radijus (km)",
-          "max_stores": "Najveći broj trgovina"
+          "max_stores": "Najveći broj trgovina",
+          "enable_sidebar_panel": "Prikaži bočnu ploču Action.com (neobavezno)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Isključite ovu opciju da biste uklonili ploču iz bočne trake Home Assistanta. Uključena je po zadanim postavkama."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Opcije Action.com",
         "menu_options": {
-          "settings": "📍 Pretraži trgovine",
+          "settings": "⚙️ Opće postavke",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Radijus (km)",
           "max_stores": "Najveći broj trgovina",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Prikaži bočnu ploču Action.com (neobavezno)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Isključite ovu opciju da biste uklonili ploču iz bočne trake Home Assistanta. Uključena je po zadanim postavkama."
         }
       },
       "login": {

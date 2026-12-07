@@ -17,7 +17,12 @@ PANEL_MODULE_URL = "/action_eu_discounter/panel.js"
 
 def _is_panel_enabled(entry) -> bool:
     """Keep existing entries enabled unless the user explicitly disables it."""
-    return entry.options.get(CONF_ENABLE_SIDEBAR_PANEL, True) is not False
+    entry_data = getattr(entry, "data", {}) or {}
+    configured = entry.options.get(
+        CONF_ENABLE_SIDEBAR_PANEL,
+        entry_data.get(CONF_ENABLE_SIDEBAR_PANEL, True),
+    )
+    return configured is not False
 
 
 def async_update_sidebar_panel(hass) -> None:

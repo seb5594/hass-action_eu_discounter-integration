@@ -9,7 +9,7 @@ pytest.importorskip("homeassistant")
 import asyncio
 from datetime import UTC, date, datetime
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 from custom_components.action_eu_discounter import panel_api, sidebar_panel
 from custom_components.action_eu_discounter.application.use_cases import CatalogSnapshot
@@ -112,6 +112,21 @@ def test_old_entries_default_to_visible_panel_and_explicit_false_disables() -> N
         sidebar_panel._is_panel_enabled(SimpleNamespace(options={CONF_ENABLE_SIDEBAR_PANEL: True}))
         is True
     )
+    assert (
+        sidebar_panel._is_panel_enabled(
+            SimpleNamespace(options={}, data={CONF_ENABLE_SIDEBAR_PANEL: False})
+        )
+        is False
+    )
+    assert (
+        sidebar_panel._is_panel_enabled(
+            SimpleNamespace(
+                options={CONF_ENABLE_SIDEBAR_PANEL: True},
+                data={CONF_ENABLE_SIDEBAR_PANEL: False},
+            )
+        )
+        is True
+    )
 
 
 def test_single_panel_is_admin_only_and_removed_after_last_entry(monkeypatch) -> None:
@@ -209,6 +224,31 @@ def test_disabled_and_unloaded_entries_are_not_in_panel() -> None:
     assert result["entries"] == []
     assert result["receipts"] == []
     assert result["receipts_available"] is False
+
+
+def test_catalog_panel_survives_unavailable_local_receipt_database(caplog):
+    snapshot = CatalogSnapshot(
+        locale=get_locale("de-de"),
+        deal_period=compute_weekly_deal_window(datetime(2026, 12, 7, tzinfo=UTC)),
+        categories=[],
+        moments=[],
+        new_arrivals=[],
+        weekly_deals=[],
+        recalls=[],
+        stores=[],
+        favorites=[],
+        user_matches={},
+    )
+    coordinator = FakeCoordinator(snapshot=snapshot)
+    coordinator.async_list_archived_receipts = AsyncMock(side_effect=OSError("archive unavailable"))
+    entry = _entry(coordinator=coordinator)
+
+    result = asyncio.run(async_panel_data(FakeHass([entry])))
+
+    assert len(result["entries"]) == 1
+    assert result["entries"][0]["catalog_ready"] is True
+    assert result["receipts"] == []
+    assert "Local receipt archive unavailable" in caplog.text
 
 
 def test_delete_all_clears_archives_for_loaded_and_unloaded_entries(monkeypatch):

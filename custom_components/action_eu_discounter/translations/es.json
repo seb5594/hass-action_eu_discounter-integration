@@ -26,7 +26,11 @@
         "description": "Elige el radio alrededor de tu casa y cuántas tiendas mostrar.",
         "data": {
           "store_radius_km": "Radio (km)",
-          "max_stores": "Máximo de tiendas"
+          "max_stores": "Máximo de tiendas",
+          "enable_sidebar_panel": "Mostrar el panel lateral de Action.com (opcional)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Desactiva esta opción para quitar el panel de la barra lateral de Home Assistant. Está activado de forma predeterminada."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Opciones de Action.com",
         "menu_options": {
-          "settings": "📍 Buscar tiendas",
+          "settings": "⚙️ Ajustes generales",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Radio (km)",
           "max_stores": "Máximo de tiendas",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Mostrar el panel lateral de Action.com (opcional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Desactiva esta opción para quitar el panel de la barra lateral de Home Assistant. Está activado de forma predeterminada."
         }
       },
       "login": {

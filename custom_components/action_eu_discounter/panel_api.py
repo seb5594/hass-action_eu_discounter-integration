@@ -153,8 +153,19 @@ async def async_panel_data(hass) -> dict[str, Any]:
                 ]
         # Fetching the account's full history belongs to the Receipts tab, so
         # opening the panel only reads local receipt data and stays responsive.
-        summaries = await coordinator.async_list_archived_receipts(ensure_auth=False)
-        archived_ids = await coordinator.async_archived_receipt_ids()
+        try:
+            summaries = await coordinator.async_list_archived_receipts(ensure_auth=False)
+            archived_ids = await coordinator.async_archived_receipt_ids()
+        except Exception as err:
+            # A damaged or temporarily inaccessible local SQLite archive must
+            # not hide public catalog data or make the whole panel fail to load.
+            _LOGGER.warning(
+                "Local receipt archive unavailable for panel entry %s: %s",
+                entry.entry_id,
+                err,
+            )
+            summaries = []
+            archived_ids = set()
         authenticated = bool(coordinator.is_authenticated)
         entry_receipts = [
             _serialize_summary(coordinator, item, entry.entry_id, archived_ids)

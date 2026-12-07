@@ -471,7 +471,7 @@ class ProductAlertFlow:
                 selector.SelectSelectorConfig(options=["new", "deals"], multiple=True,
                     mode=selector.SelectSelectorMode.LIST, translation_key="product_watch")
             ),
-            vol.Optional("auto_notify", default=draft.get("auto_notify", True)): bool,
+            vol.Optional("auto_notify", default=draft.get("auto_notify", False)): bool,
         })
         return self.async_show_form(step_id="profile_watch", data_schema=schema)
 
@@ -751,6 +751,9 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             else:
                 self._data[CONF_STORE_RADIUS_KM] = radius_km
                 self._data[CONF_MAX_STORES] = max_stores
+                self._data[CONF_ENABLE_SIDEBAR_PANEL] = bool(
+                    user_input.get(CONF_ENABLE_SIDEBAR_PANEL, True)
+                )
                 _LOGGER.debug(
                     "Accepted Action.com store search settings for %s: radius=%s km, max_stores=%s",
                     self._data[CONF_HREFLANG],
@@ -779,6 +782,7 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                     CONF_MAX_STORES,
                     default=self._data.get(CONF_MAX_STORES, DEFAULT_MAX_STORES),
                 ): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
+                vol.Required(CONF_ENABLE_SIDEBAR_PANEL, default=True): bool,
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)
@@ -921,7 +925,10 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                 merged[CONF_STORE_RADIUS_KM] = radius_km
                 merged[CONF_MAX_STORES] = max_stores
                 merged[CONF_ENABLE_SIDEBAR_PANEL] = bool(
-                    user_input.get(CONF_ENABLE_SIDEBAR_PANEL, True)
+                    user_input.get(
+                        CONF_ENABLE_SIDEBAR_PANEL,
+                        self._entry.data.get(CONF_ENABLE_SIDEBAR_PANEL, True),
+                    )
                 )
                 merged[CONF_USER_PROFILES] = self._profiles
                 return self.async_create_entry(title="", data=merged)
@@ -940,7 +947,10 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
             CONF_MAX_STORES,
             self._entry.data.get(CONF_MAX_STORES, DEFAULT_MAX_STORES),
         )
-        current_panel = self._entry.options.get(CONF_ENABLE_SIDEBAR_PANEL, True)
+        current_panel = self._entry.options.get(
+            CONF_ENABLE_SIDEBAR_PANEL,
+            self._entry.data.get(CONF_ENABLE_SIDEBAR_PANEL, True),
+        )
         schema = vol.Schema(
             {
                 vol.Required(CONF_STORE_RADIUS_KM, default=current_radius): vol.All(

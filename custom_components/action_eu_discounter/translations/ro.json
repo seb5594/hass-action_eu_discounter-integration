@@ -26,7 +26,11 @@
         "description": "Alege raza din jurul locuinței și numărul magazinelor pe hartă.",
         "data": {
           "store_radius_km": "Rază (km)",
-          "max_stores": "Număr maxim de magazine"
+          "max_stores": "Număr maxim de magazine",
+          "enable_sidebar_panel": "Afișează panoul lateral Action.com (opțional)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Dezactivează această opțiune pentru a elimina panoul din bara laterală Home Assistant. Este activat implicit."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Opțiuni Action.com",
         "menu_options": {
-          "settings": "📍 Caută magazine",
+          "settings": "⚙️ Setări generale",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Rază (km)",
           "max_stores": "Număr maxim de magazine",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Afișează panoul lateral Action.com (opțional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Dezactivează această opțiune pentru a elimina panoul din bara laterală Home Assistant. Este activat implicit."
         }
       },
       "login": {

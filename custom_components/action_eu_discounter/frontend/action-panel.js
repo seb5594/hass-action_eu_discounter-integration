@@ -138,6 +138,19 @@ const safeActionUrl = (value) => {
 };
 const productKey = (item) => String(item.article_code || item.ean || item.url || item.title || "");
 const folded = (value) => String(value || "").toLocaleLowerCase().replaceAll("ß", "ss");
+const errorText = (error) => {
+  const candidates = [error, error?.message, error?.body, error?.response?.body, error?.error];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+    if (candidate && typeof candidate === "object") {
+      for (const key of ["message", "error", "reason", "detail", "text"]) {
+        const value = candidate[key];
+        if (typeof value === "string" && value.trim()) return value.trim();
+      }
+    }
+  }
+  try { return JSON.stringify(error); } catch { return "Unknown error"; }
+};
 
 class ActionComPanel extends HTMLElement {
   constructor() {
@@ -164,13 +177,14 @@ class ActionComPanel extends HTMLElement {
     this._receiptHost = null;
     this._language = "en";
     this._refreshing = false;
+    this._bootstrapAttempted = false;
   }
 
   set hass(value) {
     this._hass = value;
     this._language = (value?.language || "en").split("-")[0];
     if (this._receiptHost) this._receiptHost.hass = value;
-    if (this.isConnected && !this._loading && !this._data) this.loadData();
+    if (this.isConnected && !this._bootstrapAttempted) this.loadData();
   }
 
   get hass() { return this._hass; }
@@ -185,7 +199,7 @@ class ActionComPanel extends HTMLElement {
       if (this._hass) this._receiptHost.hass = this._hass;
     }
     this.render();
-    if (this._hass) this.loadData();
+    if (this._hass && !this._bootstrapAttempted) this.loadData();
   }
 
   disconnectedCallback() {
@@ -203,6 +217,7 @@ class ActionComPanel extends HTMLElement {
 
   async loadData() {
     if (this._loading) return;
+    this._bootstrapAttempted = true;
     this._loading = true;
     this._error = "";
     this.render();
@@ -215,7 +230,7 @@ class ActionComPanel extends HTMLElement {
         this._receiptDetail = null;
       }
     } catch (error) {
-      this._error = error.message || String(error);
+      this._error = errorText(error);
     } finally {
       this._loading = false;
       this.render();
@@ -224,6 +239,7 @@ class ActionComPanel extends HTMLElement {
 
   async refresh(receipts = false) {
     if (this._refreshing) return;
+    if (!this._data) return this.loadData();
     this._refreshing = true;
     this._error = "";
     this.render();
@@ -232,7 +248,7 @@ class ActionComPanel extends HTMLElement {
       await this.loadData();
       if (receipts && this._tab === "receipts") await this.loadReceiptSummaries();
     } catch (error) {
-      this._error = error.message || String(error);
+      this._error = errorText(error);
     } finally {
       this._refreshing = false;
       this.render();
@@ -259,13 +275,15 @@ class ActionComPanel extends HTMLElement {
     }
     this.shadowRoot.querySelector("[data-refresh]").addEventListener("click", () => this.refresh(false));
     const content = this.shadowRoot.querySelector("#content");
-    if (this._error) content.append(el("div", `${this.t.error}: ${this._error}`, "notice"));
     if (!this._data) {
-      content.append(el("div", this._loading ? this.t.loading : this.t.error, "empty"));
-    } else if (this._tab === "receipts") {
-      this.renderReceipts(content);
+      const state = el("div", undefined, "empty");
+      state.append(el("div", this._loading ? this.t.loading : `${this.t.error}: ${this._error || this.t.error}`));
+      if (!this._loading) state.append(button(this.t.refresh, () => this.refresh(false), "btn primary"));
+      content.append(state);
     } else {
-      this.renderProducts(content);
+      if (this._error) content.append(el("div", `${this.t.error}: ${this._error}`, "notice"));
+      if (this._tab === "receipts") this.renderReceipts(content);
+      else this.renderProducts(content);
     }
     if (this._profileEditor) this.renderProfileDialog();
     if (this._receiptHost && !this._receiptHost.isConnected) this.shadowRoot.append(this._receiptHost);
@@ -461,7 +479,7 @@ class ActionComPanel extends HTMLElement {
       this.render();
       this.showToast(this.t.receiptsCleared);
     } catch (error) {
-      this._error = error.message || String(error);
+      this._error = errorText(error);
       this.render();
     }
   }
@@ -480,7 +498,7 @@ class ActionComPanel extends HTMLElement {
       }
       if (this._selectedReceipt && !this._receiptDetail) await this.loadReceipt(this._selectedReceipt, false);
     } catch (error) {
-      this._error = error.message || String(error);
+      this._error = errorText(error);
       this._receiptsLoaded = true;
     } finally {
       this._receiptsLoading = false;
@@ -526,7 +544,7 @@ class ActionComPanel extends HTMLElement {
       if (rerender && this._tab === "receipts") this.render();
     } catch (error) {
       this._loadingReceipt = false;
-      this._error = error.message || String(error);
+      this._error = errorText(error);
       if (rerender) this.render();
     }
   }
@@ -566,7 +584,7 @@ class ActionComPanel extends HTMLElement {
       }
     } catch (error) {
       if (generation === this._jobGeneration) {
-        this._error = error.message || String(error);
+        this._error = errorText(error);
         this._job = { done: true, matches: [] };
         this.render();
       }
@@ -660,7 +678,7 @@ class ActionComPanel extends HTMLElement {
     this._profileDraft = profile ? { ...profile, keywords: [...(profile.keywords || [])], categories: [...(profile.categories || [])] } : {
       entry_id: entries[0]?.entry_id || "", profile_id: "", nickname: "", person_entity_id: "",
       keywords: [], categories: [], include_new_arrivals: true, include_weekly_deals: true,
-      deal_scope: "current_and_next_week", auto_notify: true,
+      deal_scope: "current_and_next_week", auto_notify: false,
     };
     this._profileEditor = true;
     this.render();
@@ -788,7 +806,7 @@ class ActionComPanel extends HTMLElement {
       this.closeProfileEditor();
       await this.loadData();
       this.showToast(this.t.profileSaved);
-    } catch (error) { this._error = error.message || String(error); this.render(); }
+    } catch (error) { this._error = errorText(error); this.render(); }
   }
 
   async removeProfile() {
@@ -797,7 +815,7 @@ class ActionComPanel extends HTMLElement {
     try {
       await this.api("POST", { action: "profile_remove", entry_id: draft.entry_id, profile_id: draft.profile_id });
       this.closeProfileEditor(); await this.loadData(); this.showToast(this.t.profileRemoved);
-    } catch (error) { this._error = error.message || String(error); this.render(); }
+    } catch (error) { this._error = errorText(error); this.render(); }
   }
 
   closeProfileEditor() { this._profileEditor = false; this._profileDraft = null; this.render(); }

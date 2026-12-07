@@ -26,7 +26,11 @@
         "description": "Wie weit um deine **Home-Zone** soll die Integration nach Action.com-Filialen suchen, und wie viele davon sollen auf der Karte markiert werden?",
         "data": {
           "store_radius_km": "Suchradius (km)",
-          "max_stores": "Maximale Anzahl Filialen"
+          "max_stores": "Maximale Anzahl Filialen",
+          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen (optional)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Deaktiviere diese Option, um das Panel aus dem Home-Assistant-Seitenmenü zu entfernen. Standardmäßig ist es aktiviert."
         }
       },
       "add_profile": {
@@ -66,7 +70,7 @@
         "data_description": {
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
-          "auto_notify": "Bei neuen passenden Produkten benachrichtigen.",
+          "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
           "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen."
         }
       },
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Action.com-Discounter-Optionen",
         "menu_options": {
-          "settings": "📍 Filialsuche",
+          "settings": "⚙️ Allgemeine Einstellungen",
           "product_alerts": "🔔 Produktalarme"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Suchradius (km)",
           "max_stores": "Maximale Anzahl Filialen",
-          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen"
+          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen (optional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Standardmäßig aktiviert. Das Panel bündelt Daten aus allen aktivierten Action.com-Einträgen."
+          "enable_sidebar_panel": "Deaktiviere diese Option, um das Panel aus dem Home-Assistant-Seitenmenü zu entfernen. Standardmäßig ist es aktiviert."
         }
       },
       "login": {
@@ -211,7 +215,7 @@
         "data_description": {
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
-          "auto_notify": "Bei neuen passenden Produkten benachrichtigen.",
+          "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
           "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen."
         }
       },

@@ -26,7 +26,11 @@
         "description": "Choisissez le rayon autour du domicile et le nombre de magasins à afficher.",
         "data": {
           "store_radius_km": "Rayon (km)",
-          "max_stores": "Nombre maximal de magasins"
+          "max_stores": "Nombre maximal de magasins",
+          "enable_sidebar_panel": "Afficher le panneau latéral Action.com (facultatif)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Désactivez cette option pour retirer le panneau de la barre latérale de Home Assistant. Il est activé par défaut."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Options Action.com",
         "menu_options": {
-          "settings": "📍 Recherche de magasins",
+          "settings": "⚙️ Paramètres généraux",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Rayon (km)",
           "max_stores": "Nombre maximal de magasins",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Afficher le panneau latéral Action.com (facultatif)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Désactivez cette option pour retirer le panneau de la barre latérale de Home Assistant. Il est activé par défaut."
         }
       },
       "login": {

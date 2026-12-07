@@ -8,9 +8,12 @@ pytest.importorskip("homeassistant")
 
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
-from custom_components.action_eu_discounter.config_flow import ActionDiscounterOptionsFlow
+from custom_components.action_eu_discounter.config_flow import (
+    ActionDiscounterConfigFlow,
+    ActionDiscounterOptionsFlow,
+)
 from custom_components.action_eu_discounter.const import (
     CONF_ENABLE_SIDEBAR_PANEL,
     CONF_MAX_STORES,
@@ -72,6 +75,48 @@ def test_panel_option_defaults_on_for_existing_entries_and_can_be_disabled():
     )
     assert result == "saved"
     assert flow.async_create_entry.call_args.kwargs["data"][CONF_ENABLE_SIDEBAR_PANEL] is False
+
+
+def test_new_config_entry_can_disable_sidebar_during_initial_setup():
+    flow = ActionDiscounterConfigFlow()
+    flow._data = {"hreflang": "de-de"}
+    flow.async_show_form = Mock(return_value="form")
+    assert asyncio.run(flow.async_step_settings()) == "form"
+    schema = flow.async_show_form.call_args.kwargs["data_schema"]
+    panel_field = next(key for key in schema.schema if key.schema == CONF_ENABLE_SIDEBAR_PANEL)
+    default = panel_field.default
+    if callable(default):
+        default = default()
+    assert default is True
+
+    flow._create_action_entry = AsyncMock(return_value="created")
+    result = asyncio.run(
+        flow.async_step_settings(
+            {
+                CONF_STORE_RADIUS_KM: 25,
+                CONF_MAX_STORES: 5,
+                CONF_ENABLE_SIDEBAR_PANEL: False,
+            }
+        )
+    )
+    assert result == "created"
+    assert flow._data[CONF_ENABLE_SIDEBAR_PANEL] is False
+
+
+def test_product_alert_notifications_require_explicit_opt_in():
+    flow = ActionDiscounterConfigFlow()
+    flow._profile_draft = {}
+    flow._data = {"hreflang": "de-de"}
+    flow._category_options = AsyncMock(return_value={})
+    flow.async_show_form = Mock(return_value="form")
+
+    assert asyncio.run(flow.async_step_profile_watch()) == "form"
+    schema = flow.async_show_form.call_args.kwargs["data_schema"]
+    notify_field = next(key for key in schema.schema if key.schema == "auto_notify")
+    default = notify_field.default
+    if callable(default):
+        default = default()
+    assert default is False
 
 
 def test_profile_choices_use_friendly_person_name():

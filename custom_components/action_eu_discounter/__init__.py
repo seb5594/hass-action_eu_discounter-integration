@@ -160,6 +160,7 @@ async def _setup_product_alerts(hass, entry, coordinator):
     store = create_store(hass, 1, f"{DOMAIN}.alerts.{entry.entry_id}")
     sent = await store.async_load() or {}
     lock = asyncio.Lock()
+    reported_failures: dict[str, str] = {}
 
     async def dispatch():
         async with lock:
@@ -181,11 +182,15 @@ async def _setup_product_alerts(hass, entry, coordinator):
                     try:
                         await async_dispatch_product_alert(hass, profile, render_match_digest(
                             profile, fresh, locale_country_name=coordinator.locale.country_name))
-                    except Exception:
-                        _LOGGER.exception(
-                            "Product alert delivery failed for %s", profile.profile_id
-                        )
+                    except Exception as err:
+                        error_text = str(err)
+                        if reported_failures.get(profile.profile_id) != error_text:
+                            _LOGGER.exception(
+                                "Product alert delivery failed for %s", profile.profile_id
+                            )
+                            reported_failures[profile.profile_id] = error_text
                         continue
+                    reported_failures.pop(profile.profile_id, None)
                 sent[profile.profile_id] = sorted({key(match) for match in matches})
             await store.async_save(sent)
 

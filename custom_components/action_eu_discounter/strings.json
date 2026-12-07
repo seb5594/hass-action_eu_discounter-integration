@@ -26,7 +26,11 @@
         "description": "How far around your **home zone** should the integration look for Action.com stores, and how many should it plot on the map?",
         "data": {
           "store_radius_km": "Search radius (km)",
-          "max_stores": "Maximum stores to plot"
+          "max_stores": "Maximum stores to plot",
+          "enable_sidebar_panel": "Show the Action.com sidebar panel (optional)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Disable this to keep the panel out of the Home Assistant sidebar. It is enabled by default."
         }
       },
       "add_profile": {
@@ -66,7 +70,7 @@
         "data_description": {
           "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
-          "auto_notify": "Notify on newly matching products.",
+          "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
           "_category_roots": "Choose main categories. You can refine individual subcategories in the next step."
         }
       },
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Action.com Non-Food-Discounter options",
         "menu_options": {
-          "settings": "📍 Store search",
+          "settings": "⚙️ General settings",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Search radius (km)",
           "max_stores": "Maximum stores to plot",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Show the Action.com sidebar panel (optional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Disable this to keep the panel out of the Home Assistant sidebar. It is enabled by default."
         }
       },
       "login": {
@@ -211,7 +215,7 @@
         "data_description": {
           "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
-          "auto_notify": "Notify on newly matching products.",
+          "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
           "_category_roots": "Choose main categories. You can refine individual subcategories in the next step."
         }
       },

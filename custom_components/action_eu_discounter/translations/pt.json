@@ -26,7 +26,11 @@
         "description": "Escolha o raio à volta de casa e quantas lojas mostrar.",
         "data": {
           "store_radius_km": "Raio (km)",
-          "max_stores": "Número máximo de lojas"
+          "max_stores": "Número máximo de lojas",
+          "enable_sidebar_panel": "Mostrar o painel lateral da Action.com (opcional)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Desative esta opção para remover o painel da barra lateral do Home Assistant. Está ativado por predefinição."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Opções Action.com",
         "menu_options": {
-          "settings": "📍 Pesquisa de lojas",
+          "settings": "⚙️ Definições gerais",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Raio (km)",
           "max_stores": "Número máximo de lojas",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Mostrar o painel lateral da Action.com (opcional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Desative esta opção para remover o painel da barra lateral do Home Assistant. Está ativado por predefinição."
         }
       },
       "login": {

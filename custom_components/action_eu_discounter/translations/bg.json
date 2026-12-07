@@ -26,7 +26,11 @@
         "description": "Изберете радиуса около дома и броя магазини на картата.",
         "data": {
           "store_radius_km": "Радиус (км)",
-          "max_stores": "Максимален брой магазини"
+          "max_stores": "Максимален брой магазини",
+          "enable_sidebar_panel": "Показване на страничния панел Action.com (по избор)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Изключете тази опция, за да премахнете панела от страничната лента на Home Assistant. По подразбиране е включен."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Настройки на Action.com",
         "menu_options": {
-          "settings": "📍 Търсене на магазини",
+          "settings": "⚙️ Общи настройки",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Радиус (км)",
           "max_stores": "Максимален брой магазини",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Показване на страничния панел Action.com (по избор)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Изключете тази опция, за да премахнете панела от страничната лента на Home Assistant. По подразбиране е включен."
         }
       },
       "login": {

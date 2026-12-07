@@ -26,7 +26,11 @@
         "description": "Scegli il raggio da casa e il numero di negozi sulla mappa.",
         "data": {
           "store_radius_km": "Raggio (km)",
-          "max_stores": "Numero massimo di negozi"
+          "max_stores": "Numero massimo di negozi",
+          "enable_sidebar_panel": "Mostra il pannello laterale Action.com (opzionale)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Disattiva questa opzione per rimuovere il pannello dalla barra laterale di Home Assistant. È attivo per impostazione predefinita."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Opzioni Action.com",
         "menu_options": {
-          "settings": "📍 Ricerca negozi",
+          "settings": "⚙️ Impostazioni generali",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Raggio (km)",
           "max_stores": "Numero massimo di negozi",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Mostra il pannello laterale Action.com (opzionale)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Disattiva questa opzione per rimuovere il pannello dalla barra laterale di Home Assistant. È attivo per impostazione predefinita."
         }
       },
       "login": {

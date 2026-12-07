@@ -26,7 +26,11 @@
         "description": "Izberite polmer okoli doma in število trgovin na zemljevidu.",
         "data": {
           "store_radius_km": "Polmer (km)",
-          "max_stores": "Največje število trgovin"
+          "max_stores": "Največje število trgovin",
+          "enable_sidebar_panel": "Prikaži stransko ploščo Action.com (izbirno)"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Izklopite to možnost, da odstranite ploščo iz stranske vrstice Home Assistant. Privzeto je vključena."
         }
       },
       "add_profile": {
@@ -139,7 +143,7 @@
       "init": {
         "title": "⚙️ Možnosti Action.com",
         "menu_options": {
-          "settings": "📍 Iskanje trgovin",
+          "settings": "⚙️ Splošne nastavitve",
           "product_alerts": "🔔 Product alerts"
         }
       },
@@ -148,10 +152,10 @@
         "data": {
           "store_radius_km": "Polmer (km)",
           "max_stores": "Največje število trgovin",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+          "enable_sidebar_panel": "Prikaži stransko ploščo Action.com (izbirno)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
+          "enable_sidebar_panel": "Izklopite to možnost, da odstranite ploščo iz stranske vrstice Home Assistant. Privzeto je vključena."
         }
       },
       "login": {
