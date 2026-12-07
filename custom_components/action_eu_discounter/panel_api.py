@@ -10,7 +10,11 @@ from time import time
 from typing import Any
 
 from aiohttp import web
-from homeassistant.helpers.http import HomeAssistantView
+
+try:
+    from homeassistant.helpers.http import HomeAssistantView
+except ImportError:  # Home Assistant 2023.12 and older
+    from homeassistant.components.http import HomeAssistantView
 
 from .compat import get_coordinator
 from .config_flow import _commit_profile, _normalize_profile_values
