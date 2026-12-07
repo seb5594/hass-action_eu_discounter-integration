@@ -10,7 +10,7 @@ from homeassistant.components.frontend import (
 from .compat import get_coordinator
 from .const import CONF_ENABLE_SIDEBAR_PANEL, DOMAIN
 
-PANEL_URL = "action-com"
+PANEL_URL = "action-eu-discounter"
 PANEL_NAME = "action-com-panel"
 PANEL_MODULE_URL = "/action_eu_discounter/panel.js"
 

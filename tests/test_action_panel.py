@@ -124,7 +124,7 @@ def test_single_panel_is_admin_only_and_removed_after_last_entry(monkeypatch) ->
     sidebar_panel.async_update_sidebar_panel(hass)
     assert registered.call_args.kwargs["require_admin"] is True
     assert registered.call_args.kwargs["update"] is False
-    assert registered.call_args.kwargs["frontend_url_path"] == "action-com"
+    assert registered.call_args.kwargs["frontend_url_path"] == "action-eu-discounter"
 
     second = _entry("entry-b", coordinator=object())
     hass.config_entries._entries.append(second)
@@ -134,7 +134,7 @@ def test_single_panel_is_admin_only_and_removed_after_last_entry(monkeypatch) ->
     first.options[CONF_ENABLE_SIDEBAR_PANEL] = False
     second.options[CONF_ENABLE_SIDEBAR_PANEL] = False
     sidebar_panel.async_update_sidebar_panel(hass)
-    removed.assert_called_once_with(hass, "action-com", warn_if_unknown=False)
+    removed.assert_called_once_with(hass, "action-eu-discounter", warn_if_unknown=False)
 
 
 def test_panel_aggregates_archived_receipts_and_friendly_profile_names() -> None:
