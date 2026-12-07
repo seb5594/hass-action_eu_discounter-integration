@@ -16,6 +16,8 @@ from ..domain.models import (
 )
 from .http_client import ActionHttpError
 
+ACTION_WEB_CLIENT_VERSION = "1.353"
+
 LIST_QUERY = """query ReceiptList($limit: Int, $offset: String) {
   receiptList(limit: $limit, offset: $offset) {
     receipts { id dateTime dateTimeFormat store { name id address } price { currency total } }
@@ -335,7 +337,8 @@ class ReceiptAPI:
             {"operationName": operation, "query": document, "variables": variables,
              "extensions": {"headers": {"Accept-Language": language}}},
             headers={"Accept-Language": language, "apollographql-client-name": "web",
-                     "x-client-version": "1.347", "x-apollo-operation-name": operation,
+                     "x-client-version": ACTION_WEB_CLIENT_VERSION,
+                     "x-apollo-operation-name": operation,
                      "Cache-Control": "no-cache"},
         )
         if result.get("errors") or not isinstance(result.get("data"), dict):

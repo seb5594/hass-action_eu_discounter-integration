@@ -149,7 +149,10 @@ def test_explicit_detail_qr_probe_is_best_effort():
         summary = parse_summary(row("qr"))
         detail = await ReceiptAPI(http).detail(LOCALE, summary, include_qr=True)
         full_query = http.post_json.call_args_list[0].args[1]["query"]
+        request_headers = http.post_json.call_args_list[0].kwargs["headers"]
         assert all(field in full_query for field in ("receiptNumber", "barcodeBase64Svg", "qrCode", "totalPriceFormat", "paymentMethods", "membershipId", "warrantyYears"))
+        assert request_headers["x-client-version"] == "1.353"
+        assert request_headers["x-apollo-operation-name"] == "ReceiptDetails"
         assert detail.barcode == "scan-me"
         assert http.post_json.await_count == 3
     asyncio.run(run())

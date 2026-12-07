@@ -183,7 +183,9 @@ class ActionHttpClient:
                     except (TypeError, ValueError):
                         error_payload = None
                     _LOGGER.debug(
-                        "Action.com POST returned an unsuccessful response: status=%s, content_type=%s, graphql_errors=%s",
+                        "Action.com POST returned an unsuccessful response: operation=%s, client_version=%s, status=%s, content_type=%s, graphql_errors=%s",
+                        payload.get("operationName", "unknown"),
+                        req_headers.get("x-client-version", "unknown"),
                         response.status,
                         response.content_type,
                         _graphql_error_summary(error_payload),
@@ -197,7 +199,16 @@ class ActionHttpClient:
                 data = await response.json()
                 return data if isinstance(data, dict) else {"data": data}
         except (ClientError, TimeoutError, ValueError) as err:
-            _LOGGER.debug("HTTP POST JSON failed for %s: %s", url, err)
+            if url == "https://www.action.com/api/graphql":
+                _LOGGER.debug(
+                    "HTTP POST JSON failed for %s operation=%s client_version=%s: %s",
+                    url,
+                    payload.get("operationName", "unknown"),
+                    req_headers.get("x-client-version", "unknown"),
+                    err,
+                )
+            else:
+                _LOGGER.debug("HTTP POST JSON failed for %s: %s", url, err)
             raise ActionHttpError(f"Failed to post to {url}: {err}") from err
 
 

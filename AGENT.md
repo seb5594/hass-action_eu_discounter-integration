@@ -228,7 +228,9 @@ interactive check for a direct request, the user can use the session-cookie meth
   The expanded detail request mirrors the `ReceiptDetails` GraphQL selection captured in the
   supplied December 6, 2026 browser bundle. The website renders a QR from its `qrCode` payload
   and uses `barcodeBase64Svg` as the barcode fallback; preserve both behaviors. Mask
-  `membershipId` before returning or persisting it.
+  `membershipId` before returning or persisting it. The same bundle sends `x-client-version`
+  `1.353`; keep the integration header in sync with the captured client and log operation,
+  version and safe GraphQL errors when a request fails.
 - **Receipt-only archive:** each receipt detail read during a search or opened in the card
   is stored in a per-config-entry SQLite file
   under `.storage/`. The record contains a searchable summary and a whitelist of fields from
