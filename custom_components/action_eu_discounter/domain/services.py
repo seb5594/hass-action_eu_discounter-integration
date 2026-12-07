@@ -253,7 +253,14 @@ def filter_receipts_by_query(
                 )
             )
 
-    hits.sort(key=lambda hit: hit.purchase_date, reverse=True)
+    hits.sort(
+        key=lambda hit: (
+            hit.purchase_date,
+            hit.purchase_time or "",
+            hit.receipt_id,
+        ),
+        reverse=True,
+    )
     return hits
 
 

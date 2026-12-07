@@ -16,7 +16,7 @@ from .http_client import ActionHttpError
 
 LIST_QUERY = """query ReceiptList($limit: Int, $offset: String) {
   receiptList(limit: $limit, offset: $offset) {
-    receipts { id dateTime dateTimeFormat store { name id } price { currency total } }
+    receipts { id dateTime dateTimeFormat store { name id address } price { currency total } }
     hasNext offset
   }
 }"""
@@ -104,6 +104,19 @@ def _store_fields(store):
     postal_code = _text(address.get("postalCode") or address.get("postal_code") or store.get("postalCode"))
     city = _text(address.get("city") or address.get("locality") or store.get("city"))
     formatted_address = _text(raw_address) if isinstance(raw_address, str) else ""
+    if formatted_address:
+        postal_match = re.search(
+            r"(?<![A-Z0-9])(?:[A-Z]\d{2}\s?[A-Z0-9]{4}|"
+            r"[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}|\d{4}\s?[A-Z]{2}|\d{3,6})"
+            r"(?![A-Z0-9])",
+            formatted_address,
+            re.IGNORECASE,
+        )
+        if postal_match:
+            street = street or formatted_address[:postal_match.start()].strip(" ,")
+            postal_code = postal_code or postal_match.group(0).strip()
+            locality = formatted_address[postal_match.end():].strip(" ,")
+            city = city or locality.split(",", maxsplit=1)[0].strip()
     if not formatted_address:
         formatted_address = ", ".join(part for part in (
             street,

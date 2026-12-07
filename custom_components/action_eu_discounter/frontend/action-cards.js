@@ -34,16 +34,36 @@ const css = `
   .records {display:grid;gap:9px;grid-template-columns:1fr}
   .grid {grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
   .item {padding:12px;border-radius:16px;background:var(--secondary-background-color);display:grid;gap:6px;overflow-wrap:anywhere}
+  .receipt-item {border:1px solid transparent;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+  .receipt-item.receipt-expanded {border-color:var(--primary-color)}
+  .receipt-toggle {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;width:100%;
+    padding:0;border:0;border-radius:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+  .receipt-summary-copy {display:grid;gap:6px;min-width:0}
+  .receipt-meta {display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;font-size:.9rem;font-weight:650}
+  .receipt-meta-place {min-width:0;overflow:hidden;color:var(--secondary-text-color);font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+  .receipt-subtitle {padding-left:2px;color:var(--secondary-text-color);font-size:.82rem;font-weight:400}
+  .receipt-total {display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:1.08rem;font-weight:750}
+  .receipt-chevron {color:var(--secondary-text-color);font-size:1.05rem;line-height:1}
   .item img {width:100%;height:110px;object-fit:contain;border-radius:10px;background:var(--card-background-color)}
   .row {display:flex;gap:10px;justify-content:space-between;align-items:start}
-  .receipt-meta {display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-  .receipt-location {padding-left:2px}
-  .receipt-line {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+  .receipt-line {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:4px 0}
+  .line-quantity {min-width:32px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .line-copy {min-width:0}
   .line-title {font-weight:500}
   .line-code {margin-top:2px}
   .line-price {white-space:nowrap;align-self:start}
-  .receipt-actions {display:flex;gap:8px;flex-wrap:wrap}
+  .line-price.receipt-offer-price {color:#b3261e;font-weight:700}
+  .receipt-document-actions {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;width:100%;padding-top:4px}
+  .receipt-document-actions button {max-width:100%;white-space:nowrap}
+  .receipt-original-action {justify-self:center}
+  .receipt-qr-action {justify-self:end}
+  .receipt-search-progress {display:flex;align-items:center;gap:8px;min-height:20px}
+  .receipt-search-progress::before {width:8px;height:8px;flex:none;border-radius:50%;background:var(--primary-color);content:"";
+    animation:receipt-pulse 1.1s ease-in-out infinite alternate}
+  @keyframes receipt-pulse {to{opacity:.35;transform:scale(.72)}}
+  @media(max-width:420px){.receipt-toggle{gap:7px}.receipt-total{gap:5px;font-size:1rem}
+    .receipt-meta{font-size:.84rem;gap:4px}.receipt-subtitle{font-size:.78rem}.receipt-document-actions{gap:5px}
+    .receipt-document-actions button{padding:8px 9px;font-size:.84rem}}
   .qr-overlay {position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:14px;
     background:#fff;color:#15243a}
   .qr-dialog {width:min(94vw,480px);max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;
@@ -117,8 +137,6 @@ const css = `
   .original-warranty {margin:0;text-align:center;font-size:.75rem}
   @media(max-height:700px){.receipt-original-dialog:fullscreen{gap:7px;padding-top:8px}
     .original-paper{gap:11px;padding:18px;font-size:.86rem}.original-line{padding:8px 0}.original-qr img{width:min(52vw,250px)}}
-  .original-action {display:block}
-  .original-action button {width:100%;border-radius:14px}
   .small {font-size:.84rem;color:var(--secondary-text-color)}
   a {color:var(--primary-color);text-decoration:none}
   .error {color:var(--error-color);white-space:pre-wrap}
@@ -380,48 +398,109 @@ class ActionDealsCard extends BaseActionCard {
 }
 class ActionReceiptsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-receipts-card",page_size:20};}
-  constructor(){super();this._details=new Map();this._expanded=new Set();this._qrOverlay=null;this._wakeLock=null;this._qrFullscreen=null;this._previousFilter="";this._brightnessActive=false;}
-  disconnectedCallback(){this.closeQr();}
+  constructor(){super();this._details=new Map();this._expanded=new Set();this._qrOverlay=null;this._wakeLock=null;this._qrFullscreen=null;this._previousFilter="";this._brightnessActive=false;this._searchGeneration=0;}
+  disconnectedCallback(){this._searchGeneration++;this.closeQr();}
   get receiptUi(){return receiptActionLabels[(this._hass?.language||"en").split("-")[0]]||receiptActionLabels.en}
   get receiptDetailsUi(){return receiptDetailsLabels[(this._hass?.language||"en").split("-")[0]]||receiptDetailsLabels.en}
   load(){this._query="";return this.search()}
-  // Blank queries previously returned early; allow browsing all receipts.
-  // search(){const q=this._query?.trim();if(!q)return;...}
-  search(){const q=this._query?.trim()||"";return this.run(async()=>{
-    this.closeQr();this._rows=[];this._mode=q?"search":"list";this._details=new Map();this._expanded=new Set();
-    this._scan={query:q,status:"searching",scanned_receipts:0,scanned_items:0,processed_receipts:0,total_receipts:0,failed_receipts:0,searching:true};this.render();
-    let listed;
-    try{listed=await this.service("receipt_list")}catch(error){this._scan.searching=false;throw error}
-    const maximum=Number(this._config.max_receipts)||0;
-    const fold=value=>String(value||"").toLocaleLowerCase().replaceAll("ß","ss"),summaries=(listed.receipts||[]).slice(0,maximum>0?maximum:undefined),terms=fold(q).trim().split(/\s+/).filter(Boolean);
-    this._scan.total_receipts=summaries.length;
-    if(!terms.length)this._rows=summaries.map(summary=>({...summary,matched_items:[]}));
+  receiptOrderValue(row){
+    const date=String(row.purchase_date||"");
+    const time=String(row.purchase_time||"");
+    if(date&&time)return `${date}T${time}`;
+    const encoded=String(row.receipt_id||"").match(/_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})_/);
+    return encoded?`${encoded[1]}-${encoded[2]}-${encoded[3]}T${encoded[4]}:${encoded[5]}:${encoded[6]}`:`${date}T00:00:00`;
+  }
+  insertReceiptRow(row){
+    let low=0,high=this._rows.length;
+    const compare=(left,right)=>this.receiptOrderValue(right).localeCompare(this.receiptOrderValue(left))||String(right.receipt_id||"").localeCompare(String(left.receipt_id||""));
+    while(low<high){const middle=(low+high)>>>1;if(compare(row,this._rows[middle])<0)high=middle;else low=middle+1;}
+    this._rows.splice(low,0,row);
+  }
+  sortReceiptRows(rows){rows.sort((a,b)=>this.receiptOrderValue(b).localeCompare(this.receiptOrderValue(a))||String(b.receipt_id||"").localeCompare(String(a.receipt_id||"")));}
+  async search(){
+    const generation=++this._searchGeneration,q=this._query?.trim()||"";
+    const isCurrent=()=>generation===this._searchGeneration&&this.isConnected;
+    const fold=value=>String(value||"").toLocaleLowerCase().replaceAll("ß","ss");
+    const terms=fold(q).split(/\s+/).filter(Boolean);
+    this.closeQr();this._loading=false;this._error="";this._rows=[];this._mode=q?"search":"list";
+    this._details=new Map();this._expanded=new Set();
+    this._scan={query:q,status:"searching",scanned_receipts:0,scanned_items:0,processed_receipts:0,total_receipts:0,failed_receipts:0,searching:true};
     this.render();
-    for(let offset=0;offset<summaries.length;offset+=3){
-      const batch=summaries.slice(offset,offset+3);
+    let listed;
+    try{listed=await this.service("receipt_list")}
+    catch(error){if(!isCurrent())return;this._scan.searching=false;this._error=error.message||String(error);this.render();return}
+    if(!isCurrent())return;
+    const maximum=Number(this._config.max_receipts)||0;
+    const summaries=(listed.receipts||[]).slice(0,maximum>0?maximum:undefined);
+    this._scan.total_receipts=summaries.length;
+    if(!terms.length){
+      this._rows=summaries.map(summary=>({...summary,matched_items:[]}));
+      this.sortReceiptRows(this._rows);
+      this._scan.processed_receipts=summaries.length;
+      this._scan.scanned_receipts=summaries.length;
+      this._scan.searching=false;
+      this._scan.status=summaries.length?"matches":"no_receipts_returned";
+      this.render();
+      return;
+    }
+    const batchSize=2;
+    let batchIndex=0,lastPaint=performance.now();
+    for(let offset=0;offset<summaries.length;offset+=batchSize){
+      if(!isCurrent())return;
+      const batch=summaries.slice(offset,offset+batchSize);
       const details=await Promise.all(batch.map(async summary=>{
         try{return {summary,detail:await this.service("receipt_detail",{receipt_id:summary.receipt_id,include_qr:false})}}
         catch(error){return {summary,error}}
       }));
+      if(!isCurrent())return;
       for(const {summary,detail,error} of details){
         this._scan.processed_receipts++;
         if(error){this._scan.failed_receipts++;continue}
         const items=detail.items||[];this._scan.scanned_receipts++;this._scan.scanned_items+=items.length;
         const matched=items.filter(item=>terms.every(term=>[item.description,item.article_code,item.ean].some(value=>fold(value).includes(term))));
-        if(terms.length&&matched.length)this._rows.push({...summary,...detail,matched_items:matched});
-        else if(!terms.length){
-          const row=this._rows.find(item=>item.receipt_id===summary.receipt_id);
-          if(row){row.matched_items=items;for(const key of ["purchase_time","store_name","store_street","store_postal_code","store_city","currency","total_amount"])if(detail[key]!==undefined&&detail[key]!==null)row[key]=detail[key]}
+        if(matched.length){
+          this._details.set(summary.receipt_id,{...detail,items});
+          this.insertReceiptRow({...summary,...detail,matched_items:matched});
         }
       }
-      this._rows.sort((a,b)=>String(b.purchase_date||"").localeCompare(String(a.purchase_date||"")));
-      this._scan.match_count=this._rows.length;this.render();
-      await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+      this._scan.match_count=this._rows.length;
+      batchIndex++;
+      const lastBatch=offset+batchSize>=summaries.length;
+      if(batchIndex%3===0||lastBatch||performance.now()-lastPaint>500){
+        this.render();lastPaint=performance.now();
+      }
+      await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
     }
+    if(!isCurrent())return;
     this._scan.searching=false;
     this._scan.status=!summaries.length?"no_receipts_returned":!this._scan.scanned_items?"no_items_returned":this._rows.length?"matches":"no_matches";
-  })}
-  detail(row){if(this._expanded?.has(row.receipt_id)){this._expanded.delete(row.receipt_id);this.closeQr();this.render();return}return this.run(async()=>{const r=await this.service("receipt_detail",{receipt_id:row.receipt_id,include_qr:true});if(!this._details)this._details=new Map();if(!this._expanded)this._expanded=new Set();this._details.set(row.receipt_id,{...r,items:r.items||[]});for(const key of ["purchase_time","store_name","store_street","store_postal_code","store_city","currency","total_amount"]){if(r[key]!==undefined&&r[key]!==null)row[key]=r[key];}this._expanded.add(row.receipt_id)})}
+    this.render();
+  }
+  detail(row){
+    const id=String(row.receipt_id);
+    if(this._expanded.has(id)){this._expanded.delete(id);this.closeQr();this.render();return}
+    this._expanded.add(id);
+    if(!this._detailRequests)this._detailRequests=new Set();
+    if(!this._detailLoading)this._detailLoading=new Set();
+    if(!this._detailErrors)this._detailErrors=new Map();
+    const cached=this._details.get(id);
+    if(cached?.barcode_svg){this.render();return}
+    if(this._detailRequests.has(id)){this.render();return}
+    this._detailRequests.add(id);this._detailLoading.add(id);this._detailErrors.delete(id);this.render();
+    return this.service("receipt_detail",{receipt_id:id,include_qr:true}).then(detail=>{
+      if(!this.isConnected||!this._expanded.has(id))return;
+      const merged={...(this._details.get(id)||{}),...detail,items:detail.items||this._details.get(id)?.items||[]};
+      this._details.set(id,merged);
+      for(const key of ["purchase_time","store_name","store_street","store_postal_code","store_city","currency","total_amount"]){
+        if(detail[key]!==undefined&&detail[key]!==null)row[key]=detail[key];
+      }
+    }).catch(error=>{
+      if(this.isConnected)this._detailErrors.set(id,error.message||String(error));
+    }).finally(()=>{
+      this._detailRequests.delete(id);this._detailLoading.delete(id);
+      if(this.isConnected)this.render();
+    });
+  }
   closeQr(){
     if(this._wakeLock){const released=this._wakeLock.release?.();released?.catch?.(()=>{});this._wakeLock=null;}
     if(this._qrFullscreen&&document.fullscreenElement===this._qrFullscreen){const exited=document.exitFullscreen?.();exited?.catch?.(()=>{});}
@@ -569,12 +648,19 @@ class ActionReceiptsCard extends BaseActionCard {
     addRow(ui.total,this.money(row.total_amount,row.currency),"receipt-grand-total");
     if(populated)item.append(box);
   }
-  render(){if(!this._config||!this._hass)return;const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));const toolbar=node("form",undefined,"toolbar");const input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.disabled=this._loading;input.addEventListener("input",()=>{this._query=input.value});const submit=node("button",t[8],"primary");submit.type="submit";submit.disabled=this._loading;toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});body.append(toolbar,node("div",t[17],"small"));this.error(body);
+  render(){if(!this._config||!this._hass)return;
+    const previousInput=this.shadowRoot.activeElement?.type==="search"?this.shadowRoot.activeElement:null;
+    const selection=previousInput?{start:previousInput.selectionStart,end:previousInput.selectionEnd}:null;
+    const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));
+    const toolbar=node("form",undefined,"toolbar"),input=node("input");input.type="search";input.value=this._query||"";input.placeholder=t[6];input.setAttribute("aria-label",t[6]);input.addEventListener("input",()=>{this._query=input.value});
+    const submit=node("button",t[8],"primary");submit.type="submit";toolbar.append(input,submit);toolbar.addEventListener("submit",e=>{e.preventDefault();this.search()});
+    body.append(toolbar,node("div",t[17],"small"));this.error(body);
     if(this._scan && Number.isInteger(this._scan.scanned_receipts)){
       const de=(this._hass.language||"").startsWith("de"),processed=this._scan.processed_receipts??this._scan.scanned_receipts,total=this._scan.total_receipts??processed;
       body.append(node("div",de
         ? "Durchsucht: "+processed+"/"+total+" Bons · "+this._scan.scanned_items+" Artikelpositionen"+(this._scan.searching?" · Suche läuft …":"")
         : "Scanned: "+processed+"/"+total+" receipts · "+this._scan.scanned_items+" line items"+(this._scan.searching?" · searching …":""),"small"));
+      if(this._scan.searching)body.append(node("div",de?"Treffer erscheinen bereits während die übrigen Bons durchsucht werden.":"Matches appear while the remaining receipts are scanned.","receipt-search-progress small"));
       if(this._scan.failed_receipts)body.append(node("div",de
         ? this._scan.failed_receipts+" Bons konnten nicht geladen werden. Die übrigen Treffer bleiben sichtbar."
         : this._scan.failed_receipts+" receipts could not be loaded. Other matches remain visible.","small"));
@@ -584,17 +670,47 @@ class ActionReceiptsCard extends BaseActionCard {
           : "Action.com returned no receipts or line items. Check your account session and digital receipts.","error"));
     }
     if(this._mode){body.append(node("strong",String(this._rows.length)+" · "+(this._mode==="search"?t[6]:t[7])))}
-    const collapseLabel=this.receiptUi.collapse;
-    const list=node("div",undefined,"records");for(const row of this._rows.slice(0,this._limit)){const item=node("div",undefined,"item"),head=node("div",undefined,"row"),left=node("div"),meta=node("div",undefined,"receipt-meta");
-      meta.append(node("strong",this.date(row.purchase_date)),node("span","•","small"),node("span",row.store_name,"small"));left.append(meta);head.append(left,node("div",this.money(row.total_amount,row.currency),"price"));item.append(head);
-      const address=[row.store_street,[row.store_postal_code,row.store_city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-      const location=[address,row.purchase_time].filter(Boolean).join(" · ");if(location)item.append(node("div",location,"receipt-location small"));
-      const expanded=this._expanded?.has(row.receipt_id);const detail=this._details?.get(row.receipt_id);const allLines=detail?.items||row.matched_items||[];const lines=expanded?allLines:allLines.slice(0,3);
-      if(expanded){const originalAction=node("div",undefined,"original-action");originalAction.append(button(this.receiptUi.original,()=>this.openOriginal(row)));item.append(originalAction)}
-      for(const line of lines){const r=node("div",undefined,"receipt-line"),copy=node("div",undefined,"line-copy"),title=node("div",undefined,"line-title");title.textContent=[(line.quantity??1)+"x",line.description].filter(Boolean).join(" ");copy.append(title);const code=line.article_code||line.ean;if(code)copy.append(node("div",code,"line-code small"));const amount=line.total_price??line.unit_price;r.append(copy,node("span",amount===null||amount===undefined?"":this.money(amount,row.currency),"line-price small"));item.append(r)}
-      if(expanded)this.appendReceiptBreakdown(item,row,detail);
-      const actions=node("div",undefined,"receipt-actions");actions.append(button(expanded?collapseLabel:t[12],()=>this.detail(row)));if(expanded)actions.append(button(this.receiptUi.qr,()=>this.openQr(row)));item.append(actions);list.append(item)}
-    if(this._mode&&!this._rows.length&&!this._loading)list.append(node("div",t[9],"small"));body.append(list);this.more(body,this._rows.length)
+    const list=node("div",undefined,"records");
+    for(const row of this._rows.slice(0,this._limit)){
+      const id=String(row.receipt_id),expanded=this._expanded.has(id),detail=this._details.get(id);
+      const item=node("div",undefined,"item receipt-item"+(expanded?" receipt-expanded":""));
+      const head=node("button",undefined,"receipt-toggle");head.type="button";head.setAttribute("aria-expanded",String(expanded));
+      head.addEventListener("click",event=>{event.stopPropagation();this.detail(row)});
+      const copy=node("span",undefined,"receipt-summary-copy"),meta=node("span",undefined,"receipt-meta");
+      const dateTime=[this.date(row.purchase_date),row.purchase_time].filter(Boolean).join(" · ");
+      const place=[row.store_postal_code,row.store_city||row.store_name].filter(Boolean).join(" ");
+      meta.append(node("span","📅 "+dateTime));
+      if(place)meta.append(node("span","• 📍 "+place,"receipt-meta-place"));
+      copy.append(meta);
+      const street=row.store_street||(row.store_address?String(row.store_address).split(",")[0].trim():"");
+      if(street)copy.append(node("span",street,"receipt-subtitle"));
+      const total=node("span",undefined,"receipt-total");total.append(node("span",expanded?"⌃":"⌄","receipt-chevron"),node("span",this.money(row.total_amount,row.currency)));
+      head.append(copy,total);item.append(head);
+      item.addEventListener("click",event=>{if(!event.target.closest("button,a,input"))this.detail(row)});
+      if(expanded){
+        const allLines=detail?.items||row.items||row.matched_items||[];
+        for(const line of allLines){
+          const entry=node("div",undefined,"receipt-line"),quantity=node("span",`${line.quantity??1}x`,"line-quantity small"),lineCopy=node("div",undefined,"line-copy");
+          lineCopy.append(node("div",line.description,"line-title"));
+          const code=line.article_code||line.ean;if(code)lineCopy.append(node("div",code,"line-code small"));
+          const amount=line.total_price??line.unit_price;
+          const price=node("span",amount===null||amount===undefined?"":(line.formatted_total_price||this.money(amount,row.currency)),"line-price small"+(line.is_offer?" receipt-offer-price":""));
+          entry.append(quantity,lineCopy,price);item.append(entry);
+        }
+        if(this._detailLoading?.has(id))item.append(node("div",this._hass.language?.startsWith("de")?"Bon-Details und QR-Code werden geladen …":"Loading receipt details and QR code …","small"));
+        if(this._detailErrors?.has(id))item.append(node("div",this._detailErrors.get(id),"error small"));
+        if(detail)this.appendReceiptBreakdown(item,row,detail);
+        const actions=node("div",undefined,"receipt-document-actions"),spacer=node("span");
+        const original=button("🧾 "+this.receiptUi.originalTitle,()=>this.openOriginal(row),"receipt-original-action");
+        const qr=button("🔳 "+this.receiptUi.qr,()=>this.openQr(row),"receipt-qr-action");
+        qr.disabled=this._detailLoading?.has(id)||!detail;
+        actions.append(spacer,original,qr);item.append(actions);
+      }
+      list.append(item);
+    }
+    if(this._mode&&!this._rows.length&&!this._scan?.searching)list.append(node("div",t[9],"small"));
+    body.append(list);this.more(body,this._rows.length);
+    if(previousInput){const replacement=this.shadowRoot.querySelector('input[type="search"]');replacement?.focus({preventScroll:true});if(selection&&replacement?.setSelectionRange)replacement.setSelectionRange(selection.start,selection.end)}
   }
 }
 if(!customElements.get("action-weekly-deals-card"))customElements.define("action-weekly-deals-card",ActionDealsCard);

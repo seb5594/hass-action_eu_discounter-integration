@@ -119,6 +119,9 @@ def test_original_receipt_format_fields_and_offer_prices_are_preserved():
                       "price": {"adjustedSalesPrice": 14.95, "regularSalesPrice": 19.95}}],
     })
     assert detail.summary.store_address == "Odenwaldring 70,63069 OFFENBACH,DEUTSCHLAND"
+    assert detail.summary.store_street == "Odenwaldring 70"
+    assert detail.summary.store_postal_code == "63069"
+    assert detail.summary.store_city == "OFFENBACH"
     assert detail.summary.date_time_format == "Donnerstag, 3. Dezember 2026 um 19:45"
     assert detail.summary.formatted_total_amount == "-14,95 €"
     assert detail.line_items[0].formatted_total_price == "-14,95 €"

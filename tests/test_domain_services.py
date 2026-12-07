@@ -149,6 +149,27 @@ def test_filter_receipts_by_query_returns_newest_dates_first() -> None:
     assert code_hits[0].receipt_id == "rec-1"
 
 
+def test_filter_receipts_orders_same_date_by_purchase_time() -> None:
+    receipts = [
+        DigitalReceiptDetail(
+            summary=DigitalReceiptSummary(
+                receipt_id=f"rec-{time.replace(':', '')}",
+                purchase_date=date(2026, 12, 3),
+                weekday_label="Thursday",
+                store_name="Offenbach",
+                total_amount=1.0,
+                purchase_time=time,
+            ),
+            line_items=(DigitalReceiptLineItem(description="WiFi adapter"),),
+        )
+        for time in ("17:38", "19:45", "18:03")
+    ]
+
+    hits = filter_receipts_by_query(receipts, "wifi")
+
+    assert [hit.purchase_time for hit in hits] == ["19:45", "18:03", "17:38"]
+
+
 def test_haversine_and_store_sorting() -> None:
     dist = haversine_distance_km(50.1109, 8.6821, 50.1155, 8.6842)
     assert 0.4 < dist < 0.7

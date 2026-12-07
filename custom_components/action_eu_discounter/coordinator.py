@@ -421,7 +421,11 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                     merged.update({item.receipt_id: item for item in discovered})
                     self._receipt_summaries_cache = sorted(
                         merged.values(),
-                        key=lambda item: (item.purchase_date, item.receipt_id),
+                        key=lambda item: (
+                            item.purchase_date,
+                            getattr(item, "purchase_time", None) or "",
+                            item.receipt_id,
+                        ),
                         reverse=True,
                     )
                     self._receipt_summaries_expires_at = time() + 60
