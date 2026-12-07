@@ -21,6 +21,7 @@ from .panel_api import async_register_panel_api
 from .services import async_dispatch_product_alert, async_register_services
 from .sidebar_panel import async_update_sidebar_panel
 from .store_zones import async_remove_store_zones, async_setup_store_zones
+from .version import INTEGRATION_VERSION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,7 +52,10 @@ async def async_setup(hass, config):
             hass.http.register_static_path(url, str(path), False)
     # Register the module for every frontend, including storage and YAML dashboards.
     # One module registers both custom cards; no dashboard or resource file is modified.
-    add_extra_js_url(hass, "/action_eu_discounter/cards.js")
+    # HA caches dynamically imported modules aggressively. Version both URLs so
+    # a frontend update cannot keep running the previous panel/card code.
+    cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"
+    add_extra_js_url(hass, cards_url)
     async_register_panel_api(hass)
     return True
 

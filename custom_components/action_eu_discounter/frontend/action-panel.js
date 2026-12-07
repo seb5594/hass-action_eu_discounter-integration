@@ -1,9 +1,11 @@
-import "/action_eu_discounter/cards.js";
+import "/action_eu_discounter/cards.js?v=2026.12.07.10";
 
 const API = "/api/action_eu_discounter/panel";
 const copy = {
   de: {
     title: "Action.com", new: "Neuheiten", deals: "Angebote", receipts: "Kassenbons",
+    pendingEntries: "Action.com-Konfiguration wird geladen. Aktualisiere gleich noch einmal.",
+    noEntries: "Keine aktive Action.com-Konfiguration geladen. Prüfe Geräte & Dienste → Action.com.",
     all: "Alles", current: "Aktuelle Woche", next: "Nächste Woche", search: "Suchen",
     searchProducts: "Produkte suchen", searchReceipts: "Artikelnummer, Bezeichnung oder Preis suchen",
     refresh: "Aktualisieren", sort: "Sortieren", priceUp: "Preis aufsteigend",
@@ -37,6 +39,8 @@ const copy = {
   },
   en: {
     title: "Action.com", new: "New arrivals", deals: "Offers", receipts: "Receipts",
+    pendingEntries: "Loading the Action.com configuration. Refresh again in a moment.",
+    noEntries: "No active Action.com configuration is loaded. Check Settings → Devices & services → Action.com.",
     all: "All", current: "Current week", next: "Next week", search: "Search",
     searchProducts: "Search products", searchReceipts: "Search item number, name, or price",
     refresh: "Refresh", sort: "Sort", priceUp: "Price low to high",
@@ -292,11 +296,15 @@ class ActionComPanel extends HTMLElement {
     this._t = this.t;
     const root = document.createElement("div");
     const shopStatus = this._data
-      ? `${this._data.entries?.length || 0} ${this._language === "de" ? "Ländershops verbunden" : "storefronts connected"}`
+      ? this._data.entries?.length
+        ? `${this._data.entries.length} ${this._language === "de" ? "Ländershops verbunden" : "storefronts connected"}`
+        : this._data.pending_entry_count
+          ? this.t.pendingEntries
+          : this.t.noEntries
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button">🗑 ${this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.10" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button">🗑 ${this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const nav = this.shadowRoot.querySelector(".tabs");
     const tabs = [["new", this.t.new], ["deals", this.t.deals]];
@@ -314,6 +322,11 @@ class ActionComPanel extends HTMLElement {
       const state = el("div", undefined, "empty");
       state.append(el("div", this._loading ? this.t.loading : `${this.t.error}: ${this._error || this.t.error}`));
       if (!this._loading) state.append(button(this.t.refresh, () => this.refresh(false), "btn primary"));
+      content.append(state);
+    } else if (!this._data.entries?.length) {
+      const state = el("div", undefined, "empty");
+      state.append(el("div", this._data.pending_entry_count ? this.t.pendingEntries : this.t.noEntries));
+      state.append(button(this.t.refresh, () => this.refresh(false), "btn primary"));
       content.append(state);
     } else {
       if (this._error) content.append(el("div", `${this.t.error}: ${this._error}`, "notice"));

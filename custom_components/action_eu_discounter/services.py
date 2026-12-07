@@ -13,6 +13,7 @@ Three services are exposed:
 
 from __future__ import annotations
 
+import logging
 from dataclasses import asdict
 from typing import Any
 
@@ -44,6 +45,8 @@ from .infrastructure.http_client import ActionHttpError
 from .infrastructure.qr_code import svg_data_uri as receipt_qr_svg_data_uri
 from .infrastructure.receipt_urls import receipt_detail_url
 from .notification_targets import resolve_mobile_targets
+
+_LOGGER = logging.getLogger(__name__)
 
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
     {
@@ -501,19 +504,33 @@ def _serialize_receipt(coordinator, detail):
 
 def _build_data_handler(hass, name):
     async def handle(call):
-        coordinator = _select_coordinator(hass, call.data.get("entry_id"))
+        try:
+            coordinator = _select_coordinator(hass, call.data.get("entry_id"))
+        except Exception:
+            if name == "weekly_deals_list":
+                _LOGGER.exception(
+                    "Weekly offers request could not select a loaded Action.com entry"
+                )
+            raise
         if name == "weekly_deals_list":
-            if not coordinator.data:
-                raise HomeAssistantError("Action.com catalog has not loaded yet.", translation_domain=DOMAIN, translation_key="catalog_unavailable")
-            # Surface the account sign-in flag so the Lovelace card can gate the
-            # ``upcoming`` filter for users without a verified Action.com session.
-            return {"items": [_serialize_product(i) for i in coordinator.data.weekly_deals],
-                    "periods": coordinator.offer_periods, "sources": coordinator.offer_sources,
-                    "is_authenticated": coordinator.is_authenticated,
-                    "offer_counts_by_week": {
-                        scope: sum(i.deal_week_scope == scope for i in coordinator.data.weekly_deals)
-                        for scope in ("current_week", "next_week", "week_3", "week_4")
-                    }}
+            try:
+                if not coordinator.data:
+                    raise HomeAssistantError("Action.com catalog has not loaded yet.", translation_domain=DOMAIN, translation_key="catalog_unavailable")
+                # Surface the account sign-in flag so the Lovelace card can gate the
+                # ``upcoming`` filter for users without a verified Action.com session.
+                return {"items": [_serialize_product(i) for i in coordinator.data.weekly_deals],
+                        "periods": coordinator.offer_periods, "sources": coordinator.offer_sources,
+                        "is_authenticated": coordinator.is_authenticated,
+                        "offer_counts_by_week": {
+                            scope: sum(i.deal_week_scope == scope for i in coordinator.data.weekly_deals)
+                            for scope in ("current_week", "next_week", "week_3", "week_4")
+                        }}
+            except Exception:
+                _LOGGER.exception(
+                    "Weekly offers request failed for Action.com entry %s",
+                    getattr(getattr(coordinator, "config_entry", None), "entry_id", "unknown"),
+                )
+                raise
         await _require_account_access(hass, call)
         try:
             summaries = await coordinator.async_list_receipts()

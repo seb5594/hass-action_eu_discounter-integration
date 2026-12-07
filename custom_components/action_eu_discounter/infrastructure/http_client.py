@@ -20,6 +20,21 @@ DEFAULT_USER_AGENT = (
 DEFAULT_RETRY_AFTER_SECONDS = 300
 
 
+def _graphql_error_summary(payload: Any) -> list[str]:
+    """Extract short GraphQL error messages without logging headers or credentials."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("errors"), list):
+        return []
+    summaries = []
+    for error in payload["errors"][:3]:
+        if not isinstance(error, dict):
+            continue
+        message = str(error.get("message") or "GraphQL error").replace("\n", " ")[:180]
+        extensions = error.get("extensions")
+        code = extensions.get("code") if isinstance(extensions, dict) else None
+        summaries.append(f"{code}: {message}" if code else message)
+    return summaries
+
+
 def _parse_retry_after(header_value: str | None) -> int:
     """Parse a ``Retry-After`` header (seconds) with a safe default fallback."""
     if header_value and header_value.strip().isdigit():
@@ -162,6 +177,17 @@ class ActionHttpClient:
                 allow_redirects=False,
                 timeout=20,
             ) as response:
+                if response.status >= 400:
+                    try:
+                        error_payload = await response.json(content_type=None)
+                    except (TypeError, ValueError):
+                        error_payload = None
+                    _LOGGER.debug(
+                        "Action.com POST returned an unsuccessful response: status=%s, content_type=%s, graphql_errors=%s",
+                        response.status,
+                        response.content_type,
+                        _graphql_error_summary(error_payload),
+                    )
                 if response.status == 429:
                     raise ActionHttpError(
                         f"Rate limited on {url}",

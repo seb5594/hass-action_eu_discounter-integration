@@ -140,7 +140,14 @@ async def async_panel_data(hass) -> dict[str, Any]:
     entries = []
     receipts = []
     receipt_tab_available = False
-    for entry in _loaded_entries(hass):
+    configured_entries = [
+        entry
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if _is_panel_enabled(entry)
+    ]
+    loaded_entries = _loaded_entries(hass)
+    loaded_ids = {entry.entry_id for entry in loaded_entries}
+    for entry in loaded_entries:
         coordinator = get_coordinator(hass, entry)
         snapshot = coordinator.data
         raw_profiles = (
@@ -213,6 +220,8 @@ async def async_panel_data(hass) -> dict[str, Any]:
     )
     return {
         "entries": entries,
+        "configured_entry_count": len(configured_entries),
+        "pending_entry_count": len(configured_entries) - len(loaded_ids),
         "receipts": receipts,
         "receipts_available": receipt_tab_available,
         "people": [
@@ -303,9 +312,11 @@ class ActionPanelView(HomeAssistantView):
                 _LOGGER.exception("Action.com panel bootstrap failed")
                 raise
             _LOGGER.debug(
-                "Action.com panel bootstrap completed in %.3fs: entries=%d receipts=%d",
+                "Action.com panel bootstrap completed in %.3fs: configured=%d loaded=%d pending=%d receipts=%d",
                 time() - started,
+                payload.get("configured_entry_count", 0),
                 len(payload.get("entries", [])),
+                payload.get("pending_entry_count", 0),
                 len(payload.get("receipts", [])),
             )
             return self.json(payload)
@@ -367,7 +378,20 @@ class ActionPanelView(HomeAssistantView):
         if entry_id:
             entries = [entry for entry in entries if entry.entry_id == entry_id]
         if not entries:
-            raise web.HTTPNotFound(text="No enabled Action.com entries are loaded.")
+            configured = [
+                entry
+                for entry in self.hass.config_entries.async_entries(DOMAIN)
+                if _is_panel_enabled(entry)
+            ]
+            _LOGGER.warning(
+                "Action.com panel refresh skipped: configured=%d loaded=0",
+                len(configured),
+            )
+            return self.json({
+                "ok": False,
+                "pending_entries": len(configured),
+                "message": "No enabled Action.com config entry is currently loaded.",
+            })
         for entry in entries:
             coordinator = get_coordinator(self.hass, entry)
             await coordinator.async_request_refresh()

@@ -9,10 +9,11 @@ from homeassistant.components.frontend import (
 
 from .compat import get_coordinator
 from .const import CONF_ENABLE_SIDEBAR_PANEL, DOMAIN
+from .version import INTEGRATION_VERSION
 
 PANEL_URL = "action-eu-discounter"
 PANEL_NAME = "action-com-panel"
-PANEL_MODULE_URL = "/action_eu_discounter/panel.js"
+PANEL_MODULE_URL = f"/action_eu_discounter/panel.js?v={INTEGRATION_VERSION}"
 
 
 def _is_panel_enabled(entry) -> bool:

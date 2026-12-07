@@ -303,6 +303,29 @@ def test_panel_bootstrap_exception_is_written_to_log(caplog, monkeypatch):
     assert "fixture bootstrap failure" in caplog.text
 
 
+def test_panel_bootstrap_reports_configured_but_not_loaded_entries() -> None:
+    payload = asyncio.run(async_panel_data(FakeHass([_entry(coordinator=None)])))
+
+    assert payload["entries"] == []
+    assert payload["configured_entry_count"] == 1
+    assert payload["pending_entry_count"] == 1
+    assert payload["receipts_available"] is False
+
+
+def test_panel_refresh_without_loaded_entries_returns_actionable_result(caplog, monkeypatch):
+    from custom_components.action_eu_discounter.panel_api import ActionPanelView
+
+    monkeypatch.setattr(ActionPanelView, "json", lambda _self, payload: payload, raising=False)
+    view = ActionPanelView(FakeHass([_entry(coordinator=None)]))
+
+    result = asyncio.run(view._refresh({}))
+
+    assert result["ok"] is False
+    assert result["pending_entries"] == 1
+    assert "No enabled Action.com config entry is currently loaded" in result["message"]
+    assert "configured=1 loaded=0" in caplog.text
+
+
 def test_delete_all_clears_archives_for_loaded_and_unloaded_entries(monkeypatch):
     deleted = []
 

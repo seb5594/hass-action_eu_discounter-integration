@@ -158,7 +158,8 @@ const css = `
   .deal-week-tab {display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;
     border-radius:14px;font-weight:650}
   .deal-week-tab .count {font-size:.78rem;opacity:.82}
-  .deal-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px) minmax(120px,160px);gap:8px}
+  .deal-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .deal-filters input {grid-column:1/-1}
   .deal-filters input,.deal-filters select {width:100%;min-width:0;box-sizing:border-box;font:inherit;color:inherit;
     padding:11px 13px;border:1px solid var(--divider-color);border-radius:14px;background:var(--secondary-background-color)}
   .deal-filters select {font-size:.9rem;padding:10px 24px 10px 11px}
@@ -206,7 +207,6 @@ const css = `
   .receipt-tax-grid .tax-head {color:var(--secondary-text-color);font-weight:650}
   .receipt-tax-grid .tax-value {font-variant-numeric:tabular-nums;white-space:nowrap}
   .receipt-grand-total {padding-top:7px;border-top:1px solid var(--divider-color);font-size:1rem;font-weight:750}
-  @container(max-width:620px){.deal-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.deal-filters input{grid-column:1/-1}}
   @media(max-width:420px){.deal-grid.deal-list .deal-card{grid-template-columns:100px minmax(0,1fr)}
     .deal-grid.deal-list .deal-image-shell{min-height:118px}.deal-grid.deal-list .deal-card .deal-image,
     .deal-grid.deal-list .deal-image-placeholder{height:110px}.deal-grid.deal-list .deal-copy{padding:10px}
@@ -293,9 +293,17 @@ class BaseActionCard extends HTMLElement {
   getCardSize(){return 5;}
   async service(name,data={}) {
     if(!this._hass)throw Error("Home Assistant unavailable");
-    const response=await this._hass.callWS({type:"call_service",domain:DOMAIN,service:name,return_response:true,
-      service_data:{...data,...(data.entry_id||this._config.entry_id?{entry_id:data.entry_id||this._config.entry_id}:{})}});
-    return response.response ?? response;
+    try{
+      const response=await this._hass.callWS({type:"call_service",domain:DOMAIN,service:name,return_response:true,
+        service_data:{...data,...(data.entry_id||this._config.entry_id?{entry_id:data.entry_id||this._config.entry_id}:{})}});
+      return response.response ?? response;
+    }catch(error){
+      console.error("[Action.com card] Home Assistant service request failed",{
+        service:name,code:error?.code||error?.error?.code||null,
+        message:error?.message||error?.error?.message||String(error),
+      });
+      throw error;
+    }
   }
   money(v,c){if(v===null||v===undefined||v==="")return "";try{return new Intl.NumberFormat(this._hass.language,{style:"currency",currency:c||"EUR"}).format(v)}catch{return String(v)}}
   date(v){if(!v)return "";try{return new Intl.DateTimeFormat(this._hass.language,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(v))}catch{return v}}
