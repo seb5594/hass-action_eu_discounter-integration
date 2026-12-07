@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
+pytest.importorskip("homeassistant")
+
 import asyncio
 from datetime import UTC, date, datetime
 from types import SimpleNamespace
