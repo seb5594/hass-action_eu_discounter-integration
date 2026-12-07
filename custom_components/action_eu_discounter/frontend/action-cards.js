@@ -68,32 +68,55 @@ const css = `
   .qr-location {max-width:100%;padding:9px 14px;border:1px solid #e2e8f0;border-radius:999px;
     background:#fff;color:#5a6878;font-size:.88rem}
   .original-dialog {width:min(94vw,480px);max-height:calc(100dvh - 28px);padding:24px}
-  .receipt-original-dialog {width:min(96vw,620px);max-height:calc(100dvh - 20px);padding:18px;
-    align-content:start;justify-items:stretch;text-align:left;background:#f3f5f8}
+  .receipt-original-dialog {width:min(96vw,620px);height:min(92dvh,900px);max-height:calc(100dvh - 20px);
+    padding:16px;grid-template-rows:auto minmax(0,1fr);align-content:stretch;align-items:stretch;
+    justify-items:center;gap:12px;overflow:hidden;text-align:left;background:#eaf0f6;border:0;border-top:0;
+    border-radius:22px;box-shadow:0 16px 48px rgba(18,45,82,.2)}
   .receipt-original-dialog:fullscreen {width:100%;height:100%;max-height:100%;padding:12px 12px max(12px,env(safe-area-inset-bottom));
-    align-content:start;border:0;border-radius:0;box-shadow:none;background:#eef2f6}
-  .original-paper {width:min(100%,520px);box-sizing:border-box;margin:0 auto;padding:clamp(20px,5vw,36px);
-    display:grid;gap:14px;background:#fff;color:#161616;border-radius:4px;box-shadow:0 3px 14px rgba(0,0,0,.12);
-    font-family:Arial,Helvetica,sans-serif;font-size:.88rem}
-  .original-logo {justify-self:center;font-size:1.75rem;font-weight:900;font-style:italic;letter-spacing:-.08em}
-  .original-store {display:grid;gap:4px;text-align:center}
-  .original-store strong {font-size:1.08rem}
-  .original-store span,.original-note {font-size:.77rem;color:#565656}
-  .original-items {display:grid;border-top:1px solid #ddd}
-  .original-line {display:grid;grid-template-columns:minmax(0,1fr) 44px auto;gap:12px;align-items:start;
-    padding:10px 0;border-bottom:1px solid #eee}
-  .original-item {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0}
-  .original-table-head {color:#454545;font-weight:700;font-size:.76rem}
+    grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:10px;overflow:hidden;border:0;border-top:0;
+    border-radius:0;box-shadow:none;background:#eaf0f6}
+  .original-paper {width:min(100%,520px);min-height:0;max-height:100%;box-sizing:border-box;margin:0 auto;
+    padding:clamp(20px,5vw,34px);display:grid;align-content:start;gap:15px;overflow-y:auto;overscroll-behavior:contain;
+    background:#fff;color:#171717;border-radius:5px;box-shadow:0 2px 8px rgba(25,45,67,.12);
+    font-family:Arial,Helvetica,sans-serif;font-size:clamp(.88rem,3.8vw,.98rem);line-height:1.35}
+  .original-logo {justify-self:center;margin:0 0 2px;font-family:Arial Black,Arial,Helvetica,sans-serif;
+    font-size:clamp(1.75rem,7vw,2.2rem);font-weight:950;font-style:italic;letter-spacing:-.09em;line-height:1;
+    transform:skew(-9deg)}
+  .original-store {display:grid;gap:3px;text-align:center;padding:0 0 10px}
+  .original-store strong {font-size:1.02rem}
+  .original-store span {font-size:.8rem}
+  .original-store .original-address {white-space:pre-line}
+  .original-items {display:grid;border-top:1px solid #dedede}
+  .original-line {display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(62px,auto);gap:9px;align-items:start;
+    padding:11px 0;border-bottom:1px solid #eee}
+  .original-table-head {color:#333;font-weight:700;font-size:.78rem}
   .original-quantity {text-align:center;font-variant-numeric:tabular-nums}
   .original-item-copy {display:grid;gap:3px;min-width:0}
-  .original-item-code {color:#666;font-size:.76rem}
-  .original-total {display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #bbb;font-weight:750}
-  .original-vat {display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:5px;font-size:.7rem}
-  .original-vat strong,.original-vat span {text-align:right}
+  .original-item-code {color:#666;font-size:.78rem}
+  .original-offer-price {color:#e77b18;font-weight:700}
+  .original-total {display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(62px,auto);gap:9px;
+    align-items:center;padding:12px 0;border-top:1px solid #d5d5d5;font-weight:750}
+  .original-total strong:last-child {text-align:right}
+  .original-meta {display:grid;gap:6px;padding:0 0 6px}
+  .original-meta-row {display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+  .original-meta-row strong {text-align:right;font-weight:500}
+  .original-vat {display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:6px 5px;padding:4px 0;
+    color:#7a7a7a;font-size:.67rem}
+  .original-vat strong,.original-vat span {text-align:right;font-weight:500}
   .original-vat strong:first-child,.original-vat span:nth-child(4n+1) {text-align:left}
-  .original-qr {display:grid;justify-items:center;gap:8px;margin:8px 0}
-  .original-qr img {width:min(64vw,280px);height:auto;padding:8px;background:#fff}
-  .original-source {padding-top:8px;border-top:1px solid #eee;text-align:center;color:#767676;font-size:.72rem}
+  .original-notice {padding:13px 15px;border:2px solid #5b9848;border-radius:12px;color:#438338;
+    font-size:.82rem;line-height:1.38}
+  .original-qr {display:grid;justify-items:center;gap:9px;margin:0;text-align:center}
+  .original-qr strong {font-size:.88rem}
+  .original-qr img {width:min(58vw,300px);height:auto;box-sizing:border-box;padding:12px;background:#fff;
+    border:1px solid #edf0f3;border-radius:22px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+  .original-qr-payload {max-width:100%;overflow-wrap:anywhere;word-break:break-all;text-align:center;
+    font-size:.75rem;font-variant-numeric:tabular-nums}
+  .original-thanks {margin:3px 0 0;text-align:center;font-weight:750}
+  .original-footer {margin:0;text-align:center;font-size:.84rem}
+  .original-warranty {margin:0;text-align:center;font-size:.75rem}
+  @media(max-height:700px){.receipt-original-dialog:fullscreen{gap:7px;padding-top:8px}
+    .original-paper{gap:11px;padding:18px;font-size:.86rem}.original-line{padding:8px 0}.original-qr img{width:min(52vw,250px)}}
   .original-action {display:block}
   .original-action button {width:100%;border-radius:14px}
   .small {font-size:.84rem;color:var(--secondary-text-color)}
@@ -180,6 +203,18 @@ const receiptActionLabels = {
   hr: {collapse:"Sažmi", qr:"QR kod", original:"Prikaži izvorni račun", originalTitle:"Izvorni račun", originalLoading:"Učitavanje računa…", originalError:"Račun nije moguće učitati.", article:"Artikl", quantity:"Kol.", price:"Cijena", source:"Službeni podaci računa Action.com i QR kod.", qrCaption:"QR kod za povrat ili zamjenu", unavailable:"Za ovaj račun nije dostavljen QR kod."},
   sl: {collapse:"Strni", qr:"Koda QR", original:"Prikaži izvirni račun", originalTitle:"Izvirni račun", originalLoading:"Nalaganje računa…", originalError:"Računa ni bilo mogoče naložiti.", article:"Izdelek", quantity:"Kol.", price:"Cena", source:"Uradni podatki računa Action.com in koda QR.", qrCaption:"Koda QR za vračilo ali zamenjavo", unavailable:"Za ta račun QR-koda ni bilo."},
   bg: {collapse:"Свиване", qr:"QR код", original:"Покажи оригиналната бележка", originalTitle:"Оригинална бележка", originalLoading:"Зареждане на касовата бележка…", originalError:"Бележката не може да бъде заредена.", article:"Артикул", quantity:"Кол.", price:"Цена", source:"Официални данни за бележката на Action.com и QR код.", qrCaption:"QR код за връщане или замяна", unavailable:"За тази бележка няма предоставен QR код."},
+};
+const originalReceiptLabels = {
+  en:{quantity:"Quantity",total:"Total",receiptNumber:"Receipt number",payment:"Payment method",customerCard:"Customer card",
+    returnAvailable:(days,date)=>`You can exchange or return the items on this receipt at any Action store in the country of purchase${days?` within ${days} ${Number(days)===1?"day":"days"}`:""}${date?`, through ${date}`:""}.`,
+    returnExpired:"The return period has expired. Items on this receipt can no longer be exchanged or returned.",
+    returnShort:"If you change your mind, you can exchange an item within 8 days of purchase.",
+    thanks:"Thank you for shopping with us. See you soon!",warranty:years=>`Our products have a minimum ${years}-year warranty.`},
+  de:{quantity:"Anzahl",total:"Gesamt",receiptNumber:"Kassenbon-Nummer",payment:"Zahlungsmethode",customerCard:"Kundenkarte",
+    returnAvailable:(days,date)=>`Du kannst die auf diesem Kassenbon aufgeführten Artikel${days?` innerhalb von ${days} ${Number(days)===1?"Tag":"Tagen"}`:""}${date?` bis einschließlich ${date}`:""} in einer beliebigen Action Filiale in dem Land, in dem du deinen Einkauf getätigt hast, umtauschen oder zurückgeben.`,
+    returnExpired:"Die Rückgabefrist ist abgelaufen. Du kannst die Artikel auf diesem Kassenbon nicht mehr umtauschen oder zurückgeben.",
+    returnShort:"Ist die Freude doch nicht so groß? Dann kannst du den Artikel noch bis zu 8 Tage nach dem Kauf umtauschen.",
+    thanks:"Vielen Dank für deinen Einkauf und gerne bis bald!",warranty:years=>`Die Garantie auf unsere Produkte beträgt mindestens ${years} Jahre.`}
 };
 const receiptDetailsLabels = {
   en:{subtotal:"Subtotal",discount:"Discount",vat:"VAT",excluded:"Excl.",included:"Incl.",total:"Total",receiptNumber:"Receipt no.",payment:"Payment",returnUntil:"Return until",daysLeft:"days left",notReturnable:"Not returnable",warranty:"Warranty"},
@@ -430,46 +465,75 @@ class ActionReceiptsCard extends BaseActionCard {
       const detail=await this.service("receipt_original",{receipt_id:row.receipt_id});
       if(!dialog.isConnected)return;
       loading.remove();
-      const paper=node("article",undefined,"original-paper"),summary=[detail.store_street,
+      const locale=this._hass?.language||"en",language=locale.split("-")[0],copy=originalReceiptLabels[language]||originalReceiptLabels.en;
+      const currency=detail.currency||row.currency,dateValue=detail.purchase_date||row.purchase_date;
+      const paper=node("article",undefined,"original-paper"),address=detail.store_address||[detail.store_street,
         [detail.store_postal_code,detail.store_city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-      paper.append(node("div","/// ACTION","original-logo"));
+      paper.append(node("div","///ACTION","original-logo"));
       const store=node("div",undefined,"original-store");store.append(node("strong",detail.store_name||row.store_name));
-      if(summary)store.append(node("span",summary));
-      store.append(node("span",[this.date(detail.purchase_date||row.purchase_date),detail.purchase_time].filter(Boolean).join(" · ")));
+      if(address)store.append(node("span",address,"original-address"));
+      let longDate="";
+      try{longDate=new Intl.DateTimeFormat(locale,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(dateValue+"T00:00:00Z"))}catch{longDate=this.date(dateValue)}
+      const officialDate=detail.date_time_format||"",hasOfficialTime=/\b\d{1,2}:\d{2}\b/.test(officialDate);
+      const dateTime=officialDate?(hasOfficialTime||!detail.purchase_time?officialDate:`${officialDate} ${language==="de"?"um ":"at "}${detail.purchase_time}`):
+        [longDate,detail.purchase_time?(language==="de"?"um ":"at ")+detail.purchase_time:""].filter(Boolean).join(" ");
+      if(dateTime)store.append(node("span",dateTime));
       paper.append(store);
       const items=node("div",undefined,"original-items"),itemHeader=node("div",undefined,"original-line original-table-head");
-      itemHeader.append(node("strong",ui.article),node("strong",ui.quantity),node("strong",ui.price));items.append(itemHeader);
+      itemHeader.append(node("strong",ui.article),node("strong",copy.quantity),node("strong",ui.price));items.append(itemHeader);
+      let itemQuantity=0;
       for(const line of detail.items||[]){
-        const entry=node("div",undefined,"original-line"),copy=node("div",undefined,"original-item-copy");
-        copy.append(node("span",line.description));
-        if(line.article_code||line.ean)copy.append(node("span",line.article_code||line.ean,"original-item-code"));
-        const amount=line.total_price??line.unit_price;
-        entry.append(copy,node("span",String(line.quantity??1),"original-quantity"),
-          node("span",amount===null||amount===undefined?"":this.money(amount,detail.currency||row.currency)));
+        const entry=node("div",undefined,"original-line"),itemCopy=node("div",undefined,"original-item-copy");
+        itemCopy.append(node("span",line.description));
+        if(line.article_code||line.ean)itemCopy.append(node("span",line.article_code||line.ean,"original-item-code"));
+        const quantity=Number(line.quantity??1);if(Number.isFinite(quantity))itemQuantity+=quantity;
+        const amount=line.total_price??line.unit_price,price=node("span",line.formatted_total_price||
+          (amount===null||amount===undefined?"":this.money(amount,currency)),line.is_offer?"original-offer-price":"");
+        entry.append(itemCopy,node("span",String(line.quantity??1),"original-quantity"),price);
         items.append(entry);
       }
       paper.append(items);
-      const total=node("div",undefined,"original-total");total.append(node("span",this.receiptDetailsUi.total),node("strong",this.money(detail.total_amount??row.total_amount,detail.currency||row.currency)));paper.append(total);
-      if(detail.receipt_number)paper.append(this.originalMeta(this.receiptDetailsUi.receiptNumber,detail.receipt_number));
-      if(detail.payment_methods?.length)paper.append(this.originalMeta(this.receiptDetailsUi.payment,detail.payment_methods.join(", ")));
-      if(detail.returnable===false)paper.append(node("div",this.receiptDetailsUi.notReturnable,"original-note"));
-      else if(detail.returnable===true&&detail.last_return_date)paper.append(node("div",this.receiptDetailsUi.returnUntil+": "+detail.last_return_date,"original-note"));
-      if(detail.warranty_years!==null&&detail.warranty_years!==undefined)paper.append(node("div",this.receiptDetailsUi.warranty+": "+detail.warranty_years,"original-note"));
+      const total=node("div",undefined,"original-total");
+      total.append(node("strong",copy.total),node("strong",String(detail.total_quantity??itemQuantity),"original-quantity"),
+        node("strong",detail.formatted_total_amount||this.money(detail.total_amount??row.total_amount,currency)));
+      paper.append(total);
+      const meta=node("section",undefined,"original-meta");
+      const paymentLabels=language==="de"?{CASH:"Bargeld",CASH_PAYMENT:"Bargeld",CARD:"Karte",CARD_PAYMENT:"Karte"}:
+        {CASH:"Cash",CASH_PAYMENT:"Cash",CARD:"Card",CARD_PAYMENT:"Card"};
+      const payment=(detail.payment_methods||[]).map(value=>paymentLabels[String(value).toUpperCase()]||value).join(", ");
+      if(payment)meta.append(this.originalMeta(copy.payment,payment));
+      if(detail.receipt_number)meta.append(this.originalMeta(copy.receiptNumber,detail.receipt_number));
+      if(detail.membership_card_masked)meta.append(this.originalMeta(copy.customerCard,detail.membership_card_masked));
+      if(meta.childElementCount)paper.append(meta);
       if(Array.isArray(detail.vat_breakdown)&&detail.vat_breakdown.length){
         const vat=node("div",undefined,"original-vat");
         for(const label of ["%",this.receiptDetailsUi.vat,this.receiptDetailsUi.excluded,this.receiptDetailsUi.included])vat.append(node("strong",label));
         for(const tax of detail.vat_breakdown){
-          vat.append(node("span",tax.percentage?String(tax.percentage)+"%":"—"));
-          for(const amount of [tax.vat_amount,tax.total_excluding_vat,tax.total_including_vat])vat.append(node("span",amount===null||amount===undefined?"—":this.money(amount,detail.currency||row.currency)));
+          const rate=String(tax.percentage??"").trim();
+          vat.append(node("span",rate?(rate.includes("%")?rate:`${rate}%`):"—"));
+          for(const amount of [tax.vat_amount,tax.total_excluding_vat,tax.total_including_vat])vat.append(node("span",amount===null||amount===undefined?"—":this.money(amount,currency)));
         }
         paper.append(vat);
       }
-      if(detail.barcode_svg){const qr=node("div",undefined,"original-qr");qr.append(node("strong",ui.qrCaption),this.qrElement(detail,"qr-code"));paper.append(qr);}
-      paper.append(node("div",ui.source,"original-source"));
+      if(detail.returnable===true&&detail.last_return_date){
+        const returnDays=Number.isFinite(Number(detail.return_days))?Number(detail.return_days):"";
+        paper.append(node("div",copy.returnAvailable(returnDays,detail.last_return_date),"original-notice"));
+      }else if(detail.returnable===false||(detail.return_days_left!==null&&detail.return_days_left!==undefined&&Number(detail.return_days_left)<=0)){
+        paper.append(node("div",copy.returnExpired,"original-notice"));
+      }
+      if(detail.barcode_svg){
+        const qr=node("div",undefined,"original-qr");qr.append(node("strong",ui.qrCaption),this.qrElement(detail,"qr-code"));
+        if(detail.barcode)qr.append(node("span",String(detail.barcode),"original-qr-payload"));
+        paper.append(qr);
+      }
+      paper.append(node("strong",copy.thanks,"original-thanks"));
+      paper.append(node("p",copy.returnShort,"original-footer"));
+      if(detail.warranty_years!==null&&detail.warranty_years!==undefined)
+        paper.append(node("p",copy.warranty(detail.warranty_years),"original-warranty"));
       dialog.append(paper);
     }catch(error){if(dialog.isConnected)loading.textContent=(ui.originalError||"The archived receipt could not be opened.")+" "+(error.message||String(error));}
   }
-  originalMeta(label,value){const row=node("div",undefined,"original-item");row.append(node("span",label),node("strong",value));return row}
+  originalMeta(label,value){const row=node("div",undefined,"original-meta-row");row.append(node("span",label),node("strong",value));return row}
   appendReceiptBreakdown(item,row,detail){
     if(!detail)return;
     const ui=this.receiptDetailsUi,box=node("div",undefined,"receipt-breakdown");let populated=false;

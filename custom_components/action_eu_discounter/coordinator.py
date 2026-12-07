@@ -130,6 +130,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self._receipt_summaries_lock = asyncio.Lock()
         self._receipt_archive = ReceiptArchive(hass, entry.entry_id)
         self._receipt_archive_ready = False
+        self._receipt_membership_checked: set[str] = set()
 
         self._sync_use_case = SyncCatalogAndDealsUseCase(
             catalog_gateway=self._catalog_gateway,
@@ -436,7 +437,12 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         payload = await self._receipt_archive.async_get_payload(summary.receipt_id)
         if payload is not None:
             detail = parse_detail(summary, payload)
-            if detail.barcode or not include_qr or not self._auth_gateway.is_authenticated:
+            if not include_qr or not self._auth_gateway.is_authenticated:
+                return detail
+            if detail.barcode and (
+                detail.membership_id
+                or summary.receipt_id in self._receipt_membership_checked
+            ):
                 return detail
 
         if not self._auth_gateway.is_authenticated:
@@ -445,6 +451,8 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         detail, payload = await self._auth_gateway.fetch_receipt_record(
             self.locale, summary, include_qr=include_qr
         )
+        if include_qr:
+            self._receipt_membership_checked.add(summary.receipt_id)
         await self._receipt_archive.async_save(detail.summary, payload)
         return detail
 

@@ -40,7 +40,10 @@ def _summary(receipt_id: str, purchase_date: date) -> DigitalReceiptSummary:
         store_street="Musterstraße 3",
         store_postal_code="63065",
         store_city="Offenbach",
+        store_address="Musterstraße 3, 63065 Offenbach, DEUTSCHLAND",
         purchase_time="16:48",
+        date_time_format="Mittwoch, 25. November 2026 um 16:48",
+        formatted_total_amount="31,75 €",
     )
 
 
@@ -53,6 +56,7 @@ def test_archive_round_trips_only_the_individual_receipt(tmp_path):
             "id": "receipt-1",
             "receiptNumber": "577",
             "qrCode": "001354...",
+            "membershipId": "1234567895924",
             "account": {"email": "must-not-be-saved@example.invalid"},
             "pageHtml": "<html>site shell</html>",
             "products": [
@@ -68,6 +72,7 @@ def test_archive_round_trips_only_the_individual_receipt(tmp_path):
             "id": "receipt-1",
             "receiptNumber": "577",
             "qrCode": "001354...",
+            "membershipCardMasked": "*********5924",
             "products": original_action_receipt["products"],
         }
         stored_summaries = await archive.async_summaries()
@@ -76,6 +81,8 @@ def test_archive_round_trips_only_the_individual_receipt(tmp_path):
         # URL are intentionally absent from the archive.
         assert "pageHtml" not in archived
         assert "account" not in archived
+        assert "membershipId" not in archived
+        assert archived["membershipCardMasked"] == "*********5924"
         assert stored_summaries[0].detail_url == ""
         assert Path(archive.path).exists()
 

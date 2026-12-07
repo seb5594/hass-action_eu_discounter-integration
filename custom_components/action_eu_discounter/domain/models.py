@@ -169,6 +169,8 @@ class DigitalReceiptLineItem:
     quantity: float = 1.0
     unit_price: float | None = None
     total_price: float | None = None
+    is_offer: bool = False
+    formatted_total_price: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,6 +191,9 @@ class DigitalReceiptSummary:
     store_street: str | None = None
     store_postal_code: str | None = None
     store_city: str | None = None
+    store_address: str | None = None
+    date_time_format: str | None = None
+    formatted_total_amount: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

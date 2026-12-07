@@ -32,6 +32,7 @@ RECEIPT_FIELDS = frozenset(
         "products",
         "paymentMethods",
         "warrantyYears",
+        "membershipCardMasked",
     }
 )
 
@@ -56,6 +57,9 @@ def summary_to_record(summary: DigitalReceiptSummary) -> dict[str, Any]:
         "store_street": summary.store_street,
         "store_postal_code": summary.store_postal_code,
         "store_city": summary.store_city,
+        "store_address": summary.store_address,
+        "date_time_format": summary.date_time_format,
+        "formatted_total_amount": summary.formatted_total_amount,
     }
 
 
@@ -76,6 +80,9 @@ def summary_from_record(record: dict[str, Any]) -> DigitalReceiptSummary:
         store_street=record.get("store_street"),
         store_postal_code=record.get("store_postal_code"),
         store_city=record.get("store_city"),
+        store_address=record.get("store_address"),
+        date_time_format=record.get("date_time_format"),
+        formatted_total_amount=record.get("formatted_total_amount"),
     )
 
 
@@ -207,8 +214,16 @@ class ReceiptArchive:
         # keeps page metadata, account data, and any unexpected API extensions
         # out of the archive.
         receipt_record = {
-            key: value for key, value in action_receipt.items() if key in RECEIPT_FIELDS
+            key: value for key, value in action_receipt.items()
+            if key in RECEIPT_FIELDS and key != "membershipCardMasked"
         }
+        membership_id = str(action_receipt.get("membershipId") or
+                            action_receipt.get("membershipCardMasked") or "").strip()
+        if membership_id:
+            compact_id = "".join(membership_id.split())
+            receipt_record["membershipCardMasked"] = (
+                compact_id if "*" in compact_id else "*" * max(0, len(compact_id) - 4) + compact_id[-4:]
+            )
         captured_at = datetime.now(UTC).isoformat()
         with self._connection() as connection:
             connection.execute(

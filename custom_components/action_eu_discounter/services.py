@@ -430,12 +430,20 @@ def _serialize_product(item):
 def _serialize_receipt(coordinator, detail):
     """Return only one Action.com receipt object for the HA card/viewer."""
     receipt_summary = detail.summary
+    member_id = str(detail.membership_id or "").strip()
+    compact_member_id = "".join(member_id.split())
+    member_card = None
+    if compact_member_id:
+        member_card = compact_member_id if "*" in compact_member_id else (
+            "*" * max(0, len(compact_member_id) - 4) + compact_member_id[-4:]
+        )
     return {
         "receipt_id": receipt_summary.receipt_id,
         "items": [asdict(item) for item in detail.line_items],
         "barcode": detail.barcode,
         "barcode_svg": receipt_qr_svg_data_uri(detail.barcode),
         "receipt_number": detail.receipt_number,
+        "membership_card_masked": member_card,
         "total_quantity": detail.total_quantity,
         "subtotal_amount": detail.subtotal_amount,
         "employee_discount_amount": detail.employee_discount_amount,
@@ -454,6 +462,9 @@ def _serialize_receipt(coordinator, detail):
         "store_street": receipt_summary.store_street,
         "store_postal_code": receipt_summary.store_postal_code,
         "store_city": receipt_summary.store_city,
+        "store_address": receipt_summary.store_address,
+        "date_time_format": receipt_summary.date_time_format,
+        "formatted_total_amount": receipt_summary.formatted_total_amount,
         "total_amount": receipt_summary.total_amount,
         "currency": receipt_summary.currency or coordinator.locale.currency,
         "archived": True,

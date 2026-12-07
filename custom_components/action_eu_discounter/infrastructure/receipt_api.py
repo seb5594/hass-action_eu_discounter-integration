@@ -95,16 +95,26 @@ def _store_fields(store):
     """Read address fields when the receipt response includes them."""
     if not isinstance(store, dict):
         return {}
-    address = store.get("address") if isinstance(store.get("address"), dict) else {}
+    raw_address = store.get("address")
+    address = raw_address if isinstance(raw_address, dict) else {}
     street = _text(address.get("street") or address.get("streetName") or store.get("street"))
     house_number = _text(address.get("houseNumber") or address.get("house_number") or store.get("houseNumber"))
     if street and house_number and house_number not in street:
         street = f"{street} {house_number}"
+    postal_code = _text(address.get("postalCode") or address.get("postal_code") or store.get("postalCode"))
+    city = _text(address.get("city") or address.get("locality") or store.get("city"))
+    formatted_address = _text(raw_address) if isinstance(raw_address, str) else ""
+    if not formatted_address:
+        formatted_address = ", ".join(part for part in (
+            street,
+            " ".join(part for part in (postal_code, city) if part),
+        ) if part)
     return {
         "store_id": _text(store.get("id")) or None,
         "store_street": street or None,
-        "store_postal_code": _text(address.get("postalCode") or address.get("postal_code") or store.get("postalCode")) or None,
-        "store_city": _text(address.get("city") or address.get("locality") or store.get("city")) or None,
+        "store_postal_code": postal_code or None,
+        "store_city": city or None,
+        "store_address": formatted_address or None,
     }
 
 
@@ -147,6 +157,10 @@ def parse_summary(obj):
             weekday_label=purchase.strftime("%A"), store_name=str(store["name"]),
             total_amount=amount, currency=price.get("currency"),
             purchase_time=_purchase_time(obj.get("dateTime")),
+            date_time_format=_text(obj.get("dateTimeFormat")) or None,
+            formatted_total_amount=_text(
+                (price.get("format") if isinstance(price.get("format"), dict) else {}).get("total")
+            ) or None,
             **_store_fields(store),
         )
     except (KeyError, ValueError, TypeError, AttributeError) as err:
@@ -173,6 +187,8 @@ def parse_detail(summary, obj):
             "adjustedSalesPrice", "regularSalesPrice", "salesPrice", "unitPrice",
             "amount", "value", "total",
         ) if number(price.get(key)) is not None), None)
+        regular_price = number(price.get("regularSalesPrice"))
+        adjusted_price = number(price.get("adjustedSalesPrice"))
         total_price = _formatted_number(item.get("totalPriceFormat"))
         lines.append(DigitalReceiptLineItem(
             description=str(item["description"]),
@@ -180,6 +196,9 @@ def parse_detail(summary, obj):
             quantity=quantity if quantity is not None else 1.0,
             unit_price=item_price,
             total_price=total_price,
+            is_offer=(adjusted_price is not None and regular_price is not None
+                      and adjusted_price < regular_price),
+            formatted_total_price=_text(item.get("totalPriceFormat")) or None,
         ))
     detail_summary = summary
     if obj.get("dateTime") or isinstance(obj.get("store"), dict):
@@ -187,6 +206,12 @@ def parse_detail(summary, obj):
         updates = _store_fields(store)
         if obj.get("dateTime"):
             updates["purchase_time"] = _purchase_time(obj.get("dateTime"))
+        if obj.get("dateTimeFormat"):
+            updates["date_time_format"] = _text(obj.get("dateTimeFormat"))
+        price = obj.get("price") if isinstance(obj.get("price"), dict) else {}
+        price_format = price.get("format") if isinstance(price.get("format"), dict) else {}
+        if price_format.get("total"):
+            updates["formatted_total_amount"] = _text(price_format.get("total"))
         updates = {key: value for key, value in updates.items() if value}
         if updates:
             detail_summary = replace(summary, **updates)
@@ -239,7 +264,7 @@ def parse_detail(summary, obj):
         other_discount_amount=_formatted_number(price.get("otherDiscounts")) or _formatted_number(price_format.get("otherDiscounts")),
         vat_breakdown=tuple(vat_breakdown),
         payment_methods=payment_methods,
-        membership_id=_text(obj.get("membershipId")) or None,
+        membership_id=_text(obj.get("membershipCardMasked") or obj.get("membershipId")) or None,
         warranty_years=_formatted_number(obj.get("warrantyYears")),
         returnable=returning.get("returnable") if isinstance(returning.get("returnable"), bool) else None,
         return_days=int(number(returning.get("totalDays"))) if number(returning.get("totalDays")) is not None else None,
@@ -315,26 +340,42 @@ class ReceiptAPI:
                                 {"receiptId": summary.receipt_id})
         payload = data.get("receipt")
         detail = parse_detail(summary, payload)
-        if not include_qr or detail.barcode:
-            return detail, payload
-
         # QR field names have changed between Action.com contract revisions.  Keep
         # the proven product query independent from this optional probe so an
         # unknown field can never break the receipt card.
-        for field in _QR_FIELDS:
-            query = f"""query ReceiptQrCode($receiptId: String!) {{
+        if include_qr and not detail.barcode:
+            for field in _QR_FIELDS:
+                query = f"""query ReceiptQrCode($receiptId: String!) {{
   receipt(id: $receiptId) {{ id {field} }}
 }}"""
+                try:
+                    qr_data = await self.query(locale, "ReceiptQrCode", query,
+                                               {"receiptId": summary.receipt_id})
+                except ActionHttpError:
+                    continue
+                qr_receipt = qr_data.get("receipt")
+                if isinstance(qr_receipt, dict) and str(qr_receipt.get("id")) == summary.receipt_id:
+                    barcode = _barcode(qr_receipt)
+                    if barcode:
+                        detail = replace(detail, barcode=barcode)
+                        payload = {**payload, **qr_receipt}
+                        break
+        if include_qr and not detail.membership_id:
+            membership_query = """query ReceiptMembershipCard($receiptId: String!) {
+  receipt(id: $receiptId) { id membershipId }
+}"""
             try:
-                qr_data = await self.query(locale, "ReceiptQrCode", query,
-                                           {"receiptId": summary.receipt_id})
+                member_data = await self.query(locale, "ReceiptMembershipCard", membership_query,
+                                               {"receiptId": summary.receipt_id})
             except ActionHttpError:
-                continue
-            qr_receipt = qr_data.get("receipt")
-            if isinstance(qr_receipt, dict) and str(qr_receipt.get("id")) == summary.receipt_id:
-                barcode = _barcode(qr_receipt)
-                if barcode:
-                    detail = replace(detail, barcode=barcode)
-                    payload = {**payload, **qr_receipt}
-                    break
+                # Membership identifiers are optional in Action's GraphQL schema.
+                # A provider-side schema change must not block opening the receipt.
+                pass
+            else:
+                member_receipt = member_data.get("receipt")
+                if isinstance(member_receipt, dict) and str(member_receipt.get("id")) == summary.receipt_id:
+                    membership_id = _text(member_receipt.get("membershipId")) or None
+                    if membership_id:
+                        detail = replace(detail, membership_id=membership_id)
+                        payload = {**payload, **member_receipt}
         return detail, payload

@@ -96,19 +96,103 @@ def test_receipt_prices_and_metadata_are_normalized():
     assert number("1.234,56") == 1234.56
 
 
+def test_original_receipt_format_fields_and_offer_prices_are_preserved():
+    summary = parse_summary({
+        "id": "original-format",
+        "dateTime": "2026-12-03T19:45:00",
+        "dateTimeFormat": "Donnerstag, 3. Dezember 2026 um 19:45",
+        "store": {"id": "store-1", "name": "Offenbach",
+                  "address": "Odenwaldring 70,63069 OFFENBACH,DEUTSCHLAND"},
+        "price": {"total": -14.95, "currency": "EUR",
+                  "format": {"total": "-14,95 €"}},
+    })
+    detail = parse_detail(summary, {
+        "id": "original-format",
+        "dateTimeFormat": "Donnerstag, 3. Dezember 2026 um 19:45",
+        "store": {"id": "store-1", "name": "Offenbach",
+                  "address": "Odenwaldring 70,63069 OFFENBACH,DEUTSCHLAND"},
+        "totalQuantity": -1,
+        "price": {"total": -14.95, "currency": "EUR",
+                  "format": {"total": "-14,95 €"}},
+        "products": [{"description": "Kinderuhr mit GPS", "code": "3218068",
+                      "quantity": -1, "totalPriceFormat": "-14,95 €",
+                      "price": {"adjustedSalesPrice": 14.95, "regularSalesPrice": 19.95}}],
+    })
+    assert detail.summary.store_address == "Odenwaldring 70,63069 OFFENBACH,DEUTSCHLAND"
+    assert detail.summary.date_time_format == "Donnerstag, 3. Dezember 2026 um 19:45"
+    assert detail.summary.formatted_total_amount == "-14,95 €"
+    assert detail.line_items[0].formatted_total_price == "-14,95 €"
+    assert detail.line_items[0].is_offer is True
+
+
 def test_explicit_detail_qr_probe_is_best_effort():
     async def run():
         http = AsyncMock()
         http.post_json.side_effect = [
             {"data": {"receipt": {"id": "qr", "products": []}}},
             {"data": {"receipt": {"id": "qr", "qrCode": "scan-me"}}},
+            {"errors": [{"message": "Field membershipId is not available"}]},
         ]
         summary = parse_summary(row("qr"))
         detail = await ReceiptAPI(http).detail(LOCALE, summary, include_qr=True)
         full_query = http.post_json.call_args_list[0].args[1]["query"]
         assert all(field in full_query for field in ("receiptNumber", "barcodeBase64Svg", "qrCode", "totalPriceFormat", "paymentMethods", "warrantyYears"))
         assert detail.barcode == "scan-me"
-        assert http.post_json.await_count == 2
+        assert http.post_json.await_count == 3
+    asyncio.run(run())
+
+
+def test_optional_membership_card_probe_does_not_break_receipt_data():
+    async def run():
+        summary = parse_summary(row("member"))
+        http = AsyncMock()
+        http.post_json.side_effect = [
+            {"data": {"receipt": {"id": "member", "barcode": "qr", "products": []}}},
+            {"data": {"receipt": {"id": "member", "membershipId": "1234567895924"}}},
+        ]
+        detail, payload = await ReceiptAPI(http).detail_record(LOCALE, summary, include_qr=True)
+        assert detail.membership_id == "1234567895924"
+        assert payload["membershipId"] == "1234567895924"
+        assert "membershipId" in http.post_json.call_args_list[1].args[1]["query"]
+
+    asyncio.run(run())
+
+
+def test_coordinator_refreshes_legacy_archive_once_for_masked_member_card():
+    from types import SimpleNamespace
+
+    homeassistant_core = pytest.importorskip("homeassistant.core")
+    if not hasattr(homeassistant_core, "HomeAssistant"):
+        pytest.skip("Full Home Assistant is not installed in this test environment")
+    from custom_components.action_eu_discounter.coordinator import ActionDataUpdateCoordinator
+
+    async def run():
+        summary = parse_summary(row("legacy-member"))
+        old_payload = {"id": summary.receipt_id, "barcode": "qr", "products": []}
+        new_payload = {**old_payload, "membershipCardMasked": "********5924"}
+        refreshed_detail = parse_detail(summary, new_payload)
+        coordinator = object.__new__(ActionDataUpdateCoordinator)
+        coordinator._ensure_oauth = AsyncMock()
+        coordinator._receipt_archive_ready = True
+        coordinator._receipt_archive = SimpleNamespace(
+            async_get_payload=AsyncMock(side_effect=[old_payload, new_payload]),
+            async_save=AsyncMock(),
+        )
+        coordinator._receipt_membership_checked = set()
+        coordinator._auth_gateway = SimpleNamespace(
+            is_authenticated=True,
+            fetch_receipt_record=AsyncMock(return_value=(refreshed_detail, new_payload)),
+        )
+        coordinator.config_entry = SimpleNamespace(data={"hreflang": "de-de"})
+
+        first = await coordinator.async_get_receipt(summary, include_qr=True)
+        second = await coordinator.async_get_receipt(summary, include_qr=True)
+
+        assert first.membership_id == "********5924"
+        assert second.membership_id == "********5924"
+        coordinator._auth_gateway.fetch_receipt_record.assert_awaited_once()
+        coordinator._receipt_archive.async_save.assert_awaited_once()
+
     asyncio.run(run())
 
 
