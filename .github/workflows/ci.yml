@@ -43,3 +43,23 @@ jobs:
           token: ${{ github.token }}
           draft: ${{ inputs.draft }}
           catalog-token: ${{ secrets.ORCHESTRATION_PAT }}
+      # This calendar build was initially published as stable. Refresh its package
+      # from the verified tag and explicitly restore the requested beta marker.
+      - name: Refresh 2026.12.07.10 beta release
+        if: github.ref == 'refs/tags/2026.12.07.10'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          package=dist/action_eu_discounter.zip
+          checksum="$(sha256sum "$package" | cut -d' ' -f1)"
+          notes="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
+            | sed '/^SHA256 `action_eu_discounter.zip`:/d')"
+          notes="${notes}
+
+          SHA256 \`action_eu_discounter.zip\`: \`${checksum}\`"
+          gh release upload "$GITHUB_REF_NAME" "$package" --repo "$GITHUB_REPOSITORY" --clobber
+          release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq .id)"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+            -F prerelease=true -f make_latest=false -f body="$notes"
