@@ -63,7 +63,7 @@ def test_graphql_transport_failure_logs_operation_and_client_version_without_coo
     client.set_cookie_header("session=never-log-this")
     caplog.set_level("DEBUG")
 
-    with pytest.raises(ActionHttpError):
+    with pytest.raises(ActionHttpError) as caught:
         asyncio.run(
             client.post_json(
                 "https://www.action.com/api/graphql",
@@ -72,6 +72,8 @@ def test_graphql_transport_failure_logs_operation_and_client_version_without_coo
             )
         )
 
+    assert caught.value.status == 400
+    assert caught.value.graphql_errors == ("Session invalid",)
     assert "operation=ReceiptList client_version=1.353" in caplog.text
     assert "Session invalid" in caplog.text
     assert "never-log-this" not in caplog.text

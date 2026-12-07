@@ -302,6 +302,7 @@ class ActionPanelView(HomeAssistantView):
     async def get(self, request):
         self._require_admin(request)
         action = request.query.get("action", "bootstrap")
+        _LOGGER.debug("Action.com panel API request: method=GET action=%s", action)
         if action == "bootstrap":
             started = time()
             try:
@@ -358,6 +359,7 @@ class ActionPanelView(HomeAssistantView):
         if not isinstance(body, dict):
             raise web.HTTPBadRequest(text="The request body must be an object.")
         action = body.get("action")
+        _LOGGER.debug("Action.com panel API request: method=POST action=%s", action)
         if action == "refresh":
             return await self._refresh(body)
         if action == "search":

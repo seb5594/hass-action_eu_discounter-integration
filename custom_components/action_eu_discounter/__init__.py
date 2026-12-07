@@ -9,7 +9,7 @@ from pathlib import Path
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 
 from .compat import create_entry_task, create_store, get_coordinator, set_coordinator
@@ -190,9 +190,28 @@ async def _setup_product_alerts(hass, entry, coordinator):
                     except Exception as err:
                         error_text = str(err)
                         if reported_failures.get(profile.profile_id) != error_text:
-                            _LOGGER.exception(
-                                "Product alert delivery failed for %s", profile.profile_id
+                            route = (
+                                "notification_actions"
+                                if profile.notification_actions
+                                else "configured_service"
+                                if profile.channel
+                                else "person_companion"
+                                if profile.person_entity_id
+                                else "unconfigured"
                             )
+                            if isinstance(err, HomeAssistantError):
+                                _LOGGER.warning(
+                                    "Product alert delivery failed for profile %s via %s: %s",
+                                    profile.profile_id,
+                                    route,
+                                    err,
+                                )
+                            else:
+                                _LOGGER.exception(
+                                    "Product alert delivery failed for profile %s via %s",
+                                    profile.profile_id,
+                                    route,
+                                )
                             reported_failures[profile.profile_id] = error_text
                         continue
                     reported_failures.pop(profile.profile_id, None)

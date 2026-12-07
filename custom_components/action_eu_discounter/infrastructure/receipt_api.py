@@ -14,13 +14,15 @@ from ..domain.models import (
     DigitalReceiptSummary,
     DigitalReceiptVat,
 )
-from .http_client import ActionHttpError
+from .http_client import ActionHttpError, _graphql_error_summary
 
 ACTION_WEB_CLIENT_VERSION = "1.353"
 
+# ReceiptListItemStore is a reduced GraphQL type; address is only exposed by
+# the full ReceiptDetails store type queried below.
 LIST_QUERY = """query ReceiptList($limit: Int, $offset: String) {
   receiptList(limit: $limit, offset: $offset) {
-    receipts { id dateTime dateTimeFormat store { name id address } price { currency total } }
+    receipts { id dateTime dateTimeFormat store { name id } price { currency total } }
     hasNext offset
   }
 }"""
@@ -342,7 +344,10 @@ class ReceiptAPI:
                      "Cache-Control": "no-cache"},
         )
         if result.get("errors") or not isinstance(result.get("data"), dict):
-            raise ActionHttpError("Action.com receipt API rejected the request; check the account session")
+            raise ActionHttpError(
+                "Action.com receipt API rejected the request",
+                graphql_errors=tuple(_graphql_error_summary(result)),
+            )
         return result["data"]
 
     async def summaries(self, locale, maximum=0, stop_on_ids=None):

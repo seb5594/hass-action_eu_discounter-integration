@@ -115,8 +115,18 @@ class ActionWebAuthGateway(ActionAuthGateway, ActionAccountGateway):
         # Verify access to the actual authenticated receipt API instead.
         try:
             await self._receipts.summaries(locale, 1)
-        except ActionHttpError:
-            return False
+        except ActionHttpError as err:
+            # A schema or upstream failure says nothing about whether the cookie
+            # is valid. Only an explicit authentication rejection should trigger
+            # the expired-session path in the config flow.
+            auth_rejection = err.status in {401, 403} or any(
+                marker in message.upper()
+                for message in err.graphql_errors
+                for marker in ("UNAUTHENTICATED", "UNAUTHORIZED", "SESSION EXPIRED")
+            )
+            if auth_rejection:
+                return False
+            raise
         return True
 
     async def fetch_favorites(self, locale: LocaleInfo) -> list[ProductItem]:

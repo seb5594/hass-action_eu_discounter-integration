@@ -256,6 +256,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 or self.config_entry.data.get(CONF_SESSION_COOKIE)
             )
 
+        session_check_error = None
         if session_cookie:
             current_cookie = str(session_cookie)
             try:
@@ -267,11 +268,22 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 rotated_cookie = None
             if rotated_cookie:
                 current_cookie = rotated_cookie
-            if await self._auth_gateway.authenticate(
-                self.locale, username, None, current_cookie
-            ):
-                await self._save_session_cookie(current_cookie, session_cookie)
-                return
+            try:
+                authenticated = await self._auth_gateway.authenticate(
+                    self.locale, username, None, current_cookie
+                )
+            except ActionHttpError as err:
+                session_check_error = err
+                _LOGGER.warning(
+                    "Action.com could not verify the saved receipt session for %s "
+                    "because its API returned an error (status=%s); saved credentials are retained",
+                    self.locale.hreflang,
+                    err.status or "unknown",
+                )
+            else:
+                if authenticated:
+                    await self._save_session_cookie(current_cookie, session_cookie)
+                    return
 
         if username and password:
             from .infrastructure.direct_login import DirectLoginClient, DirectLoginError
@@ -296,7 +308,7 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                     type(err).__name__,
                 )
 
-        if session_cookie or password:
+        if (session_cookie or password) and session_check_error is None:
             _LOGGER.warning(
                 "Action.com receipt session could not be restored for %s; reconfigure the account to sign in again",
                 self.locale.hreflang,

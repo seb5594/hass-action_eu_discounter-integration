@@ -9,6 +9,7 @@ from custom_components.action_eu_discounter.domain.services import filter_receip
 from custom_components.action_eu_discounter.infrastructure.http_client import ActionHttpError
 from custom_components.action_eu_discounter.infrastructure.locale_registry import get_locale
 from custom_components.action_eu_discounter.infrastructure.receipt_api import (
+    LIST_QUERY,
     ReceiptAPI,
     number,
     parse_detail,
@@ -17,6 +18,11 @@ from custom_components.action_eu_discounter.infrastructure.receipt_api import (
 from custom_components.action_eu_discounter.infrastructure.receipt_urls import receipt_detail_url
 
 LOCALE = get_locale("de-de")
+
+
+def test_receipt_list_query_uses_the_reduced_store_type():
+    assert "store { name id }" in LIST_QUERY
+    assert "store { name id address }" not in LIST_QUERY
 
 
 def test_official_receipt_url_targets_the_selected_receipt():
@@ -50,6 +56,9 @@ def test_cursor_and_product_search():
         api = ReceiptAPI(http)
         summaries = await api.summaries(LOCALE, 0)
         assert [s.receipt_id for s in summaries] == ["a", "b"]
+        list_query = http.post_json.call_args_list[0].args[1]["query"]
+        assert "store { name id }" in list_query
+        assert "address" not in list_query
         assert http.post_json.call_args_list[1].args[1]["variables"]["offset"] == "next"
         detail = await api.detail(LOCALE, summaries[0])
         search_query = http.post_json.call_args_list[2].args[1]["query"]
@@ -155,6 +164,52 @@ def test_explicit_detail_qr_probe_is_best_effort():
         assert request_headers["x-apollo-operation-name"] == "ReceiptDetails"
         assert detail.barcode == "scan-me"
         assert http.post_json.await_count == 3
+    asyncio.run(run())
+
+
+def test_session_schema_error_is_not_misreported_as_an_expired_cookie():
+    from custom_components.action_eu_discounter.infrastructure.auth_gateway import (
+        ActionWebAuthGateway,
+    )
+    from custom_components.action_eu_discounter.infrastructure.http_client import (
+        ActionHttpClient,
+    )
+
+    async def run():
+        http = AsyncMock(spec=ActionHttpClient)
+        http.post_json.side_effect = ActionHttpError(
+            "Action.com rejected the receipt query",
+            status=400,
+            graphql_errors=(
+                'GRAPHQL_VALIDATION_FAILED: Cannot query field "address" '
+                'on type "ReceiptListItemStore".',
+            ),
+        )
+        gateway = ActionWebAuthGateway(http)
+
+        with pytest.raises(ActionHttpError, match="rejected the receipt query"):
+            await gateway.authenticate(LOCALE, None, None, "example=fixture")
+
+        assert gateway.is_authenticated is False
+
+    asyncio.run(run())
+
+
+def test_explicit_auth_rejection_still_marks_the_session_invalid():
+    from custom_components.action_eu_discounter.infrastructure.auth_gateway import (
+        ActionWebAuthGateway,
+    )
+    from custom_components.action_eu_discounter.infrastructure.http_client import (
+        ActionHttpClient,
+    )
+
+    async def run():
+        http = AsyncMock(spec=ActionHttpClient)
+        http.post_json.side_effect = ActionHttpError("Unauthorized", status=401)
+        gateway = ActionWebAuthGateway(http)
+
+        assert not await gateway.authenticate(LOCALE, None, None, "example=fixture")
+
     asyncio.run(run())
 
 

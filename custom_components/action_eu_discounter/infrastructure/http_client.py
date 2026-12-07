@@ -45,9 +45,18 @@ def _parse_retry_after(header_value: str | None) -> int:
 class ActionHttpError(Exception):
     """Raised when an upstream Action.com HTTP request fails."""
 
-    def __init__(self, message: str, retry_after: int | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        retry_after: int | None = None,
+        *,
+        status: int | None = None,
+        graphql_errors: tuple[str, ...] = (),
+    ) -> None:
         super().__init__(message)
         self.retry_after = retry_after
+        self.status = status
+        self.graphql_errors = graphql_errors
 
 
 class ActionHttpClient:
@@ -168,6 +177,8 @@ class ActionHttpClient:
             req_headers.update(headers)
         if self._bearer and url == "https://www.action.com/api/graphql":
             req_headers["Authorization"] = "Bearer " + self._bearer
+        response_status = None
+        graphql_errors: tuple[str, ...] = ()
         try:
             async with self._session.post(
                 url,
@@ -177,11 +188,13 @@ class ActionHttpClient:
                 allow_redirects=False,
                 timeout=20,
             ) as response:
+                response_status = response.status
                 if response.status >= 400:
                     try:
                         error_payload = await response.json(content_type=None)
                     except (TypeError, ValueError):
                         error_payload = None
+                    graphql_errors = tuple(_graphql_error_summary(error_payload))
                     _LOGGER.debug(
                         "Action.com POST returned an unsuccessful response: operation=%s, client_version=%s, status=%s, content_type=%s, graphql_errors=%s",
                         payload.get("operationName", "unknown"),
@@ -194,6 +207,8 @@ class ActionHttpClient:
                     raise ActionHttpError(
                         f"Rate limited on {url}",
                         retry_after=_parse_retry_after(response.headers.get("Retry-After")),
+                        status=response.status,
+                        graphql_errors=graphql_errors,
                     )
                 response.raise_for_status()
                 data = await response.json()
@@ -209,7 +224,11 @@ class ActionHttpClient:
                 )
             else:
                 _LOGGER.debug("HTTP POST JSON failed for %s: %s", url, err)
-            raise ActionHttpError(f"Failed to post to {url}: {err}") from err
+            raise ActionHttpError(
+                f"Failed to post to {url}: {err}",
+                status=response_status or getattr(err, "status", None),
+                graphql_errors=graphql_errors,
+            ) from err
 
 
     async def get_public_page(self, url: str) -> tuple[str, str, str | None]:
