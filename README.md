@@ -250,9 +250,9 @@ The integration adds a shared **Action.com** panel to the Home Assistant sidebar
 
 The **New arrivals** and **Offers** tabs use the catalog's actual new-arrival and weekly-deal flags. Offers are grouped into current and next week. Search, category filters and sorting by name, category or price help find products. **All** and the product-alert tabs show which products match each profile; a tab uses the nickname, or the linked Home Assistant person's display name when no nickname is set.
 
-Use **Manage product alerts** to add, edit or remove profiles in the panel. Search terms are maintained as chips. Category selection uses a nested tree: checking a main category selects all descendants, and individual subcategories can then be checked or cleared. Partially selected branches show an indeterminate state. Notification actions remain configurable in the config-entry options.
+Use **Manage product alerts** to add, edit or remove profiles in the panel. Search terms are maintained as chips. Category selection uses a nested tree: checking a main category selects all descendants, and individual subcategories can then be checked or cleared. Partially selected branches show an indeterminate state. Each profile can be paused and resumed without deleting its settings. Notification actions remain configurable in the config-entry options.
 
-The **Receipts** tab appears when a connected account is authenticated or local receipts are available. Its list scrolls without pagination and sorts newest first. Receipt search streams matches while the remaining receipts are scanned asynchronously. Receipt details use the original Action.com receipt data and include a link to the Action app for verification.
+The **Receipts** tab remains available for a loaded storefront even while signed out or before the local database contains receipts. Its list scrolls without pagination and sorts newest first. Receipt search streams matches while the remaining receipts are scanned asynchronously. Receipt details use the original Action.com receipt data and include a link to the Action app for verification. **Clear receipt database** deletes only the integration's local SQLite receipt archives; it does not change receipts in the Action.com account.
 
 ## Lovelace cards
 

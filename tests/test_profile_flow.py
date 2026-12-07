@@ -68,6 +68,16 @@ def test_profile_empty_watch_list_returns_no_matches() -> None:
     assert match_products_for_profile([_product("Anything", new=True)], profile) == []
 
 
+def test_disabled_profile_does_not_match_products() -> None:
+    profile = UserAlertProfile(
+        profile_id="paused",
+        nickname="Paused profile",
+        keywords=("lamp",),
+        enabled=False,
+    )
+    assert match_products_for_profile([_product("Lamp", new=True)], profile) == []
+
+
 def test_render_match_digest_links_products_in_every_shape() -> None:
     profile = UserAlertProfile(profile_id="partner", nickname="Partner")
     matches = match_products_for_profile(

@@ -32,6 +32,7 @@ CONF_PROFILE_CATEGORIES = "categories"
 CONF_PROFILE_INCLUDE_NEW = "include_new_arrivals"
 CONF_PROFILE_INCLUDE_DEALS = "include_weekly_deals"
 CONF_PROFILE_DEAL_SCOPE = "deal_scope"
+CONF_PROFILE_ENABLED = "enabled"
 CONF_PROFILE_NOTIFY_SERVICE = "notify_service"
 CONF_PROFILE_NOTIFY_DATA = "notify_data_template"
 

@@ -65,13 +65,15 @@
           "categories": "Hoofdcategorieën",
           "product_watch": "Productbewaking",
           "auto_notify": "Automatisch meldingen versturen",
-          "_category_roots": "Hoofdcategorieën"
+          "_category_roots": "Hoofdcategorieën",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
           "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten.",
-          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen."
+          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Hoofdcategorieën",
           "product_watch": "Productbewaking",
           "auto_notify": "Automatisch meldingen versturen",
-          "_category_roots": "Hoofdcategorieën"
+          "_category_roots": "Hoofdcategorieën",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
           "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten.",
-          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen."
+          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

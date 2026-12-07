@@ -65,13 +65,15 @@
           "categories": "Glavne kategorije",
           "product_watch": "Spremljanje izdelkov",
           "auto_notify": "Samodejno pošiljanje obvestil",
-          "_category_roots": "Glavne kategorije"
+          "_category_roots": "Glavne kategorije",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Vnesite izraz in pritisnite Enter, da ga dodate kot oznako.",
           "product_watch": "Izberite sezname za spremljanje.",
           "auto_notify": "Obvesti o novih ustreznih izdelkih.",
-          "_category_roots": "Izberite glavne kategorije. V naslednjem koraku lahko uredite posamezne podkategorije."
+          "_category_roots": "Izberite glavne kategorije. V naslednjem koraku lahko uredite posamezne podkategorije.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Glavne kategorije",
           "product_watch": "Spremljanje izdelkov",
           "auto_notify": "Samodejno pošiljanje obvestil",
-          "_category_roots": "Glavne kategorije"
+          "_category_roots": "Glavne kategorije",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Vnesite izraz in pritisnite Enter, da ga dodate kot oznako.",
           "product_watch": "Izberite sezname za spremljanje.",
           "auto_notify": "Obvesti o novih ustreznih izdelkih.",
-          "_category_roots": "Izberite glavne kategorije. V naslednjem koraku lahko uredite posamezne podkategorije."
+          "_category_roots": "Izberite glavne kategorije. V naslednjem koraku lahko uredite posamezne podkategorije.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

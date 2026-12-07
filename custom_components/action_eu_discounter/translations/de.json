@@ -65,13 +65,15 @@
           "categories": "Hauptkategorien",
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden",
-          "_category_roots": "Hauptkategorien"
+          "_category_roots": "Hauptkategorien",
+          "enabled": "Diesen Produktalarm aktivieren"
         },
         "data_description": {
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
-          "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen."
+          "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen.",
+          "enabled": "Deaktiviert bleibt das Profil gespeichert, findet aber keine Produkte mehr und sendet keine Benachrichtigungen."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Hauptkategorien",
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden",
-          "_category_roots": "Hauptkategorien"
+          "_category_roots": "Hauptkategorien",
+          "enabled": "Diesen Produktalarm aktivieren"
         },
         "data_description": {
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
-          "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen."
+          "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen.",
+          "enabled": "Deaktiviert bleibt das Profil gespeichert, findet aber keine Produkte mehr und sendet keine Benachrichtigungen."
         }
       },
       "profile_weeks": {

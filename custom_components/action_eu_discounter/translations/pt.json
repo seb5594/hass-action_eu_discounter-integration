@@ -65,13 +65,15 @@
           "categories": "Categorias principais",
           "product_watch": "Monitorização de produtos",
           "auto_notify": "Enviar notificações automaticamente",
-          "_category_roots": "Categorias principais"
+          "_category_roots": "Categorias principais",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Escreve um termo e prime Enter para o adicionar como etiqueta.",
           "product_watch": "Escolha as listas a monitorizar.",
           "auto_notify": "Notificar novos produtos correspondentes.",
-          "_category_roots": "Escolhe categorias principais. No passo seguinte podes ajustar cada subcategoria."
+          "_category_roots": "Escolhe categorias principais. No passo seguinte podes ajustar cada subcategoria.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Categorias principais",
           "product_watch": "Monitorização de produtos",
           "auto_notify": "Enviar notificações automaticamente",
-          "_category_roots": "Categorias principais"
+          "_category_roots": "Categorias principais",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Escreve um termo e prime Enter para o adicionar como etiqueta.",
           "product_watch": "Escolha as listas a monitorizar.",
           "auto_notify": "Notificar novos produtos correspondentes.",
-          "_category_roots": "Escolhe categorias principais. No passo seguinte podes ajustar cada subcategoria."
+          "_category_roots": "Escolhe categorias principais. No passo seguinte podes ajustar cada subcategoria.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

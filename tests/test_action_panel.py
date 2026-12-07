@@ -16,6 +16,7 @@ from custom_components.action_eu_discounter.application.use_cases import Catalog
 from custom_components.action_eu_discounter.const import (
     CONF_ENABLE_SIDEBAR_PANEL,
     CONF_PROFILE_CATEGORIES,
+    CONF_PROFILE_ENABLED,
     CONF_PROFILE_ID,
     CONF_PROFILE_NICKNAME,
     CONF_PROFILE_PERSON,
@@ -214,6 +215,16 @@ def test_panel_aggregates_archived_receipts_and_friendly_profile_names() -> None
     assert coordinator.live_calls == 1
 
 
+def test_empty_local_archive_still_exposes_receipt_tab_and_clear_action():
+    coordinator = FakeCoordinator(authenticated=False)
+    entry = _entry(coordinator=coordinator)
+
+    result = asyncio.run(async_panel_data(FakeHass([entry])))
+
+    assert result["receipts"] == []
+    assert result["receipts_available"] is True
+
+
 def test_disabled_and_unloaded_entries_are_not_in_panel() -> None:
     disabled = _entry(options={CONF_ENABLE_SIDEBAR_PANEL: False}, coordinator=object())
     unloaded = _entry("entry-b", coordinator=None)
@@ -249,6 +260,47 @@ def test_catalog_panel_survives_unavailable_local_receipt_database(caplog):
     assert result["entries"][0]["catalog_ready"] is True
     assert result["receipts"] == []
     assert "Local receipt archive unavailable" in caplog.text
+
+
+def test_profile_serializer_keeps_enabled_state_and_defaults_legacy_profiles_to_enabled():
+    enabled = panel_api._serialize_profile(
+        FakeHass([]),
+        {CONF_PROFILE_ID: "on", CONF_PROFILE_ENABLED: True},
+        "entry-a",
+    )
+    disabled = panel_api._serialize_profile(
+        FakeHass([]),
+        {CONF_PROFILE_ID: "off", CONF_PROFILE_ENABLED: False},
+        "entry-a",
+    )
+    legacy = panel_api._serialize_profile(FakeHass([]), {CONF_PROFILE_ID: "old"}, "entry-a")
+
+    assert enabled["enabled"] is True
+    assert disabled["enabled"] is False
+    assert legacy["enabled"] is True
+
+
+def test_panel_bootstrap_exception_is_written_to_log(caplog, monkeypatch):
+    from types import SimpleNamespace
+
+    class Request(dict):
+        def __init__(self, **values):
+            super().__init__(**values)
+            self.query = {"action": "bootstrap"}
+
+    request = Request(hass_user=SimpleNamespace(is_admin=True))
+    view = panel_api.ActionPanelView(FakeHass([]))
+    monkeypatch.setattr(
+        panel_api,
+        "async_panel_data",
+        AsyncMock(side_effect=RuntimeError("fixture bootstrap failure")),
+    )
+
+    with pytest.raises(RuntimeError, match="fixture bootstrap failure"):
+        asyncio.run(view.get(request))
+
+    assert "Action.com panel bootstrap failed" in caplog.text
+    assert "fixture bootstrap failure" in caplog.text
 
 
 def test_delete_all_clears_archives_for_loaded_and_unloaded_entries(monkeypatch):

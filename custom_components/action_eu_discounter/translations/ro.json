@@ -65,13 +65,15 @@
           "categories": "Categorii principale",
           "product_watch": "Monitorizare produse",
           "auto_notify": "Trimite automat notificări",
-          "_category_roots": "Categorii principale"
+          "_category_roots": "Categorii principale",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
-          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile."
+          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Categorii principale",
           "product_watch": "Monitorizare produse",
           "auto_notify": "Trimite automat notificări",
-          "_category_roots": "Categorii principale"
+          "_category_roots": "Categorii principale",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
-          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile."
+          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

@@ -65,13 +65,15 @@
           "categories": "Основни категории",
           "product_watch": "Наблюдение на продукти",
           "auto_notify": "Автоматично изпращане на известия",
-          "_category_roots": "Основни категории"
+          "_category_roots": "Основни категории",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
-          "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории."
+          "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Основни категории",
           "product_watch": "Наблюдение на продукти",
           "auto_notify": "Автоматично изпращане на известия",
-          "_category_roots": "Основни категории"
+          "_category_roots": "Основни категории",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
-          "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории."
+          "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

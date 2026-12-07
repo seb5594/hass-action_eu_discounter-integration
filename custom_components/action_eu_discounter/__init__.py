@@ -33,6 +33,7 @@ async def async_setup(hass, config):
     static_paths = (
         ("/action_eu_discounter/cards.js", frontend / "action-cards.js"),
         ("/action_eu_discounter/panel.js", frontend / "action-panel.js"),
+        ("/action_eu_discounter/brand/icon.png", Path(__file__).parent / "brand" / "icon.png"),
     )
     register_paths = getattr(hass.http, "async_register_static_paths", None)
     if register_paths is not None:
@@ -167,7 +168,7 @@ async def _setup_product_alerts(hass, entry, coordinator):
             if not coordinator.last_update_success or not coordinator.data:
                 return
             for profile in coordinator.get_user_profiles():
-                if not profile.auto_notify:
+                if not profile.enabled or not profile.auto_notify:
                     continue
                 matches = coordinator.data.user_matches.get(profile.profile_id, [])
                 previous = set(sent.get(profile.profile_id, []))

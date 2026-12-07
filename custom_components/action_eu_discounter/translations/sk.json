@@ -65,13 +65,15 @@
           "categories": "Hlavné kategórie",
           "product_watch": "Sledovanie produktov",
           "auto_notify": "Odosielať upozornenia automaticky",
-          "_category_roots": "Hlavné kategórie"
+          "_category_roots": "Hlavné kategórie",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Zadajte výraz a stlačením Enter ho pridajte ako štítok.",
           "product_watch": "Vyberte zoznamy na sledovanie.",
           "auto_notify": "Upozorniť na nové zodpovedajúce produkty.",
-          "_category_roots": "Vyberte hlavné kategórie. V ďalšom kroku môžete upraviť jednotlivé podkategórie."
+          "_category_roots": "Vyberte hlavné kategórie. V ďalšom kroku môžete upraviť jednotlivé podkategórie.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Hlavné kategórie",
           "product_watch": "Sledovanie produktov",
           "auto_notify": "Odosielať upozornenia automaticky",
-          "_category_roots": "Hlavné kategórie"
+          "_category_roots": "Hlavné kategórie",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Zadajte výraz a stlačením Enter ho pridajte ako štítok.",
           "product_watch": "Vyberte zoznamy na sledovanie.",
           "auto_notify": "Upozorniť na nové zodpovedajúce produkty.",
-          "_category_roots": "Vyberte hlavné kategórie. V ďalšom kroku môžete upraviť jednotlivé podkategórie."
+          "_category_roots": "Vyberte hlavné kategórie. V ďalšom kroku môžete upraviť jednotlivé podkategórie.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

@@ -65,13 +65,15 @@
           "categories": "Kategorie główne",
           "product_watch": "Obserwowane produkty",
           "auto_notify": "Wysyłaj powiadomienia automatycznie",
-          "_category_roots": "Kategorie główne"
+          "_category_roots": "Kategorie główne",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Wpisz hasło i naciśnij Enter, aby dodać je jako tag.",
           "product_watch": "Wybierz listy do obserwowania.",
           "auto_notify": "Powiadamiaj o nowych pasujących produktach.",
-          "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii."
+          "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Kategorie główne",
           "product_watch": "Obserwowane produkty",
           "auto_notify": "Wysyłaj powiadomienia automatycznie",
-          "_category_roots": "Kategorie główne"
+          "_category_roots": "Kategorie główne",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Wpisz hasło i naciśnij Enter, aby dodać je jako tag.",
           "product_watch": "Wybierz listy do obserwowania.",
           "auto_notify": "Powiadamiaj o nowych pasujących produktach.",
-          "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii."
+          "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

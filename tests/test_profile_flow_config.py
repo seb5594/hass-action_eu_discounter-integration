@@ -14,7 +14,10 @@ try:
 except ValueError:
     _ha_spec = None
 if _ha_spec is None:
-    pytest.skip("Home Assistant is installed only in the compatibility job", allow_module_level=True)
+    pytest.skip(
+        "Home Assistant is installed only in the compatibility job",
+        allow_module_level=True,
+    )
 
 from homeassistant.helpers import selector
 
@@ -22,9 +25,11 @@ from custom_components.action_eu_discounter.config_flow import (
     _PROFILE_CATEGORY_ROOTS,
     _PROFILE_CATEGORY_ROOTS_INITIAL,
     ActionDiscounterConfigFlow,
+    _commit_profile,
 )
 from custom_components.action_eu_discounter.const import (
     CONF_PROFILE_CATEGORIES,
+    CONF_PROFILE_ENABLED,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_KEYWORDS,
 )
@@ -56,8 +61,25 @@ def test_keyword_input_is_a_tag_selector_and_categories_are_separate_steps(monke
         keyword_selector = fields[CONF_PROFILE_KEYWORDS]
         assert keyword_selector["custom_value"] is True
         assert keyword_selector["multiple"] is True
+        enabled_key = next(key for key in schema.schema if key.schema == CONF_PROFILE_ENABLED)
+        enabled_default = (
+            enabled_key.default()
+            if callable(enabled_key.default)
+            else enabled_key.default
+        )
+        assert enabled_default is True
 
     asyncio.run(run())
+
+
+def test_profile_commit_persists_disabled_state():
+    profiles, errors = _commit_profile(
+        {"nickname": "Paused", CONF_PROFILE_ENABLED: False},
+        [],
+    )
+
+    assert errors is None
+    assert profiles[0][CONF_PROFILE_ENABLED] is False
 
 
 def test_selecting_a_main_category_preselects_its_subcategories(monkeypatch):

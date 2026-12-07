@@ -65,13 +65,15 @@
           "categories": "Main categories",
           "product_watch": "Product watch",
           "auto_notify": "Send notifications automatically",
-          "_category_roots": "Main categories"
+          "_category_roots": "Main categories",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
           "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
-          "_category_roots": "Choose main categories. You can refine individual subcategories in the next step."
+          "_category_roots": "Choose main categories. You can refine individual subcategories in the next step.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Main categories",
           "product_watch": "Product watch",
           "auto_notify": "Send notifications automatically",
-          "_category_roots": "Main categories"
+          "_category_roots": "Main categories",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
           "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
-          "_category_roots": "Choose main categories. You can refine individual subcategories in the next step."
+          "_category_roots": "Choose main categories. You can refine individual subcategories in the next step.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

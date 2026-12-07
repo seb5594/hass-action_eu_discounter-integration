@@ -136,6 +136,7 @@ class UserAlertProfile:
     channel: NotificationChannel | None = None
     notification_actions: tuple[dict, ...] = ()
     auto_notify: bool = False
+    enabled: bool = True
 
     @property
     def display_name(self) -> str:

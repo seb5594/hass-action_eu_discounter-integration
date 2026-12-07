@@ -22,6 +22,7 @@ from .const import (
     CONF_HREFLANG,
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
+    CONF_PROFILE_ENABLED,
     CONF_PROFILE_ID,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_INCLUDE_NEW,
@@ -98,6 +99,7 @@ def _serialize_profile(hass, raw: dict[str, Any], entry_id: str) -> dict[str, An
         "include_new_arrivals": bool(raw.get(CONF_PROFILE_INCLUDE_NEW, True)),
         "include_weekly_deals": bool(raw.get(CONF_PROFILE_INCLUDE_DEALS, True)),
         "deal_scope": raw.get(CONF_PROFILE_DEAL_SCOPE, "current_week"),
+        "enabled": bool(raw.get(CONF_PROFILE_ENABLED, True)),
         "auto_notify": bool(raw.get("auto_notify", False)),
     }
 
@@ -172,7 +174,10 @@ async def async_panel_data(hass) -> dict[str, Any]:
             for item in summaries
         ]
         receipts.extend(entry_receipts)
-        receipt_tab_available = receipt_tab_available or authenticated or bool(entry_receipts)
+        # Keep the archive controls reachable for logged-out users and empty
+        # databases as well. This also makes the local-only delete operation
+        # discoverable before the first receipt has been archived.
+        receipt_tab_available = True
 
         entries.append(
             {
@@ -277,6 +282,10 @@ class ActionPanelView(HomeAssistantView):
     def _require_admin(self, request):
         user = request.get("hass_user")
         if user is None or not user.is_admin:
+            _LOGGER.warning(
+                "Rejected Action.com panel %s request because administrator access is required",
+                getattr(request, "method", "unknown"),
+            )
             raise web.HTTPForbidden(
                 text=("Only Home Assistant administrators can use this panel API.")
             )
@@ -285,7 +294,21 @@ class ActionPanelView(HomeAssistantView):
         self._require_admin(request)
         action = request.query.get("action", "bootstrap")
         if action == "bootstrap":
-            return self.json(await async_panel_data(self.hass))
+            started = time()
+            try:
+                payload = await async_panel_data(self.hass)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                _LOGGER.exception("Action.com panel bootstrap failed")
+                raise
+            _LOGGER.debug(
+                "Action.com panel bootstrap completed in %.3fs: entries=%d receipts=%d",
+                time() - started,
+                len(payload.get("entries", [])),
+                len(payload.get("receipts", [])),
+            )
+            return self.json(payload)
         if action == "receipts":
             return self.json({"receipts": await async_panel_receipts(self.hass)})
         if action == "receipt":
@@ -525,6 +548,7 @@ class ActionPanelView(HomeAssistantView):
             CONF_PROFILE_INCLUDE_NEW,
             CONF_PROFILE_INCLUDE_DEALS,
             CONF_PROFILE_DEAL_SCOPE,
+            CONF_PROFILE_ENABLED,
             "auto_notify",
         ):
             if key in submitted:

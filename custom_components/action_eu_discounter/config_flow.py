@@ -37,6 +37,7 @@ from .const import (
     CONF_PASSWORD,
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
+    CONF_PROFILE_ENABLED,
     CONF_PROFILE_ID,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_INCLUDE_NEW,
@@ -258,6 +259,7 @@ def _commit_profile(
         CONF_PROFILE_INCLUDE_NEW: bool(user_input.get(CONF_PROFILE_INCLUDE_NEW, True)),
         CONF_PROFILE_INCLUDE_DEALS: bool(user_input.get(CONF_PROFILE_INCLUDE_DEALS, True)),
         CONF_PROFILE_DEAL_SCOPE: user_input.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT),
+        CONF_PROFILE_ENABLED: bool(user_input.get(CONF_PROFILE_ENABLED, True)),
         CONF_PROFILE_NOTIFY_SERVICE: str(
             user_input.get(CONF_PROFILE_NOTIFY_SERVICE, "")
         ).strip(),
@@ -472,6 +474,10 @@ class ProductAlertFlow:
                     mode=selector.SelectSelectorMode.LIST, translation_key="product_watch")
             ),
             vol.Optional("auto_notify", default=draft.get("auto_notify", False)): bool,
+            vol.Optional(
+                CONF_PROFILE_ENABLED,
+                default=draft.get(CONF_PROFILE_ENABLED, True),
+            ): bool,
         })
         return self.async_show_form(step_id="profile_watch", data_schema=schema)
 

@@ -65,13 +65,15 @@
           "categories": "Categorías principales",
           "product_watch": "Seguimiento de productos",
           "auto_notify": "Enviar notificaciones automáticamente",
-          "_category_roots": "Categorías principales"
+          "_category_roots": "Categorías principales",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Escribe un término y pulsa Intro para añadirlo como etiqueta.",
           "product_watch": "Elige las listas de productos que deseas seguir.",
           "auto_notify": "Avisar de nuevos productos coincidentes.",
-          "_category_roots": "Elige categorías principales. En el siguiente paso puedes ajustar cada subcategoría."
+          "_category_roots": "Elige categorías principales. En el siguiente paso puedes ajustar cada subcategoría.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Categorías principales",
           "product_watch": "Seguimiento de productos",
           "auto_notify": "Enviar notificaciones automáticamente",
-          "_category_roots": "Categorías principales"
+          "_category_roots": "Categorías principales",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Escribe un término y pulsa Intro para añadirlo como etiqueta.",
           "product_watch": "Elige las listas de productos que deseas seguir.",
           "auto_notify": "Avisar de nuevos productos coincidentes.",
-          "_category_roots": "Elige categorías principales. En el siguiente paso puedes ajustar cada subcategoría."
+          "_category_roots": "Elige categorías principales. En el siguiente paso puedes ajustar cada subcategoría.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {

@@ -152,7 +152,7 @@ const css = `
   .price {font-size:1.2rem;font-weight:700;white-space:nowrap}
   .period {padding:9px 12px;border-radius:15px;background:var(--secondary-background-color)}
   .footer {display:flex;justify-content:center}
-  .deal-controls {display:grid;gap:12px;padding:14px;border:1px solid var(--divider-color);
+  .deal-controls {display:grid;gap:12px;padding:14px;border:1px solid var(--divider-color);container-type:inline-size;
     border-radius:20px;background:var(--card-background-color)}
   .deal-week-tabs {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
   .deal-week-tab {display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;
@@ -206,7 +206,7 @@ const css = `
   .receipt-tax-grid .tax-head {color:var(--secondary-text-color);font-weight:650}
   .receipt-tax-grid .tax-value {font-variant-numeric:tabular-nums;white-space:nowrap}
   .receipt-grand-total {padding-top:7px;border-top:1px solid var(--divider-color);font-size:1rem;font-weight:750}
-  @media(max-width:620px){.deal-filters{grid-template-columns:1fr 1fr}.deal-filters input{grid-column:1/-1}}
+  @container(max-width:620px){.deal-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.deal-filters input{grid-column:1/-1}}
   @media(max-width:420px){.deal-grid.deal-list .deal-card{grid-template-columns:100px minmax(0,1fr)}
     .deal-grid.deal-list .deal-image-shell{min-height:118px}.deal-grid.deal-list .deal-card .deal-image,
     .deal-grid.deal-list .deal-image-placeholder{height:110px}.deal-grid.deal-list .deal-copy{padding:10px}
@@ -530,9 +530,13 @@ class ActionReceiptsCard extends BaseActionCard {
     this._brightnessActive=false;
     if(this._qrOverlay?.isConnected)this._qrOverlay.remove();
     this._qrOverlay=null;
+    this.classList?.remove("modal-open");
+    if(this.classList?.contains("modal-host"))this.inert=true;
   }
   popup(title, className="qr-dialog", scanMode=false){
     this.closeQr();
+    this.inert=false;
+    this.classList?.add("modal-open");
     const overlay=node("div",undefined,"qr-overlay"),dialog=node("div",undefined,className);
     overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
     const heading=node("h3",title,"dialog-title"),close=button("×",()=>this.closeQr(),"dialog-close");close.setAttribute("aria-label",this.receiptUi.collapse);

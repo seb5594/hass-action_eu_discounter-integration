@@ -142,6 +142,9 @@ def match_products_for_profile(
     profile: UserAlertProfile,
 ) -> list[AlertMatch]:
     """Match catalog items against a user profile's keywords, categories, and scope."""
+    if not profile.enabled:
+        return []
+
     normalized_keywords = tuple(
         kw.strip().lower() for kw in profile.keywords if kw.strip()
     )

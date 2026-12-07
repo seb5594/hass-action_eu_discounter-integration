@@ -65,13 +65,15 @@
           "categories": "Hlavní kategorie",
           "product_watch": "Sledování produktů",
           "auto_notify": "Odesílat upozornění automaticky",
-          "_category_roots": "Hlavní kategorie"
+          "_category_roots": "Hlavní kategorie",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Zadejte výraz a stisknutím Enter jej přidejte jako štítek.",
           "product_watch": "Vyberte sledované seznamy.",
           "auto_notify": "Upozornit na nové odpovídající produkty.",
-          "_category_roots": "Vyberte hlavní kategorie. V dalším kroku můžete jednotlivé podkategorie upravit."
+          "_category_roots": "Vyberte hlavní kategorie. V dalším kroku můžete jednotlivé podkategorie upravit.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
@@ -210,13 +212,15 @@
           "categories": "Hlavní kategorie",
           "product_watch": "Sledování produktů",
           "auto_notify": "Odesílat upozornění automaticky",
-          "_category_roots": "Hlavní kategorie"
+          "_category_roots": "Hlavní kategorie",
+          "enabled": "Enable this product alert"
         },
         "data_description": {
           "keywords": "Zadejte výraz a stisknutím Enter jej přidejte jako štítek.",
           "product_watch": "Vyberte sledované seznamy.",
           "auto_notify": "Upozornit na nové odpovídající produkty.",
-          "_category_roots": "Vyberte hlavní kategorie. V dalším kroku můžete jednotlivé podkategorie upravit."
+          "_category_roots": "Vyberte hlavní kategorie. V dalším kroku můžete jednotlivé podkategorie upravit.",
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
         }
       },
       "profile_weeks": {
