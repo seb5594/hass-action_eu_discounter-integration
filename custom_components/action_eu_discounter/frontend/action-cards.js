@@ -36,14 +36,16 @@ const css = `
   .item {padding:12px;border-radius:16px;background:var(--secondary-background-color);display:grid;gap:6px;overflow-wrap:anywhere}
   .receipt-item {border:1px solid transparent;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
   .receipt-item.receipt-expanded {border-color:var(--primary-color)}
-  .receipt-toggle {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;width:100%;
+  .receipt-toggle {display:grid;grid-template-columns:max-content minmax(0,1fr) auto;grid-template-rows:auto auto;
+    align-items:baseline;column-gap:7px;row-gap:6px;width:100%;
     padding:0;border:0;border-radius:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
-  .receipt-summary-copy {display:grid;gap:6px;min-width:0}
-  .receipt-meta {display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap;font-size:.9rem;font-weight:650}
-  .receipt-meta-place {min-width:0;overflow:hidden;color:var(--secondary-text-color);font-weight:500;white-space:nowrap;text-overflow:ellipsis}
-  .receipt-subtitle {padding-left:2px;color:var(--secondary-text-color);font-size:.82rem;font-weight:400}
-  .receipt-total {display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:1.08rem;font-weight:750}
-  .receipt-chevron {color:var(--secondary-text-color);font-size:1.05rem;line-height:1}
+  .receipt-date-time {grid-column:1;grid-row:1;white-space:nowrap;font-size:.82rem;font-weight:650}
+  .receipt-meta-place {grid-column:2;grid-row:1;min-width:0;overflow:hidden;color:var(--secondary-text-color);
+    font-size:.82rem;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+  .receipt-subtitle {grid-column:2 / 4;grid-row:2;min-width:0;padding:0;color:var(--secondary-text-color);
+    font-size:.8rem;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .receipt-total {grid-column:3;grid-row:1;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:1.08rem;font-weight:750}
+  .receipt-chevron {color:var(--secondary-text-color);font-size:.9rem;line-height:1}
   .item img {width:100%;height:110px;object-fit:contain;border-radius:10px;background:var(--card-background-color)}
   .row {display:flex;gap:10px;justify-content:space-between;align-items:start}
   .receipt-line {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:4px 0}
@@ -52,7 +54,9 @@ const css = `
   .line-title {font-weight:500}
   .line-code {margin-top:2px}
   .line-price {white-space:nowrap;align-self:start}
-  .line-price.receipt-offer-price {color:#b3261e;font-weight:700}
+  .line-price.receipt-offer-price {color:#e77b18;font-weight:700}
+  .receipt-search-match > * {text-decoration-line:underline;text-decoration-color:var(--primary-color);
+    text-decoration-thickness:1px;text-underline-offset:3px}
   .receipt-document-actions {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;width:100%;padding-top:4px}
   .receipt-document-actions button {max-width:100%;white-space:nowrap}
   .receipt-original-action {justify-self:center}
@@ -61,8 +65,9 @@ const css = `
   .receipt-search-progress::before {width:8px;height:8px;flex:none;border-radius:50%;background:var(--primary-color);content:"";
     animation:receipt-pulse 1.1s ease-in-out infinite alternate}
   @keyframes receipt-pulse {to{opacity:.35;transform:scale(.72)}}
-  @media(max-width:420px){.receipt-toggle{gap:7px}.receipt-total{gap:5px;font-size:1rem}
-    .receipt-meta{font-size:.84rem;gap:4px}.receipt-subtitle{font-size:.78rem}.receipt-document-actions{gap:5px}
+  @media(max-width:420px){.body{padding:12px}.item{padding:8px}.receipt-toggle{column-gap:2px;row-gap:5px}
+    .receipt-total{gap:2px;font-size:.88rem}.receipt-chevron{font-size:.78rem}
+    .receipt-date-time,.receipt-meta-place{font-size:.65625rem;letter-spacing:-.02em}.receipt-subtitle{font-size:.72rem}.receipt-document-actions{gap:5px}
     .receipt-document-actions button{padding:8px 9px;font-size:.84rem}}
   .qr-overlay {position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:14px;
     background:#fff;color:#15243a}
@@ -99,9 +104,13 @@ const css = `
     padding:clamp(20px,5vw,34px);display:grid;align-content:start;gap:15px;overflow-y:auto;overscroll-behavior:contain;
     background:#fff;color:#171717;border-radius:5px;box-shadow:0 2px 8px rgba(25,45,67,.12);
     font-family:Arial,Helvetica,sans-serif;font-size:clamp(.88rem,3.8vw,.98rem);line-height:1.35}
-  .original-logo {justify-self:center;margin:0 0 2px;font-family:Arial Black,Arial,Helvetica,sans-serif;
-    font-size:clamp(1.75rem,7vw,2.2rem);font-weight:950;font-style:italic;letter-spacing:-.09em;line-height:1;
-    transform:skew(-9deg)}
+  .original-logo {display:block;justify-self:center;width:min(28vw,156px);height:auto;aspect-ratio:484/92;margin:0 auto 2px}
+  .original-dialog-header {min-width:0}
+  .original-app-link {display:inline-flex;align-items:center;min-height:44px;color:#12366b;font-size:.9rem;
+    font-weight:750;white-space:nowrap;border-bottom:1px solid transparent}
+  .original-app-link:hover {border-bottom-color:currentColor}
+  .original-header-right {display:flex;align-items:center;gap:10px;min-width:0}
+  .original-dialog-header .dialog-title {color:#12366b;font-size:1rem;white-space:nowrap}
   .original-store {display:grid;gap:3px;text-align:center;padding:0 0 10px}
   .original-store strong {font-size:1.02rem}
   .original-store span {font-size:.8rem}
@@ -205,6 +214,16 @@ const css = `
 `;
 const node = (tag, text, cls) => { const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e; };
 const button = (title, fn, cls) => {const b=node("button",title,cls);b.type="button";b.addEventListener("click",fn);return b;};
+const ACTION_WORDMARK_LETTERS="M204.006 91.715c5.895 0 11.37-4.325 12.229-9.662l3.306-20.483c.116-.719-.384-1.306-1.112-1.306h-18.971c-.727 0-1.418.587-1.534 1.305l-1.529 9.443c-.276 1.72-2.041 3.114-3.942 3.114h-14.202c-1.901 0-3.216-1.394-2.94-3.114l8.023-49.831c.276-1.72 2.042-3.115 3.943-3.115h14.203c1.899 0 3.215 1.394 2.938 3.115l-1.508 9.44c-.115.719.387 1.307 1.114 1.307h18.972c.727 0 1.417-.588 1.532-1.306l3.285-20.483c.859-5.336-3.224-9.663-9.118-9.663h-42.971c-5.896 0-11.372 4.327-12.23 9.663l-11.577 71.915c-.859 5.336 3.223 9.661 9.118 9.661zm89.283-70.98c-.116.717-.806 1.306-1.534 1.306h-16.392c-.728 0-1.418.587-1.534 1.305l-10.79 67.063c-.116.719-.806 1.307-1.534 1.307h-18.97c-.727 0-1.228-.588-1.113-1.307l10.79-67.063c.116-.718-.384-1.305-1.112-1.305h-15.707c-.728 0-1.228-.589-1.112-1.307l3.057-18.952c.116-.718.806-1.306 1.533-1.306h56.364c.727 0 1.228.588 1.112 1.306zm190.335-18.95c.116-.718-.384-1.306-1.112-1.306H463.54c-.727 0-1.417.588-1.533 1.306l-6.723 41.763c-.115.718-.49.78-.832.139l-22.409-42.04c-.342-.642-1.217-1.168-1.945-1.168h-12.043c-.728 0-1.418.588-1.533 1.306L402.254 90.41c-.116.718.385 1.305 1.113 1.305h18.973c.728 0 1.418-.587 1.533-1.305l6.721-41.763c.116-.719.49-.781.833-.14l22.408 42.041c.342.642 1.218 1.167 1.945 1.167h12.045c.728 0 1.417-.587 1.533-1.305zM349.621 70.238c-.276 1.702 1.039 3.081 2.941 3.081h14.203c1.9 0 3.665-1.379 3.942-3.08l8.022-49.285c.276-1.702-1.039-3.081-2.939-3.081h-14.203c-1.901 0-3.665 1.38-3.943 3.081zm.413-69.762h42.972c5.895 0 9.976 4.28 9.117 9.557L390.546 81.16c-.859 5.278-6.334 9.556-12.228 9.556h-42.973c-5.895 0-9.977-4.278-9.117-9.556l11.578-71.127c.858-5.277 6.333-9.557 12.228-9.557m-43.978.003c-.728 0-1.418.588-1.534 1.306L290.255 90.41c-.116.719.385 1.306 1.113 1.306h18.97c.727 0 1.418-.587 1.533-1.306l14.268-88.624c.115-.718-.385-1.306-1.113-1.306zM127.077 21.181l-3.543 22.008c-.116.718-.806 1.306-1.533 1.306h-18.439c-.727 0-1.134-.564-.902-1.254l7.412-22.06c.577-1.72 2.587-3.115 4.487-3.115h9.58c1.899 0 3.215 1.394 2.938 3.115M92.163 10.139 65.181 90.461c-.232.69.174 1.254.902 1.254h18.97c.728 0 1.513-.564 1.745-1.254l9.11-27.121c.233-.69 1.017-1.255 1.745-1.255h21.516c.728 0 1.229.588 1.113 1.306l-4.35 27.019c-.115.718.386 1.305 1.113 1.305h18.971c.728 0 1.418-.587 1.534-1.305l12.922-80.27c.859-5.337-3.223-9.664-9.118-9.664h-35.27c-5.896 0-12.128 4.327-13.921 9.663";
+const ACTION_WORDMARK_SLASHES="M47.236 1.723C47.468 1.033 48.253.47 48.98.47h6.036c.728 0 1.134.565.902 1.254L26.11 90.454c-.232.69-1.016 1.254-1.744 1.254H18.33c-.728 0-1.134-.564-.902-1.254zm21.704 0c.23-.69 1.016-1.253 1.744-1.253H81.06c.727 0 1.133.565.901 1.254l-29.806 88.73c-.232.69-1.017 1.254-1.745 1.254H40.033c-.727 0-1.133-.564-.901-1.254zm-34.726 0c.232-.69-.174-1.254-.9-1.254h-1.857c-.9 0-1.295.462-1.584 1.254L.065 90.454c-.231.69.174 1.254.902 1.254h1.86c.877 0 1.294-.408 1.58-1.254z";
+function actionWordmark(){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 484 92");
+  svg.setAttribute("role","img");svg.setAttribute("aria-label","Action");svg.setAttribute("class","original-logo");
+  for(const pathData of [ACTION_WORDMARK_LETTERS,ACTION_WORDMARK_SLASHES]){
+    const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",pathData);path.setAttribute("fill","#111111");svg.append(path);
+  }
+  return svg;
+}
 function safeLink(url) {try {const u=new URL(url);return u.protocol==="https:" && (u.hostname==="www.action.com" || u.hostname.endsWith(".publications.action.com")) ? u.href:null;}catch{return null;}}
 const receiptActionLabels = {
   en: {collapse:"Collapse", qr:"QR code", original:"Show original receipt", originalTitle:"Original receipt", originalLoading:"Loading receipt…", originalError:"The receipt could not be loaded.", article:"Item", quantity:"Qty", price:"Price", source:"Official Action.com receipt data and QR payload.", qrCaption:"QR code for return or exchange", unavailable:"No QR code was supplied for this receipt."},
@@ -539,6 +558,13 @@ class ActionReceiptsCard extends BaseActionCard {
   }
   async openOriginal(row){
     const ui=this.receiptUi,dialog=this.popup(ui.originalTitle,"qr-dialog original-dialog receipt-original-dialog",true);
+    const header=dialog.querySelector(".dialog-header"),heading=header.querySelector(".dialog-title"),close=header.querySelector(".dialog-close");
+    header.classList.add("original-dialog-header");
+    const actionUrl=safeLink(row.detail_url);
+    const actionLink=node("a","Action App","original-app-link");
+    if(actionUrl){actionLink.href=actionUrl;actionLink.target="_blank";actionLink.rel="noopener noreferrer";}
+    else actionLink.setAttribute("aria-disabled","true");
+    const headerRight=node("div",undefined,"original-header-right");headerRight.append(heading,close);header.replaceChildren(actionLink,headerRight);
     const loading=node("div",ui.originalLoading||"Loading archived receipt…","small");dialog.append(loading);
     try{
       const detail=await this.service("receipt_original",{receipt_id:row.receipt_id});
@@ -548,7 +574,7 @@ class ActionReceiptsCard extends BaseActionCard {
       const currency=detail.currency||row.currency,dateValue=detail.purchase_date||row.purchase_date;
       const paper=node("article",undefined,"original-paper"),address=detail.store_address||[detail.store_street,
         [detail.store_postal_code,detail.store_city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-      paper.append(node("div","///ACTION","original-logo"));
+      paper.append(actionWordmark());
       const store=node("div",undefined,"original-store");store.append(node("strong",detail.store_name||row.store_name));
       if(address)store.append(node("span",address,"original-address"));
       let longDate="";
@@ -676,21 +702,22 @@ class ActionReceiptsCard extends BaseActionCard {
       const item=node("div",undefined,"item receipt-item"+(expanded?" receipt-expanded":""));
       const head=node("button",undefined,"receipt-toggle");head.type="button";head.setAttribute("aria-expanded",String(expanded));
       head.addEventListener("click",event=>{event.stopPropagation();this.detail(row)});
-      const copy=node("span",undefined,"receipt-summary-copy"),meta=node("span",undefined,"receipt-meta");
-      const dateTime=[this.date(row.purchase_date),row.purchase_time].filter(Boolean).join(" · ");
+      const dateTime=[this.date(row.purchase_date),row.purchase_time].filter(Boolean).join(" ");
       const place=[row.store_postal_code,row.store_city||row.store_name].filter(Boolean).join(" ");
-      meta.append(node("span","📅 "+dateTime));
-      if(place)meta.append(node("span","• 📍 "+place,"receipt-meta-place"));
-      copy.append(meta);
       const street=row.store_street||(row.store_address?String(row.store_address).split(",")[0].trim():"");
-      if(street)copy.append(node("span",street,"receipt-subtitle"));
+      const dateLabel=node("span","📅 "+dateTime,"receipt-date-time"),placeLabel=node("span",place?"• 📍 "+place:"","receipt-meta-place");
+      if(place)placeLabel.title=place;
+      const addressLabel=node("span",street,"receipt-subtitle");if(street)addressLabel.title=street;
       const total=node("span",undefined,"receipt-total");total.append(node("span",expanded?"⌃":"⌄","receipt-chevron"),node("span",this.money(row.total_amount,row.currency)));
-      head.append(copy,total);item.append(head);
+      head.append(dateLabel,placeLabel,total);if(street)head.append(addressLabel);item.append(head);
       item.addEventListener("click",event=>{if(!event.target.closest("button,a,input"))this.detail(row)});
       if(expanded){
         const allLines=detail?.items||row.items||row.matched_items||[];
+        const searchTerms=this._mode==="search"?String(this._scan?.query||"").toLocaleLowerCase().replaceAll("ß","ss").split(/\s+/).filter(Boolean):[];
         for(const line of allLines){
-          const entry=node("div",undefined,"receipt-line"),quantity=node("span",`${line.quantity??1}x`,"line-quantity small"),lineCopy=node("div",undefined,"line-copy");
+          const fields=[line.description,line.article_code,line.ean].map(value=>String(value||"").toLocaleLowerCase().replaceAll("ß","ss"));
+          const isSearchMatch=searchTerms.length>0&&searchTerms.every(term=>fields.some(value=>value.includes(term)));
+          const entry=node("div",undefined,"receipt-line"+(isSearchMatch?" receipt-search-match":"")),quantity=node("span",`${line.quantity??1}x`,"line-quantity small"),lineCopy=node("div",undefined,"line-copy");
           lineCopy.append(node("div",line.description,"line-title"));
           const code=line.article_code||line.ean;if(code)lineCopy.append(node("div",code,"line-code small"));
           const amount=line.total_price??line.unit_price;
