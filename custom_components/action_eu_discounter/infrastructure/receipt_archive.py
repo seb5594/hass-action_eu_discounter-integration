@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import sqlite3
+import zlib
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -14,8 +16,9 @@ from homeassistant.core import HomeAssistant
 from ..const import DOMAIN
 from ..domain.models import DigitalReceiptSummary
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 RETENTION_YEARS = 2
+_COMPRESSED_PREFIX = "zlib1:"
 RECEIPT_FIELDS = frozenset(
     {
         "id",
@@ -41,6 +44,28 @@ def _json_default(value: Any) -> str:
     if isinstance(value, (date, datetime)):
         return value.isoformat()
     raise TypeError(f"Unsupported receipt value: {type(value).__name__}")
+
+
+def _encode_receipt(value: dict[str, Any]) -> str:
+    """Store the official receipt JSON compressed when that actually saves space."""
+    compact = json.dumps(
+        value, ensure_ascii=False, default=_json_default, separators=(",", ":")
+    )
+    compressed = base64.urlsafe_b64encode(
+        zlib.compress(compact.encode("utf-8"), level=1)
+    ).decode("ascii")
+    packed = _COMPRESSED_PREFIX + compressed
+    return packed if len(packed) < len(compact) else compact
+
+
+def _decode_receipt(value: str) -> dict[str, Any] | None:
+    """Read both legacy plain JSON and the compact representation."""
+    if value.startswith(_COMPRESSED_PREFIX):
+        encoded = value[len(_COMPRESSED_PREFIX):]
+        raw = zlib.decompress(base64.urlsafe_b64decode(encoded.encode("ascii")))
+        value = raw.decode("utf-8")
+    decoded = json.loads(value)
+    return decoded if isinstance(decoded, dict) else None
 
 
 def summary_to_record(summary: DigitalReceiptSummary) -> dict[str, Any]:
@@ -191,8 +216,7 @@ class ReceiptArchive:
             ).fetchone()
         if row is None:
             return None
-        value = json.loads(row["action_receipt_json"])
-        return value if isinstance(value, dict) else None
+        return _decode_receipt(row["action_receipt_json"])
 
     async def async_save(
         self,
@@ -240,8 +264,7 @@ class ReceiptArchive:
                     receipt_id,
                     summary["purchase_date"],
                     json.dumps(summary, ensure_ascii=False, separators=(",", ":")),
-                    json.dumps(receipt_record, ensure_ascii=False, default=_json_default,
-                               separators=(",", ":")),
+                    _encode_receipt(receipt_record),
                     captured_at,
                 ),
             )

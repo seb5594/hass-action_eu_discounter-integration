@@ -220,17 +220,22 @@ interactive check for a direct request, the user can use the session-cookie meth
   `/de-de/mein-action/meine-kassenbons/details/?receiptId={receiptId}`.
 - The saved Action.com page bundles expose the actual `ReceiptList` and `ReceiptDetails`
   GraphQL operations. `ReceiptDetails` includes receipt number, store/address, return period,
-  formatted subtotal/discount/VAT totals, total quantity, QR payload (`qrCode`), barcode,
-  line-item `totalPriceFormat`, payment methods and warranty years. Do not infer line totals
+  formatted subtotal/discount/VAT totals, total quantity, QR payload (`qrCode`), barcode SVG
+  fallback (`barcodeBase64Svg`), customer card (`membershipId`), line-item
+  `totalPriceFormat`, payment methods and warranty years. Do not infer line totals
   from quantity when Action supplies `totalPriceFormat`; retain its sign and locale format.
 - Search first retrieves summaries, then fetches item details asynchronously in batches.
-  The expanded detail request uses Action.com's `ReceiptDetails` GraphQL contract. QR is
-  generated from the official QR payload supplied by Action.com.
+  The expanded detail request mirrors the `ReceiptDetails` GraphQL selection captured in the
+  supplied December 6, 2026 browser bundle. The website renders a QR from its `qrCode` payload
+  and uses `barcodeBase64Svg` as the barcode fallback; preserve both behaviors. Mask
+  `membershipId` before returning or persisting it.
 - **Receipt-only archive:** each receipt detail read during a search or opened in the card
   is stored in a per-config-entry SQLite file
   under `.storage/`. The record contains a searchable summary and a whitelist of fields from
   exactly one `receipt` object (`id`, date, store, line items, prices/tax, payment, returns,
-  warranty and QR). Unexpected response fields are discarded. No Action.com HTML document,
+  warranty, QR and masked customer card). Receipt JSON uses zlib level-1 compression when it
+  reduces the stored size and remains readable from older plain-JSON rows. Unexpected
+  response fields are discarded. No Action.com HTML document,
   site header, navigation, advertising, scripts or tracking resources are stored. Entries
   older than two years are pruned on archive initialization; the database is removed when
   the config entry is removed.
@@ -266,8 +271,10 @@ interactive check for a direct request, the user can use the session-cookie meth
 1. 🟡 **Receipt HTML provenance:** the uploaded archive contains page assets but no `.html`,
    `.htm`, or `.mhtml` receipt documents. If the owner later needs pixel-identical upstream
    print markup, obtain a sanitized single-receipt HTML fixture (remove cookies and account
-   identifiers) before implementing fragment extraction. Current storage intentionally keeps
-   only official receipt JSON and does not claim to archive the Action.com website page.
+   identifiers) before implementing fragment extraction. The captured bundle does expose the
+   receipt component structure and its exact GraphQL field selection, but not the rendered
+   receipt DOM. Current storage intentionally keeps only official receipt data and does not
+   claim to archive the Action.com website page.
 2. 🟡 **Store detail enrichment:** resolve nearest coordinates through the store sitemap to
    fill street/address/opening hours as described in §2.5.
 3. ⛔ **Next-week deals:** locate the Action mobile-app upcoming-deals endpoint and populate

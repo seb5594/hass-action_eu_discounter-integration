@@ -342,8 +342,30 @@ def test_delete_all_clears_archives_for_loaded_and_unloaded_entries(monkeypatch)
     unloaded = _entry("unloaded", coordinator=None)
     hass = FakeHass([loaded, unloaded])
     view = panel_api.ActionPanelView(hass)
+    monkeypatch.setattr(panel_api.ActionPanelView, "json", lambda _self, value: value)
 
-    asyncio.run(view._delete_receipt_archives())
+    result = asyncio.run(view._delete_receipt_archives())
 
     assert coordinator.delete_calls == 1
     assert deleted == ["unloaded"]
+    assert result == {"ok": True, "deleted_archives": 2}
+
+
+def test_delete_all_reports_archive_failures_to_the_panel(monkeypatch, caplog):
+    class BrokenArchive:
+        def __init__(self, _hass, _entry_id):
+            pass
+
+        async def async_delete(self):
+            raise OSError("database is busy")
+
+    monkeypatch.setattr(panel_api, "ReceiptArchive", BrokenArchive)
+    monkeypatch.setattr(panel_api.ActionPanelView, "json", lambda _self, value: value)
+    view = panel_api.ActionPanelView(FakeHass([_entry("unloaded", coordinator=None)]))
+
+    with pytest.raises(panel_api.web.HTTPInternalServerError) as err:
+        asyncio.run(view._delete_receipt_archives())
+
+    assert err.value.text == "Could not clear 1 of 1 receipt archives."
+    assert "Failed to delete Action.com receipt archive" in caplog.text
+    assert "clear incomplete: failed=1 configured=1" in caplog.text

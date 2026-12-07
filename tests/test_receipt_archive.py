@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import UTC, date, datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -15,6 +16,7 @@ pytest.importorskip("homeassistant")
 from custom_components.action_eu_discounter.domain.models import DigitalReceiptSummary
 from custom_components.action_eu_discounter.infrastructure.receipt_archive import (
     ReceiptArchive,
+    _decode_receipt,
     _retention_cutoff,
 )
 
@@ -87,6 +89,45 @@ def test_archive_round_trips_only_the_individual_receipt(tmp_path):
         assert Path(archive.path).exists()
 
     asyncio.run(run())
+
+
+def test_receipt_payload_uses_light_compression_and_reads_legacy_json(tmp_path):
+    async def run(tmp_path):
+        receipt = {
+            "id": "577_20261125164824_101_3454",
+            "store": {
+                "name": "Egelsbach",
+                "address": "Kurt-Schumacher-Ring 3, 63329 Egelsbach",
+            },
+            "products": [
+                {
+                    "code": str(3218000 + index),
+                    "description": "Kinderuhr mit GPS verbesserte Funktion",
+                    "quantity": 1,
+                    "totalPriceFormat": "14,95 €",
+                }
+                for index in range(20)
+            ],
+            "qrCode": "001354542511261010005773291648",
+        }
+        archive = ReceiptArchive(_Hass(tmp_path), "entry-compressed")
+        await archive.async_initialize()
+        await archive.async_save(
+            _summary(receipt["id"], date(2026, 11, 25)), receipt
+        )
+        with archive._connection() as connection:
+            stored = connection.execute(
+                "SELECT action_receipt_json FROM receipts WHERE receipt_id = ?",
+                (receipt["id"],),
+            ).fetchone()[0]
+        assert stored.startswith("zlib1:")
+        assert len(stored) < len(json.dumps(receipt, ensure_ascii=False))
+        assert await archive.async_get_payload(receipt["id"]) == receipt
+
+        # Rows created before schema version 2 were stored as plain JSON.
+        assert _decode_receipt(json.dumps(receipt)) == receipt
+
+    asyncio.run(run(tmp_path))
 
 
 def test_archive_prunes_receipts_older_than_two_years(tmp_path):

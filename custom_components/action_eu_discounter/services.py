@@ -349,6 +349,31 @@ async def async_dispatch_product_alert(hass, profile, digest, *, context=None):
         script = Script(hass, actions, "Action.com product alert", DOMAIN)
         await script.async_run(run_variables=variables, context=context)
         return
+    if profile.channel is not None:
+        # Older config-flow profiles store their custom service as a
+        # NotificationChannel. Keep those profiles working after the newer
+        # ActionSelector was introduced; otherwise they fall through to mobile
+        # device discovery and fail even though a custom notify service exists.
+        domain, separator, service = profile.channel.service.partition(".")
+        if not separator or not domain or not service:
+            raise HomeAssistantError(
+                "The configured product-alert notification service is invalid.",
+                translation_domain=DOMAIN,
+                translation_key="notify_invalid_service",
+            )
+        _LOGGER.debug(
+            "Dispatching Action.com product alert through configured service %s.%s",
+            domain,
+            service,
+        )
+        await hass.services.async_call(
+            domain,
+            service,
+            _render_channel_payload(hass, profile.channel.data_template, digest),
+            blocking=True,
+            context=context,
+        )
+        return
     person = hass.states.get(profile.person_entity_id) if profile.person_entity_id else None
     user_id = person.attributes.get("user_id") if person else None
     if not user_id:
@@ -459,6 +484,12 @@ def _serialize_product(item):
 def _serialize_receipt(coordinator, detail):
     """Return only one Action.com receipt object for the HA card/viewer."""
     receipt_summary = detail.summary
+    barcode_value = detail.qr_code or detail.barcode
+    barcode_image = (
+        receipt_qr_svg_data_uri(detail.qr_code)
+        if detail.qr_code
+        else detail.barcode_svg or receipt_qr_svg_data_uri(detail.barcode)
+    )
     member_id = str(detail.membership_id or "").strip()
     compact_member_id = "".join(member_id.split())
     member_card = None
@@ -470,8 +501,8 @@ def _serialize_receipt(coordinator, detail):
         "receipt_id": receipt_summary.receipt_id,
         "detail_url": receipt_detail_url(coordinator.locale, receipt_summary.receipt_id),
         "items": [asdict(item) for item in detail.line_items],
-        "barcode": detail.barcode,
-        "barcode_svg": receipt_qr_svg_data_uri(detail.barcode),
+        "barcode": barcode_value,
+        "barcode_svg": barcode_image,
         "receipt_number": detail.receipt_number,
         "membership_card_masked": member_card,
         "total_quantity": detail.total_quantity,

@@ -465,12 +465,33 @@ class ActionPanelView(HomeAssistantView):
             await asyncio.gather(*active_tasks, return_exceptions=True)
 
         entries = self.hass.config_entries.async_entries(DOMAIN)
+        failures = []
         for entry in entries:
-            coordinator = get_coordinator(self.hass, entry)
-            if coordinator is not None:
-                await coordinator.async_delete_receipt_archive()
-            else:
-                await ReceiptArchive(self.hass, entry.entry_id).async_delete()
+            try:
+                coordinator = get_coordinator(self.hass, entry)
+                if coordinator is not None:
+                    await coordinator.async_delete_receipt_archive()
+                else:
+                    await ReceiptArchive(self.hass, entry.entry_id).async_delete()
+            except Exception:
+                _LOGGER.exception(
+                    "Failed to delete Action.com receipt archive for entry %s",
+                    entry.entry_id,
+                )
+                failures.append(entry.entry_id)
+        if failures:
+            _LOGGER.error(
+                "Action.com receipt archive clear incomplete: failed=%d configured=%d",
+                len(failures),
+                len(entries),
+            )
+            raise web.HTTPInternalServerError(
+                text=f"Could not clear {len(failures)} of {len(entries)} receipt archives."
+            )
+        _LOGGER.info(
+            "Cleared local Action.com receipt archives for %d config entries",
+            len(entries),
+        )
         return self.json({"ok": True, "deleted_archives": len(entries)})
 
     async def _run_search(self, job):

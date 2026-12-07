@@ -214,6 +214,8 @@ class DigitalReceiptDetail:
     summary: DigitalReceiptSummary
     line_items: tuple[DigitalReceiptLineItem, ...] = ()
     barcode: str | None = None
+    qr_code: str | None = None
+    barcode_svg: str | None = None
     receipt_number: str | None = None
     total_quantity: float | None = None
     subtotal_amount: float | None = None

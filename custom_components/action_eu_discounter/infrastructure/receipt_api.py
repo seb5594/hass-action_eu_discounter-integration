@@ -1,6 +1,8 @@
 """Read-only receipt contract from the Action.com web client (November 2026)."""
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 from dataclasses import replace
 from datetime import date, datetime
@@ -46,6 +48,7 @@ DETAIL_QUERY = """query ReceiptDetails($receiptId: String!) {
       price { adjustedSalesPrice regularSalesPrice }
     }
     paymentMethods warrantyYears
+    membershipId
   }
 }"""
 SEARCH_DETAIL_QUERY = """query ReceiptDetails($receiptId: String!) {
@@ -153,6 +156,36 @@ def _barcode(obj):
         if value not in (None, ""):
             return str(value)
     return None
+
+
+def _barcode_svg(obj):
+    """Return Action.com's receipt barcode SVG as a safe data URI when available."""
+    value = obj.get("barcodeBase64Svg") if isinstance(obj, dict) else None
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    prefix = "data:image/svg+xml;base64,"
+    encoded = raw[len(prefix):] if raw.startswith(prefix) else raw
+    try:
+        svg = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError):
+        if raw.lstrip().startswith("<svg") or raw.lstrip().startswith("<?xml"):
+            svg = raw.encode("utf-8")
+        else:
+            return None
+    if len(svg) > 256_000:
+        return None
+    markup = svg.decode("utf-8", errors="replace")
+    if not re.search(r"<svg(?:\s|>)", markup, re.IGNORECASE):
+        return None
+    if re.search(
+        r"<script\b|\bon[a-z]+\s*=|(?:href|src)\s*=\s*['\"](?:javascript:|https?:)",
+        markup,
+        re.IGNORECASE,
+    ):
+        return None
+    safe = base64.b64encode(svg).decode("ascii")
+    return f"data:image/svg+xml;base64,{safe}"
 
 
 def parse_summary(obj):
@@ -270,6 +303,8 @@ def parse_detail(summary, obj):
         summary=detail_summary,
         line_items=tuple(lines),
         barcode=_barcode(obj),
+        qr_code=_text(obj.get("qrCode")) or None,
+        barcode_svg=_barcode_svg(obj),
         receipt_number=_text(obj.get("receiptNumber")) or None,
         total_quantity=number(obj.get("totalQuantity")),
         subtotal_amount=_formatted_number(price.get("subTotal")) or _formatted_number(price_format.get("subTotal")),

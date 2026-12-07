@@ -149,7 +149,7 @@ def test_explicit_detail_qr_probe_is_best_effort():
         summary = parse_summary(row("qr"))
         detail = await ReceiptAPI(http).detail(LOCALE, summary, include_qr=True)
         full_query = http.post_json.call_args_list[0].args[1]["query"]
-        assert all(field in full_query for field in ("receiptNumber", "barcodeBase64Svg", "qrCode", "totalPriceFormat", "paymentMethods", "warrantyYears"))
+        assert all(field in full_query for field in ("receiptNumber", "barcodeBase64Svg", "qrCode", "totalPriceFormat", "paymentMethods", "membershipId", "warrantyYears"))
         assert detail.barcode == "scan-me"
         assert http.post_json.await_count == 3
     asyncio.run(run())
@@ -169,6 +169,34 @@ def test_optional_membership_card_probe_does_not_break_receipt_data():
         assert "membershipId" in http.post_json.call_args_list[1].args[1]["query"]
 
     asyncio.run(run())
+
+
+def test_original_receipt_svg_is_retained_and_unsafe_svg_is_rejected():
+    import base64
+
+    from custom_components.action_eu_discounter.infrastructure.receipt_api import _barcode_svg
+
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0 0h1v1H0z"/></svg>'
+    encoded = base64.b64encode(svg).decode("ascii")
+    payload = {
+        "id": "svg-receipt",
+        "products": [],
+        "barcode": "001354542511261010005773291648",
+        "barcodeBase64Svg": encoded,
+    }
+    detail = parse_detail(parse_summary(row("svg-receipt")), payload)
+    assert detail.barcode_svg == "data:image/svg+xml;base64," + encoded
+    assert detail.qr_code is None
+    qr_detail = parse_detail(
+        parse_summary(row("svg-with-qr")),
+        {**payload, "id": "svg-with-qr", "qrCode": "official-qr-payload"},
+    )
+    assert qr_detail.qr_code == "official-qr-payload"
+    assert _barcode_svg({"barcodeBase64Svg": encoded}) == (
+        "data:image/svg+xml;base64," + encoded
+    )
+    unsafe = base64.b64encode(b'<svg onload="alert(1)"></svg>').decode("ascii")
+    assert _barcode_svg({"barcodeBase64Svg": unsafe}) is None
 
 
 def test_coordinator_refreshes_legacy_archive_once_for_masked_member_card():

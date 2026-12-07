@@ -36,29 +36,31 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
     setup = FRONTEND.parent / "__init__.py"
 
     assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.07.10"' in panel
-    assert '<button class="btn danger" data-clear-receipts type="button">' in panel
-    assert 'this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener' in panel
+    assert 'class="btn danger" data-clear-receipts type="button"' in panel
+    assert 'this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener("click", () => this.openClearReceiptConfirm())' in panel
+    assert 'dialog.setAttribute("role", "alertdialog")' in panel
+    assert 'if (!window.confirm(this.t.clearReceiptsConfirm))' not in panel
+    assert '[Action.com panel] failed to clear local receipt archives' in panel
     assert (FRONTEND.parent / "brand" / "icon.png").is_file()
     assert '"/action_eu_discounter/brand/icon.png"' in setup.read_text(encoding="utf-8")
 
 
 def test_frontend_module_urls_are_versioned_to_bypass_home_assistant_cache() -> None:
-    from custom_components.action_eu_discounter.sidebar_panel import PANEL_MODULE_URL
-    from custom_components.action_eu_discounter.version import INTEGRATION_VERSION
-
     setup = (FRONTEND.parent / "__init__.py").read_text(encoding="utf-8")
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+    sidebar = (FRONTEND.parent / "sidebar_panel.py").read_text(encoding="utf-8")
+    version = (FRONTEND.parent / "version.py").read_text(encoding="utf-8")
 
-    assert PANEL_MODULE_URL.endswith(f"?v={INTEGRATION_VERSION}")
+    assert "?v={INTEGRATION_VERSION}" in sidebar
     assert 'cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"' in setup
-    assert f"cards.js?v={INTEGRATION_VERSION}" in panel
+    assert 'import "/action_eu_discounter/cards.js?v=2026.12.07.10";' in panel
+    assert "INTEGRATION_VERSION = \"2026.12.07.10\"" in version
 
 
 def test_weekly_deal_service_logs_actionable_tracebacks_and_card_logs_request_context() -> None:
-    from custom_components.action_eu_discounter import services
-
     source = (FRONTEND / "action-cards.js").read_text(encoding="utf-8")
+    services = (FRONTEND.parent / "services.py").read_text(encoding="utf-8")
     assert 'console.error("[Action.com card] Home Assistant service request failed"' in source
     assert '"Weekly offers request failed for Action.com entry %s"' in (
-        Path(services.__file__).read_text(encoding="utf-8")
+        services
     )

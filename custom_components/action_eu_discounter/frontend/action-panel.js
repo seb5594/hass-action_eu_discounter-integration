@@ -33,6 +33,7 @@ const copy = {
     archive: "Lokal archiviert", returnUntil: "Rückgabe bis", warranty: "Garantie",
     clearReceipts: "Bon-Datenbank leeren",
     clearReceiptsConfirm: "Alle lokal gespeicherten Kassenbons dieser Integration endgültig löschen? Die Bons in deinem Action.com-Konto bleiben erhalten.",
+    clearReceiptsCancel: "Abbrechen", clearReceiptsAction: "Jetzt löschen", clearingReceipts: "Bon-Datenbank wird geleert …",
     receiptsCleared: "Lokale Bon-Datenbank wurde geleert.",
     street: "Filiale", untitled: "Produktalarm", removeConfirm: "Diesen Produktalarm entfernen?",
     article: "Artikel", allOffers: "Alle Angebote", emptyReceipts: "Für dieses Konto sind keine Bons verfügbar.",
@@ -68,6 +69,7 @@ const copy = {
     archive: "Saved locally", returnUntil: "Return until", warranty: "Warranty",
     clearReceipts: "Clear receipt database",
     clearReceiptsConfirm: "Permanently delete all Action.com receipts saved locally by this integration? Receipts in your Action.com account will remain.",
+    clearReceiptsCancel: "Cancel", clearReceiptsAction: "Delete now", clearingReceipts: "Clearing receipt database …",
     receiptsCleared: "Local receipt database cleared.",
     street: "Store", untitled: "Product alert", removeConfirm: "Remove this product alert?",
     article: "Item", allOffers: "All offers", emptyReceipts: "No receipts are available for this account.",
@@ -193,6 +195,8 @@ class ActionComPanel extends HTMLElement {
     this._receiptHost = null;
     this._language = "en";
     this._refreshing = false;
+    this._clearConfirmOpen = false;
+    this._clearingReceipts = false;
     this._bootstrapAttempted = false;
   }
 
@@ -304,7 +308,7 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.10" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button">🗑 ${this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.10" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const nav = this.shadowRoot.querySelector(".tabs");
     const tabs = [["new", this.t.new], ["deals", this.t.deals]];
@@ -316,7 +320,7 @@ class ActionComPanel extends HTMLElement {
       nav.append(tab);
     }
     this.shadowRoot.querySelector("[data-refresh]").addEventListener("click", () => this.refresh(false));
-    this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener("click", () => this.clearReceiptArchives());
+    this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener("click", () => this.openClearReceiptConfirm());
     const content = this.shadowRoot.querySelector("#content");
     if (!this._data) {
       const state = el("div", undefined, "empty");
@@ -333,6 +337,7 @@ class ActionComPanel extends HTMLElement {
       if (this._tab === "receipts") this.renderReceipts(content);
       else this.renderProducts(content);
     }
+    if (this._clearConfirmOpen) this.renderClearReceiptConfirm();
     if (this._profileEditor) this.renderProfileDialog();
     if (this._receiptHost && !this._receiptHost.isConnected) this.shadowRoot.append(this._receiptHost);
     if (focusKey) {
@@ -491,7 +496,8 @@ class ActionComPanel extends HTMLElement {
     const receiptActions = el("div", undefined, "receipt-actions");
     receiptActions.append(
       button(this.t.refresh, () => this.refresh(true), "btn"),
-      button(this.t.clearReceipts, () => this.clearReceiptArchives(), "btn danger"),
+      button(this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts,
+        () => this.openClearReceiptConfirm(), "btn danger"),
     );
     master.append(receiptActions);
     if (this._receiptsLoading) master.append(el("div", this.t.loading, "progress"));
@@ -516,23 +522,62 @@ class ActionComPanel extends HTMLElement {
     content.append(layout);
   }
 
+  openClearReceiptConfirm() {
+    if (this._clearingReceipts) return;
+    this._clearConfirmOpen = true;
+    this.render();
+  }
+
+  renderClearReceiptConfirm() {
+    const overlay = el("div", undefined, "overlay");
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) {
+        this._clearConfirmOpen = false;
+        this.render();
+      }
+    });
+    const dialog = el("section", undefined, "dialog");
+    dialog.setAttribute("role", "alertdialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.append(el("h2", this.t.clearReceipts));
+    dialog.append(el("p", this.t.clearReceiptsConfirm, "muted"));
+    const footer = el("div", undefined, "dialog-foot");
+    footer.append(button(this.t.clearReceiptsCancel, () => {
+      this._clearConfirmOpen = false;
+      this.render();
+    }, "btn"));
+    footer.append(button(this.t.clearReceiptsAction, () => this.clearReceiptArchives(), "btn danger"));
+    dialog.append(footer);
+    overlay.append(dialog);
+    this.shadowRoot.append(overlay);
+  }
+
   async clearReceiptArchives() {
-    if (!window.confirm(this.t.clearReceiptsConfirm)) return;
+    if (this._clearingReceipts) return;
     const jobId = this._job?.job_id;
+    this._clearConfirmOpen = false;
+    this._clearingReceipts = true;
     ++this._jobGeneration;
     this._job = null;
     this._receiptQuery = "";
     this._selectedReceipt = null;
     this._receiptDetail = null;
     try {
-      await this.api("POST", { action: "receipt_delete_all" });
+      this.render();
+      const result = await this.api("POST", { action: "receipt_delete_all" });
       if (jobId) this.api("POST", { action: "cancel_search", job_id: jobId }).catch(() => {});
       this._receiptRows = [];
       this._receiptsLoaded = true;
       this.render();
       this.showToast(this.t.receiptsCleared);
+      console.info("[Action.com panel] local receipt archives cleared", {
+        deletedArchives: Number(result?.deleted_archives || 0),
+      });
     } catch (error) {
+      console.error("[Action.com panel] failed to clear local receipt archives", error);
       this._error = errorText(error);
+    } finally {
+      this._clearingReceipts = false;
       this.render();
     }
   }
