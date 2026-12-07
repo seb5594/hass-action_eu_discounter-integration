@@ -14,13 +14,13 @@ from custom_components.action_eu_discounter.infrastructure.receipt_api import (
     parse_detail,
     parse_summary,
 )
-from custom_components.action_eu_discounter.services import _action_receipt_detail_url
+from custom_components.action_eu_discounter.infrastructure.receipt_urls import receipt_detail_url
 
 LOCALE = get_locale("de-de")
 
 
 def test_official_receipt_url_targets_the_selected_receipt():
-    assert _action_receipt_detail_url(
+    assert receipt_detail_url(
         LOCALE, "701_20261203174509_101_3517"
     ) == (
         "https://www.action.com/de-de/mein-action/meine-kassenbons/details/"

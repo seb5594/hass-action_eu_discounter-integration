@@ -15,7 +15,6 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from typing import Any
-from urllib.parse import quote
 
 import voluptuous as vol
 
@@ -43,6 +42,7 @@ from .domain.models import MatchDigest, UserAlertProfile
 from .domain.services import build_android_intent_url, render_match_digest
 from .infrastructure.http_client import ActionHttpError
 from .infrastructure.qr_code import svg_data_uri as receipt_qr_svg_data_uri
+from .infrastructure.receipt_urls import receipt_detail_url
 from .notification_targets import resolve_mobile_targets
 
 RECEIPT_SEARCH_SCHEMA = vol.Schema(
@@ -440,7 +440,7 @@ def _serialize_receipt(coordinator, detail):
         )
     return {
         "receipt_id": receipt_summary.receipt_id,
-        "detail_url": _action_receipt_detail_url(coordinator.locale, receipt_summary.receipt_id),
+        "detail_url": receipt_detail_url(coordinator.locale, receipt_summary.receipt_id),
         "items": [asdict(item) for item in detail.line_items],
         "barcode": detail.barcode,
         "barcode_svg": receipt_qr_svg_data_uri(detail.barcode),
@@ -474,15 +474,6 @@ def _serialize_receipt(coordinator, detail):
     }
 
 
-def _action_receipt_detail_url(locale, receipt_id: str) -> str:
-    """Build the official Action.com page URL for exactly one receipt."""
-    receipt_path = "mein-action/meine-kassenbons/details/"
-    return (
-        f"{locale.base_url.rstrip('/')}/{receipt_path}"
-        f"?receiptId={quote(str(receipt_id), safe='')}"
-    )
-
-
 def _build_data_handler(hass, name):
     async def handle(call):
         coordinator = _select_coordinator(hass, call.data.get("entry_id"))
@@ -504,7 +495,7 @@ def _build_data_handler(hass, name):
             if name == "receipt_list":
                 return {"receipts": [{**asdict(item),
                     "purchase_date": item.purchase_date.isoformat(),
-                    "detail_url": _action_receipt_detail_url(coordinator.locale, item.receipt_id)}
+                    "detail_url": receipt_detail_url(coordinator.locale, item.receipt_id)}
                     for item in summaries]}
             summary = next((i for i in summaries if i.receipt_id == call.data["receipt_id"]), None)
             if summary is None:
