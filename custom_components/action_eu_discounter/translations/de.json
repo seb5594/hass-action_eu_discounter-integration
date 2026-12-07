@@ -140,17 +140,18 @@
         "title": "⚙️ Action.com-Discounter-Optionen",
         "menu_options": {
           "settings": "📍 Filialsuche",
-          "login": "🍪 Session-Cookie ersetzen",
-          "add_profile": "🔔 Produktalarm hinzufügen",
-          "edit_profile": "✏️ Produktalarm bearbeiten",
-          "remove_profile": "🗑️ Produktalarm entfernen"
+          "product_alerts": "🔔 Produktalarme"
         }
       },
       "settings": {
         "title": "📍 Filialsuche",
         "data": {
           "store_radius_km": "Suchradius (km)",
-          "max_stores": "Maximale Anzahl Filialen"
+          "max_stores": "Maximale Anzahl Filialen",
+          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Standardmäßig aktiviert. Das Panel bündelt Daten aus allen aktivierten Action.com-Einträgen."
         }
       },
       "login": {
@@ -187,19 +188,19 @@
       },
       "profile_external": {
         "title": "👤 Produktalarm: externer Empfänger",
-        "description": "Wähle eine Aktion im visuellen Editor. Der Produktbericht steht als Variablen title und message zur Verfügung.",
+        "description": "Wähle eine Aktion im visuellen Editor. Templates werden vor der Aktion aufgelöst. Verfügbare Variablen: {{ title }}, {{ message }}, {{ markdown }}, {{ matches }}. Beispiel: title: *{{ title }}* und message: {{ message }}.",
         "data": {
           "nickname": "Spitzname",
           "notification_actions": "Benachrichtigungsaktionen"
         },
         "data_description": {
           "nickname": "Name des Empfängers ohne Home-Assistant-Konto.",
-          "notification_actions": "Wähle Aktion, Empfänger und Nachrichtenfelder aus."
+          "notification_actions": "Beispiel für eine Benachrichtigung: Titel **{{ title }}**, Nachricht **{{ message }}**. Die Variablen werden durch Titel und Text des aktuellen Produktalarms ersetzt."
         }
       },
       "profile_watch": {
         "title": "🔎 Produktalarm: Produktwächter",
-        "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
+        "description": "Wähle Suchbegriffe, Kategorien und Produktlisten. Im Seitenleisten-Panel gibt es den vollständigen Kategoriebaum mit Live-Vorschau. Eine leere Beobachtungsliste löst keine Treffer aus.",
         "data": {
           "keywords": "🔎 Stichwörter",
           "categories": "Hauptkategorien",
@@ -223,9 +224,18 @@
       },
       "profile_categories": {
         "title": "🔎 Produktalarm: Kategorien",
-        "description": "Bei Auswahl einer Hauptkategorie werden zunächst alle aufgeführten Unterkategorien markiert. Du kannst einzelne Kategorien abwählen und die Auswahl so verfeinern.",
+        "description": "Wähle die zu beobachtenden Kategorien. Eine Hauptkategorie markiert alle Unterkategorien; einzelne Unterkategorien kannst du abwählen. Das Seitenleisten-Panel bietet zusätzlich eine interaktive Baumansicht.",
         "data": {
           "categories": "Zu beobachtende Kategorien"
+        }
+      },
+      "product_alerts": {
+        "title": "🔔 Produktalarme",
+        "description": "Produktalarme hinzufügen, bearbeiten oder entfernen. Im Action.com-Seitenleisten-Panel findest du den interaktiven Kategoriebaum mit Live-Vorschau.",
+        "menu_options": {
+          "add_profile": "➕ Hinzufügen",
+          "edit_profile": "✏️ Bearbeiten",
+          "remove_profile": "🗑️ Entfernen"
         }
       }
     },

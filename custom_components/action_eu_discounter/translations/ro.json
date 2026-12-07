@@ -140,17 +140,18 @@
         "title": "⚙️ Opțiuni Action.com",
         "menu_options": {
           "settings": "📍 Caută magazine",
-          "login": "🍪 Înlocuiește cookie-urile de sesiune",
-          "add_profile": "🔔 Adaugă alertă",
-          "edit_profile": "✏️ Editează alerta",
-          "remove_profile": "🗑️ Elimină alerta"
+          "product_alerts": "🔔 Product alerts"
         }
       },
       "settings": {
         "title": "📍 Caută magazine",
         "data": {
           "store_radius_km": "Rază (km)",
-          "max_stores": "Număr maxim de magazine"
+          "max_stores": "Număr maxim de magazine",
+          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
         }
       },
       "login": {
@@ -187,19 +188,19 @@
       },
       "profile_external": {
         "title": "👤 Alertă produs: destinatar extern",
-        "description": "Alege o acțiune în editorul vizual. Variabilele title și message conțin mesajul.",
+        "description": "Choose an action in the visual editor. Templates are rendered before the action runs. Available variables: {{ title }}, {{ message }}, {{ markdown }}, {{ matches }}. Example: title: *{{ title }}* and message: {{ message }}.",
         "data": {
           "nickname": "Pseudonim",
           "notification_actions": "Acțiuni de notificare"
         },
         "data_description": {
           "nickname": "Numele destinatarului fără cont HA.",
-          "notification_actions": "Alege acțiunea, destinatarul și mesajul."
+          "notification_actions": "Example for a notify action: title **{{ title }}**, message **{{ message }}**. These variables are replaced with the current product-alert title and message."
         }
       },
       "profile_watch": {
         "title": "🔎 Alertă produs: monitorizare",
-        "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
+        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Cuvinte-cheie",
           "categories": "Categorii principale",
@@ -223,9 +224,18 @@
       },
       "profile_categories": {
         "title": "🔎 Alertă produse: categorii",
-        "description": "Selectarea unei categorii principale selectează subcategoriile acesteia. Poți debifa categorii individuale pentru a restrânge selecția.",
+        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
         "data": {
           "categories": "Categorii urmărite"
+        }
+      },
+      "product_alerts": {
+        "title": "🔔 Product alerts",
+        "description": "Add, edit, or remove product alerts. Use the Action.com sidebar panel for the interactive category tree and a live product preview.",
+        "menu_options": {
+          "add_profile": "➕ Add",
+          "edit_profile": "✏️ Edit",
+          "remove_profile": "🗑️ Remove"
         }
       }
     },

@@ -17,7 +17,9 @@ from .const import DOMAIN, PLATFORMS
 from .coordinator import ActionDataUpdateCoordinator
 from .domain.services import render_match_digest
 from .infrastructure.receipt_archive import ReceiptArchive
+from .panel_api import async_register_panel_api
 from .services import async_dispatch_product_alert, async_register_services
+from .sidebar_panel import async_update_sidebar_panel
 from .store_zones import async_remove_store_zones, async_setup_store_zones
 
 _LOGGER = logging.getLogger(__name__)
@@ -27,21 +29,29 @@ CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 
 async def async_setup(hass, config):
     """Serve the integration's dependency-free dashboard cards."""
-    path = Path(__file__).parent / "frontend" / "action-cards.js"
-    static_url = "/action_eu_discounter/cards.js"
+    frontend = Path(__file__).parent / "frontend"
+    static_paths = (
+        ("/action_eu_discounter/cards.js", frontend / "action-cards.js"),
+        ("/action_eu_discounter/panel.js", frontend / "action-panel.js"),
+    )
     register_paths = getattr(hass.http, "async_register_static_paths", None)
     if register_paths is not None:
         from homeassistant.components.http import StaticPathConfig
 
-        await register_paths([StaticPathConfig(static_url, str(path), False)])
+        await register_paths([
+            StaticPathConfig(url, str(path), False) for url, path in static_paths
+        ])
     elif hasattr(hass.http, "async_register_static_path"):
-        await hass.http.async_register_static_path(static_url, str(path), False)
+        for url, path in static_paths:
+            await hass.http.async_register_static_path(url, str(path), False)
     else:
         # Home Assistant Core 2023.12 exposes the synchronous registration API.
-        hass.http.register_static_path(static_url, str(path), False)
+        for url, path in static_paths:
+            hass.http.register_static_path(url, str(path), False)
     # Register the module for every frontend, including storage and YAML dashboards.
     # One module registers both custom cards; no dashboard or resource file is modified.
     add_extra_js_url(hass, "/action_eu_discounter/cards.js")
+    async_register_panel_api(hass)
     return True
 
 
@@ -92,6 +102,7 @@ async def _async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_setup_store_zones(hass, entry, coordinator)
     await _setup_product_alerts(hass, entry, coordinator)
+    async_update_sidebar_panel(hass)
     if initial_refresh_failed:
         # Avoid waiting for the regular polling interval after a transient
         # startup outage. The coordinator debouncer prevents a request storm.
@@ -125,6 +136,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             hass.services.async_remove(DOMAIN, service)
     if unload_ok:
         set_coordinator(hass, entry, None)
+        async_update_sidebar_panel(hass)
     return unload_ok
 
 

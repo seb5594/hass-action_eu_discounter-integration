@@ -1,0 +1,230 @@
+"""Regression tests for the aggregated Action.com sidebar panel."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import UTC, date, datetime
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from custom_components.action_eu_discounter import panel_api, sidebar_panel
+from custom_components.action_eu_discounter.application.use_cases import CatalogSnapshot
+from custom_components.action_eu_discounter.const import (
+    CONF_ENABLE_SIDEBAR_PANEL,
+    CONF_PROFILE_CATEGORIES,
+    CONF_PROFILE_ID,
+    CONF_PROFILE_NICKNAME,
+    CONF_PROFILE_PERSON,
+    CONF_USER_PROFILES,
+    DOMAIN,
+)
+from custom_components.action_eu_discounter.domain.models import (
+    AlertMatch,
+    CategoryNode,
+    DigitalReceiptSummary,
+    ProductItem,
+)
+from custom_components.action_eu_discounter.domain.services import compute_weekly_deal_window
+from custom_components.action_eu_discounter.infrastructure.locale_registry import get_locale
+from custom_components.action_eu_discounter.panel_api import (
+    async_panel_data,
+    async_panel_receipts,
+)
+
+
+class FakeStates:
+    def __init__(self, states=()):
+        self._states = {state.entity_id: state for state in states}
+
+    def get(self, entity_id):
+        return self._states.get(entity_id)
+
+    def async_all(self, domain=None):
+        return [
+            state for state in self._states.values() if state.entity_id.startswith(f"{domain}.")
+        ]
+
+
+class FakeConfigEntries:
+    def __init__(self, entries):
+        self._entries = entries
+
+    def async_entries(self, domain):
+        assert domain == DOMAIN
+        return self._entries
+
+
+class FakeHass:
+    def __init__(self, entries, states=()):
+        self.data = {}
+        self.config_entries = FakeConfigEntries(entries)
+        self.states = FakeStates(states)
+
+
+class FakeCoordinator:
+    def __init__(self, *, authenticated=False, receipts=(), archived_ids=(), snapshot=None):
+        self.is_authenticated = authenticated
+        self.data = snapshot
+        self.locale = get_locale("de-de")
+        self.offer_periods = {"current": {"valid_from": "2026-12-02"}}
+        self._receipts = list(receipts)
+        self._archived_ids = set(archived_ids)
+        self.live_calls = 0
+        self.delete_calls = 0
+
+    async def async_list_receipts(self):
+        self.live_calls += 1
+        if not self.is_authenticated and not self._receipts:
+            raise PermissionError
+        return self._receipts
+
+    async def async_list_archived_receipts(self, *, ensure_auth=True):
+        return self._receipts
+
+    async def async_archived_receipt_ids(self):
+        return self._archived_ids
+
+    async def async_delete_receipt_archive(self):
+        self.delete_calls += 1
+
+
+def _entry(entry_id="entry-a", *, options=None, profiles=None, coordinator=None):
+    return SimpleNamespace(
+        entry_id=entry_id,
+        title=f"Action {entry_id}",
+        data={"hreflang": "de-de", CONF_USER_PROFILES: profiles or []},
+        options=options or {},
+        runtime_data=coordinator,
+    )
+
+
+def test_old_entries_default_to_visible_panel_and_explicit_false_disables() -> None:
+    assert sidebar_panel._is_panel_enabled(SimpleNamespace(options={})) is True
+    assert (
+        sidebar_panel._is_panel_enabled(SimpleNamespace(options={CONF_ENABLE_SIDEBAR_PANEL: False}))
+        is False
+    )
+    assert (
+        sidebar_panel._is_panel_enabled(SimpleNamespace(options={CONF_ENABLE_SIDEBAR_PANEL: True}))
+        is True
+    )
+
+
+def test_single_panel_is_admin_only_and_removed_after_last_entry(monkeypatch) -> None:
+    registered, removed = Mock(), Mock()
+    monkeypatch.setattr(sidebar_panel, "async_register_built_in_panel", registered)
+    monkeypatch.setattr(sidebar_panel, "async_remove_panel", removed)
+    first = _entry(coordinator=object())
+    hass = FakeHass([first])
+
+    sidebar_panel.async_update_sidebar_panel(hass)
+    assert registered.call_args.kwargs["require_admin"] is True
+    assert registered.call_args.kwargs["update"] is False
+    assert registered.call_args.kwargs["frontend_url_path"] == "action-com"
+
+    second = _entry("entry-b", coordinator=object())
+    hass.config_entries._entries.append(second)
+    sidebar_panel.async_update_sidebar_panel(hass)
+    assert registered.call_args.kwargs["update"] is True
+
+    first.options[CONF_ENABLE_SIDEBAR_PANEL] = False
+    second.options[CONF_ENABLE_SIDEBAR_PANEL] = False
+    sidebar_panel.async_update_sidebar_panel(hass)
+    removed.assert_called_once_with(hass, "action-com", warn_if_unknown=False)
+
+
+def test_panel_aggregates_archived_receipts_and_friendly_profile_names() -> None:
+    product = ProductItem(
+        "Example lamp",
+        "https://www.action.com/de-de/p/3200001/example/",
+        article_code="3200001",
+        price=4.99,
+        is_new=True,
+    )
+    receipt = DigitalReceiptSummary(
+        receipt_id="receipt-1",
+        purchase_date=date(2026, 12, 3),
+        weekday_label="Donnerstag",
+        store_name="Offenbach",
+        total_amount=4.99,
+        purchase_time="19:45",
+        store_postal_code="63069",
+        store_city="Offenbach",
+        store_street="Odenwaldring 70",
+    )
+    match = AlertMatch("jeanine", product)
+    snapshot = CatalogSnapshot(
+        locale=get_locale("de-de"),
+        deal_period=compute_weekly_deal_window(datetime(2026, 12, 7, tzinfo=UTC)),
+        categories=[CategoryNode("wohnen", "Wohnen", "https://www.action.com/de-de/c/wohnen/")],
+        moments=[],
+        new_arrivals=[product],
+        weekly_deals=[],
+        recalls=[],
+        stores=[],
+        favorites=[],
+        user_matches={"jeanine": [match]},
+    )
+    coordinator = FakeCoordinator(receipts=[receipt], archived_ids={"receipt-1"}, snapshot=snapshot)
+    profile = {
+        CONF_PROFILE_ID: "jeanine",
+        CONF_PROFILE_NICKNAME: "",
+        CONF_PROFILE_PERSON: "person.jeanine",
+        CONF_PROFILE_CATEGORIES: ["wohnen"],
+    }
+    person = SimpleNamespace(
+        entity_id="person.jeanine",
+        name="Jeanine",
+        attributes={"friendly_name": "Jeanine"},
+    )
+    entry = _entry(profiles=[profile], coordinator=coordinator)
+    hass = FakeHass([entry], [person])
+
+    result = asyncio.run(async_panel_data(hass))
+
+    assert result["receipts_available"] is True
+    assert result["receipts"][0]["purchase_date"] == "2026-12-03"
+    assert result["receipts"][0]["archived"] is True
+    assert result["entries"][0]["new_arrivals"][0]["is_new"] is True
+    assert result["entries"][0]["match_keys"]["entry-a:jeanine"] == ["3200001"]
+    assert result["entries"][0]["profiles"][0]["display_name"] == "Jeanine"
+    assert coordinator.live_calls == 0
+
+    live_receipts = asyncio.run(async_panel_receipts(hass))
+    assert live_receipts[0]["receipt_id"] == "receipt-1"
+    assert coordinator.live_calls == 1
+
+
+def test_disabled_and_unloaded_entries_are_not_in_panel() -> None:
+    disabled = _entry(options={CONF_ENABLE_SIDEBAR_PANEL: False}, coordinator=object())
+    unloaded = _entry("entry-b", coordinator=None)
+    hass = FakeHass([disabled, unloaded])
+
+    result = asyncio.run(async_panel_data(hass))
+
+    assert result["entries"] == []
+    assert result["receipts"] == []
+    assert result["receipts_available"] is False
+
+
+def test_delete_all_clears_archives_for_loaded_and_unloaded_entries(monkeypatch):
+    deleted = []
+
+    class FakeArchive:
+        def __init__(self, _hass, entry_id):
+            self.entry_id = entry_id
+
+        async def async_delete(self):
+            deleted.append(self.entry_id)
+
+    monkeypatch.setattr(panel_api, "ReceiptArchive", FakeArchive)
+    coordinator = FakeCoordinator()
+    loaded = _entry("loaded", coordinator=coordinator)
+    unloaded = _entry("unloaded", coordinator=None)
+    hass = FakeHass([loaded, unloaded])
+    view = panel_api.ActionPanelView(hass)
+
+    asyncio.run(view._delete_receipt_archives())
+
+    assert coordinator.delete_calls == 1
+    assert deleted == ["unloaded"]

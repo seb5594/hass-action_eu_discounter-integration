@@ -237,8 +237,8 @@ def test_session_cookie_setup_verifies_receipt_access(helpers, monkeypatch, vali
 
 
 @pytest.mark.parametrize("cookie", ["", "legacy-session"])
-def test_cookie_option_is_available_only_for_existing_cookie_sessions(helpers, cookie):
-    """Users can maintain a legacy session without offering it as a new login path."""
+def test_cookie_replacement_is_removed_from_options(helpers, cookie):
+    """Session-cookie replacement is no longer offered in config-entry options."""
     import asyncio
     from unittest.mock import Mock
 
@@ -248,4 +248,4 @@ def test_cookie_option_is_available_only_for_existing_cookie_sessions(helpers, c
 
     asyncio.run(flow.async_step_init())
 
-    assert ("login" in flow.async_show_menu.call_args.kwargs["menu_options"]) == bool(cookie)
+    assert "login" not in flow.async_show_menu.call_args.kwargs["menu_options"]

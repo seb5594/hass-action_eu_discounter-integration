@@ -31,6 +31,7 @@ from homeassistant.helpers import selector
 from .compat import create_store
 from .const import (
     CONF_COUNTRY_CODE,
+    CONF_ENABLE_SIDEBAR_PANEL,
     CONF_HREFLANG,
     CONF_MAX_STORES,
     CONF_PASSWORD,
@@ -891,10 +892,18 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         self,
         user_input: dict[str, Any] | None = None,
     ) -> FlowResult:
-        menu_options = ["settings", "add_profile", "edit_profile", "remove_profile"]
-        if self._entry.options.get(CONF_SESSION_COOKIE, self._entry.data.get(CONF_SESSION_COOKIE)):
-            menu_options.insert(1, "login")
+        menu_options = ["settings", "product_alerts"]
         return self.async_show_menu(step_id="init", menu_options=menu_options)
+
+    async def async_step_product_alerts(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> FlowResult:
+        """Group all profile operations under one options-flow submenu."""
+        return self.async_show_menu(
+            step_id="product_alerts",
+            menu_options=["add_profile", "edit_profile", "remove_profile"],
+        )
 
     async def async_step_settings(
         self,
@@ -911,6 +920,9 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                 merged.update(user_input)
                 merged[CONF_STORE_RADIUS_KM] = radius_km
                 merged[CONF_MAX_STORES] = max_stores
+                merged[CONF_ENABLE_SIDEBAR_PANEL] = bool(
+                    user_input.get(CONF_ENABLE_SIDEBAR_PANEL, True)
+                )
                 merged[CONF_USER_PROFILES] = self._profiles
                 return self.async_create_entry(title="", data=merged)
             except (KeyError, TypeError, ValueError, OverflowError):
@@ -928,6 +940,7 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
             CONF_MAX_STORES,
             self._entry.data.get(CONF_MAX_STORES, DEFAULT_MAX_STORES),
         )
+        current_panel = self._entry.options.get(CONF_ENABLE_SIDEBAR_PANEL, True)
         schema = vol.Schema(
             {
                 vol.Required(CONF_STORE_RADIUS_KM, default=current_radius): vol.All(
@@ -936,6 +949,7 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                 vol.Required(CONF_MAX_STORES, default=current_max): vol.All(
                     vol.Coerce(int), vol.Range(min=1, max=20)
                 ),
+                vol.Required(CONF_ENABLE_SIDEBAR_PANEL, default=current_panel): bool,
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)
@@ -1046,8 +1060,22 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
         return [
             selector.SelectOptionDict(
                 value=p[CONF_PROFILE_ID],
-                label=p.get(CONF_PROFILE_NICKNAME) or p.get(CONF_PROFILE_PERSON) or p[CONF_PROFILE_ID],
+                label=(
+                    p.get(CONF_PROFILE_NICKNAME)
+                    or _person_display_name(self.hass, p.get(CONF_PROFILE_PERSON))
+                    or p[CONF_PROFILE_ID]
+                ),
             )
             for p in self._profiles
             if p.get(CONF_PROFILE_ID)
         ]
+
+
+def _person_display_name(hass, entity_id: str | None) -> str | None:
+    """Prefer the configured person entity's visible name over its entity ID."""
+    if not entity_id:
+        return None
+    state = hass.states.get(entity_id)
+    if state is None:
+        return None
+    return state.attributes.get("friendly_name") or state.name

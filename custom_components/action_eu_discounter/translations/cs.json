@@ -140,17 +140,18 @@
         "title": "⚙️ Možnosti Action.com",
         "menu_options": {
           "settings": "📍 Hledání prodejen",
-          "login": "🍪 Nahradit cookies relace",
-          "add_profile": "🔔 Přidat upozornění",
-          "edit_profile": "✏️ Upravit upozornění",
-          "remove_profile": "🗑️ Odstranit upozornění"
+          "product_alerts": "🔔 Product alerts"
         }
       },
       "settings": {
         "title": "📍 Hledání prodejen",
         "data": {
           "store_radius_km": "Okruh (km)",
-          "max_stores": "Maximální počet prodejen"
+          "max_stores": "Maximální počet prodejen",
+          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
         }
       },
       "login": {
@@ -187,19 +188,19 @@
       },
       "profile_external": {
         "title": "👤 Upozornění na produkt: externí příjemce",
-        "description": "Vyberte akci ve vizuálním editoru. Proměnné title a message obsahují zprávu.",
+        "description": "Choose an action in the visual editor. Templates are rendered before the action runs. Available variables: {{ title }}, {{ message }}, {{ markdown }}, {{ matches }}. Example: title: *{{ title }}* and message: {{ message }}.",
         "data": {
           "nickname": "Přezdívka",
           "notification_actions": "Akce upozornění"
         },
         "data_description": {
           "nickname": "Jméno příjemce bez účtu HA.",
-          "notification_actions": "Vyberte akci, příjemce a zprávu."
+          "notification_actions": "Example for a notify action: title **{{ title }}**, message **{{ message }}**. These variables are replaced with the current product-alert title and message."
         }
       },
       "profile_watch": {
         "title": "🔎 Upozornění na produkt: sledování",
-        "description": "Vyberte klíčová slova nebo stálé kategorie. Prázdný seznam nenajde nic.",
+        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Klíčová slova",
           "categories": "Hlavní kategorie",
@@ -223,9 +224,18 @@
       },
       "profile_categories": {
         "title": "🔎 Upozornění na produkty: kategorie",
-        "description": "Výběrem hlavní kategorie označíte všechny její uvedené podkategorie. Jednotlivé kategorie můžete odebrat a výběr zúžit.",
+        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
         "data": {
           "categories": "Sledované kategorie"
+        }
+      },
+      "product_alerts": {
+        "title": "🔔 Product alerts",
+        "description": "Add, edit, or remove product alerts. Use the Action.com sidebar panel for the interactive category tree and a live product preview.",
+        "menu_options": {
+          "add_profile": "➕ Add",
+          "edit_profile": "✏️ Edit",
+          "remove_profile": "🗑️ Remove"
         }
       }
     },

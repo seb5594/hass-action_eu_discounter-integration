@@ -140,17 +140,18 @@
         "title": "⚙️ Možnosti Action.com",
         "menu_options": {
           "settings": "📍 Iskanje trgovin",
-          "login": "🍪 Zamenjaj piškotke seje",
-          "add_profile": "🔔 Dodaj obvestilo",
-          "edit_profile": "✏️ Uredi obvestilo",
-          "remove_profile": "🗑️ Odstrani obvestilo"
+          "product_alerts": "🔔 Product alerts"
         }
       },
       "settings": {
         "title": "📍 Iskanje trgovin",
         "data": {
           "store_radius_km": "Polmer (km)",
-          "max_stores": "Največje število trgovin"
+          "max_stores": "Največje število trgovin",
+          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
         }
       },
       "login": {
@@ -187,19 +188,19 @@
       },
       "profile_external": {
         "title": "👤 Obvestilo o izdelku: zunanji prejemnik",
-        "description": "Izberite dejanje v vizualnem urejevalniku. Spremenljivki title in message vsebujeta sporočilo.",
+        "description": "Choose an action in the visual editor. Templates are rendered before the action runs. Available variables: {{ title }}, {{ message }}, {{ markdown }}, {{ matches }}. Example: title: *{{ title }}* and message: {{ message }}.",
         "data": {
           "nickname": "Vzdevek",
           "notification_actions": "Dejanja obveščanja"
         },
         "data_description": {
           "nickname": "Ime prejemnika brez računa HA.",
-          "notification_actions": "Izberite dejanje, prejemnika in sporočilo."
+          "notification_actions": "Example for a notify action: title **{{ title }}**, message **{{ message }}**. These variables are replaced with the current product-alert title and message."
         }
       },
       "profile_watch": {
         "title": "🔎 Obvestilo o izdelku: spremljanje",
-        "description": "Izberite ključne besede ali stalne kategorije. Prazen seznam ne da zadetkov.",
+        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Ključne besede",
           "categories": "Glavne kategorije",
@@ -223,9 +224,18 @@
       },
       "profile_categories": {
         "title": "🔎 Opozorilo o izdelkih: kategorije",
-        "description": "Z izbiro glavne kategorije izberete tudi njene podkategorije. Posamezne kategorije lahko odznačite in tako zožite izbor.",
+        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
         "data": {
           "categories": "Kategorije za spremljanje"
+        }
+      },
+      "product_alerts": {
+        "title": "🔔 Product alerts",
+        "description": "Add, edit, or remove product alerts. Use the Action.com sidebar panel for the interactive category tree and a live product preview.",
+        "menu_options": {
+          "add_profile": "➕ Add",
+          "edit_profile": "✏️ Edit",
+          "remove_profile": "🗑️ Remove"
         }
       }
     },

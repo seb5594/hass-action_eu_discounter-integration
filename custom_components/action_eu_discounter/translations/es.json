@@ -140,17 +140,18 @@
         "title": "⚙️ Opciones de Action.com",
         "menu_options": {
           "settings": "📍 Buscar tiendas",
-          "login": "🍪 Reemplazar cookies de sesión",
-          "add_profile": "🔔 Añadir alerta",
-          "edit_profile": "✏️ Editar alerta",
-          "remove_profile": "🗑️ Eliminar alerta"
+          "product_alerts": "🔔 Product alerts"
         }
       },
       "settings": {
         "title": "📍 Buscar tiendas",
         "data": {
           "store_radius_km": "Radio (km)",
-          "max_stores": "Máximo de tiendas"
+          "max_stores": "Máximo de tiendas",
+          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
         }
       },
       "login": {
@@ -187,19 +188,19 @@
       },
       "profile_external": {
         "title": "👤 Alerta de producto: destinatario externo",
-        "description": "Elige una acción en el editor visual. Las variables title y message contienen el aviso.",
+        "description": "Choose an action in the visual editor. Templates are rendered before the action runs. Available variables: {{ title }}, {{ message }}, {{ markdown }}, {{ matches }}. Example: title: *{{ title }}* and message: {{ message }}.",
         "data": {
           "nickname": "Apodo",
           "notification_actions": "Acciones de notificación"
         },
         "data_description": {
           "nickname": "Nombre del destinatario sin cuenta HA.",
-          "notification_actions": "Selecciona la acción, destinatario y mensaje."
+          "notification_actions": "Example for a notify action: title **{{ title }}**, message **{{ message }}**. These variables are replaced with the current product-alert title and message."
         }
       },
       "profile_watch": {
         "title": "🔎 Alerta de producto: seguimiento",
-        "description": "Elige palabras clave o categorías fijas. Una lista vacía no da resultados.",
+        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Palabras clave",
           "categories": "Categorías principales",
@@ -223,9 +224,18 @@
       },
       "profile_categories": {
         "title": "🔎 Alerta de productos: categorías",
-        "description": "Al elegir una categoría principal se seleccionan sus subcategorías. Puedes desmarcar categorías individuales para afinar la selección.",
+        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
         "data": {
           "categories": "Categorías vigiladas"
+        }
+      },
+      "product_alerts": {
+        "title": "🔔 Product alerts",
+        "description": "Add, edit, or remove product alerts. Use the Action.com sidebar panel for the interactive category tree and a live product preview.",
+        "menu_options": {
+          "add_profile": "➕ Add",
+          "edit_profile": "✏️ Edit",
+          "remove_profile": "🗑️ Remove"
         }
       }
     },

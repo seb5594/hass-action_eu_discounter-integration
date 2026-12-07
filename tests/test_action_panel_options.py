@@ -1,0 +1,92 @@
+"""Options-flow regression tests for panel access and grouped product alerts."""
+
+from __future__ import annotations
+
+import asyncio
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from custom_components.action_eu_discounter.config_flow import ActionDiscounterOptionsFlow
+from custom_components.action_eu_discounter.const import (
+    CONF_ENABLE_SIDEBAR_PANEL,
+    CONF_MAX_STORES,
+    CONF_PROFILE_ID,
+    CONF_PROFILE_NICKNAME,
+    CONF_PROFILE_PERSON,
+    CONF_STORE_RADIUS_KM,
+    CONF_USER_PROFILES,
+)
+
+
+def _flow(profiles=()):
+    entry = SimpleNamespace(
+        data={},
+        options={CONF_USER_PROFILES: list(profiles)},
+    )
+    return ActionDiscounterOptionsFlow(entry)
+
+
+def test_options_menu_removes_cookie_replace_and_groups_profile_actions():
+    flow = _flow()
+    flow.async_show_menu = Mock(return_value="menu")
+
+    assert asyncio.run(flow.async_step_init()) == "menu"
+    assert flow.async_show_menu.call_args.kwargs["menu_options"] == [
+        "settings",
+        "product_alerts",
+    ]
+
+    assert asyncio.run(flow.async_step_product_alerts()) == "menu"
+    assert flow.async_show_menu.call_args.kwargs["step_id"] == "product_alerts"
+    assert flow.async_show_menu.call_args.kwargs["menu_options"] == [
+        "add_profile",
+        "edit_profile",
+        "remove_profile",
+    ]
+
+
+def test_panel_option_defaults_on_for_existing_entries_and_can_be_disabled():
+    flow = _flow()
+    flow.async_show_form = Mock(return_value="form")
+    assert asyncio.run(flow.async_step_settings()) == "form"
+    schema = flow.async_show_form.call_args.kwargs["data_schema"]
+    panel_field = next(key for key in schema.schema if key.schema == CONF_ENABLE_SIDEBAR_PANEL)
+    default = panel_field.default
+    if callable(default):
+        default = default()
+    assert default is True
+
+    flow.async_create_entry = Mock(return_value="saved")
+    result = asyncio.run(
+        flow.async_step_settings(
+            {
+                CONF_STORE_RADIUS_KM: 25,
+                CONF_MAX_STORES: 5,
+                CONF_ENABLE_SIDEBAR_PANEL: False,
+            }
+        )
+    )
+    assert result == "saved"
+    assert flow.async_create_entry.call_args.kwargs["data"][CONF_ENABLE_SIDEBAR_PANEL] is False
+
+
+def test_profile_choices_use_friendly_person_name():
+    flow = _flow(
+        [
+            {
+                CONF_PROFILE_ID: "person_profile",
+                CONF_PROFILE_NICKNAME: "",
+                CONF_PROFILE_PERSON: "person.jeanine",
+            }
+        ]
+    )
+    flow.hass = SimpleNamespace(
+        states=SimpleNamespace(
+            get=lambda _entity_id: SimpleNamespace(
+                name="Jeanine",
+                attributes={"friendly_name": "Jeanine Example"},
+            )
+        )
+    )
+
+    assert flow._profile_options() == [{"value": "person_profile", "label": "Jeanine Example"}]

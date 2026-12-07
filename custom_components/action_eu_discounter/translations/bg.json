@@ -140,17 +140,18 @@
         "title": "⚙️ Настройки на Action.com",
         "menu_options": {
           "settings": "📍 Търсене на магазини",
-          "login": "🍪 Подмяна на бисквитките на сесията",
-          "add_profile": "🔔 Добавяне на известие",
-          "edit_profile": "✏️ Редактиране на известие",
-          "remove_profile": "🗑️ Премахване на известие"
+          "product_alerts": "🔔 Product alerts"
         }
       },
       "settings": {
         "title": "📍 Търсене на магазини",
         "data": {
           "store_radius_km": "Радиус (км)",
-          "max_stores": "Максимален брой магазини"
+          "max_stores": "Максимален брой магазини",
+          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
         }
       },
       "login": {
@@ -187,19 +188,19 @@
       },
       "profile_external": {
         "title": "👤 Продуктово известие: външен получател",
-        "description": "Изберете действие във визуалния редактор. Променливите title и message съдържат съобщението.",
+        "description": "Choose an action in the visual editor. Templates are rendered before the action runs. Available variables: {{ title }}, {{ message }}, {{ markdown }}, {{ matches }}. Example: title: *{{ title }}* and message: {{ message }}.",
         "data": {
           "nickname": "Псевдоним",
           "notification_actions": "Действия за известяване"
         },
         "data_description": {
           "nickname": "Име на получател без HA акаунт.",
-          "notification_actions": "Изберете действие, получател и съобщение."
+          "notification_actions": "Example for a notify action: title **{{ title }}**, message **{{ message }}**. These variables are replaced with the current product-alert title and message."
         }
       },
       "profile_watch": {
         "title": "🔎 Продуктово известие: наблюдение",
-        "description": "Изберете ключови думи или постоянни категории. Празният списък не дава резултати.",
+        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Ключови думи",
           "categories": "Основни категории",
@@ -223,9 +224,18 @@
       },
       "profile_categories": {
         "title": "🔎 Сигнал за продукт: категории",
-        "description": "Изборът на основна категория маркира нейните подкатегории. Можете да премахнете отметката на отделни категории, за да стесните избора.",
+        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
         "data": {
           "categories": "Следени категории"
+        }
+      },
+      "product_alerts": {
+        "title": "🔔 Product alerts",
+        "description": "Add, edit, or remove product alerts. Use the Action.com sidebar panel for the interactive category tree and a live product preview.",
+        "menu_options": {
+          "add_profile": "➕ Add",
+          "edit_profile": "✏️ Edit",
+          "remove_profile": "🗑️ Remove"
         }
       }
     },

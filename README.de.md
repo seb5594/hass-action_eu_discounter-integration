@@ -118,11 +118,11 @@ Jedes Profil hat:
 | ✨ **Spitzname** | Bezeichnung in Sensor-Namen („Partnerin", „Alex", „Mama"…) |
 | 🏠 **HA-Person** *(optional)* | Bindung an eine bestehende `person.*`-Entität |
 | 🔎 **Stichworte** | Jeder Suchbegriff wird als eigener Chip gespeichert und ohne Beachtung der Groß-/Kleinschreibung mit Titel / Code / EAN / Kategoriename abgeglichen |
-| 🗂️ **Kategorien** | Zuerst Hauptkategorien wählen; im nächsten Schritt sind deren Unterkategorien vorausgewählt und können einzeln angepasst werden. |
+| 🗂️ **Kategorien** | Im Action.com-Seitenleisten-Panel zeigt ein Baum Haupt- und Unterkategorien. Die Auswahl der Hauptkategorie aktiviert alle Unterkategorien; sie können danach einzeln geändert werden. |
 | 🆕 **Neuheiten beobachten** / 🏷️ **Wochenangebote beobachten** | Pro Quelle schaltbar |
 | 📅 **Zeitraum Angebote** | Nur aktuelle Woche, oder aktuelle + nächste Woche (nächste Woche kommt aus der Action.com-App und bleibt ein experimenteller Haken) |
 | 📣 **Benachrichtigungs-Service** *(optional)* | JEDER Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, `notify.familien_gruppe`, … |
-| ⚙️ **Benachrichtigungs-Daten-Template** *(YAML, optional)* | Freies YAML als Service-Payload. Immer verfügbar: `{{ title }}` und `{{ message }}` |
+| ⚙️ **Benachrichtigungs-Daten** *(optional)* | Felder werden vor dem Ausführen der Aktion mit HA-Jinja gerendert. Verfügbar: `{{ title }}`, `{{ message }}`, `{{ markdown }}`, `{{ matches }}` |
 
 ### 📨 Template-Variablen im Benachrichtigungskanal
 
@@ -172,6 +172,13 @@ klickbar und öffnet die Action.com-App) und allem, was du unter `data:` ergänz
 Kombiniert mit der mitgelieferten Automation-Blueprint
 ([`blueprints/automation/action_notify_profile.yaml`](blueprints/automation/action_notify_profile.yaml))
 wird eine Nachricht nur bei *neuen* Matches ausgelöst.
+
+Auch benutzerdefinierte Aktionen rendern verschachtelte Jinja-Ausdrücke vor dem Aufruf. Ein Notify-Service, der `title` und `message` erwartet, kann beispielsweise diese Werte erhalten, statt die Vorlagen als Klartext zu senden:
+
+```yaml
+title: "*{{ title }}*"
+message: "{{ message }}"
+```
 
 ## 📡 Entitäten & Dienste
 
@@ -233,6 +240,16 @@ Rahmen des EU-Markenrechts — siehe [`DISCLAIMER.md`](DISCLAIMER.md).
 
 [MIT](LICENSE) — der Integrations-Code ist frei wie Bier 🍻 (ironisch, denn bei Action.com
 gibt's wirklich günstiges Bier 😉).
+
+## 🧭 Action.com-Seitenleiste
+
+Die Integration fügt standardmäßig ein gemeinsames **Action.com**-Panel zur Home-Assistant-Seitenleiste hinzu. Der Schalter dafür befindet sich unter **Einstellungen → Geräte & Dienste → Action.com → Optionen → Einstellungen** und ist beim Einrichten neuer sowie vorhandener Einträge aktiviert. Das Panel bündelt alle aktivierten, geladenen Ländershops; die Option kann pro Eintrag ausgeschaltet werden. Panel und Bonzugriff sind auf Home-Assistant-Administratoren beschränkt.
+
+Die Tabs **Neuheiten** und **Angebote** zeigen die tatsächlich als neu bzw. wöchentliches Angebot gekennzeichneten Produkte. Angebote sind nach aktueller und nächster Woche gruppiert. Suche, Kategorie-Filter und Sortierung nach Name, Kategorie oder Preis helfen beim Finden. **Alles** und die Produktalarm-Tabs zeigen, welche Produkte zu jedem Alarmprofil passen; der Tab-Name verwendet den Spitznamen oder ersatzweise den Anzeigenamen der verknüpften Home-Assistant-Person.
+
+Unter **Produktalarme verwalten** lassen sich Profile direkt im Panel hinzufügen, bearbeiten und entfernen. Suchbegriffe werden als Chips gepflegt. Die Kategorieauswahl ist ein echter, eingerückter Baum: Die Checkbox einer Hauptkategorie wählt alle Nachfahren aus; einzelne Unterkategorien lassen sich danach gezielt abwählen oder ergänzen. Unvollständig gewählte Äste zeigen einen Zwischenzustand. Benachrichtigungsaktionen bleiben in den Optionen des Config Entry konfigurierbar.
+
+Der Tab **Kassenbons** erscheint, sobald ein verbundenes Konto authentifiziert ist oder lokale Bons vorhanden sind. Die Bonliste ist durchgehend scrollbar, neueste Käufe stehen oben. Ein Suchlauf meldet Treffer laufend, während die übrigen Bonpositionen asynchron durchsucht werden. Die Bonansicht verwendet die gespeicherten originalen Action.com-Bondaten und bietet eine Verknüpfung zur Action-App zur Verifizierung.
 
 ## Lovelace-Karten
 

@@ -175,6 +175,8 @@ class SearchReceiptsUseCase:
         query: str,
         max_receipts: int = 0,
         on_receipt: Callable[[DigitalReceiptSummary, dict], Awaitable[None]] | None = None,
+        on_summaries: Callable[[int], Awaitable[None]] | None = None,
+        on_progress: Callable[[int, int, list[ReceiptSearchHit]], Awaitable[None]] | None = None,
     ) -> ReceiptSearchReport:
         """Scan receipts, optionally archiving each official receipt as it is read."""
         if not self._auth.is_authenticated:
@@ -186,7 +188,10 @@ class SearchReceiptsUseCase:
             locale=locale,
             max_receipts=max_receipts,
         )
+        if on_summaries is not None:
+            await on_summaries(len(summaries))
         details: list[DigitalReceiptDetail] = []
+        scanned_items = 0
         for summary in summaries:
             fetch_record = getattr(self._account, "fetch_receipt_record", None)
             if on_receipt is not None and fetch_record is not None:
@@ -197,10 +202,14 @@ class SearchReceiptsUseCase:
             else:
                 detail = await self._account.fetch_receipt_detail(locale, summary)
             details.append(detail)
+            scanned_items += len(detail.line_items)
+            if on_progress is not None:
+                partial_hits = filter_receipts_by_query([detail], query)
+                await on_progress(len(details), scanned_items, partial_hits)
 
         # return filter_receipts_by_query(details, query)
         return ReceiptSearchReport(
             hits=filter_receipts_by_query(details, query),
             scanned_receipts=len(details),
-            scanned_items=sum(len(detail.line_items) for detail in details),
+            scanned_items=scanned_items,
         )

@@ -117,12 +117,12 @@ Each profile has:
 | --- | --- |
 | ✨ **Nickname** | Label used in sensor names ("Partner", "Alex", "Mum", …) |
 | 🏠 **HA person** *(optional)* | Bind to an existing `person.*` entity |
-| 🔎 **Keywords** | Comma-separated list, matched case-insensitively against title / code / EAN / category name |
-| 🗂️ **Categories** | The complete category sitemap, including subcategories such as `wohnen/bettwasche`; the selector marks main categories with `📁` and subcategories with `↳`. |
+| 🔎 **Keywords** | Added as individual chips and matched case-insensitively against title / code / EAN / category name |
+| 🗂️ **Categories** | The sidebar panel shows a tree of main and subcategories. Selecting a main category selects all descendants; each subcategory can be refined individually. |
 | 🆕 **Watch new arrivals** / 🏷️ **Watch weekly deals** | Toggle per source |
 | 📅 **Deal scope** | Current week only, or current + next week (next week comes from the Action.com app and remains an experimental hook) |
 | 📣 **Notification service** *(optional)* | ANY Home Assistant service: `notify.mobile_app_alex`, `script.notify_partner`, `telegram_bot.send_message`, `notify.family_group`, … |
-| ⚙️ **Notification data template** *(YAML, optional)* | Freeform YAML sent as the service call's payload. Two variables are always available: `{{ title }}` and `{{ message }}` |
+| ⚙️ **Notification data** *(optional)* | Fields are rendered with HA Jinja before the action runs. Available variables: `{{ title }}`, `{{ message }}`, `{{ markdown }}`, `{{ matches }}` |
 
 ### 📨 Template variables in your notification channel
 
@@ -171,6 +171,15 @@ fires `script.notify_partner` with the rendered title, the match digest as `mess
 plus whatever you added to `data:`. Combine it with the bundled automation blueprint
 ([`blueprints/automation/action_notify_profile.yaml`](blueprints/automation/action_notify_profile.yaml))
 to trigger a notification only on *new* matches.
+
+Custom actions also render nested Jinja expressions before execution. A notify service
+that expects `title` and `message` can use (the expressions are rendered instead of
+being sent as literal text):
+
+```yaml
+title: "*{{ title }}*"
+message: "{{ message }}"
+```
 
 ## 📡 Entities & services
 
@@ -234,6 +243,16 @@ law — see [`DISCLAIMER.md`](DISCLAIMER.md).
 
 [MIT](LICENSE) — the integration code is free as in beer 🍻 (ironically, since Action.com
 has really cheap beer 😉).
+
+## 🧭 Action.com sidebar
+
+The integration adds a shared **Action.com** panel to the Home Assistant sidebar by default. Its checkbox is under **Settings → Devices & services → Action.com → Options → Settings** and starts enabled for both new and existing entries. The panel combines every enabled, loaded storefront; you can turn it off per entry. The panel and receipt access are restricted to Home Assistant administrators.
+
+The **New arrivals** and **Offers** tabs use the catalog's actual new-arrival and weekly-deal flags. Offers are grouped into current and next week. Search, category filters and sorting by name, category or price help find products. **All** and the product-alert tabs show which products match each profile; a tab uses the nickname, or the linked Home Assistant person's display name when no nickname is set.
+
+Use **Manage product alerts** to add, edit or remove profiles in the panel. Search terms are maintained as chips. Category selection uses a nested tree: checking a main category selects all descendants, and individual subcategories can then be checked or cleared. Partially selected branches show an indeterminate state. Notification actions remain configurable in the config-entry options.
+
+The **Receipts** tab appears when a connected account is authenticated or local receipts are available. Its list scrolls without pagination and sorts newest first. Receipt search streams matches while the remaining receipts are scanned asynchronously. Receipt details use the original Action.com receipt data and include a link to the Action app for verification.
 
 ## Lovelace cards
 

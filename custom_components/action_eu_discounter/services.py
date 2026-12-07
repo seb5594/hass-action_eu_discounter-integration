@@ -312,14 +312,39 @@ def _render_channel_payload(
     return rendered
 
 
+def _render_action_templates(hass, value, variables):
+    """Render Jinja in nested custom action fields before the action is invoked.
+
+    Some custom notify actions forward message fields without Home Assistant's usual
+    script-template pass. Rendering the selected action data explicitly ensures that
+    ``{{ title }}`` and ``{{ message }}`` arrive as values instead of literal text.
+    """
+    if isinstance(value, dict):
+        return {
+            key: _render_action_templates(hass, item, variables)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_render_action_templates(hass, item, variables) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_render_action_templates(hass, item, variables) for item in value)
+    if isinstance(value, str) and ("{{" in value or "{%" in value):
+        return Template(value, hass).async_render(variables=variables)
+    return value
+
+
 async def async_dispatch_product_alert(hass, profile, digest, *, context=None):
     """Dispatch a configured action or route only to the person's own mobile devices."""
     if profile.notification_actions:
-        script = Script(hass, list(profile.notification_actions), "Action.com product alert", DOMAIN)
-        await script.async_run(run_variables={
-            "title": digest.title, "message": digest.message,
-            "markdown": digest.markdown, "matches": list(digest.matches),
-        }, context=context)
+        variables = {
+            "title": digest.title,
+            "message": digest.message,
+            "markdown": digest.markdown,
+            "matches": list(digest.matches),
+        }
+        actions = _render_action_templates(hass, list(profile.notification_actions), variables)
+        script = Script(hass, actions, "Action.com product alert", DOMAIN)
+        await script.async_run(run_variables=variables, context=context)
         return
     person = hass.states.get(profile.person_entity_id) if profile.person_entity_id else None
     user_id = person.attributes.get("user_id") if person else None

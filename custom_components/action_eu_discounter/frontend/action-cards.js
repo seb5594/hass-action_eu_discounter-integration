@@ -294,7 +294,7 @@ class BaseActionCard extends HTMLElement {
   async service(name,data={}) {
     if(!this._hass)throw Error("Home Assistant unavailable");
     const response=await this._hass.callWS({type:"call_service",domain:DOMAIN,service:name,return_response:true,
-      service_data:{...data,...(this._config.entry_id?{entry_id:this._config.entry_id}:{})}});
+      service_data:{...data,...(data.entry_id||this._config.entry_id?{entry_id:data.entry_id||this._config.entry_id}:{})}});
     return response.response ?? response;
   }
   money(v,c){if(v===null||v===undefined||v==="")return "";try{return new Intl.NumberFormat(this._hass.language,{style:"currency",currency:c||"EUR"}).format(v)}catch{return String(v)}}
@@ -309,9 +309,11 @@ class ActionDealsCard extends BaseActionCard {
   setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout==="list"?"list":"grid";this._category=this._category||"";this._sort=this._sort||"name";super.setConfig(c)}
   set hass(h){super.hass=h;if(this._ready&&!this._started){this._started=true;this.load()}}
   load(){return this.run(async()=>{const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{};this._counts=r.offer_counts_by_week||{};this._authed=!!r.is_authenticated})}
-  // Upcoming week offers live behind the authenticated account; keep the chip
-  // visible but inert when the user is not signed in.
-  get _nextEffective(){return this._next&&this._authed}
+  // Show next-week data whenever it is already available in the catalog. The
+  // public preview/leaflet can provide it even if receipt authentication failed.
+  get _hasNextOffers(){return Number(this._counts?.next_week||0)>0||this._rows.some(x=>x.scope==="next_week")}
+  get _nextEffective(){return this._next&&(this._authed||this._hasNextOffers)}
+  get _nextLocked(){return this._next&&!this._authed&&!this._hasNextOffers}
   get dealsUi(){return dealUiLabels[(this._hass?.language||"en").split("-")[0]]||dealUiLabels.en}
   render(){
     if(!this._config||!this._hass)return;
@@ -329,7 +331,7 @@ class ActionDealsCard extends BaseActionCard {
     const nextCount=this._counts?.next_week??this._rows.filter(x=>x.scope==="next_week").length;
     weekTabs.append(
       weekTab(t[1],currentCount,this._current,false,()=>{this._current=!this._current;this.render()}),
-      weekTab(this._authed?t[2]:(t[2]+" 🔒"),nextCount,this._nextEffective,!this._authed,()=>{if(this._authed){this._next=!this._next;this.render()}}),
+      weekTab(this._nextLocked?(t[2]+" 🔒"):t[2],nextCount,this._nextEffective,this._nextLocked,()=>{if(!this._nextLocked){this._next=!this._next;this.render()}}),
     );
     controls.append(weekTabs);
 
@@ -345,7 +347,7 @@ class ActionDealsCard extends BaseActionCard {
     for(const [value,label] of [["name",ui.nameSort],["category",ui.categorySort]]){const option=node("option",label);option.value=value;sort.append(option)}
     sort.value=this._sort;sort.addEventListener("change",()=>{this._sort=sort.value;draw()});filters.append(sort);
     controls.append(filters);body.append(controls);
-    if(this._next&&!this._authed)body.append(node("div",t[18]||"Sign in to see upcoming offers.","small"));
+    if(this._nextLocked)body.append(node("div",t[18]||"Sign in to see upcoming offers.","small"));
 
     const results=node("div",undefined,"deal-results");body.append(results);
     const draw=()=>{
@@ -639,6 +641,7 @@ class ActionReceiptsCard extends BaseActionCard {
     }catch(error){if(dialog.isConnected)loading.textContent=(ui.originalError||"The archived receipt could not be opened.")+" "+(error.message||String(error));}
   }
   originalMeta(label,value){const row=node("div",undefined,"original-meta-row");row.append(node("span",label),node("strong",value));return row}
+  officialWordmark(){return actionWordmark()}
   appendReceiptBreakdown(item,row,detail){
     if(!detail)return;
     const ui=this.receiptDetailsUi,box=node("div",undefined,"receipt-breakdown");let populated=false;
@@ -675,6 +678,7 @@ class ActionReceiptsCard extends BaseActionCard {
     if(populated)item.append(box);
   }
   render(){if(!this._config||!this._hass)return;
+    if(this._config.modal_only){this.shadowRoot.replaceChildren(node("style",css));return;}
     const previousInput=this.shadowRoot.activeElement?.type==="search"?this.shadowRoot.activeElement:null;
     const selection=previousInput?{start:previousInput.selectionStart,end:previousInput.selectionEnd}:null;
     const t=this.t,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[5]);header.append(button(t[7],()=>this.load()));

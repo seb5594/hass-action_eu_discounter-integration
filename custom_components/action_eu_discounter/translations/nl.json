@@ -140,17 +140,18 @@
         "title": "⚙️ Action.com-opties",
         "menu_options": {
           "settings": "📍 Winkels zoeken",
-          "login": "🍪 Sessiecookie vervangen",
-          "add_profile": "🔔 Productmelding toevoegen",
-          "edit_profile": "✏️ Productmelding bewerken",
-          "remove_profile": "🗑️ Productmelding verwijderen"
+          "product_alerts": "🔔 Product alerts"
         }
       },
       "settings": {
         "title": "📍 Winkels zoeken",
         "data": {
           "store_radius_km": "Zoekradius (km)",
-          "max_stores": "Maximumaantal winkels"
+          "max_stores": "Maximumaantal winkels",
+          "enable_sidebar_panel": "Show the Action.com sidebar panel"
+        },
+        "data_description": {
+          "enable_sidebar_panel": "Enabled by default. The panel combines data from all enabled Action.com entries."
         }
       },
       "login": {
@@ -187,19 +188,19 @@
       },
       "profile_external": {
         "title": "👤 Productmelding: externe ontvanger",
-        "description": "Kies een actie in de visuele editor. De variabelen title en message bevatten de melding.",
+        "description": "Choose an action in the visual editor. Templates are rendered before the action runs. Available variables: {{ title }}, {{ message }}, {{ markdown }}, {{ matches }}. Example: title: *{{ title }}* and message: {{ message }}.",
         "data": {
           "nickname": "Bijnaam",
           "notification_actions": "Meldingsacties"
         },
         "data_description": {
           "nickname": "Naam van de ontvanger zonder HA-account.",
-          "notification_actions": "Kies de actie, ontvanger en berichtvelden."
+          "notification_actions": "Example for a notify action: title **{{ title }}**, message **{{ message }}**. These variables are replaced with the current product-alert title and message."
         }
       },
       "profile_watch": {
         "title": "🔎 Productmelding: productbewaking",
-        "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
+        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
         "data": {
           "keywords": "🔎 Zoekwoorden",
           "categories": "Hoofdcategorieën",
@@ -223,9 +224,18 @@
       },
       "profile_categories": {
         "title": "🔎 Productmelding: categorieën",
-        "description": "Als je een hoofdcategorie kiest, worden de bijbehorende subcategorieën geselecteerd. Je kunt categorieën afzonderlijk uitvinken om de selectie te verfijnen.",
+        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
         "data": {
           "categories": "Categorieën om te volgen"
+        }
+      },
+      "product_alerts": {
+        "title": "🔔 Product alerts",
+        "description": "Add, edit, or remove product alerts. Use the Action.com sidebar panel for the interactive category tree and a live product preview.",
+        "menu_options": {
+          "add_profile": "➕ Add",
+          "edit_profile": "✏️ Edit",
+          "remove_profile": "🗑️ Remove"
         }
       }
     },

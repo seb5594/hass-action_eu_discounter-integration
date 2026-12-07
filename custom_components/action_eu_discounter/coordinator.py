@@ -391,9 +391,12 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self.consecutive_failures = 0
         return snapshot
 
-    async def async_list_receipts(self):
+    async def async_list_receipts(self, *, force_refresh: bool = False):
         """Merge newly discovered receipts with the local two-year receipt archive."""
         await self._ensure_oauth()
+        if force_refresh:
+            self._receipt_summaries_cache = None
+            self._receipt_summaries_expires_at = 0.0
         if self._receipt_summaries_cache is None or time() >= self._receipt_summaries_expires_at:
             async with self._receipt_summaries_lock:
                 if self._receipt_summaries_cache is None or time() >= self._receipt_summaries_expires_at:
@@ -431,6 +434,22 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                     self._receipt_summaries_expires_at = time() + 60
         return list(self._receipt_summaries_cache)
 
+    async def async_list_archived_receipts(self, *, ensure_auth: bool = True):
+        """List locally archived receipts even when the Action.com session is offline."""
+        if ensure_auth:
+            await self._ensure_oauth()
+        if not self._receipt_archive_ready:
+            await self._receipt_archive.async_initialize()
+            self._receipt_archive_ready = True
+        return await self._receipt_archive.async_summaries()
+
+    async def async_archived_receipt_ids(self) -> set[str]:
+        """Return IDs whose original Action.com payload is saved in SQLite."""
+        if not self._receipt_archive_ready:
+            await self._receipt_archive.async_initialize()
+            self._receipt_archive_ready = True
+        return await self._receipt_archive.async_receipt_ids()
+
     async def async_get_receipt(self, summary, include_qr=False):
         """Load one receipt from SQLite or capture and save it from Action.com."""
         await self._ensure_oauth()
@@ -463,6 +482,10 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
     async def async_delete_receipt_archive(self) -> None:
         """Delete all archived receipt data for this config entry."""
         await self._receipt_archive.async_delete()
+        self._receipt_summaries_cache = None
+        self._receipt_summaries_expires_at = 0.0
+        self._receipt_archive_ready = False
+        self._receipt_membership_checked.clear()
 
     async def async_search_receipts(
         self,
@@ -473,7 +496,14 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         report = await self.async_search_receipts_report(query, max_receipts)
         return report.hits
 
-    async def async_search_receipts_report(self, query: str, max_receipts: int = 0):
+    async def async_search_receipts_report(
+        self,
+        query: str,
+        max_receipts: int = 0,
+        *,
+        on_summaries=None,
+        on_progress=None,
+    ):
         """Return receipt matches and scan diagnostics for the response service."""
         await self._ensure_oauth()
         if not self._receipt_archive_ready:
@@ -488,6 +518,8 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
             query,
             max_receipts,
             on_receipt=archive_receipt,
+            on_summaries=on_summaries,
+            on_progress=on_progress,
         )
 
     def _get_home_coordinates(self) -> tuple[float, float]:
