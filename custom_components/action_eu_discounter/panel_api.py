@@ -46,11 +46,13 @@ _MAX_PANEL_JOBS = 8
 
 
 def _loaded_entries(hass):
-    return [
-        entry
-        for entry in hass.config_entries.async_entries(DOMAIN)
-        if _is_panel_enabled(entry) and get_coordinator(hass, entry) is not None
-    ]
+    entries = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        enabled = _is_panel_enabled(entry)
+        coordinator = get_coordinator(hass, entry) if enabled else None
+        if enabled and coordinator is not None:
+            entries.append(entry)
+    return entries
 
 
 def _serialize_product(item: ProductItem, entry_id: str) -> dict[str, Any]:
@@ -147,6 +149,19 @@ async def async_panel_data(hass) -> dict[str, Any]:
     ]
     loaded_entries = _loaded_entries(hass)
     loaded_ids = {entry.entry_id for entry in loaded_entries}
+    _LOGGER.debug(
+        "Action.com panel bootstrap started: configured=%d loaded=%d entry_ids=%s",
+        len(configured_entries),
+        len(loaded_entries),
+        [entry.entry_id for entry in configured_entries],
+    )
+    for entry in configured_entries:
+        if entry.entry_id not in loaded_ids:
+            _LOGGER.warning(
+                "Action.com panel entry %s is enabled but has no coordinator; "
+                "panel data cannot be loaded until the config entry setup completes",
+                entry.entry_id,
+            )
     for entry in loaded_entries:
         coordinator = get_coordinator(hass, entry)
         snapshot = coordinator.data
@@ -186,6 +201,19 @@ async def async_panel_data(hass) -> dict[str, Any]:
         # discoverable before the first receipt has been archived.
         receipt_tab_available = True
 
+        _LOGGER.debug(
+            "Action.com panel entry %s snapshot: catalog_ready=%s authenticated=%s "
+            "new=%d deals=%d categories=%d profiles=%d archived_receipts=%d",
+            entry.entry_id,
+            snapshot is not None,
+            authenticated,
+            len(snapshot.new_arrivals) if snapshot else 0,
+            len(snapshot.weekly_deals) if snapshot else 0,
+            len(snapshot.categories) if snapshot else 0,
+            len(profiles),
+            len(entry_receipts),
+        )
+
         entries.append(
             {
                 "entry_id": entry.entry_id,
@@ -218,7 +246,7 @@ async def async_panel_data(hass) -> dict[str, Any]:
         ),
         reverse=True,
     )
-    return {
+    payload = {
         "entries": entries,
         "configured_entry_count": len(configured_entries),
         "pending_entry_count": len(configured_entries) - len(loaded_ids),
@@ -233,6 +261,34 @@ async def async_panel_data(hass) -> dict[str, Any]:
         ],
         "generated_at": time(),
     }
+    payload["diagnostics"] = {
+        "configured_entry_count": len(configured_entries),
+        "loaded_entry_count": len(loaded_entries),
+        "pending_entry_count": len(configured_entries) - len(loaded_ids),
+        "entry_ids": [entry.entry_id for entry in configured_entries],
+        "catalog_ready_entries": [
+            entry["entry_id"] for entry in entries if entry["catalog_ready"]
+        ],
+        "authenticated_entries": [
+            entry["entry_id"] for entry in entries if entry["is_authenticated"]
+        ],
+        "new_arrival_count": sum(len(entry["new_arrivals"]) for entry in entries),
+        "weekly_deal_count": sum(len(entry["weekly_deals"]) for entry in entries),
+        "category_count": sum(len(entry["categories"]) for entry in entries),
+        "receipt_count": len(receipts),
+    }
+    _LOGGER.debug(
+        "Action.com panel bootstrap completed: entries=%d pending=%d "
+        "new=%d deals=%d categories=%d receipts=%d authenticated=%s",
+        len(entries),
+        payload["pending_entry_count"],
+        payload["diagnostics"]["new_arrival_count"],
+        payload["diagnostics"]["weekly_deal_count"],
+        payload["diagnostics"]["category_count"],
+        len(receipts),
+        payload["diagnostics"]["authenticated_entries"],
+    )
+    return payload
 
 
 async def async_panel_receipts(hass) -> list[dict[str, Any]]:

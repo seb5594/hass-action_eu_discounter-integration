@@ -215,6 +215,40 @@ def test_panel_aggregates_archived_receipts_and_friendly_profile_names() -> None
     assert coordinator.live_calls == 1
 
 
+def test_panel_bootstrap_includes_diagnostics_and_logs_entry_counts(caplog) -> None:
+    snapshot = CatalogSnapshot(
+        locale=get_locale("de-de"),
+        deal_period=compute_weekly_deal_window(datetime(2026, 12, 7, tzinfo=UTC)),
+        categories=[CategoryNode("wohnen", "Wohnen", "https://www.action.com/de-de/c/wohnen/")],
+        moments=[],
+        new_arrivals=[ProductItem("Neue Lampe", "https://www.action.com/de-de/p/1/lampe", is_new=True)],
+        weekly_deals=[ProductItem("Deal Lampe", "https://www.action.com/de-de/p/2/deal", is_weekly_deal=True)],
+        recalls=[],
+        stores=[],
+        favorites=[],
+        user_matches={},
+    )
+    entry = _entry(coordinator=FakeCoordinator(authenticated=True, snapshot=snapshot))
+
+    result = asyncio.run(async_panel_data(FakeHass([entry])))
+
+    assert result["diagnostics"] == {
+        "configured_entry_count": 1,
+        "loaded_entry_count": 1,
+        "pending_entry_count": 0,
+        "entry_ids": ["entry-a"],
+        "catalog_ready_entries": ["entry-a"],
+        "authenticated_entries": ["entry-a"],
+        "new_arrival_count": 1,
+        "weekly_deal_count": 1,
+        "category_count": 1,
+        "receipt_count": 0,
+    }
+    assert "panel bootstrap started: configured=1 loaded=1" in caplog.text
+    assert "panel entry entry-a snapshot: catalog_ready=True authenticated=True" in caplog.text
+    assert "panel bootstrap completed: entries=1 pending=0" in caplog.text
+
+
 def test_empty_local_archive_still_exposes_receipt_tab_and_clear_action():
     coordinator = FakeCoordinator(authenticated=False)
     entry = _entry(coordinator=coordinator)
@@ -310,6 +344,12 @@ def test_panel_bootstrap_reports_configured_but_not_loaded_entries() -> None:
     assert payload["configured_entry_count"] == 1
     assert payload["pending_entry_count"] == 1
     assert payload["receipts_available"] is False
+
+
+def test_panel_bootstrap_logs_enabled_entry_without_coordinator(caplog) -> None:
+    asyncio.run(async_panel_data(FakeHass([_entry(coordinator=None)])))
+
+    assert "is enabled but has no coordinator" in caplog.text
 
 
 def test_panel_refresh_without_loaded_entries_returns_actionable_result(caplog, monkeypatch):

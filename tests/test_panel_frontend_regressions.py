@@ -35,7 +35,7 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     setup = FRONTEND.parent / "__init__.py"
 
-    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.07.13"' in panel
+    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.07.14"' in panel
     assert 'class="btn danger" data-clear-receipts type="button"' in panel
     assert 'this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener("click", () => this.openClearReceiptConfirm())' in panel
     assert 'dialog.setAttribute("role", "alertdialog")' in panel
@@ -53,8 +53,8 @@ def test_frontend_module_urls_are_versioned_to_bypass_home_assistant_cache() -> 
 
     assert "?v={INTEGRATION_VERSION}" in sidebar
     assert 'cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"' in setup
-    assert 'import "/action_eu_discounter/cards.js?v=2026.12.07.13";' in panel
-    assert "INTEGRATION_VERSION = \"2026.12.07.13\"" in version
+    assert 'import "/action_eu_discounter/cards.js?v=2026.12.07.14";' in panel
+    assert "INTEGRATION_VERSION = \"2026.12.07.14\"" in version
 
 
 def test_original_receipt_wordmark_has_intrinsic_size_and_brand_navy_color() -> None:
@@ -74,6 +74,15 @@ def test_sidebar_panel_uses_ha_api_path_and_exposes_a_native_menu_toggle() -> No
     assert 'const API = "action_eu_discounter/panel";' in panel
     assert 'dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }))' in panel
     assert 'sidebarToggle.dataset.sidebarToggle = ""' in panel
+
+
+def test_panel_bootstrap_validates_and_logs_diagnostics() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+
+    assert 'if (!payload || typeof payload !== "object" || !Array.isArray(payload.entries))' in panel
+    assert 'Action.com panel returned an invalid bootstrap payload.' in panel
+    assert 'console.info("[Action.com panel] bootstrap loaded"' in panel
+    assert "authenticatedEntries" in panel
 
 
 def test_weekly_deal_service_logs_actionable_tracebacks_and_card_logs_request_context() -> None:

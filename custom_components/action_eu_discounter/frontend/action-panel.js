@@ -1,4 +1,4 @@
-import "/action_eu_discounter/cards.js?v=2026.12.07.13";
+import "/action_eu_discounter/cards.js?v=2026.12.07.14";
 
 // Home Assistant's hass.callApi prepends /api/ itself.
 const API = "action_eu_discounter/panel";
@@ -261,7 +261,22 @@ class ActionComPanel extends HTMLElement {
     this._error = "";
     this.render();
     try {
-      this._data = await this.api("GET", { action: "bootstrap" });
+      const payload = await this.api("GET", { action: "bootstrap" });
+      if (!payload || typeof payload !== "object" || !Array.isArray(payload.entries)) {
+        throw new Error("Action.com panel returned an invalid bootstrap payload.");
+      }
+      this._data = payload;
+      const diagnostics = payload.diagnostics || {};
+      console.info("[Action.com panel] bootstrap loaded", {
+        configured: diagnostics.configured_entry_count ?? payload.configured_entry_count ?? 0,
+        loaded: diagnostics.loaded_entry_count ?? payload.entries.length,
+        pending: diagnostics.pending_entry_count ?? payload.pending_entry_count ?? 0,
+        newArrivals: diagnostics.new_arrival_count ?? 0,
+        weeklyDeals: diagnostics.weekly_deal_count ?? 0,
+        categories: diagnostics.category_count ?? 0,
+        receipts: diagnostics.receipt_count ?? (payload.receipts || []).length,
+        authenticatedEntries: diagnostics.authenticated_entries || [],
+      });
       this._receiptRows = [...(this._data.receipts || [])];
       this._receiptsLoaded = false;
       if (this._selectedReceipt && !this._receiptRows.some((row) => row.entry_id === this._selectedReceipt.entry_id && row.receipt_id === this._selectedReceipt.receipt_id)) {
@@ -310,7 +325,7 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.13" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.14" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const sidebarToggle = button("☰", () => {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));

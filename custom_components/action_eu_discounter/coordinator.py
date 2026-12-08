@@ -393,6 +393,22 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
                 profiles=self.get_user_profiles(),
                 now=dt_util.now(),
             )
+            _LOGGER.debug(
+                "Action.com catalog snapshot for %s: new=%d deals=%d categories=%d "
+                "stores=%d favorites=%d profiles=%d matches=%d authenticated=%s "
+                "offer_periods=%s offer_sources=%s",
+                self.locale.hreflang,
+                len(snapshot.new_arrivals),
+                len(snapshot.weekly_deals),
+                len(snapshot.categories),
+                len(snapshot.stores),
+                len(snapshot.favorites),
+                len(self.get_user_profiles()),
+                sum(len(matches) for matches in snapshot.user_matches.values()),
+                self.is_authenticated,
+                sorted(self.offer_periods),
+                self.offer_sources,
+            )
         except ActionHttpError as err:
             # ``UpdateFailed`` does not accept a retry hint; the coordinator applies its
             # own exponential backoff. ``retry_after`` is surfaced in the log for operators.
