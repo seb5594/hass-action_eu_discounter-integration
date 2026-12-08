@@ -279,7 +279,12 @@ class ProductAlertFlow:
         """Select the recipient before displaying recipient-specific inputs."""
         if user_input is not None:
             self._profile_draft[CONF_PROFILE_PERSON] = user_input.get(CONF_PROFILE_PERSON)
-            self._profile_draft["notification_actions"] = user_input.get("notification_actions", [])
+            # ActionSelector is optional for person profiles.  Preserve an
+            # existing custom action when older HA clients omit the optional
+            # field from the submitted form; when the field is present (also
+            # as an empty list) the user's edit is respected.
+            if "notification_actions" in user_input:
+                self._profile_draft["notification_actions"] = user_input["notification_actions"] or []
             if self._profile_draft[CONF_PROFILE_PERSON]:
                 self._profile_draft[CONF_PROFILE_NICKNAME] = ""
                 # self._profile_draft["notification_actions"] = []  # Former automatic-only routing.

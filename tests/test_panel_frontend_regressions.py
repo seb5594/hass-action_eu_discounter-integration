@@ -35,7 +35,7 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     setup = FRONTEND.parent / "__init__.py"
 
-    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.07.12"' in panel
+    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.07.13"' in panel
     assert 'class="btn danger" data-clear-receipts type="button"' in panel
     assert 'this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener("click", () => this.openClearReceiptConfirm())' in panel
     assert 'dialog.setAttribute("role", "alertdialog")' in panel
@@ -53,8 +53,19 @@ def test_frontend_module_urls_are_versioned_to_bypass_home_assistant_cache() -> 
 
     assert "?v={INTEGRATION_VERSION}" in sidebar
     assert 'cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"' in setup
-    assert 'import "/action_eu_discounter/cards.js?v=2026.12.07.12";' in panel
-    assert "INTEGRATION_VERSION = \"2026.12.07.12\"" in version
+    assert 'import "/action_eu_discounter/cards.js?v=2026.12.07.13";' in panel
+    assert "INTEGRATION_VERSION = \"2026.12.07.13\"" in version
+
+
+def test_original_receipt_wordmark_has_intrinsic_size_and_brand_navy_color() -> None:
+    cards = (FRONTEND / "action-cards.js").read_text(encoding="utf-8")
+
+    # Explicit SVG dimensions prevent browsers from collapsing the logo row,
+    # which previously let the branch address paint over the wordmark.
+    assert 'svg.setAttribute("width","484")' in cards
+    assert 'svg.setAttribute("height","92")' in cards
+    assert 'path.setAttribute("fill","#12366b")' in cards
+    assert "min-height:34px" in cards
 
 
 def test_sidebar_panel_uses_ha_api_path_and_exposes_a_native_menu_toggle() -> None:

@@ -104,7 +104,11 @@ const css = `
     padding:clamp(20px,5vw,34px);display:grid;align-content:start;gap:15px;overflow-y:auto;overscroll-behavior:contain;
     background:#fff;color:#171717;border-radius:5px;box-shadow:0 2px 8px rgba(25,45,67,.12);
     font-family:Arial,Helvetica,sans-serif;font-size:clamp(.88rem,3.8vw,.98rem);line-height:1.35}
-  .original-logo {display:block;justify-self:center;width:min(28vw,156px);height:auto;aspect-ratio:484/92;margin:0 auto 2px}
+  /* Keep the official wordmark in its own, intrinsic-sized grid row.  The
+     receipt SVG is deliberately sized in the element as well as in CSS: some
+     browsers otherwise resolve an SVG with only a viewBox and height:auto to
+     zero, which makes the store heading paint over the logo. */
+  .original-logo {display:block;justify-self:center;width:min(38vw,180px);height:auto;min-height:34px;aspect-ratio:484/92;margin:0 auto 4px;flex:none}
   .original-dialog-header {min-width:0}
   .original-app-link {display:inline-flex;align-items:center;min-height:44px;color:#12366b;font-size:.9rem;
     font-weight:750;white-space:nowrap;border-bottom:1px solid transparent}
@@ -218,9 +222,10 @@ const ACTION_WORDMARK_LETTERS="M204.006 91.715c5.895 0 11.37-4.325 12.229-9.662l
 const ACTION_WORDMARK_SLASHES="M47.236 1.723C47.468 1.033 48.253.47 48.98.47h6.036c.728 0 1.134.565.902 1.254L26.11 90.454c-.232.69-1.016 1.254-1.744 1.254H18.33c-.728 0-1.134-.564-.902-1.254zm21.704 0c.23-.69 1.016-1.253 1.744-1.253H81.06c.727 0 1.133.565.901 1.254l-29.806 88.73c-.232.69-1.017 1.254-1.745 1.254H40.033c-.727 0-1.133-.564-.901-1.254zm-34.726 0c.232-.69-.174-1.254-.9-1.254h-1.857c-.9 0-1.295.462-1.584 1.254L.065 90.454c-.231.69.174 1.254.902 1.254h1.86c.877 0 1.294-.408 1.58-1.254z";
 function actionWordmark(){
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 484 92");
+  svg.setAttribute("width","484");svg.setAttribute("height","92");
   svg.setAttribute("role","img");svg.setAttribute("aria-label","Action");svg.setAttribute("class","original-logo");
   for(const pathData of [ACTION_WORDMARK_LETTERS,ACTION_WORDMARK_SLASHES]){
-    const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",pathData);path.setAttribute("fill","#111111");svg.append(path);
+    const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",pathData);path.setAttribute("fill","#12366b");svg.append(path);
   }
   return svg;
 }

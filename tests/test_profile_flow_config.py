@@ -32,6 +32,7 @@ from custom_components.action_eu_discounter.const import (
     CONF_PROFILE_ENABLED,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_KEYWORDS,
+    CONF_PROFILE_PERSON,
 )
 
 
@@ -80,6 +81,24 @@ def test_profile_commit_persists_disabled_state():
 
     assert errors is None
     assert profiles[0][CONF_PROFILE_ENABLED] is False
+
+
+def test_person_profile_keeps_custom_actions_when_optional_selector_is_omitted():
+    async def run():
+        flow = ActionDiscounterConfigFlow()
+        existing_action = {
+            "action": "notify.all_in_one",
+            "data": {"title": "{{ title }}", "message": "{{ message }}"},
+        }
+        flow._profile_draft = {"notification_actions": [existing_action]}
+        flow.async_step_profile_watch = AsyncMock(return_value="watch-form")
+
+        result = await flow.async_step_add_profile({CONF_PROFILE_PERSON: "person.friend"})
+
+        assert result == "watch-form"
+        assert flow._profile_draft["notification_actions"] == [existing_action]
+
+    asyncio.run(run())
 
 
 def test_selecting_a_main_category_preselects_its_subcategories(monkeypatch):
