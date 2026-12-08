@@ -1,4 +1,4 @@
-import "/action_eu_discounter/cards.js?v=2026.12.07.14";
+import "/action_eu_discounter/cards.js?v=2026.12.07.15";
 
 // Home Assistant's hass.callApi prepends /api/ itself.
 const API = "action_eu_discounter/panel";
@@ -200,13 +200,15 @@ class ActionComPanel extends HTMLElement {
     this._clearConfirmOpen = false;
     this._clearingReceipts = false;
     this._bootstrapAttempted = false;
+    this._bootstrapTimer = null;
+    this._bootstrapWaitAttempts = 0;
   }
 
   set hass(value) {
     this._hass = value;
     this._language = (value?.language || "en").split("-")[0];
     if (this._receiptHost) this._receiptHost.hass = value;
-    if (this.isConnected && !this._bootstrapAttempted) this.loadData();
+    this._scheduleBootstrap();
   }
 
   get hass() { return this._hass; }
@@ -222,13 +224,35 @@ class ActionComPanel extends HTMLElement {
       if (this._hass) this._receiptHost.hass = this._hass;
     }
     this.render();
-    if (this._hass && !this._bootstrapAttempted) this.loadData();
+    this._scheduleBootstrap();
   }
 
   disconnectedCallback() {
+    clearTimeout(this._bootstrapTimer);
+    this._bootstrapTimer = null;
     this._jobGeneration++;
     if (this._job?.job_id) this.api("POST", { action: "cancel_search", job_id: this._job.job_id }).catch(() => {});
     this._receiptHost?.closeQr?.();
+  }
+
+  _scheduleBootstrap() {
+    if (!this.isConnected || this._bootstrapAttempted || this._loading) return;
+    if (this._hass?.callApi) {
+      this._bootstrapWaitAttempts = 0;
+      console.debug("[Action.com panel] starting bootstrap", { apiReady: true });
+      this.loadData();
+      return;
+    }
+    if (this._bootstrapWaitAttempts++ >= 40) {
+      this._error = "Home Assistant API is not ready.";
+      this.render();
+      return;
+    }
+    clearTimeout(this._bootstrapTimer);
+    this._bootstrapTimer = setTimeout(() => {
+      this._bootstrapTimer = null;
+      this._scheduleBootstrap();
+    }, 250);
   }
 
   get t() { return copy[this._language] || copy.en; }
@@ -256,6 +280,12 @@ class ActionComPanel extends HTMLElement {
 
   async loadData() {
     if (this._loading) return;
+    if (!this._hass?.callApi) {
+      this._bootstrapAttempted = false;
+      this._error = "Home Assistant API is not ready.";
+      this.render();
+      return;
+    }
     this._bootstrapAttempted = true;
     this._loading = true;
     this._error = "";
@@ -325,7 +355,7 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.14" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.15" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const sidebarToggle = button("☰", () => {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
