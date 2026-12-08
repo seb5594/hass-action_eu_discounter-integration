@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-07T08:29:55Z",
+  "last_checked_utc": "2026-12-08T10:59:44Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -10,7 +10,7 @@
     },
     "homepage.moments": {
       "ok": true,
-      "note": "6 moment collections"
+      "note": "7 moment collections"
     },
     "weekly_deals.products": {
       "ok": true,
@@ -26,7 +26,7 @@
     },
     "stores.coordinates": {
       "ok": true,
-      "note": "3722 store coordinates"
+      "note": "3721 store coordinates"
     }
   },
   "app_api_probe": {
