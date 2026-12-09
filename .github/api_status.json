@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-08T10:59:44Z",
+  "last_checked_utc": "2026-12-09T11:39:09Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -10,7 +10,7 @@
     },
     "homepage.moments": {
       "ok": true,
-      "note": "7 moment collections"
+      "note": "6 moment collections"
     },
     "weekly_deals.products": {
       "ok": true,
@@ -46,10 +46,10 @@
       "field_present": true,
       "current": {
         "promotion": {
-          "name": "Promo2026Week49",
-          "label": "02.12. bis 08.12.",
-          "startDate": "2026-12-02",
-          "endDate": "2026-12-08"
+          "name": "Promo2026Week50",
+          "label": "09.12. bis 15.12.",
+          "startDate": "2026-12-09",
+          "endDate": "2026-12-15"
         },
         "login_prompt": false,
         "content_types": [
@@ -61,10 +61,10 @@
       },
       "next": {
         "promotion": {
-          "name": "Promo2026Week50",
-          "label": "09.12. bis 15.12.",
-          "startDate": "2026-12-09",
-          "endDate": "2026-12-15"
+          "name": "Promo2026Week51",
+          "label": "16.12. bis 22.12.",
+          "startDate": "2026-12-16",
+          "endDate": "2026-12-22"
         },
         "login_prompt": false,
         "content_types": [
@@ -82,8 +82,8 @@
     }
   },
   "leaflet_probe": {
-    "pages": 36,
-    "publication": "action-pia-week-50-2026",
+    "pages": 37,
+    "publication": "action-pia-week-51-2026",
     "spreads": {
       "1": {
         "hotspots": 0,
@@ -98,10 +98,8 @@
           "availability",
           "customLabel0",
           "customLabel1",
-          "customLabel3",
           "customLabel4",
           "customLabel6",
-          "customLabel7",
           "customLabel9",
           "description",
           "discountedPrice",
