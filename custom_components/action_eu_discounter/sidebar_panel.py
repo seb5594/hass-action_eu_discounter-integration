@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from homeassistant.components.frontend import (
     async_register_built_in_panel,
     async_remove_panel,
@@ -11,8 +13,13 @@ from .compat import get_coordinator
 from .const import CONF_ENABLE_SIDEBAR_PANEL, DOMAIN
 from .version import INTEGRATION_VERSION
 
+_LOGGER = logging.getLogger(__name__)
+
 PANEL_URL = "action-eu-discounter"
-PANEL_NAME = "action-com-panel"
+# Custom elements cannot be redefined in a running browser session. Include
+# the integration version in the tag so an updated panel cannot keep using an
+# older class that was registered before the HACS update.
+PANEL_NAME = f"action-com-panel-{INTEGRATION_VERSION.replace('.', '-')}"
 PANEL_MODULE_URL = f"/action_eu_discounter/panel.js?v={INTEGRATION_VERSION}"
 
 
@@ -35,6 +42,11 @@ def async_update_sidebar_panel(hass) -> None:
     )
     registered = bool(domain_data.get("sidebar_panel_registered"))
     if enabled:
+        _LOGGER.info(
+            "Registering Action.com sidebar panel: element=%s module=%s",
+            PANEL_NAME,
+            PANEL_MODULE_URL,
+        )
         async_register_built_in_panel(
             hass,
             "custom",
