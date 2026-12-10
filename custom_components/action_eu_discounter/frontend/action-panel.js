@@ -278,24 +278,25 @@ class ActionComPanel extends HTMLElement {
 
   async api(method, params) {
     if (!this._hass && !window.fetch) throw new Error("Home Assistant API is not ready.");
+    const verb = String(method || "GET").toUpperCase();
+    let path = API;
+    if (verb === "GET") {
+      const query = new URLSearchParams(Object.entries(params || {})
+        .filter(([, value]) => value !== undefined && value !== null)
+        .map(([key, value]) => [key, String(value)]));
+      if (query.size) path += `?${query}`;
+    }
     const restApi = async () => {
-      const verb = String(method || "GET").toUpperCase();
-      let url = `/api/${API}`;
       const init = { method: verb, credentials: "same-origin", headers: {} };
       const accessToken = this._hass?.auth?.data?.access_token
         || this._hass?.auth?.accessToken
         || this._hass?.auth?.token;
       if (accessToken) init.headers.Authorization = `Bearer ${accessToken}`;
-      if (verb === "GET") {
-        const query = new URLSearchParams(Object.entries(params || {})
-          .filter(([, value]) => value !== undefined && value !== null)
-          .map(([key, value]) => [key, String(value)]));
-        if (query.size) url += `?${query}`;
-      } else {
+      if (verb !== "GET") {
         init.headers["Content-Type"] = "application/json";
         init.body = JSON.stringify(params || {});
       }
-      const response = await window.fetch(url, init);
+      const response = await window.fetch(`/api/${path}`, init);
       const text = await response.text();
       let payload = null;
       try { payload = text ? JSON.parse(text) : null; } catch { payload = text; }
@@ -309,7 +310,11 @@ class ActionComPanel extends HTMLElement {
       return payload;
     };
     try {
-      if (this._hass?.callApi) return await this._hass.callApi(method, API, params);
+      if (this._hass?.callApi) {
+        // Home Assistant serializes the third argument as a request body.
+        if (verb === "GET") return await this._hass.callApi(verb, path);
+        return await this._hass.callApi(method, API, params);
+      }
       return await restApi();
     } catch (error) {
       const status = error?.status ?? error?.statusCode ?? error?.status_code ?? error?.response?.status ?? null;
