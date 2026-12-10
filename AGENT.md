@@ -301,3 +301,66 @@ and the temporary first-refresh failure path without making live Action.com requ
 Parser tests run against **trimmed real responses** captured from `action.com` under
 `tests/fixtures/` — keep them in sync when the markup changes. When updating a parser,
 re-capture a fixture rather than hand-editing it, so tests keep verifying reality.
+
+---
+
+## Current sidebar/image hand-off (2026-12-10)
+
+This section records the latest fixes and the remaining operational checks. Do not put
+Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data in Git.
+
+### Latest fixes
+
+- The optional aggregated HA sidebar panel is called Action.com and aggregates all
+  enabled entries. Its versioned custom element and module URL prevent Home Assistant's
+  persistent browser custom-element registry from reusing an older panel class.
+- The panel now uses `hass.callApi` when available and an authenticated same-origin
+  REST `fetch` fallback when an older HA frontend attaches `hass` before `callApi`.
+  The fallback forwards the HA access token when the frontend exposes it.
+- A `POST action=panel_ready` handshake is logged when the browser actually mounts the
+  panel. The expected sequence after a reload is:
+  `Registering Action.com sidebar panel`, `sidebar panel client connected`, then
+  `GET action=bootstrap`. The bootstrap payload contains diagnostics counts.
+- The sidebar and Lovelace offers refresh buttons request a normal coordinator refresh
+  plus an explicit missing-image repair. Only official product detail pages are queried;
+  bounded concurrent requests parse the image URL and discard the HTML immediately.
+- Product article numbers are rendered without a leading `#`. The German
+  `Auf Action.com ansehen` link is shortened to `Action.com ↗`.
+- Version `2026.12.07.17` is synchronized in `manifest.json`, `version.py`,
+  frontend cache-busting URLs, and regression tests.
+- `AGENT.md` is the hand-off for all historical requirements, architecture rules,
+  receipt/archive work, config-flow/product-alert work, sidebar work, release policy,
+  and outstanding verification tasks.
+
+### Verification checklist
+
+Run:
+
+```text
+node --check custom_components/action_eu_discounter/frontend/action-panel.js
+node --check custom_components/action_eu_discounter/frontend/action-cards.js
+.venv/bin/python -m pytest -q
+PYTHONPATH=/tmp/action-engine-release/.scripts .venv/bin/python \
+  /tmp/action-engine-release/.scripts/package_integration.py --check
+```
+
+Before every push, rebase because the repository may add a README badge commit:
+`git fetch origin main && git rebase origin/main && git push`. Confirm the highest
+numeric GitHub release is marked `Latest`.
+
+After installing the new release in Home Assistant, open the sidebar once and verify
+the three log lines above. If registration appears without the client handshake, the
+browser is still serving a cached panel module; hard-refresh the HA frontend once and
+inspect the browser console for `[Action.com panel] starting bootstrap`.
+
+### Known operational warnings
+
+- `No notification-enabled Companion App device belongs to this person` is a routing
+  configuration warning, not a catalogue failure. Configure a mobile-app notify target
+  or a custom notification action for that profile.
+- Action.com can change its receipt GraphQL schema. Receipt failures must fall back to
+  the local SQLite archive and must not hide public catalogue tabs.
+- Public weekly leaflet data can be available while the private account session is
+  expired. Do not hide current/next public offers solely because receipts need login.
+- Never log complete cookies, authorization headers, passwords, receipt QR payloads, or
+  full archived HTML.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import replace
 from datetime import datetime
 from time import time
 from typing import Any
@@ -50,6 +51,7 @@ from .domain.models import (
     ReceiptSearchHit,
     UserAlertProfile,
 )
+from .domain.services import match_products_for_profile
 from .infrastructure.app_gateway import ActionAppGateway
 from .infrastructure.auth_gateway import ActionWebAuthGateway
 from .infrastructure.catalog_gateway import ActionWebCatalogGateway
@@ -426,6 +428,39 @@ class ActionDataUpdateCoordinator(DataUpdateCoordinator[CatalogSnapshot]):
         self.last_failure_reason = None
         self.consecutive_failures = 0
         return snapshot
+
+    async def async_refetch_missing_images(self) -> int:
+        """Refresh only absent catalog images and publish the enriched snapshot."""
+        snapshot = self.data
+        if snapshot is None:
+            return 0
+        new_count = len(snapshot.new_arrivals)
+        enriched = await self._catalog_gateway.enrich_missing_images(
+            self.locale, [*snapshot.new_arrivals, *snapshot.weekly_deals]
+        )
+        new_arrivals = enriched[:new_count]
+        weekly_deals = enriched[new_count:]
+        before = [*snapshot.new_arrivals, *snapshot.weekly_deals]
+        after = [*new_arrivals, *weekly_deals]
+        changed = sum(
+            bool(old.image_url is None and new.image_url)
+            for old, new in zip(before, after, strict=True)
+        )
+        if not changed:
+            return 0
+        products = [*new_arrivals, *weekly_deals]
+        profiles = self.get_user_profiles()
+        matches = {
+            profile.profile_id: match_products_for_profile(products, profile)
+            for profile in profiles
+        }
+        self.async_set_updated_data(replace(
+            snapshot,
+            new_arrivals=new_arrivals,
+            weekly_deals=weekly_deals,
+            user_matches=matches,
+        ))
+        return changed
 
     async def async_list_receipts(self, *, force_refresh: bool = False):
         """Merge newly discovered receipts with the local two-year receipt archive."""

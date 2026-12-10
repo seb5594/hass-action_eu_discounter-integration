@@ -416,6 +416,13 @@ class ActionPanelView(HomeAssistantView):
             raise web.HTTPBadRequest(text="The request body must be an object.")
         action = body.get("action")
         _LOGGER.debug("Action.com panel API request: method=POST action=%s", action)
+        if action == "panel_ready":
+            element = str(body.get("element") or "")[:120]
+            _LOGGER.info(
+                "Action.com sidebar panel client connected: element=%s",
+                element or "unknown",
+            )
+            return self.json({"ok": True})
         if action == "refresh":
             return await self._refresh(body)
         if action == "search":
@@ -453,6 +460,13 @@ class ActionPanelView(HomeAssistantView):
         for entry in entries:
             coordinator = get_coordinator(self.hass, entry)
             await coordinator.async_request_refresh()
+            if body.get("refresh_images", False):
+                refreshed = await coordinator.async_refetch_missing_images()
+                _LOGGER.debug(
+                    "Action.com panel refreshed %d missing product images for %s",
+                    refreshed,
+                    entry.entry_id,
+                )
             if body.get("receipts", False):
                 try:
                     await coordinator.async_list_receipts(force_refresh=True)

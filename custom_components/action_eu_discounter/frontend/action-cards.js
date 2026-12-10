@@ -276,7 +276,7 @@ const receiptDetailsLabels = {
 };
 const dealUiLabels = {
   en:{category:"Category",allCategories:"All categories",sort:"Sort",nameSort:"Name A–Z",categorySort:"Category",offers:"offers",view:"View on Action.com",leaflet:"Open leaflet",noCategory:"Other"},
-  de:{category:"Kategorie",allCategories:"Alle Kategorien",sort:"Sortierung",nameSort:"Name A–Z",categorySort:"Kategorie",offers:"Angebote",view:"Auf Action.com ansehen",leaflet:"Prospekt öffnen",noCategory:"Weitere"},
+  de:{category:"Kategorie",allCategories:"Alle Kategorien",sort:"Sortierung",nameSort:"Name A–Z",categorySort:"Kategorie",offers:"Angebote",view:"Action.com ↗",leaflet:"Prospekt öffnen",noCategory:"Weitere"},
   cs:{category:"Kategorie",allCategories:"Všechny kategorie",sort:"Řadit",nameSort:"Název A–Z",categorySort:"Kategorie",offers:"nabídky",view:"Zobrazit na Action.com",leaflet:"Otevřít leták",noCategory:"Ostatní"},
   es:{category:"Categoría",allCategories:"Todas las categorías",sort:"Ordenar",nameSort:"Nombre A–Z",categorySort:"Categoría",offers:"ofertas",view:"Ver en Action.com",leaflet:"Abrir folleto",noCategory:"Otros"},
   fr:{category:"Catégorie",allCategories:"Toutes les catégories",sort:"Trier",nameSort:"Nom A–Z",categorySort:"Catégorie",offers:"offres",view:"Voir sur Action.com",leaflet:"Ouvrir le prospectus",noCategory:"Autres"},
@@ -321,7 +321,7 @@ class ActionDealsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-weekly-deals-card",show_images:true,page_size:30,layout:"grid"};}
   setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout==="list"?"list":"grid";this._category=this._category||"";this._sort=this._sort||"name";super.setConfig(c)}
   set hass(h){super.hass=h;if(this._ready&&!this._started){this._started=true;this.load()}}
-  load(){return this.run(async()=>{const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{};this._counts=r.offer_counts_by_week||{};this._authed=!!r.is_authenticated})}
+  load({refresh=false}={}){return this.run(async()=>{if(refresh)await this.service("refresh_data",{refresh_images:true});const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{};this._counts=r.offer_counts_by_week||{};this._authed=!!r.is_authenticated})}
   // Show next-week data whenever it is already available in the catalog. The
   // public preview/leaflet can provide it even if receipt authentication failed.
   get _hasNextOffers(){return Number(this._counts?.next_week||0)>0||this._rows.some(x=>x.scope==="next_week")}
@@ -331,7 +331,7 @@ class ActionDealsCard extends BaseActionCard {
   render(){
     if(!this._config||!this._hass)return;
     const t=this.t,ui=this.dealsUi,{body,header}=this.frame(this._config.title||CARD_BRAND+" · "+t[0]);
-    header.append(button(t[4],()=>this.load(),"primary"));
+    header.append(button(t[4],()=>this.load({refresh:true}),"primary"));
     this.error(body);
 
     const controls=node("div",undefined,"deal-controls"),weekTabs=node("div",undefined,"deal-week-tabs");
@@ -417,7 +417,7 @@ class ActionDealsCard extends BaseActionCard {
           else copy.append(node("strong",product.title,"deal-title"));
           const footer=node("div",undefined,"deal-card-footer");
           const code=product.article_code||product.ean;
-          if(code)footer.append(node("span","#"+code,"deal-article-code"));
+          if(code)footer.append(node("span",code,"deal-article-code"));
           if(product.price!==null&&product.price!==undefined)footer.append(node("strong",this.money(product.price,product.currency),"price"));
           if(productUrl){const open=node("a",ui.view+" →","deal-open");open.href=productUrl;open.target="_blank";open.rel="noopener noreferrer";footer.append(open)}
           copy.append(footer);item.append(copy);grid.append(item);

@@ -93,6 +93,11 @@ def async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_REFRESH_DATA,
         _build_refresh_handler(hass),
+        schema=vol.Schema({
+            vol.Optional("entry_id"): str,
+            vol.Optional("refresh_images", default=False): bool,
+        }),
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,
@@ -184,11 +189,25 @@ def _build_receipt_search_handler(hass: HomeAssistant):
 def _build_refresh_handler(hass: HomeAssistant):
     """Build the ``refresh_data`` handler closed over hass."""
 
-    async def handle(call: ServiceCall) -> None:
+    async def handle(call: ServiceCall) -> dict[str, int]:
         """Force an immediate refresh on all loaded coordinators."""
+        refreshed_entries = 0
+        refreshed_images = 0
         for entry in hass.config_entries.async_entries(DOMAIN):
             coordinator: ActionDataUpdateCoordinator = get_coordinator(hass, entry)
+            if call.data.get("entry_id") and call.data["entry_id"] != entry.entry_id:
+                continue
             await coordinator.async_request_refresh()
+            refreshed_entries += 1
+            if call.data.get("refresh_images"):
+                refreshed = await coordinator.async_refetch_missing_images()
+                refreshed_images += refreshed
+                _LOGGER.debug(
+                    "Refetched %d missing Action.com product images for %s",
+                    refreshed,
+                    entry.entry_id,
+                )
+        return {"refreshed_entries": refreshed_entries, "refreshed_images": refreshed_images}
 
     return handle
 

@@ -35,7 +35,7 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     setup = FRONTEND.parent / "__init__.py"
 
-    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.07.16"' in panel
+    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.07.17"' in panel
     assert 'class="btn danger" data-clear-receipts type="button"' in panel
     assert 'this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener("click", () => this.openClearReceiptConfirm())' in panel
     assert 'dialog.setAttribute("role", "alertdialog")' in panel
@@ -53,8 +53,8 @@ def test_frontend_module_urls_are_versioned_to_bypass_home_assistant_cache() -> 
 
     assert "?v={INTEGRATION_VERSION}" in sidebar
     assert 'cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"' in setup
-    assert 'import "/action_eu_discounter/cards.js?v=2026.12.07.16";' in panel
-    assert "INTEGRATION_VERSION = \"2026.12.07.16\"" in version
+    assert 'import "/action_eu_discounter/cards.js?v=2026.12.07.17";' in panel
+    assert "INTEGRATION_VERSION = \"2026.12.07.17\"" in version
 
 
 def test_original_receipt_wordmark_has_intrinsic_size_and_brand_navy_color() -> None:
@@ -89,7 +89,8 @@ def test_panel_bootstrap_waits_for_home_assistant_api_readiness() -> None:
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
 
     assert "this._scheduleBootstrap();" in panel
-    assert "if (!this._hass?.callApi)" in panel
+    assert "this._hass.callApi || window.fetch" in panel
+    assert "restFallback" in panel
     assert 'console.debug("[Action.com panel] starting bootstrap"' in panel
     assert "this._bootstrapWaitAttempts++ >= 40" in panel
     assert "clearTimeout(this._bootstrapTimer)" in panel
@@ -99,9 +100,30 @@ def test_panel_uses_a_versioned_custom_element_to_avoid_stale_registry() -> None
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     sidebar = (FRONTEND.parent / "sidebar_panel.py").read_text(encoding="utf-8")
 
-    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-07-16"' in panel
+    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-07-17"' in panel
     assert 'PANEL_NAME = f"action-com-panel-{INTEGRATION_VERSION.replace' in sidebar
     assert "Registering Action.com sidebar panel: element=%s module=%s" in sidebar
+
+
+def test_panel_and_cards_use_image_refresh_and_plain_article_numbers() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+    cards = (FRONTEND / "action-cards.js").read_text(encoding="utf-8")
+
+    assert 'refresh_images: refreshImages' in panel
+    assert 'this.refresh(false, true)' in panel
+    assert 'item.article_code ? `#${item.article_code}`' not in panel
+    assert 'refresh_data",{refresh_images:true}' in cards
+    assert 'node("span","#"+code' not in cards
+    assert 'view:"Action.com ↗"' in cards
+
+
+def test_panel_has_a_browser_ready_handshake_and_rest_fallback() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+    api = (FRONTEND.parent / "panel_api.py").read_text(encoding="utf-8")
+
+    assert 'action: "panel_ready"' in panel
+    assert 'action == "panel_ready"' in api
+    assert 'credentials: "same-origin"' in panel
 
 
 def test_weekly_deal_service_logs_actionable_tracebacks_and_card_logs_request_context() -> None:

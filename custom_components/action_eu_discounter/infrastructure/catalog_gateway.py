@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import replace
 from datetime import datetime
@@ -20,6 +21,7 @@ from .html_discovery import (
     StorefrontEndpoints,
     # Homepage discovery is now handled centrally by SitemapDiscovery.
     parse_product_cards,
+    parse_product_image,
     parse_recall_cards,
 )
 from .http_client import ActionHttpClient, ActionHttpError
@@ -162,6 +164,42 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
                     valid_to=old.valid_to or item.valid_to, image_url=old.image_url or item.image_url)
             merged[key] = item
         return list(merged.values())
+
+    async def enrich_missing_images(
+        self,
+        locale: LocaleInfo,
+        products: list[ProductItem],
+        *,
+        max_requests: int = 120,
+    ) -> list[ProductItem]:
+        """Repair missing product photos from official detail pages.
+
+        This is deliberately opt-in (the panel/Lovelace refresh button) so normal
+        polling remains lightweight.  Only products without an image are fetched,
+        requests are bounded and concurrent, and the result keeps no HTML payload.
+        """
+        candidates = [
+            item for item in products
+            if not item.image_url and item.url.startswith("https://www.action.com/")
+        ][:max_requests]
+        if not candidates:
+            return list(products)
+        semaphore = asyncio.Semaphore(8)
+
+        async def fetch(item: ProductItem) -> ProductItem:
+            async with semaphore:
+                try:
+                    html = await self._http.get_text(item.url)
+                    image = parse_product_image(html)
+                except (ActionHttpError, TimeoutError) as err:
+                    _LOGGER.debug("Product image refresh failed for %s: %s", item.url, err)
+                    return item
+                return replace(item, image_url=image) if image else item
+
+        refreshed = {item.url: result for item, result in zip(
+            candidates, await asyncio.gather(*(fetch(item) for item in candidates))
+        )}
+        return [refreshed.get(item.url, item) for item in products]
 
     async def fetch_recalls(self, locale: LocaleInfo) -> list[ProductRecall]:
         endpoints = await self._ensure_endpoints(locale)

@@ -407,6 +407,33 @@ def _best_image_src(image: Tag | None) -> str | None:
     return src or None
 
 
+def parse_product_image(html: str) -> str | None:
+    """Extract the official product image from a product detail document.
+
+    Leaflet hotspots do not always include ``photoUrls``.  The product page still
+    publishes the same image through Open Graph/Twitter metadata, so this small
+    parser lets an explicit refresh repair only the missing cards without storing
+    the complete HTML document.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    for selector in (
+        'meta[property="og:image"]',
+        'meta[name="twitter:image"]',
+        'img[data-testid="product-image"]',
+    ):
+        element = soup.select_one(selector)
+        if not isinstance(element, Tag):
+            continue
+        value = str(element.get("content") or _best_image_src(element) or "").strip()
+        if value.startswith("https://"):
+            return value
+    # A few Next.js builds put the image only in the serialized flight payload.
+    match = re.search(r'"(?:image|imageUrl|src)"\s*:\s*"(https:\\?/\\?/[^" ]+)"', html)
+    if match:
+        return match.group(1).replace("\\/", "/")
+    return None
+
+
 def _recall_article_code(pdf_url: str | None, text: str) -> str | None:
     """Recover the 7-digit article code from the PDF filename, then the body text."""
     if pdf_url:
