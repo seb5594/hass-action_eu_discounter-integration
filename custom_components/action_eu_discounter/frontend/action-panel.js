@@ -1,4 +1,4 @@
-import "/action_eu_discounter/cards.js?v=2026.12.07.17";
+import "/action_eu_discounter/cards.js?v=2026.12.10";
 
 // Home Assistant's hass.callApi prepends /api/ itself.
 const API = "action_eu_discounter/panel";
@@ -278,8 +278,11 @@ class ActionComPanel extends HTMLElement {
 
   async api(method, params) {
     if (!this._hass && !window.fetch) throw new Error("Home Assistant API is not ready.");
+    const verb = String(method || "GET").toUpperCase();
+    const query = new URLSearchParams(Object.entries(params || {})
+      .filter(([, value]) => value !== undefined && value !== null)
+      .map(([key, value]) => [key, String(value)]));
     const restApi = async () => {
-      const verb = String(method || "GET").toUpperCase();
       let url = `/api/${API}`;
       const init = { method: verb, credentials: "same-origin", headers: {} };
       const accessToken = this._hass?.auth?.data?.access_token
@@ -287,9 +290,6 @@ class ActionComPanel extends HTMLElement {
         || this._hass?.auth?.token;
       if (accessToken) init.headers.Authorization = `Bearer ${accessToken}`;
       if (verb === "GET") {
-        const query = new URLSearchParams(Object.entries(params || {})
-          .filter(([, value]) => value !== undefined && value !== null)
-          .map(([key, value]) => [key, String(value)]));
         if (query.size) url += `?${query}`;
       } else {
         init.headers["Content-Type"] = "application/json";
@@ -309,7 +309,13 @@ class ActionComPanel extends HTMLElement {
       return payload;
     };
     try {
-      if (this._hass?.callApi) return await this._hass.callApi(method, API, params);
+      if (this._hass?.callApi) {
+        // HA's callApi serializes its third argument as a request body. GET
+        // bodies are rejected by fetch, so encode read-only parameters in the
+        // URL and leave the body empty.
+        const path = verb === "GET" && query.size ? `${API}?${query}` : API;
+        return await this._hass.callApi(verb, path, verb === "GET" ? undefined : params);
+      }
       return await restApi();
     } catch (error) {
       const status = error?.status ?? error?.statusCode ?? error?.status_code ?? error?.response?.status ?? null;
@@ -405,7 +411,7 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.07.17" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.10" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const sidebarToggle = button("☰", () => {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
@@ -1048,7 +1054,7 @@ class ActionComPanel extends HTMLElement {
 // Home Assistant keeps the custom-element registry alive while navigating
 // between sidebar pages. A versioned tag guarantees that a newly installed
 // integration release cannot be shadowed by an older ActionComPanel class.
-const PANEL_ELEMENT = "action-com-panel-2026-12-07-17";
+const PANEL_ELEMENT = "action-com-panel-2026-12-10";
 if (!customElements.get(PANEL_ELEMENT)) customElements.define(PANEL_ELEMENT, ActionComPanel);
 // Keep the legacy tag available for an already registered panel until HA
 // applies the versioned sidebar configuration.

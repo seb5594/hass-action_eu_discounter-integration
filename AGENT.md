@@ -326,7 +326,7 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   bounded concurrent requests parse the image URL and discard the HTML immediately.
 - Product article numbers are rendered without a leading `#`. The German
   `Auf Action.com ansehen` link is shortened to `Action.com ↗`.
-- Version `2026.12.07.17` is synchronized in `manifest.json`, `version.py`,
+- Version `2026.12.10` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,
