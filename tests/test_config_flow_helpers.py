@@ -73,6 +73,29 @@ def helpers() -> types.ModuleType:
         def __call__(self, value):
             return value
 
+    class _Selector:
+        CONFIG_SCHEMA = staticmethod(lambda config: config or {})
+
+        def __class_getitem__(cls, _item):
+            return cls
+
+        def __init__(self, config=None):
+            self.config = self.CONFIG_SCHEMA(config)
+
+        def __call__(self, value):
+            return value
+
+        def serialize(self):
+            return {self.selector_type: self.config}
+
+    class _SelectorRegistry(dict):
+        def register(self, key):
+            def decorator(selector_class):
+                self[key] = selector_class
+                return selector_class
+
+            return decorator
+
     for attr in (
         "SelectOptionDict",
         "SelectSelector",
@@ -85,6 +108,8 @@ def helpers() -> types.ModuleType:
         "TextSelectorType",
     ):
         setattr(ha_selector, attr, _Stub)
+    ha_selector.Selector = _Selector
+    ha_selector.SELECTORS = _SelectorRegistry()
 
     # Also stub the integration package root so relative imports resolve.
     for name, rel in (

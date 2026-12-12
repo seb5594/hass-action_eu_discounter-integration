@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from homeassistant.components.frontend import add_extra_js_url
-
 from .const import DOMAIN
 from .version import INTEGRATION_VERSION
 
@@ -27,7 +25,6 @@ async def async_register_category_tree(hass) -> None:
             hass.http.register_static_path(url, str(path), False)
         domain_data["category_tree_static_path_registered"] = True
 
-    add_extra_js_url(
-        hass,
-        f"/action_eu_discounter/category-tree.js?v={INTEGRATION_VERSION}",
-    )
+    from homeassistant.components.frontend import add_extra_js_url
+
+    add_extra_js_url(hass, f"/action_eu_discounter/category-tree.js?v={INTEGRATION_VERSION}")
