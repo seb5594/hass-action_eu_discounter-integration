@@ -69,6 +69,9 @@ def test_keyword_input_is_a_tag_selector_and_categories_are_separate_steps(monke
             else enabled_key.default
         )
         assert enabled_default is True
+        category_key = next(key for key in schema.schema if key.schema == _PROFILE_CATEGORY_ROOTS)
+        category_options = schema.schema[category_key]["options"]
+        assert [item["value"] for item in category_options] == []
 
     asyncio.run(run())
 

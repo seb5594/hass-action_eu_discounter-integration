@@ -443,25 +443,24 @@ class ProductAlertFlow:
         )
 
     async def async_step_profile_watch(self, user_input=None):
-        """Collect keywords and one grouped parent/child category checklist."""
+        """Collect keywords and the collapsed main-category checklist."""
         draft = self._profile_draft
         if user_input is not None:
             draft.update(user_input)
             watches = user_input["product_watch"]
             draft[CONF_PROFILE_INCLUDE_NEW] = "new" in watches
             draft[CONF_PROFILE_INCLUDE_DEALS] = "deals" in watches
-            # Accept the legacy root field from older clients while using the
-            # combined checklist for all current flows.
-            selected = user_input.get(CONF_PROFILE_CATEGORIES)
-            if selected is None:
-                selected = user_input.get(_PROFILE_CATEGORY_ROOTS, [])
-            nodes = await self._category_options() if CONF_PROFILE_CATEGORIES in user_input else {}
-            draft[CONF_PROFILE_CATEGORIES] = (
-                self._expand_category_selection(nodes, selected)
-                if nodes else _normalize_profile_values(selected)
+            # Keep the older combined-field payload readable for already open
+            # flows, but current forms deliberately show only parent branches.
+            roots = _normalize_profile_values(
+                user_input.get(_PROFILE_CATEGORY_ROOTS)
+                if _PROFILE_CATEGORY_ROOTS in user_input
+                else user_input.get(CONF_PROFILE_CATEGORIES, [])
             )
-            draft.pop(_PROFILE_CATEGORY_ROOTS, None)
-            draft.pop(_PROFILE_CATEGORY_ROOTS_INITIAL, None)
+            draft[_PROFILE_CATEGORY_ROOTS] = roots
+            if roots:
+                return await self.async_step_profile_categories()
+            draft[CONF_PROFILE_CATEGORIES] = []
             if draft[CONF_PROFILE_INCLUDE_DEALS]:
                 return await self.async_step_profile_weeks()
             return await self._finish_profile()
@@ -469,6 +468,12 @@ class ProductAlertFlow:
         current = draft.get(CONF_PROFILE_CATEGORIES, [])
         if not isinstance(current, list):
             current = _normalize_profile_values(current)
+        roots = self._category_roots(nodes, current)
+        if _PROFILE_CATEGORY_ROOTS not in draft:
+            draft[_PROFILE_CATEGORY_ROOTS] = roots.copy()
+        if _PROFILE_CATEGORY_ROOTS_INITIAL not in draft:
+            draft[_PROFILE_CATEGORY_ROOTS_INITIAL] = roots.copy()
+        top_level = [item for item in nodes.values() if "/" not in item.slug]
         watches = [key for key, field in (
             ("new", CONF_PROFILE_INCLUDE_NEW), ("deals", CONF_PROFILE_INCLUDE_DEALS)
         ) if draft.get(field, True)]
@@ -480,20 +485,11 @@ class ProductAlertFlow:
                 options=[], multiple=True, custom_value=True,
                 mode=selector.SelectSelectorMode.DROPDOWN,
             )),
-            vol.Optional(
-                CONF_PROFILE_CATEGORIES,
-                default=current,
-            ): selector.SelectSelector(
+            vol.Optional(_PROFILE_CATEGORY_ROOTS, default=roots): selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=[
-                        {
-                            "value": item.slug,
-                            "label": (
-                                ("📁 " if "/" not in item.slug else "   ↳ ")
-                                + item.name
-                            ),
-                        }
-                        for item in nodes.values()
+                        {"value": item.slug, "label": f"📁 {item.name}"}
+                        for item in top_level
                     ],
                     multiple=True, mode=selector.SelectSelectorMode.LIST,
                 )
