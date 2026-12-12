@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Product alert: product watch",
-        "description": "Choose keywords or permanent categories. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Keywords",
-          "categories": "Main categories",
+          "categories": "Main and subcategories",
           "product_watch": "Product watch",
           "auto_notify": "Send notifications automatically",
-          "_category_roots": "Main categories",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
           "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
-          "_category_roots": "Choose main categories. Subcategories stay collapsed and appear in a scrollable checklist on the next step.",
           "enabled": "When disabled, notifications stop; optionally keep matching products visible in the panel.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Product alert: category details",
-        "description": "Select which categories to watch. Selecting a main category includes all of its listed subcategories; clear individual categories to narrow the selection.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Categories to watch"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Product alert: product watch",
-        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Keywords",
-          "categories": "Main categories",
+          "categories": "Main and subcategories",
           "product_watch": "Product watch",
           "auto_notify": "Send notifications automatically",
-          "_category_roots": "Main categories",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Enter a keyword and press Enter to add it as a tag.",
           "product_watch": "Choose which product lists to watch.",
           "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
-          "_category_roots": "Choose main categories. Subcategories stay collapsed and appear in a scrollable checklist on the next step.",
           "enabled": "When disabled, notifications stop; optionally keep matching products visible in the panel.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Product alert: category details",
-        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Categories to watch"
         }

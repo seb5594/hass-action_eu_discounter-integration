@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Produktalarm: Produktwächter",
-        "description": "Wähle Stichwörter oder feste Kategorien. Eine leere Beobachtungsliste löst keine Treffer aus.",
+        "description": "Wähle Stichwörter, Kategorien und Produktlisten. Haupt- und Unterkategorien stehen gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste.",
         "data": {
           "keywords": "🔎 Stichwörter",
-          "categories": "Hauptkategorien",
+          "categories": "Haupt- und Unterkategorien",
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden",
-          "_category_roots": "Hauptkategorien",
           "enabled": "Diesen Produktalarm aktivieren",
           "show_in_panel": "Treffer im Panel anzeigen (auch wenn Benachrichtigungen pausiert sind)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
-          "_category_roots": "Wähle Hauptkategorien. Unterkategorien bleiben eingeklappt und erscheinen im nächsten Schritt als scrollbar begrenzte Checkbox-Liste.",
           "enabled": "Bei Deaktivierung werden keine Benachrichtigungen mehr gesendet; Treffer können optional im Panel sichtbar bleiben.",
-          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind."
+          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind.",
+          "categories": "Klappe eine Hauptkategorie auf, um Unterkategorien ein- oder auszublenden. Ein Klick auf eine Hauptkategorie wählt ihren gesamten Zweig; einzelne Unterkategorien kannst du gezielt auswählen."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Produktalarm: Kategorien",
-        "description": "Bei Auswahl einer Hauptkategorie werden zunächst alle aufgeführten Unterkategorien markiert. Du kannst einzelne Kategorien abwählen und die Auswahl so verfeinern.",
+        "description": "Haupt- und Unterkategorien sind gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste auswählbar.",
         "data": {
           "categories": "Zu beobachtende Kategorien"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Produktalarm: Produktwächter",
-        "description": "Wähle Suchbegriffe, Kategorien und Produktlisten. Im Seitenleisten-Panel gibt es den vollständigen Kategoriebaum mit Live-Vorschau. Eine leere Beobachtungsliste löst keine Treffer aus.",
+        "description": "Wähle Stichwörter, Kategorien und Produktlisten. Haupt- und Unterkategorien stehen gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste.",
         "data": {
           "keywords": "🔎 Stichwörter",
-          "categories": "Hauptkategorien",
+          "categories": "Haupt- und Unterkategorien",
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden",
-          "_category_roots": "Hauptkategorien",
           "enabled": "Diesen Produktalarm aktivieren",
           "show_in_panel": "Treffer im Panel anzeigen (auch wenn Benachrichtigungen pausiert sind)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
-          "_category_roots": "Wähle Hauptkategorien. Unterkategorien bleiben eingeklappt und erscheinen im nächsten Schritt als scrollbar begrenzte Checkbox-Liste.",
           "enabled": "Bei Deaktivierung werden keine Benachrichtigungen mehr gesendet; Treffer können optional im Panel sichtbar bleiben.",
-          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind."
+          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind.",
+          "categories": "Klappe eine Hauptkategorie auf, um Unterkategorien ein- oder auszublenden. Ein Klick auf eine Hauptkategorie wählt ihren gesamten Zweig; einzelne Unterkategorien kannst du gezielt auswählen."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Produktalarm: Kategorien",
-        "description": "Wähle die zu beobachtenden Kategorien. Eine Hauptkategorie markiert alle Unterkategorien; einzelne Unterkategorien kannst du abwählen. Das Seitenleisten-Panel bietet zusätzlich eine interaktive Baumansicht.",
+        "description": "Haupt- und Unterkategorien sind gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste auswählbar.",
         "data": {
           "categories": "Zu beobachtende Kategorien"
         }

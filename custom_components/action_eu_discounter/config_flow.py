@@ -28,6 +28,7 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
+from .category_selector import ActionCategoryTreeSelector
 from .compat import create_store
 from .const import (
     CONF_COUNTRY_CODE,
@@ -38,7 +39,6 @@ from .const import (
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
     CONF_PROFILE_ENABLED,
-    CONF_PROFILE_SHOW_IN_PANEL,
     CONF_PROFILE_ID,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_INCLUDE_NEW,
@@ -47,6 +47,7 @@ from .const import (
     CONF_PROFILE_NOTIFY_DATA,
     CONF_PROFILE_NOTIFY_SERVICE,
     CONF_PROFILE_PERSON,
+    CONF_PROFILE_SHOW_IN_PANEL,
     CONF_SESSION_COOKIE,
     CONF_STORE_RADIUS_KM,
     CONF_USER_PROFILES,
@@ -57,6 +58,7 @@ from .const import (
     DEFAULT_STORE_RADIUS_KM,
     DOMAIN,
 )
+from .frontend_assets import async_register_category_tree
 from .infrastructure.locale_registry import (
     LOCALE_REGISTRY,
     get_locale,
@@ -68,8 +70,6 @@ _LOGGER = logging.getLogger(__name__)
 LOGIN_HELPER_URL = (
     "https://seb5594.github.io/hass-action_eu_discounter-integration/login-helper/"
 )
-_PROFILE_CATEGORY_ROOTS = "_category_roots"
-_PROFILE_CATEGORY_ROOTS_INITIAL = "_category_roots_initial"
 
 # Localized paths to ``my Action.com`` are not predictable per market, so we always link users
 # to the storefront's root login URL; the English instructions are kept concise and work
@@ -360,120 +360,25 @@ class ProductAlertFlow:
                 self._category_cache = {}
         return self._category_cache
 
-    @staticmethod
-    def _category_roots(nodes, selected_categories):
-        selected = set(_normalize_profile_values(selected_categories))
-        return sorted({
-            category.slug.split("/", 1)[0]
-            for category in nodes.values()
-            if category.slug in selected
-        } | {
-            category.split("/", 1)[0]
-            for category in selected
-            if category
-        })
-
-    @staticmethod
-    def _expand_category_selection(nodes, selected_categories):
-        """Expand selected parents so one checkbox controls its whole branch."""
-        selected = set(_normalize_profile_values(selected_categories))
-        expanded = set(selected)
-        for slug in tuple(selected):
-            expanded.update(
-                child_slug for child_slug in nodes
-                if child_slug == slug or child_slug.startswith(slug + "/")
-            )
-        return sorted(expanded)
-
-    async def async_step_profile_categories(self, user_input=None):
-        """Preselect each chosen root and its descendants for individual refinement."""
-        draft = self._profile_draft
-        if user_input is not None:
-            draft[CONF_PROFILE_CATEGORIES] = _normalize_profile_values(
-                user_input.get(CONF_PROFILE_CATEGORIES)
-            )
-            draft.pop(_PROFILE_CATEGORY_ROOTS, None)
-            draft.pop(_PROFILE_CATEGORY_ROOTS_INITIAL, None)
-            if draft.get(CONF_PROFILE_INCLUDE_DEALS):
-                return await self.async_step_profile_weeks()
-            return await self._finish_profile()
-
-        nodes = await self._category_options()
-        roots = _normalize_profile_values(draft.get(_PROFILE_CATEGORY_ROOTS))
-        if not roots:
-            roots = self._category_roots(nodes, draft.get(CONF_PROFILE_CATEGORIES, []))
-        visible = {
-            slug: item
-            for slug, item in nodes.items()
-            if any(slug == root or slug.startswith(root + "/") for root in roots)
-        }
-        current = _normalize_profile_values(draft.get(CONF_PROFILE_CATEGORIES))
-        initial_roots = set(_normalize_profile_values(
-            draft.get(_PROFILE_CATEGORY_ROOTS_INITIAL)
-        ))
-        added_roots = set(roots) - initial_roots
-        if not current:
-            selected = set(visible)
-        else:
-            selected = {slug for slug in current if slug in visible}
-            for root in added_roots:
-                selected.update(
-                    slug for slug in visible
-                    if slug == root or slug.startswith(root + "/")
-                )
-        options = [
-            {
-                "value": slug,
-                "label": ("📁 " if "/" not in slug else "  ↳ ") + item.name,
-            }
-            for slug, item in visible.items()
-        ]
-        return self.async_show_form(
-            step_id="profile_categories",
-            data_schema=vol.Schema({
-                vol.Optional(
-                    CONF_PROFILE_CATEGORIES,
-                    default=sorted(selected),
-                ): selector.SelectSelector(selector.SelectSelectorConfig(
-                    options=options,
-                    multiple=True,
-                    mode=selector.SelectSelectorMode.DROPDOWN,
-                )),
-            }),
-        )
-
     async def async_step_profile_watch(self, user_input=None):
-        """Collect keywords and the collapsed main-category checklist."""
+        """Collect keywords and categories in one expandable checkbox tree."""
         draft = self._profile_draft
         if user_input is not None:
             draft.update(user_input)
             watches = user_input["product_watch"]
             draft[CONF_PROFILE_INCLUDE_NEW] = "new" in watches
             draft[CONF_PROFILE_INCLUDE_DEALS] = "deals" in watches
-            # Keep the older combined-field payload readable for already open
-            # flows, but current forms deliberately show only parent branches.
-            roots = _normalize_profile_values(
-                user_input.get(_PROFILE_CATEGORY_ROOTS)
-                if _PROFILE_CATEGORY_ROOTS in user_input
-                else user_input.get(CONF_PROFILE_CATEGORIES, [])
+            draft[CONF_PROFILE_CATEGORIES] = _normalize_profile_values(
+                user_input.get(CONF_PROFILE_CATEGORIES, draft.get(CONF_PROFILE_CATEGORIES, []))
             )
-            draft[_PROFILE_CATEGORY_ROOTS] = roots
-            if roots:
-                return await self.async_step_profile_categories()
-            draft[CONF_PROFILE_CATEGORIES] = []
             if draft[CONF_PROFILE_INCLUDE_DEALS]:
                 return await self.async_step_profile_weeks()
             return await self._finish_profile()
         nodes = await self._category_options()
-        current = draft.get(CONF_PROFILE_CATEGORIES, [])
-        if not isinstance(current, list):
-            current = _normalize_profile_values(current)
-        roots = self._category_roots(nodes, current)
-        if _PROFILE_CATEGORY_ROOTS not in draft:
-            draft[_PROFILE_CATEGORY_ROOTS] = roots.copy()
-        if _PROFILE_CATEGORY_ROOTS_INITIAL not in draft:
-            draft[_PROFILE_CATEGORY_ROOTS_INITIAL] = roots.copy()
-        top_level = [item for item in nodes.values() if "/" not in item.slug]
+        # Config flows can run before the integration's async_setup has been
+        # called, so register the selector module while preparing its first form.
+        await async_register_category_tree(self.hass)
+        categories = _normalize_profile_values(draft.get(CONF_PROFILE_CATEGORIES))
         watches = [key for key, field in (
             ("new", CONF_PROFILE_INCLUDE_NEW), ("deals", CONF_PROFILE_INCLUDE_DEALS)
         ) if draft.get(field, True)]
@@ -485,15 +390,16 @@ class ProductAlertFlow:
                 options=[], multiple=True, custom_value=True,
                 mode=selector.SelectSelectorMode.DROPDOWN,
             )),
-            vol.Optional(_PROFILE_CATEGORY_ROOTS, default=roots): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[
-                        {"value": item.slug, "label": f"📁 {item.name}"}
-                        for item in top_level
-                    ],
-                    multiple=True, mode=selector.SelectSelectorMode.LIST,
-                )
-            ),
+            vol.Required(CONF_PROFILE_CATEGORIES, default=categories): ActionCategoryTreeSelector({
+                "options": [
+                    {
+                        "value": item.slug,
+                        "label": item.name,
+                        **({"parent": item.parent_slug} if item.parent_slug else {}),
+                    }
+                    for item in nodes.values()
+                ],
+            }),
             vol.Required("product_watch", default=watches): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=["new", "deals"], multiple=True,
                     mode=selector.SelectSelectorMode.LIST, translation_key="product_watch")

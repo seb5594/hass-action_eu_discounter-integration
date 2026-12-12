@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Alerte produit : surveillance",
-        "description": "Choisissez des mots-clés ou catégories permanentes. Une liste vide ne donne aucun résultat.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Mots-clés",
-          "categories": "Catégories principales",
+          "categories": "Main and subcategories",
           "product_watch": "Surveillance des produits",
           "auto_notify": "Envoyer automatiquement les notifications",
-          "_category_roots": "Catégories principales",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Saisis un terme et appuie sur Entrée pour l’ajouter comme étiquette.",
           "product_watch": "Choisissez les listes à surveiller.",
           "auto_notify": "Notifier les nouveaux produits correspondants.",
-          "_category_roots": "Choisis les catégories principales. Tu pourras ajuster chaque sous-catégorie à l’étape suivante.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Alerte produit : catégories",
-        "description": "Le choix d’une catégorie principale sélectionne ses sous-catégories. Tu peux décocher des catégories individuellement pour affiner la sélection.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Catégories suivies"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Alerte produit : surveillance",
-        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Mots-clés",
-          "categories": "Catégories principales",
+          "categories": "Main and subcategories",
           "product_watch": "Surveillance des produits",
           "auto_notify": "Envoyer automatiquement les notifications",
-          "_category_roots": "Catégories principales",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Saisis un terme et appuie sur Entrée pour l’ajouter comme étiquette.",
           "product_watch": "Choisissez les listes à surveiller.",
           "auto_notify": "Notifier les nouveaux produits correspondants.",
-          "_category_roots": "Choisis les catégories principales. Tu pourras ajuster chaque sous-catégorie à l’étape suivante.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Alerte produit : catégories",
-        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Catégories suivies"
         }

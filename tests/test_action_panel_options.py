@@ -106,8 +106,13 @@ def test_new_config_entry_can_disable_sidebar_during_initial_setup():
     assert flow._data[CONF_ENABLE_SIDEBAR_PANEL] is False
 
 
-def test_product_alert_notifications_require_explicit_opt_in():
+def test_product_alert_notifications_require_explicit_opt_in(monkeypatch):
+    monkeypatch.setattr(
+        "custom_components.action_eu_discounter.config_flow.async_register_category_tree",
+        AsyncMock(),
+    )
     flow = ActionDiscounterConfigFlow()
+    flow.hass = SimpleNamespace()
     flow._profile_draft = {}
     flow._data = {"hreflang": "de-de"}
     flow._category_options = AsyncMock(return_value={})

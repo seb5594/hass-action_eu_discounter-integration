@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Alertă produs: monitorizare",
-        "description": "Alege cuvinte-cheie sau categorii fixe. O listă goală nu oferă rezultate.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Cuvinte-cheie",
-          "categories": "Categorii principale",
+          "categories": "Main and subcategories",
           "product_watch": "Monitorizare produse",
           "auto_notify": "Trimite automat notificări",
-          "_category_roots": "Categorii principale",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
-          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Alertă produse: categorii",
-        "description": "Selectarea unei categorii principale selectează subcategoriile acesteia. Poți debifa categorii individuale pentru a restrânge selecția.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Categorii urmărite"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Alertă produs: monitorizare",
-        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Cuvinte-cheie",
-          "categories": "Categorii principale",
+          "categories": "Main and subcategories",
           "product_watch": "Monitorizare produse",
           "auto_notify": "Trimite automat notificări",
-          "_category_roots": "Categorii principale",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
-          "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Alertă produse: categorii",
-        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Categorii urmărite"
         }

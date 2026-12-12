@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Productmelding: productbewaking",
-        "description": "Kies zoekwoorden of vaste categorieën. Een lege lijst geeft geen treffers.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Zoekwoorden",
-          "categories": "Hoofdcategorieën",
+          "categories": "Main and subcategories",
           "product_watch": "Productbewaking",
           "auto_notify": "Automatisch meldingen versturen",
-          "_category_roots": "Hoofdcategorieën",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
           "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten.",
-          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Productmelding: categorieën",
-        "description": "Als je een hoofdcategorie kiest, worden de bijbehorende subcategorieën geselecteerd. Je kunt categorieën afzonderlijk uitvinken om de selectie te verfijnen.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Categorieën om te volgen"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Productmelding: productbewaking",
-        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Zoekwoorden",
-          "categories": "Hoofdcategorieën",
+          "categories": "Main and subcategories",
           "product_watch": "Productbewaking",
           "auto_notify": "Automatisch meldingen versturen",
-          "_category_roots": "Hoofdcategorieën",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
           "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten.",
-          "_category_roots": "Kies hoofdcategorieën. In de volgende stap kun je afzonderlijke subcategorieën aanpassen.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Productmelding: categorieën",
-        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Categorieën om te volgen"
         }

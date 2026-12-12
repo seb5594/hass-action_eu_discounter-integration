@@ -9,7 +9,7 @@
 [![HACS · Marketplace](https://img.shields.io/badge/HACS-Marketplace-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&repository=hass-action_eu_discounter-integration&category=integration)
 [![Mindest-Home-Assistant](https://img.shields.io/badge/HA-%E2%89%A5%202023.12-03a9f4?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
 [![action.com API](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/api_status_badge.json)](.github/api_status.json)
-[![Tests](https://img.shields.io/badge/tests-147%20bestanden-157F71)](tests/)
+[![Tests](https://img.shields.io/badge/tests-200%20bestanden-157F71)](tests/)
 [![Lizenz MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Buy me a Beer](https://img.shields.io/badge/Support-Buy%20me%20a%20B̶e̶e̶r̶-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/seb5594)
 [![PayPal](https://img.shields.io/badge/Support-PayPal-0070BA?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=QMQPNRENXDN26)
@@ -118,7 +118,7 @@ Jedes Profil hat:
 | ✨ **Spitzname** | Bezeichnung in Sensor-Namen („Partnerin", „Alex", „Mama"…) |
 | 🏠 **HA-Person** *(optional)* | Bindung an eine bestehende `person.*`-Entität |
 | 🔎 **Stichworte** | Jeder Suchbegriff wird als eigener Chip gespeichert und ohne Beachtung der Groß-/Kleinschreibung mit Titel / Code / EAN / Kategoriename abgeglichen |
-| 🗂️ **Kategorien** | Im Action.com-Seitenleisten-Panel zeigt ein Baum Haupt- und Unterkategorien. Die Auswahl der Hauptkategorie aktiviert alle Unterkategorien; sie können danach einzeln geändert werden. |
+| 🗂️ **Kategorien** | Config Flow und Action.com-Seitenleisten-Panel zeigen einen ein- und ausklappbaren, scrollbar begrenzten Baum. Die Auswahl der Hauptkategorie aktiviert alle Unterkategorien; sie können danach einzeln geändert werden. |
 | 🆕 **Neuheiten beobachten** / 🏷️ **Wochenangebote beobachten** | Pro Quelle schaltbar |
 | 📅 **Zeitraum Angebote** | Nur aktuelle Woche, oder aktuelle + nächste Woche (nächste Woche kommt aus der Action.com-App und bleibt ein experimenteller Haken) |
 | 📣 **Benachrichtigungs-Service** *(optional)* | JEDER Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, `notify.familien_gruppe`, … |

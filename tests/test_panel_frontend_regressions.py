@@ -35,7 +35,7 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     setup = FRONTEND.parent / "__init__.py"
 
-    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.13"' in panel
+    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.12.1"' in panel
     assert 'button(this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts' in panel
     assert 'data-clear-receipts' not in panel
     assert 'dialog.setAttribute("role", "alertdialog")' in panel
@@ -47,14 +47,16 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
 
 def test_frontend_module_urls_are_versioned_to_bypass_home_assistant_cache() -> None:
     setup = (FRONTEND.parent / "__init__.py").read_text(encoding="utf-8")
+    assets = (FRONTEND.parent / "frontend_assets.py").read_text(encoding="utf-8")
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     sidebar = (FRONTEND.parent / "sidebar_panel.py").read_text(encoding="utf-8")
     version = (FRONTEND.parent / "version.py").read_text(encoding="utf-8")
 
     assert "?v={INTEGRATION_VERSION}" in sidebar
     assert 'cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"' in setup
-    assert 'import "/action_eu_discounter/cards.js?v=2026.12.13";' in panel
-    assert "INTEGRATION_VERSION = \"2026.12.13\"" in version
+    assert 'category-tree.js?v={INTEGRATION_VERSION}' in assets
+    assert 'import "/action_eu_discounter/cards.js?v=2026.12.12.1";' in panel
+    assert "INTEGRATION_VERSION = \"2026.12.12.1\"" in version
 
 
 def test_original_receipt_wordmark_has_intrinsic_size_and_brand_navy_color() -> None:
@@ -100,9 +102,20 @@ def test_panel_uses_a_versioned_custom_element_to_avoid_stale_registry() -> None
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     sidebar = (FRONTEND.parent / "sidebar_panel.py").read_text(encoding="utf-8")
 
-    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-13"' in panel
+    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-12-1"' in panel
     assert 'PANEL_NAME = f"action-com-panel-{INTEGRATION_VERSION.replace' in sidebar
     assert "Registering Action.com sidebar panel: element=%s module=%s" in sidebar
+
+
+def test_config_flow_category_selector_is_a_collapsed_scrollable_tree() -> None:
+    tree = (FRONTEND / "category-tree.js").read_text(encoding="utf-8")
+    selector = (FRONTEND.parent / "category_selector.py").read_text(encoding="utf-8")
+
+    assert 'customElements.define("ha-selector-action-category-tree"' in tree
+    assert "max-height:min(42vh, 360px)" in tree
+    assert 'this._expanded = new Set()' in tree
+    assert 'this._expanded.has(node.value)' in tree
+    assert '@SELECTORS.register("action-category-tree")' in selector
 
 
 def test_panel_and_cards_use_image_refresh_and_plain_article_numbers() -> None:

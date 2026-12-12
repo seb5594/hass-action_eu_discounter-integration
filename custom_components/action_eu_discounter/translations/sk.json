@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Upozornenie na produkt: sledovanie",
-        "description": "Vyberte kľúčové slová alebo stále kategórie. Prázdny zoznam nedá výsledky.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Kľúčové slová",
-          "categories": "Hlavné kategórie",
+          "categories": "Main and subcategories",
           "product_watch": "Sledovanie produktov",
           "auto_notify": "Odosielať upozornenia automaticky",
-          "_category_roots": "Hlavné kategórie",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Zadajte výraz a stlačením Enter ho pridajte ako štítok.",
           "product_watch": "Vyberte zoznamy na sledovanie.",
           "auto_notify": "Upozorniť na nové zodpovedajúce produkty.",
-          "_category_roots": "Vyberte hlavné kategórie. V ďalšom kroku môžete upraviť jednotlivé podkategórie.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Upozornenie na produkty: kategórie",
-        "description": "Výber hlavnej kategórie označí jej podkategórie. Jednotlivé kategórie môžete odznačiť a zúžiť výber.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Sledované kategórie"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Upozornenie na produkt: sledovanie",
-        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Kľúčové slová",
-          "categories": "Hlavné kategórie",
+          "categories": "Main and subcategories",
           "product_watch": "Sledovanie produktov",
           "auto_notify": "Odosielať upozornenia automaticky",
-          "_category_roots": "Hlavné kategórie",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Zadajte výraz a stlačením Enter ho pridajte ako štítok.",
           "product_watch": "Vyberte zoznamy na sledovanie.",
           "auto_notify": "Upozorniť na nové zodpovedajúce produkty.",
-          "_category_roots": "Vyberte hlavné kategórie. V ďalšom kroku môžete upraviť jednotlivé podkategórie.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Upozornenie na produkty: kategórie",
-        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Sledované kategórie"
         }

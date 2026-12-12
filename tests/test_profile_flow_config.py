@@ -1,4 +1,4 @@
-"""Tests for the keyword-tag and cascading category profile steps."""
+"""Tests for the keyword-tag and expandable category tree profile form."""
 
 from __future__ import annotations
 
@@ -21,9 +21,8 @@ if _ha_spec is None:
 
 from homeassistant.helpers import selector
 
+from custom_components.action_eu_discounter.category_selector import ActionCategoryTreeSelector
 from custom_components.action_eu_discounter.config_flow import (
-    _PROFILE_CATEGORY_ROOTS,
-    _PROFILE_CATEGORY_ROOTS_INITIAL,
     ActionDiscounterConfigFlow,
     _commit_profile,
 )
@@ -36,7 +35,7 @@ from custom_components.action_eu_discounter.const import (
 )
 
 
-def test_keyword_input_is_a_tag_selector_and_categories_are_separate_steps(monkeypatch):
+def test_keyword_input_and_all_categories_share_one_scrollable_tree_form(monkeypatch):
     async def run():
         monkeypatch.setattr(
             selector,
@@ -45,6 +44,10 @@ def test_keyword_input_is_a_tag_selector_and_categories_are_separate_steps(monke
         )
         monkeypatch.setattr(selector, "SelectSelectorConfig", lambda **values: values)
         monkeypatch.setattr(selector, "SelectSelector", lambda values: values)
+        monkeypatch.setattr(
+            "custom_components.action_eu_discounter.config_flow.async_register_category_tree",
+            AsyncMock(),
+        )
         flow = ActionDiscounterConfigFlow()
         flow.hass = SimpleNamespace()
         flow._data = {"hreflang": "de-de"}
@@ -69,9 +72,10 @@ def test_keyword_input_is_a_tag_selector_and_categories_are_separate_steps(monke
             else enabled_key.default
         )
         assert enabled_default is True
-        category_key = next(key for key in schema.schema if key.schema == _PROFILE_CATEGORY_ROOTS)
-        category_options = schema.schema[category_key]["options"]
-        assert [item["value"] for item in category_options] == []
+        category_key = next(key for key in schema.schema if key.schema == CONF_PROFILE_CATEGORIES)
+        category_selector = schema.schema[category_key]
+        assert isinstance(category_selector, ActionCategoryTreeSelector)
+        assert category_selector.config["options"] == []
 
     asyncio.run(run())
 
@@ -104,7 +108,7 @@ def test_person_profile_keeps_custom_actions_when_optional_selector_is_omitted()
     asyncio.run(run())
 
 
-def test_selecting_a_main_category_preselects_its_subcategories(monkeypatch):
+def test_category_tree_keeps_parents_and_children_in_one_selector(monkeypatch):
     async def run():
         monkeypatch.setattr(
             selector,
@@ -113,26 +117,30 @@ def test_selecting_a_main_category_preselects_its_subcategories(monkeypatch):
         )
         monkeypatch.setattr(selector, "SelectSelectorConfig", lambda **values: values)
         monkeypatch.setattr(selector, "SelectSelector", lambda values: values)
+        monkeypatch.setattr(
+            "custom_components.action_eu_discounter.config_flow.async_register_category_tree",
+            AsyncMock(),
+        )
         flow = ActionDiscounterConfigFlow()
         flow.hass = SimpleNamespace()
         flow._profile_draft = {
             "nickname": "Alex",
             CONF_PROFILE_CATEGORIES: [],
-            _PROFILE_CATEGORY_ROOTS: ["wohnen"],
-            _PROFILE_CATEGORY_ROOTS_INITIAL: [],
             CONF_PROFILE_INCLUDE_DEALS: False,
         }
         flow._category_options = AsyncMock(return_value={
-            "wohnen": SimpleNamespace(slug="wohnen", name="Wohnen"),
+            "wohnen": SimpleNamespace(slug="wohnen", name="Wohnen", parent_slug=None),
             "wohnen/bettwasche": SimpleNamespace(
-                slug="wohnen/bettwasche", name="Bettwäsche"
+                slug="wohnen/bettwasche", name="Bettwäsche", parent_slug="wohnen"
             ),
-            "wohnen/kissen": SimpleNamespace(slug="wohnen/kissen", name="Kissen"),
-            "kuche": SimpleNamespace(slug="kuche", name="Küche"),
+            "wohnen/kissen": SimpleNamespace(
+                slug="wohnen/kissen", name="Kissen", parent_slug="wohnen"
+            ),
+            "kuche": SimpleNamespace(slug="kuche", name="Küche", parent_slug=None),
         })
-        flow.async_show_form = Mock(return_value="category-form")
+        flow.async_show_form = Mock(return_value="watch-form")
 
-        assert await flow.async_step_profile_categories() == "category-form"
+        assert await flow.async_step_profile_watch() == "watch-form"
         schema = flow.async_show_form.call_args.kwargs["data_schema"]
         category_key = next(
             key for key in schema.schema if key.schema == CONF_PROFILE_CATEGORIES
@@ -140,11 +148,18 @@ def test_selecting_a_main_category_preselects_its_subcategories(monkeypatch):
         default = category_key.default
         if callable(default):
             default = default()
-        assert default == [
-            "wohnen", "wohnen/bettwasche", "wohnen/kissen"
+        assert default == []
+        tree_selector = schema.schema[category_key]
+        assert isinstance(tree_selector, ActionCategoryTreeSelector)
+        assert tree_selector.config["options"] == [
+            {"value": "wohnen", "label": "Wohnen"},
+            {"value": "wohnen/bettwasche", "label": "Bettwäsche", "parent": "wohnen"},
+            {"value": "wohnen/kissen", "label": "Kissen", "parent": "wohnen"},
+            {"value": "kuche", "label": "Küche"},
         ]
-        selector_config = schema.schema[category_key]
-        assert [item["value"] for item in selector_config["options"]] == [
+        # A parent click is implemented by the selector's checkbox tree and
+        # submits the parent plus all descendants as the persisted values.
+        assert tree_selector(["wohnen", "wohnen/bettwasche", "wohnen/kissen"]) == [
             "wohnen", "wohnen/bettwasche", "wohnen/kissen"
         ]
 
@@ -162,7 +177,7 @@ def test_clearing_main_categories_clears_old_child_categories():
 
         result = await flow.async_step_profile_watch({
             CONF_PROFILE_KEYWORDS: ["wlan"],
-            _PROFILE_CATEGORY_ROOTS: [],
+            CONF_PROFILE_CATEGORIES: [],
             "product_watch": ["deals"],
         })
 

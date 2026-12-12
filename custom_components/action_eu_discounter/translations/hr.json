@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Upozorenje za proizvod: praćenje",
-        "description": "Odaberite ključne riječi ili stalne kategorije. Prazan popis ne daje rezultate.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Ključne riječi",
-          "categories": "Glavne kategorije",
+          "categories": "Main and subcategories",
           "product_watch": "Praćenje proizvoda",
           "auto_notify": "Automatski šalji obavijesti",
-          "_category_roots": "Glavne kategorije",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Unesite pojam i pritisnite Enter da biste ga dodali kao oznaku.",
           "product_watch": "Odaberite popise za praćenje.",
           "auto_notify": "Obavijesti o novim odgovarajućim proizvodima.",
-          "_category_roots": "Odaberite glavne kategorije. U sljedećem koraku možete zasebno urediti potkategorije.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Upozorenje o proizvodu: kategorije",
-        "description": "Odabirom glavne kategorije označavaju se njezine potkategorije. Pojedine kategorije možete odznačiti i suziti odabir.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Kategorije za praćenje"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Upozorenje za proizvod: praćenje",
-        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Ključne riječi",
-          "categories": "Glavne kategorije",
+          "categories": "Main and subcategories",
           "product_watch": "Praćenje proizvoda",
           "auto_notify": "Automatski šalji obavijesti",
-          "_category_roots": "Glavne kategorije",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Unesite pojam i pritisnite Enter da biste ga dodali kao oznaku.",
           "product_watch": "Odaberite popise za praćenje.",
           "auto_notify": "Obavijesti o novim odgovarajućim proizvodima.",
-          "_category_roots": "Odaberite glavne kategorije. U sljedećem koraku možete zasebno urediti potkategorije.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Upozorenje o proizvodu: kategorije",
-        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Kategorije za praćenje"
         }

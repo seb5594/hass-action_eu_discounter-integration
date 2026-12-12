@@ -16,6 +16,7 @@ from .compat import create_entry_task, create_store, get_coordinator, set_coordi
 from .const import DOMAIN, PLATFORMS
 from .coordinator import ActionDataUpdateCoordinator
 from .domain.services import render_match_digest
+from .frontend_assets import async_register_category_tree
 from .infrastructure.receipt_archive import ReceiptArchive
 from .panel_api import async_register_panel_api
 from .services import async_dispatch_product_alert, async_register_services
@@ -56,6 +57,7 @@ async def async_setup(hass, config):
     # a frontend update cannot keep running the previous panel/card code.
     cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"
     add_extra_js_url(hass, cards_url)
+    await async_register_category_tree(hass)
     async_register_panel_api(hass)
     return True
 

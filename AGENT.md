@@ -304,7 +304,7 @@ re-capture a fixture rather than hand-editing it, so tests keep verifying realit
 
 ---
 
-## Current sidebar/image hand-off (2026-12-13)
+## Current sidebar/image hand-off (2026-12-12)
 
 This section records the latest fixes and the remaining operational checks. Do not put
 Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data in Git.
@@ -326,16 +326,15 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   bounded concurrent requests parse the image URL and discard the HTML immediately.
 - Product article numbers are rendered without a leading `#`. The German
   `Auf Action.com ansehen` link is shortened to `Action.com ↗`.
-- The product-alert checklist now presents parents and children together in one native
-  checkbox list (new profiles start empty). Parent selections expand to all descendants;
-  the sidebar editor additionally provides a collapsed interactive tree with `+`/`−`
-  disclosure controls for fine-grained selection.
+- The product-alert category field presents parents and children together in one
+  expandable, scrollable checkbox tree (new profiles start empty). Parent selections
+  include all descendants; individual subcategories can be selected by expanding a branch.
 - `show_in_panel` is an explicit per-profile option. A paused alert can therefore keep
   matching products visible in the panel without attempting notification delivery. Legacy
   profiles default to the safe hidden state until the option is enabled.
 - The receipt archive clear action is intentionally scoped to the Kassenbons tab; the
   global panel header only contains refresh and the centered Action.com brand.
-- Version `2026.12.13` is synchronized in `manifest.json`, `version.py`,
+- Version `2026.12.12.1` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,

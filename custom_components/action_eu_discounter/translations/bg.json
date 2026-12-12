@@ -59,13 +59,12 @@
       },
       "profile_watch": {
         "title": "🔎 Продуктово известие: наблюдение",
-        "description": "Изберете ключови думи или постоянни категории. Празният списък не дава резултати.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Ключови думи",
-          "categories": "Основни категории",
+          "categories": "Main and subcategories",
           "product_watch": "Наблюдение на продукти",
           "auto_notify": "Автоматично изпращане на известия",
-          "_category_roots": "Основни категории",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -73,9 +72,9 @@
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
-          "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -115,7 +114,7 @@
       },
       "profile_categories": {
         "title": "🔎 Сигнал за продукт: категории",
-        "description": "Изборът на основна категория маркира нейните подкатегории. Можете да премахнете отметката на отделни категории, за да стесните избора.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Следени категории"
         }
@@ -208,13 +207,12 @@
       },
       "profile_watch": {
         "title": "🔎 Продуктово известие: наблюдение",
-        "description": "Choose keywords, categories, and product lists. The sidebar panel has the full category tree and previews each alert. An empty watch list does not match every product.",
+        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
         "data": {
           "keywords": "🔎 Ключови думи",
-          "categories": "Основни категории",
+          "categories": "Main and subcategories",
           "product_watch": "Наблюдение на продукти",
           "auto_notify": "Автоматично изпращане на известия",
-          "_category_roots": "Основни категории",
           "enabled": "Enable this product alert",
           "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
@@ -222,9 +220,9 @@
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
-          "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории.",
           "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
+          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
         }
       },
       "profile_weeks": {
@@ -236,7 +234,7 @@
       },
       "profile_categories": {
         "title": "🔎 Сигнал за продукт: категории",
-        "description": "Select the categories to watch. Selecting a main category includes all listed subcategories; clear individual categories to narrow the selection. The sidebar panel also offers a live tree view.",
+        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
         "data": {
           "categories": "Следени категории"
         }
