@@ -66,14 +66,16 @@
           "product_watch": "Obserwowane produkty",
           "auto_notify": "Wysyłaj powiadomienia automatycznie",
           "_category_roots": "Kategorie główne",
-          "enabled": "Enable this product alert"
+          "enabled": "Enable this product alert",
+          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
         "data_description": {
           "keywords": "Wpisz hasło i naciśnij Enter, aby dodać je jako tag.",
           "product_watch": "Wybierz listy do obserwowania.",
           "auto_notify": "Powiadamiaj o nowych pasujących produktach.",
           "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_weeks": {
@@ -213,14 +215,16 @@
           "product_watch": "Obserwowane produkty",
           "auto_notify": "Wysyłaj powiadomienia automatycznie",
           "_category_roots": "Kategorie główne",
-          "enabled": "Enable this product alert"
+          "enabled": "Enable this product alert",
+          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
         "data_description": {
           "keywords": "Wpisz hasło i naciśnij Enter, aby dodać je jako tag.",
           "product_watch": "Wybierz listy do obserwowania.",
           "auto_notify": "Powiadamiaj o nowych pasujących produktach.",
           "_category_roots": "Wybierz kategorie główne. W następnym kroku możesz zmienić wybór poszczególnych podkategorii.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_weeks": {

@@ -66,14 +66,16 @@
           "product_watch": "Monitorizare produse",
           "auto_notify": "Trimite automat notificări",
           "_category_roots": "Categorii principale",
-          "enabled": "Enable this product alert"
+          "enabled": "Enable this product alert",
+          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
         "data_description": {
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
           "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_weeks": {
@@ -213,14 +215,16 @@
           "product_watch": "Monitorizare produse",
           "auto_notify": "Trimite automat notificări",
           "_category_roots": "Categorii principale",
-          "enabled": "Enable this product alert"
+          "enabled": "Enable this product alert",
+          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
         "data_description": {
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
           "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
           "_category_roots": "Alege categoriile principale. În pasul următor poți ajusta individual subcategoriile.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_weeks": {

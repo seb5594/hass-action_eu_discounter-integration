@@ -66,14 +66,16 @@
           "product_watch": "Наблюдение на продукти",
           "auto_notify": "Автоматично изпращане на известия",
           "_category_roots": "Основни категории",
-          "enabled": "Enable this product alert"
+          "enabled": "Enable this product alert",
+          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
         "data_description": {
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
           "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_weeks": {
@@ -213,14 +215,16 @@
           "product_watch": "Наблюдение на продукти",
           "auto_notify": "Автоматично изпращане на известия",
           "_category_roots": "Основни категории",
-          "enabled": "Enable this product alert"
+          "enabled": "Enable this product alert",
+          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
         },
         "data_description": {
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
           "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
           "_category_roots": "Изберете основни категории. В следващата стъпка можете да промените избора на подкатегории.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications."
+          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_weeks": {

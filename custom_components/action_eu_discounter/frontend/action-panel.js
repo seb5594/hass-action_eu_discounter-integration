@@ -1,4 +1,4 @@
-import "/action_eu_discounter/cards.js?v=2026.12.10";
+import "/action_eu_discounter/cards.js?v=2026.12.12";
 
 // Home Assistant's hass.callApi prepends /api/ itself.
 const API = "action_eu_discounter/panel";
@@ -17,7 +17,7 @@ const copy = {
     save: "Speichern", cancel: "Abbrechen", nickname: "Anzeigename", person: "Home-Assistant-Person",
     choosePerson: "Keine Person", keywords: "Suchbegriffe", keywordsHint: "Begriff eingeben und Enter drücken",
     watch: "Beobachten", autoNotify: "Bei neuen Treffern benachrichtigen",
-    enabled: "Produktalarm aktiv", paused: "pausiert",
+    enabled: "Produktalarm aktiv", showInPanel: "Treffer im Panel anzeigen (auch bei pausierten Benachrichtigungen)", paused: "pausiert",
     newWatch: "Neuheiten", dealWatch: "Wochenangebote", scope: "Angebotszeitraum",
     bothWeeks: "Aktuelle und nächste Woche", currentOnly: "Nur aktuelle Woche",
     categories: "Kategorien", allCategories: "Alle Kategorien", selectCategory: "Kategorie auswählen",
@@ -53,7 +53,7 @@ const copy = {
     save: "Save", cancel: "Cancel", nickname: "Display name", person: "Home Assistant person",
     choosePerson: "No person", keywords: "Search terms", keywordsHint: "Enter a term and press Enter",
     watch: "Watch", autoNotify: "Notify when new matches appear",
-    enabled: "Product alert enabled", paused: "paused",
+    enabled: "Product alert enabled", showInPanel: "Show matches in panel (even when notifications are paused)", paused: "paused",
     newWatch: "New arrivals", dealWatch: "Weekly offers", scope: "Offer period",
     bothWeeks: "Current and next week", currentOnly: "Current week only",
     categories: "Categories", allCategories: "All categories", selectCategory: "Select a category",
@@ -81,7 +81,8 @@ const css = `
   :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,Roboto,"Noto Sans",sans-serif);}
   *{box-sizing:border-box}button,input,select{font:inherit}button{cursor:pointer}
   .app{max-width:1600px;margin:0 auto;padding:clamp(12px,2.4vw,28px);min-height:100%;}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+  .top{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:18px;position:relative}
+  .top .brand{grid-column:2;justify-self:center}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-mark{display:grid;place-items:center;width:46px;height:46px;padding:4px;flex:none;border-radius:14px;background:#fff;box-shadow:0 6px 18px #082c8428}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
   .menu-toggle{flex:none;min-width:44px;padding-inline:10px;font-size:1.15rem;line-height:1}
   .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
@@ -121,11 +122,11 @@ const css = `
   .progress{display:flex;align-items:center;gap:8px;padding:0 12px 11px;color:var(--secondary-text-color);font-size:.82rem}.progress:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary-color);animation:pulse 1.1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3;transform:scale(.7)}}
   .overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:#0b1524a6;backdrop-filter:blur(7px)}.dialog{width:min(760px,100%);max-height:min(92dvh,1000px);overflow:auto;border:1px solid var(--divider-color);border-radius:24px;background:var(--card-background-color);box-shadow:0 24px 70px #0005;padding:clamp(16px,3vw,28px);animation:receipt-enter .18s ease-out}
   .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.dialog-head h2{margin:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-field{display:grid;gap:6px}.form-field.full{grid-column:1/-1}.form-field label,.group-label{font-size:.82rem;font-weight:680}.form-field input,.form-field select{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--divider-color);border-radius:12px;background:var(--secondary-background-color);color:var(--primary-text-color)}
-  .checks{display:flex;gap:14px;flex-wrap:wrap}.check{display:flex;align-items:center;gap:8px;min-height:42px}.check input{width:18px;height:18px;accent-color:#245eab}.tree{display:grid;gap:4px;max-height:300px;overflow:auto;padding:8px 3px;border:1px solid var(--divider-color);border-radius:14px}.tree-node{min-width:0}.tree-row{display:flex;align-items:center;gap:9px;padding:6px 8px 6px calc(8px + var(--tree-indent,0px));border-radius:9px}.tree-row:hover{background:var(--secondary-background-color)}.tree-row input{width:18px;height:18px;accent-color:#245eab}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:5px 9px;border-radius:999px;background:#e8efff;color:#164287;font-size:.82rem}.keywords-input{display:flex;gap:7px}.keywords-input input{flex:1;min-width:0}.dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}.toast{position:fixed;bottom:20px;left:50%;z-index:2000;transform:translateX(-50%);padding:11px 16px;border-radius:999px;background:#172b44;color:#fff;box-shadow:0 6px 24px #0003}
+  .checks{display:flex;gap:14px;flex-wrap:wrap}.check{display:flex;align-items:center;gap:8px;min-height:42px}.check input{width:18px;height:18px;accent-color:#245eab}.tree{display:grid;gap:4px;max-height:300px;overflow:auto;padding:8px 3px;border:1px solid var(--divider-color);border-radius:14px}.tree-node{min-width:0}.tree-row{display:flex;align-items:center;gap:9px;padding:6px 8px 6px calc(8px + var(--tree-indent,0px));border-radius:9px}.tree-row:hover{background:var(--secondary-background-color)}.tree-row input{width:18px;height:18px;accent-color:#245eab}.tree-expand,.tree-expand-spacer{display:grid;place-items:center;width:24px;height:24px;flex:none;padding:0;border:1px solid var(--divider-color);border-radius:7px;background:var(--card-background-color);color:var(--primary-text-color);font-weight:750}.tree-expand-spacer{border-color:transparent;background:transparent}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:5px 9px;border-radius:999px;background:#e8efff;color:#164287;font-size:.82rem}.keywords-input{display:flex;gap:7px}.keywords-input input{flex:1;min-width:0}.dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}.toast{position:fixed;bottom:20px;left:50%;z-index:2000;transform:translateX(-50%);padding:11px 16px;border-radius:999px;background:#172b44;color:#fff;box-shadow:0 6px 24px #0003}
   action-receipts-card.modal-host{position:fixed;inset:0;width:100vw;height:100dvh;z-index:1300;pointer-events:none}
   action-receipts-card.modal-host.modal-open,action-receipts-card.modal-host.modal-open *{pointer-events:auto}
   @media(max-width:900px){.receipt-layout{grid-template-columns:minmax(250px,340px) minmax(0,1fr)}}
-  @media(max-width:700px){.app{padding:12px}.top{margin-bottom:10px;align-items:flex-start;flex-wrap:wrap}.top-actions{width:100%;gap:6px}.top-actions .btn{min-height:38px;padding:7px 10px;font-size:.82rem}.toolbar input.field{flex:1 1 100%;width:100%}.toolbar select.field{flex:1 1 calc(50% - 6px);width:calc(50% - 6px);max-width:none}.toolbar .spacer{display:none}.toolbar>.btn{flex:1 1 calc(50% - 6px)}.receipt-layout{height:auto;max-height:none;min-height:0;grid-template-columns:1fr;gap:10px}.receipt-master{height:min(54dvh,510px)}.receipt-detail{min-height:45dvh}.detail-toolbar{grid-template-columns:1fr auto}.detail-toolbar h2{grid-column:1/-1;grid-row:1;text-align:center}.detail-toolbar .app-link{grid-column:1;grid-row:2}.detail-toolbar .actions{grid-column:2;grid-row:2}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}}
+  @media(max-width:700px){.app{padding:12px}.top{margin-bottom:10px;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px}.top .brand{gap:7px}.brand-mark{width:40px;height:40px;border-radius:12px}.brand h1{font-size:1.08rem}.brand .sub{font-size:.72rem}.top-actions{width:auto;gap:4px}.top-actions .icon-btn{min-width:40px;padding:7px}.toolbar input.field{flex:1 1 100%;width:100%}.toolbar select.field{flex:1 1 calc(50% - 6px);width:calc(50% - 6px);max-width:none}.toolbar .spacer{display:none}.toolbar>.btn{flex:1 1 calc(50% - 6px)}.receipt-layout{height:auto;max-height:none;min-height:0;grid-template-columns:1fr;gap:10px}.receipt-master{height:auto;max-height:46dvh;min-height:230px}.receipt-list{max-height:33dvh}.receipt-detail{min-height:0;padding:10px}.detail-toolbar{grid-template-columns:1fr auto}.detail-toolbar h2{grid-column:1/-1;grid-row:1;text-align:center}.detail-toolbar .app-link{grid-column:1;grid-row:2}.detail-toolbar .actions{grid-column:2;grid-row:2}.receipt-paper{width:100%;padding:14px;border-radius:10px}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}}
   @media(max-width:420px){.tabs{margin-inline:-12px;padding-inline:12px}.receipt-row{padding:10px}.receipt-date{font-size:.82rem}.receipt-place{font-size:.78rem}.receipt-total{font-size:.9rem}.receipt-paper{padding:16px}.receipt-head,.receipt-line-detail,.receipt-grand{grid-template-columns:minmax(0,1fr) 44px minmax(64px,auto);gap:6px}.receipt-vat{font-size:.66rem;gap:5px 4px}.product img{height:135px}}
   @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 `;
@@ -193,6 +194,7 @@ class ActionComPanel extends HTMLElement {
     this._categoryFilter = "";
     this._profileEditor = false;
     this._profileDraft = null;
+    this._expandedCategories = new Set();
     this._error = "";
     this._receiptHost = null;
     this._language = "en";
@@ -411,7 +413,7 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.10" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="btn danger" data-clear-receipts type="button" ${this._clearingReceipts ? "disabled" : ""}>🗑 ${this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts}</button><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.12" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const sidebarToggle = button("☰", () => {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
@@ -429,7 +431,6 @@ class ActionComPanel extends HTMLElement {
       nav.append(tab);
     }
     this.shadowRoot.querySelector("[data-refresh]").addEventListener("click", () => this.refresh(false, true));
-    this.shadowRoot.querySelector("[data-clear-receipts]")?.addEventListener("click", () => this.openClearReceiptConfirm());
     const content = this.shadowRoot.querySelector("#content");
     if (!this._data) {
       const state = el("div", undefined, "empty");
@@ -465,7 +466,10 @@ class ActionComPanel extends HTMLElement {
   }
 
   matchingProfiles(kind) {
-    return this.allProfiles().filter((profile) => kind === "new" ? profile.include_new_arrivals : profile.include_weekly_deals);
+    return this.allProfiles().filter((profile) =>
+      (kind === "new" ? profile.include_new_arrivals : profile.include_weekly_deals)
+      && (profile.enabled !== false || profile.show_in_panel !== false)
+    );
   }
 
   renderProducts(content) {
@@ -532,7 +536,7 @@ class ActionComPanel extends HTMLElement {
       const entryId = this._profile.slice(0, separator);
       const allowed = new Set(this._data.entries.find((entry) => entry.entry_id === entryId)?.match_keys?.[this._profile] || []);
       const selectedProfile = profiles.find((item) => `${item.entry_id}:${item.profile_id}` === this._profile);
-      rows = selectedProfile?.enabled === false
+      rows = selectedProfile?.enabled === false && selectedProfile?.show_in_panel === false
         ? []
         : rows.filter((item) => item.entry_id === entryId && allowed.has(productKey(item)));
     }
@@ -885,8 +889,9 @@ class ActionComPanel extends HTMLElement {
     this._profileDraft = profile ? { ...profile, keywords: [...(profile.keywords || [])], categories: [...(profile.categories || [])] } : {
       entry_id: entries[0]?.entry_id || "", profile_id: "", nickname: "", person_entity_id: "",
       keywords: [], categories: [], include_new_arrivals: true, include_weekly_deals: true,
-      deal_scope: "current_and_next_week", auto_notify: false, enabled: true,
+      deal_scope: "current_and_next_week", auto_notify: false, enabled: true, show_in_panel: true,
     };
+    this._expandedCategories = new Set();
     this._profileEditor = true;
     this.render();
   }
@@ -922,6 +927,7 @@ class ActionComPanel extends HTMLElement {
     this.addCheck(checks, this.t.dealWatch, "include_weekly_deals", this._profileDraft.include_weekly_deals);
     this.addCheck(checks, this.t.enabled, "enabled", this._profileDraft.enabled !== false);
     this.addCheck(checks, this.t.autoNotify, "auto_notify", this._profileDraft.auto_notify);
+    this.addCheck(checks, this.t.showInPanel, "show_in_panel", this._profileDraft.show_in_panel !== false);
     watches.append(checks);
     const scopeField = this.formField(form, this.t.scope);
     const scope = el("select", undefined, "field");
@@ -983,6 +989,22 @@ class ActionComPanel extends HTMLElement {
       const branchNode = el("div", undefined, "tree-node");
       const row = el("label", undefined, "tree-row" + (depth ? " child" : ""));
       row.style.setProperty("--tree-indent", `${depth * 22}px`);
+      const childItems = (children.get(item.slug) || []).sort((a, b) => String(a.name || a.slug).localeCompare(String(b.name || b.slug), this._language));
+      if (childItems.length) {
+        const expand = button(this._expandedCategories.has(item.slug) ? "−" : "+", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (this._expandedCategories.has(item.slug)) this._expandedCategories.delete(item.slug);
+          else this._expandedCategories.add(item.slug);
+          this.render();
+        }, "tree-expand");
+        expand.type = "button";
+        expand.setAttribute("aria-label", this._expandedCategories.has(item.slug) ? "Unterkategorien einklappen" : "Unterkategorien einblenden");
+        expand.setAttribute("aria-expanded", String(this._expandedCategories.has(item.slug)));
+        row.append(expand);
+      } else {
+        row.append(el("span", "", "tree-expand-spacer"));
+      }
       const input = el("input"); input.type = "checkbox"; input.dataset.slug = item.slug;
       const branch = descendants(item.slug);
       const selectedCount = branch.filter((node) => this._profileDraft.categories.includes(node.slug)).length;
@@ -995,13 +1017,18 @@ class ActionComPanel extends HTMLElement {
         this.render();
       });
       row.append(input, el("span", item.name || item.slug)); branchNode.append(row);
-      for (const child of (children.get(item.slug) || []).sort((a, b) => String(a.name || a.slug).localeCompare(String(b.name || b.slug), this._language))) {
-        addBranch(child, depth + 1);
+      if (this._expandedCategories.has(item.slug)) {
+        for (const child of childItems) addBranch(child, depth + 1);
       }
       tree.append(branchNode);
     };
     for (const root of [...roots].sort((a, b) => String(a.name || a.slug).localeCompare(String(b.name || b.slug), this._language))) addBranch(root);
-    for (const orphan of categories) addBranch(orphan);
+    // Keep malformed sitemap nodes reachable without accidentally flattening
+    // every child of a collapsed parent into the root list.
+    for (const orphan of categories) {
+      const parent = parentOf(orphan);
+      if (parent && !categoryBySlug.has(parent)) addBranch(orphan);
+    }
     if (!roots.length) tree.append(el("div", this.t.selectCategory, "muted"));
     return tree;
   }
@@ -1054,7 +1081,7 @@ class ActionComPanel extends HTMLElement {
 // Home Assistant keeps the custom-element registry alive while navigating
 // between sidebar pages. A versioned tag guarantees that a newly installed
 // integration release cannot be shadowed by an older ActionComPanel class.
-const PANEL_ELEMENT = "action-com-panel-2026-12-10";
+const PANEL_ELEMENT = "action-com-panel-2026-12-12";
 if (!customElements.get(PANEL_ELEMENT)) customElements.define(PANEL_ELEMENT, ActionComPanel);
 // Keep the legacy tag available for an already registered panel until HA
 // applies the versioned sidebar configuration.

@@ -78,6 +78,17 @@ def test_disabled_profile_does_not_match_products() -> None:
     assert match_products_for_profile([_product("Lamp", new=True)], profile) == []
 
 
+def test_disabled_profile_can_keep_matches_visible_when_panel_option_is_enabled() -> None:
+    profile = UserAlertProfile(
+        profile_id="paused-visible",
+        nickname="Paused but visible",
+        keywords=("lamp",),
+        enabled=False,
+        show_in_panel=True,
+    )
+    assert match_products_for_profile([_product("Lamp", new=True)], profile)
+
+
 def test_render_match_digest_links_products_in_every_shape() -> None:
     profile = UserAlertProfile(profile_id="partner", nickname="Partner")
     matches = match_products_for_profile(

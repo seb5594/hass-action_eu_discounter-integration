@@ -23,6 +23,7 @@ CONF_PASSWORD = "password"
 CONF_SESSION_COOKIE = "session_cookie"
 CONF_USER_PROFILES = "user_profiles"
 CONF_ENABLE_SIDEBAR_PANEL = "enable_sidebar_panel"
+CONF_PROFILE_SHOW_IN_PANEL = "show_in_panel"
 
 CONF_PROFILE_ID = "profile_id"
 CONF_PROFILE_NICKNAME = "nickname"

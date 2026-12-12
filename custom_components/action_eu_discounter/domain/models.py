@@ -137,6 +137,9 @@ class UserAlertProfile:
     notification_actions: tuple[dict, ...] = ()
     auto_notify: bool = False
     enabled: bool = True
+    # Keep matching products visible in the Action.com panel even when alert
+    # notifications are paused for this profile.
+    show_in_panel: bool = False
 
     @property
     def display_name(self) -> str:

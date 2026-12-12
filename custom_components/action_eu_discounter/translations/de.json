@@ -66,14 +66,16 @@
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden",
           "_category_roots": "Hauptkategorien",
-          "enabled": "Diesen Produktalarm aktivieren"
+          "enabled": "Diesen Produktalarm aktivieren",
+          "show_in_panel": "Treffer im Panel anzeigen (auch wenn Benachrichtigungen pausiert sind)"
         },
         "data_description": {
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
           "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen.",
-          "enabled": "Deaktiviert bleibt das Profil gespeichert, findet aber keine Produkte mehr und sendet keine Benachrichtigungen."
+          "enabled": "Bei Deaktivierung werden keine Benachrichtigungen mehr gesendet; Treffer können optional im Panel sichtbar bleiben.",
+          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind."
         }
       },
       "profile_weeks": {
@@ -213,14 +215,16 @@
           "product_watch": "Produktwächter",
           "auto_notify": "Benachrichtigungen automatisch senden",
           "_category_roots": "Hauptkategorien",
-          "enabled": "Diesen Produktalarm aktivieren"
+          "enabled": "Diesen Produktalarm aktivieren",
+          "show_in_panel": "Treffer im Panel anzeigen (auch wenn Benachrichtigungen pausiert sind)"
         },
         "data_description": {
           "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
           "product_watch": "Wähle die zu beobachtenden Produktlisten.",
           "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
           "_category_roots": "Wähle Hauptkategorien. Im nächsten Schritt kannst du Unterkategorien einzeln an- oder abwählen.",
-          "enabled": "Deaktiviert bleibt das Profil gespeichert, findet aber keine Produkte mehr und sendet keine Benachrichtigungen."
+          "enabled": "Bei Deaktivierung werden keine Benachrichtigungen mehr gesendet; Treffer können optional im Panel sichtbar bleiben.",
+          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind."
         }
       },
       "profile_weeks": {

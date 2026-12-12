@@ -23,6 +23,7 @@ from .const import (
     CONF_PROFILE_CATEGORIES,
     CONF_PROFILE_DEAL_SCOPE,
     CONF_PROFILE_ENABLED,
+    CONF_PROFILE_SHOW_IN_PANEL,
     CONF_PROFILE_ID,
     CONF_PROFILE_INCLUDE_DEALS,
     CONF_PROFILE_INCLUDE_NEW,
@@ -102,6 +103,7 @@ def _serialize_profile(hass, raw: dict[str, Any], entry_id: str) -> dict[str, An
         "include_weekly_deals": bool(raw.get(CONF_PROFILE_INCLUDE_DEALS, True)),
         "deal_scope": raw.get(CONF_PROFILE_DEAL_SCOPE, "current_week"),
         "enabled": bool(raw.get(CONF_PROFILE_ENABLED, True)),
+        "show_in_panel": bool(raw.get(CONF_PROFILE_SHOW_IN_PANEL, False)),
         "auto_notify": bool(raw.get("auto_notify", False)),
     }
 
@@ -666,6 +668,7 @@ class ActionPanelView(HomeAssistantView):
             CONF_PROFILE_INCLUDE_DEALS,
             CONF_PROFILE_DEAL_SCOPE,
             CONF_PROFILE_ENABLED,
+            CONF_PROFILE_SHOW_IN_PANEL,
             "auto_notify",
         ):
             if key in submitted:
