@@ -5,9 +5,9 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import replace
-from datetime import datetime
 from time import monotonic
-from zoneinfo import ZoneInfo
+
+from homeassistant.util import dt as dt_util
 
 from ..domain.interfaces import ActionCatalogGateway, ActionRecallGateway
 from ..domain.models import (
@@ -17,6 +17,7 @@ from ..domain.models import (
     ProductItem,
     ProductRecall,
 )
+from ..domain.services import compute_weekly_deal_window
 from .html_discovery import (
     StorefrontEndpoints,
     # Homepage discovery is now handled centrally by SitemapDiscovery.
@@ -25,10 +26,9 @@ from .html_discovery import (
     parse_recall_cards,
 )
 from .http_client import ActionHttpClient, ActionHttpError
+from .leaflet_gateway import LeafletGateway
 from .sitemap_discovery import SitemapDiscovery
 from .structured_details import parse_dated_preview
-from .leaflet_gateway import LeafletGateway
-from ..domain.services import compute_weekly_deal_window
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -244,6 +244,10 @@ class ActionWebCatalogGateway(ActionCatalogGateway, ActionRecallGateway):
             html = await self._http.get_text(endpoints.preview_url)
         except ActionHttpError:
             return []
-        now = datetime.now(ZoneInfo("Europe/Berlin"))
+        time_zone = await dt_util.async_get_time_zone("Europe/Berlin")
+        if time_zone is None:
+            _LOGGER.warning("Could not resolve Europe/Berlin time zone for Action.com preview")
+            return []
+        now = dt_util.now(time_zone)
         period = compute_weekly_deal_window(now)
         return parse_dated_preview(locale, html, period.valid_from)

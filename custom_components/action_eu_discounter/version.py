@@ -1,3 +1,3 @@
 """Shared version value used to invalidate Home Assistant frontend module caches."""
 
-INTEGRATION_VERSION = "2026.12.12.1"
+INTEGRATION_VERSION = "2026.12.14"

@@ -304,7 +304,7 @@ re-capture a fixture rather than hand-editing it, so tests keep verifying realit
 
 ---
 
-## Current sidebar/image hand-off (2026-12-12)
+## Current sidebar/image hand-off (2026-12-14)
 
 This section records the latest fixes and the remaining operational checks. Do not put
 Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data in Git.
@@ -334,7 +334,10 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   profiles default to the safe hidden state until the option is enabled.
 - The receipt archive clear action is intentionally scoped to the Kassenbons tab; the
   global panel header only contains refresh and the centered Action.com brand.
-- Version `2026.12.12.1` is synchronized in `manifest.json`, `version.py`,
+- The next-week preview branch uses Home Assistant's asynchronous time-zone resolver
+  before computing its Berlin-local offer window; avoid synchronous `ZoneInfo` reads in
+  coroutine code.
+- Version `2026.12.14` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,
