@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-14T14:26:22Z",
+  "last_checked_utc": "2026-12-15T19:38:42Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -46,10 +46,10 @@
       "field_present": true,
       "current": {
         "promotion": {
-          "name": "Promo2026Week50",
-          "label": "09.12. bis 15.12.",
-          "startDate": "2026-12-09",
-          "endDate": "2026-12-15"
+          "name": "Promo2026Week51",
+          "label": "16.12. bis 22.12.",
+          "startDate": "2026-12-16",
+          "endDate": "2026-12-22"
         },
         "login_prompt": false,
         "content_types": [
@@ -61,10 +61,10 @@
       },
       "next": {
         "promotion": {
-          "name": "Promo2026Week51",
-          "label": "16.12. bis 22.12.",
-          "startDate": "2026-12-16",
-          "endDate": "2026-12-22"
+          "name": "Promo2026Week52",
+          "label": "23.12. bis 29.12.",
+          "startDate": "2026-12-23",
+          "endDate": "2026-12-29"
         },
         "login_prompt": false,
         "content_types": [
@@ -82,8 +82,8 @@
     }
   },
   "leaflet_probe": {
-    "pages": 37,
-    "publication": "action-pia-week-51-2026",
+    "pages": 34,
+    "publication": "action-pia-week-52-2026",
     "spreads": {
       "1": {
         "hotspots": 0,
