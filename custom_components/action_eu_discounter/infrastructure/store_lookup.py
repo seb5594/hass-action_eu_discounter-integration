@@ -14,7 +14,6 @@ from dataclasses import replace
 from time import time
 from urllib.parse import urlencode, urlsplit
 
-from ..domain.models import StoreLocation
 from ..domain.services import haversine_distance_km
 from .http_client import ActionHttpError
 

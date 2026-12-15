@@ -90,6 +90,7 @@ class BrowserLogin:
         self._timeout = asyncio.get_running_loop().call_later(
             BROWSER_LOGIN_SECONDS, self._expire
         )
+        self._close_task: asyncio.Task | None = None
         self._lock = asyncio.Lock()
 
     @property
@@ -97,7 +98,7 @@ class BrowserLogin:
         return self._socket.closed
 
     def _expire(self) -> None:
-        asyncio.create_task(self.close())
+        self._close_task = asyncio.create_task(self.close())
 
     @classmethod
     async def open(

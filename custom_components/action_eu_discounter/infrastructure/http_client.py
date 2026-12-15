@@ -129,7 +129,7 @@ class ActionHttpClient:
             parsed = SimpleCookie()
             try:
                 parsed.load(header)
-            except Exception:  # noqa: BLE001 - malformed upstream cookie is ignored
+            except Exception:  # malformed upstream cookie is ignored
                 continue
             for name, morsel in parsed.items():
                 if morsel["max-age"] == "0" or not morsel.value:
