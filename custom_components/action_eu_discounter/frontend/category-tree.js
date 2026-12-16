@@ -1,8 +1,14 @@
 /* Expandable, bounded checkbox tree used by the product-alert config flow. */
 // Match the versioned selector type from category_selector.py. This also avoids
 // Home Assistant retaining an older custom element with the same tag name.
-const SELECTOR_TYPE = "action-category-tree-2026-12-16-4";
-const ELEMENT_TYPE = `ha-selector-${SELECTOR_TYPE}`;
+const CURRENT_SELECTOR_TYPE = "action-category-tree-2026-12-16-5";
+const SELECTOR_TYPES = [
+  CURRENT_SELECTOR_TYPE,
+  "action-category-tree-2026-12-16-4",
+  "action-category-tree-2026-12-16-3",
+  "action-category-tree-2026-12-16-2",
+  "action-category-tree",
+];
 const treeUiState = new Map();
 
 class HASelectorActionCategoryTree extends HTMLElement {
@@ -14,7 +20,8 @@ class HASelectorActionCategoryTree extends HTMLElement {
     this._expanded = new Set();
     this._optionsKey = "";
     this._scrollTop = 0;
-    this._scrollKey = SELECTOR_TYPE;
+    this._selectorType = CURRENT_SELECTOR_TYPE;
+    this._scrollKey = CURRENT_SELECTOR_TYPE;
   }
 
   set hass(value) {
@@ -27,15 +34,21 @@ class HASelectorActionCategoryTree extends HTMLElement {
 
   set selector(value) {
     // ha-selector passes the serialized selector map, e.g.
-    // { "action-category-tree-2026-12-16-4": { options: [...] } }.
-    const config = value?.[SELECTOR_TYPE] ?? value?.selector?.[SELECTOR_TYPE] ?? value;
+    // Accept the current and recent selector names so mixed HA reload states
+    // cannot make the control disappear during an integration update.
+    const selectorMap = value?.selector && typeof value.selector === "object"
+      ? value.selector
+      : value;
+    const providedType = SELECTOR_TYPES.find((type) => selectorMap?.[type] != null);
+    this._selectorType = providedType || CURRENT_SELECTOR_TYPE;
+    const config = providedType ? selectorMap[providedType] : selectorMap;
     this._selector = config && typeof config === "object" ? config : { options: [] };
     const key = JSON.stringify(this._selector.options || []);
     if (key !== this._optionsKey) {
       this._optionsKey = key;
       this._expanded.clear();
     }
-    this._scrollKey = `${SELECTOR_TYPE}:${key}`;
+    this._scrollKey = `${this._selectorType}:${key}`;
     const savedState = treeUiState.get(this._scrollKey);
     this._scrollTop = savedState?.scrollTop || 0;
     this._expanded = new Set(savedState?.expanded || []);
@@ -233,6 +246,9 @@ class HASelectorActionCategoryTree extends HTMLElement {
   }
 }
 
-if (!customElements.get(ELEMENT_TYPE)) {
-  customElements.define(ELEMENT_TYPE, HASelectorActionCategoryTree);
+for (const selectorType of SELECTOR_TYPES) {
+  const elementType = `ha-selector-${selectorType}`;
+  if (!customElements.get(elementType)) {
+    customElements.define(elementType, HASelectorActionCategoryTree);
+  }
 }

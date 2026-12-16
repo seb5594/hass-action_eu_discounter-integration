@@ -348,7 +348,9 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   re-created selector elements within the current browser page. Mobile list scrolling uses
   native momentum and dynamic viewport height, and edge gestures can continue the outer
   form's scroll.
-- Version `2026.12.16.4` is synchronized in `manifest.json`, `version.py`,
+- The category frontend registers current and recent selector names to survive mixed
+  Python/frontend reload states during upgrades.
+- Version `2026.12.16.5` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,

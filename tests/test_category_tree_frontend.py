@@ -65,11 +65,11 @@ const document = { createElement: (tagName) => new TestNode(tagName) };
 const context = vm.createContext({ HTMLElement: TestElement, customElements, document });
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), context);
 
-const Element = registry.get("ha-selector-action-category-tree-2026-12-16-4");
+const Element = registry.get("ha-selector-action-category-tree-2026-12-16-5");
 const tree = new Element();
 tree.isConnected = true;
 tree.selector = {
-  "action-category-tree-2026-12-16-4": {
+  "action-category-tree-2026-12-16-5": {
     options: [
       { value: "wohnen", label: "Wohnen" },
       { value: "wohnen/bettwasche", label: "Bettwäsche", parent: "wohnen" },
@@ -92,7 +92,7 @@ assert.equal(tree.shadowRoot.querySelector(".list").scrollTop, 72);
 const recreated = new Element();
 recreated.isConnected = true;
 recreated.selector = {
-  "action-category-tree-2026-12-16-4": {
+  "action-category-tree-2026-12-16-5": {
     options: [
       { value: "wohnen", label: "Wohnen" },
       { value: "wohnen/bettwasche", label: "Bettwäsche", parent: "wohnen" },
@@ -101,6 +101,17 @@ recreated.selector = {
 };
 assert.equal(recreated.shadowRoot.querySelector(".list").scrollTop, 72);
 assert.equal(recreated._expanded.has("wohnen"), true);
+
+const LegacyElement = registry.get("ha-selector-action-category-tree-2026-12-16-4");
+const legacy = new LegacyElement();
+legacy.isConnected = true;
+legacy.selector = {
+  "action-category-tree-2026-12-16-4": {
+    options: [{ value: "wohnen", label: "Wohnen" }],
+  },
+};
+assert.equal(legacy._selectorType, "action-category-tree-2026-12-16-4");
+assert.equal(legacy._selector.options.length, 1);
 """
     subprocess.run(
         ["node", "-e", script, str(FRONTEND_FILE)],
