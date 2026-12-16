@@ -7,6 +7,10 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.helpers.selector import SELECTORS, Selector
 
+from .version import INTEGRATION_VERSION
+
+_SELECTOR_TYPE = f"action-category-tree-{INTEGRATION_VERSION.replace('.', '-')}"
+
 _OPTION_SCHEMA = vol.Schema(
     {
         vol.Required("value"): str,
@@ -16,11 +20,11 @@ _OPTION_SCHEMA = vol.Schema(
 )
 
 
-@SELECTORS.register("action-category-tree")
+@SELECTORS.register(_SELECTOR_TYPE)
 class ActionCategoryTreeSelector(Selector[dict[str, Any]]):
     """Render categories as one expandable, scrollable checkbox tree."""
 
-    selector_type = "action-category-tree"
+    selector_type = _SELECTOR_TYPE
     CONFIG_SCHEMA = vol.Schema(
         {vol.Required("options"): [_OPTION_SCHEMA]}
     )

@@ -332,6 +332,10 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
 - Product-alert editors reuse category nodes from the active coordinator snapshot before
   requesting the sitemap. This keeps edit flows populated when Action's sitemap is
   temporarily unavailable; failed or empty fetches are not cached as an empty result.
+- Home Assistant passes a serialized selector map to the custom category element. The
+  versioned element unwraps its selector config before reading `options`; the versioned
+  tag also prevents an older browser custom-element registration from shadowing an update.
+  An empty option set shows a retry hint instead of a blank box.
 - `show_in_panel` is an explicit per-profile option. A paused alert can therefore keep
   matching products visible in the panel without attempting notification delivery. Legacy
   profiles default to the safe hidden state until the option is enabled.
@@ -340,7 +344,7 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
 - The next-week preview branch uses Home Assistant's asynchronous time-zone resolver
   before computing its Berlin-local offer window; avoid synchronous `ZoneInfo` reads in
   coroutine code.
-- Version `2026.12.16` is synchronized in `manifest.json`, `version.py`,
+- Version `2026.12.16.2` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,

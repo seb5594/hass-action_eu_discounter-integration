@@ -1,4 +1,9 @@
 /* Expandable, bounded checkbox tree used by the product-alert config flow. */
+// Match the versioned selector type from category_selector.py. This also avoids
+// Home Assistant retaining an older custom element with the same tag name.
+const SELECTOR_TYPE = "action-category-tree-2026-12-16-2";
+const ELEMENT_TYPE = `ha-selector-${SELECTOR_TYPE}`;
+
 class HASelectorActionCategoryTree extends HTMLElement {
   constructor() {
     super();
@@ -18,7 +23,10 @@ class HASelectorActionCategoryTree extends HTMLElement {
   }
 
   set selector(value) {
-    this._selector = value || { options: [] };
+    // ha-selector passes the serialized selector map, e.g.
+    // { "action-category-tree-2026-12-16-2": { options: [...] } }.
+    const config = value?.[SELECTOR_TYPE] ?? value?.selector?.[SELECTOR_TYPE] ?? value;
+    this._selector = config && typeof config === "object" ? config : { options: [] };
     const key = JSON.stringify(this._selector.options || []);
     if (key !== this._optionsKey) {
       this._optionsKey = key;
@@ -100,6 +108,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
       label { display:flex; align-items:center; gap:9px; flex:1; min-width:0; min-height:36px;
         font-size:.95rem; line-height:1.25; cursor:pointer; }
       .name { overflow-wrap:anywhere; }
+      .empty { margin:0; padding:16px 12px; color:var(--secondary-text-color); font-size:.9rem; }
       .count { margin-left:auto; color:var(--secondary-text-color); font-size:.78rem; white-space:nowrap; }
       :host([disabled]) { opacity:.55; pointer-events:none; }
       @media (max-width:600px) { .list { max-height:min(38vh, 300px); } .row { min-height:44px; } }
@@ -112,6 +121,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
     list.setAttribute("aria-label", this._selector?.label || "Kategorien");
     const isGerman = (this._hass?.language || "").toLowerCase().startsWith("de");
     const selected = new Set(this._value);
+    const options = Array.isArray(this._selector?.options) ? this._selector.options : [];
     const appendNode = (node, depth) => {
       const descendants = this._descendants(node);
       const selectedCount = descendants.filter((slug) => selected.has(slug)).length;
@@ -180,12 +190,22 @@ class HASelectorActionCategoryTree extends HTMLElement {
       list.append(row);
       if (expanded) node.children.forEach((child) => appendNode(child, depth + 1));
     };
-    this._tree().forEach((root) => appendNode(root, 0));
+    if (options.length) {
+      this._tree().forEach((root) => appendNode(root, 0));
+    } else {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.setAttribute("role", "status");
+      empty.textContent = isGerman
+        ? "Kategorien sind derzeit nicht verfügbar. Öffne den Dialog erneut, um es noch einmal zu versuchen."
+        : "Categories are unavailable. Reopen this dialog to try again.";
+      list.append(empty);
+    }
     frame.append(list);
     this.shadowRoot.replaceChildren(style, frame);
   }
 }
 
-if (!customElements.get("ha-selector-action-category-tree")) {
-  customElements.define("ha-selector-action-category-tree", HASelectorActionCategoryTree);
+if (!customElements.get(ELEMENT_TYPE)) {
+  customElements.define(ELEMENT_TYPE, HASelectorActionCategoryTree);
 }
