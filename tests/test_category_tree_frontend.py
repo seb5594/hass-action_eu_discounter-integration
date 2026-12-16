@@ -27,9 +27,33 @@ const vm = require("node:vm");
 class TestElement {
   constructor() {
     this.isConnected = false;
-    this.shadowRoot = {};
+    this.shadowRoot = new TestNode("shadow");
   }
   attachShadow() { return this.shadowRoot; }
+}
+
+class TestNode {
+  constructor(tagName) {
+    this.tagName = tagName;
+    this.children = [];
+    this.attributes = {};
+    this.style = {};
+    this.listeners = {};
+    this.scrollTop = 0;
+  }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children = nodes; }
+  addEventListener(name, callback) { this.listeners[name] = callback; }
+  querySelector(selector) {
+    const className = selector.slice(1);
+    for (const child of this.children) {
+      if (child.className === className) return child;
+      const nested = child.querySelector(selector);
+      if (nested) return nested;
+    }
+    return null;
+  }
 }
 
 const registry = new Map();
@@ -37,13 +61,15 @@ const customElements = {
   get: (name) => registry.get(name),
   define: (name, element) => registry.set(name, element),
 };
-const context = vm.createContext({ HTMLElement: TestElement, customElements });
+const document = { createElement: (tagName) => new TestNode(tagName) };
+const context = vm.createContext({ HTMLElement: TestElement, customElements, document });
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), context);
 
-const Element = registry.get("ha-selector-action-category-tree-2026-12-16-2");
+const Element = registry.get("ha-selector-action-category-tree-2026-12-16-3");
 const tree = new Element();
+tree.isConnected = true;
 tree.selector = {
-  "action-category-tree-2026-12-16-2": {
+  "action-category-tree-2026-12-16-3": {
     options: [
       { value: "wohnen", label: "Wohnen" },
       { value: "wohnen/bettwasche", label: "Bettwäsche", parent: "wohnen" },
@@ -54,6 +80,12 @@ tree.selector = {
 assert.equal(tree._selector.options.length, 2);
 assert.equal(tree._tree().length, 1);
 assert.equal(tree._tree()[0].children.length, 1);
+
+const firstList = tree.shadowRoot.querySelector(".list");
+firstList.scrollTop = 72;
+firstList.listeners.scroll();
+tree.value = ["wohnen"];
+assert.equal(tree.shadowRoot.querySelector(".list").scrollTop, 72);
 """
     subprocess.run(
         ["node", "-e", script, str(FRONTEND_FILE)],

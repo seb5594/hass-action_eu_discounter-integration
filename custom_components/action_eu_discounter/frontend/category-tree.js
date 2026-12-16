@@ -1,7 +1,7 @@
 /* Expandable, bounded checkbox tree used by the product-alert config flow. */
 // Match the versioned selector type from category_selector.py. This also avoids
 // Home Assistant retaining an older custom element with the same tag name.
-const SELECTOR_TYPE = "action-category-tree-2026-12-16-2";
+const SELECTOR_TYPE = "action-category-tree-2026-12-16-3";
 const ELEMENT_TYPE = `ha-selector-${SELECTOR_TYPE}`;
 
 class HASelectorActionCategoryTree extends HTMLElement {
@@ -12,6 +12,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
     this._value = [];
     this._expanded = new Set();
     this._optionsKey = "";
+    this._scrollTop = 0;
   }
 
   set hass(value) {
@@ -24,7 +25,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
 
   set selector(value) {
     // ha-selector passes the serialized selector map, e.g.
-    // { "action-category-tree-2026-12-16-2": { options: [...] } }.
+    // { "action-category-tree-2026-12-16-3": { options: [...] } }.
     const config = value?.[SELECTOR_TYPE] ?? value?.selector?.[SELECTOR_TYPE] ?? value;
     this._selector = config && typeof config === "object" ? config : { options: [] };
     const key = JSON.stringify(this._selector.options || []);
@@ -87,6 +88,8 @@ class HASelectorActionCategoryTree extends HTMLElement {
 
   _render() {
     if (!this.shadowRoot || !this.isConnected) return;
+    const previousList = this.shadowRoot.querySelector(".list");
+    if (previousList) this._scrollTop = previousList.scrollTop;
     const style = document.createElement("style");
     style.textContent = `
       :host { display:block; min-width:0; color:var(--primary-text-color); }
@@ -119,6 +122,9 @@ class HASelectorActionCategoryTree extends HTMLElement {
     list.className = "list";
     list.setAttribute("role", "tree");
     list.setAttribute("aria-label", this._selector?.label || "Kategorien");
+    list.addEventListener("scroll", () => {
+      this._scrollTop = list.scrollTop;
+    }, { passive: true });
     const isGerman = (this._hass?.language || "").toLowerCase().startsWith("de");
     const selected = new Set(this._value);
     const options = Array.isArray(this._selector?.options) ? this._selector.options : [];
@@ -203,6 +209,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
     }
     frame.append(list);
     this.shadowRoot.replaceChildren(style, frame);
+    list.scrollTop = this._scrollTop;
   }
 }
 
