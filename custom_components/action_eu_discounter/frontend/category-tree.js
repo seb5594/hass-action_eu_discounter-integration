@@ -1,8 +1,9 @@
 /* Expandable, bounded checkbox tree used by the product-alert config flow. */
 // Match the versioned selector type from category_selector.py. This also avoids
 // Home Assistant retaining an older custom element with the same tag name.
-const SELECTOR_TYPE = "action-category-tree-2026-12-16-3";
+const SELECTOR_TYPE = "action-category-tree-2026-12-16-4";
 const ELEMENT_TYPE = `ha-selector-${SELECTOR_TYPE}`;
+const treeUiState = new Map();
 
 class HASelectorActionCategoryTree extends HTMLElement {
   constructor() {
@@ -13,6 +14,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
     this._expanded = new Set();
     this._optionsKey = "";
     this._scrollTop = 0;
+    this._scrollKey = SELECTOR_TYPE;
   }
 
   set hass(value) {
@@ -25,7 +27,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
 
   set selector(value) {
     // ha-selector passes the serialized selector map, e.g.
-    // { "action-category-tree-2026-12-16-3": { options: [...] } }.
+    // { "action-category-tree-2026-12-16-4": { options: [...] } }.
     const config = value?.[SELECTOR_TYPE] ?? value?.selector?.[SELECTOR_TYPE] ?? value;
     this._selector = config && typeof config === "object" ? config : { options: [] };
     const key = JSON.stringify(this._selector.options || []);
@@ -33,6 +35,10 @@ class HASelectorActionCategoryTree extends HTMLElement {
       this._optionsKey = key;
       this._expanded.clear();
     }
+    this._scrollKey = `${SELECTOR_TYPE}:${key}`;
+    const savedState = treeUiState.get(this._scrollKey);
+    this._scrollTop = savedState?.scrollTop || 0;
+    this._expanded = new Set(savedState?.expanded || []);
     this._render();
   }
 
@@ -86,18 +92,26 @@ class HASelectorActionCategoryTree extends HTMLElement {
     return result;
   }
 
+  _rememberUiState(scrollTop = this._scrollTop) {
+    this._scrollTop = Math.max(0, Number(scrollTop) || 0);
+    treeUiState.set(this._scrollKey, {
+      scrollTop: this._scrollTop,
+      expanded: [...this._expanded],
+    });
+  }
+
   _render() {
     if (!this.shadowRoot || !this.isConnected) return;
     const previousList = this.shadowRoot.querySelector(".list");
-    if (previousList) this._scrollTop = previousList.scrollTop;
+    if (previousList) this._rememberUiState(previousList.scrollTop);
     const style = document.createElement("style");
     style.textContent = `
       :host { display:block; min-width:0; color:var(--primary-text-color); }
       * { box-sizing:border-box; }
       .frame { border:1px solid var(--divider-color); border-radius:12px; overflow:hidden;
         background:var(--card-background-color, var(--secondary-background-color)); }
-      .list { max-height:min(42vh, 360px); min-height:76px; overflow:auto; overscroll-behavior:contain;
-        scrollbar-gutter:stable; padding:4px 8px; }
+      .list { max-height:min(42vh, 360px); min-height:76px; overflow:auto;
+        -webkit-overflow-scrolling:touch; touch-action:pan-y; scrollbar-gutter:stable; padding:4px 8px; }
       .row { display:flex; align-items:center; min-height:42px; gap:7px; padding:3px 7px;
         border-radius:8px; }
       .row:hover { background:var(--secondary-background-color); }
@@ -114,7 +128,12 @@ class HASelectorActionCategoryTree extends HTMLElement {
       .empty { margin:0; padding:16px 12px; color:var(--secondary-text-color); font-size:.9rem; }
       .count { margin-left:auto; color:var(--secondary-text-color); font-size:.78rem; white-space:nowrap; }
       :host([disabled]) { opacity:.55; pointer-events:none; }
-      @media (max-width:600px) { .list { max-height:min(38vh, 300px); } .row { min-height:44px; } }
+      @supports (height:100dvh) { .list { max-height:min(42dvh, 22.5rem); } }
+      @media (max-width:600px) {
+        .list { max-height:min(38vh, 300px); }
+        .row { min-height:44px; }
+        @supports (height:100dvh) { .list { max-height:min(40dvh, 18rem); } }
+      }
     `;
     const frame = document.createElement("div");
     frame.className = "frame";
@@ -123,7 +142,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
     list.setAttribute("role", "tree");
     list.setAttribute("aria-label", this._selector?.label || "Kategorien");
     list.addEventListener("scroll", () => {
-      this._scrollTop = list.scrollTop;
+      this._rememberUiState(list.scrollTop);
     }, { passive: true });
     const isGerman = (this._hass?.language || "").toLowerCase().startsWith("de");
     const selected = new Set(this._value);
@@ -210,6 +229,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
     frame.append(list);
     this.shadowRoot.replaceChildren(style, frame);
     list.scrollTop = this._scrollTop;
+    this._rememberUiState(list.scrollTop);
   }
 }
 

@@ -344,8 +344,11 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
 - The next-week preview branch uses Home Assistant's asynchronous time-zone resolver
   before computing its Berlin-local offer window; avoid synchronous `ZoneInfo` reads in
   coroutine code.
-- The category tree preserves its scroll offset across renders and form updates.
-- Version `2026.12.16.3` is synchronized in `manifest.json`, `version.py`,
+- The category tree preserves its scroll offset and expanded branches across rerenders and
+  re-created selector elements within the current browser page. Mobile list scrolling uses
+  native momentum and dynamic viewport height, and edge gestures can continue the outer
+  form's scroll.
+- Version `2026.12.16.4` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,

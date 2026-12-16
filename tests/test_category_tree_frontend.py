@@ -65,11 +65,11 @@ const document = { createElement: (tagName) => new TestNode(tagName) };
 const context = vm.createContext({ HTMLElement: TestElement, customElements, document });
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), context);
 
-const Element = registry.get("ha-selector-action-category-tree-2026-12-16-3");
+const Element = registry.get("ha-selector-action-category-tree-2026-12-16-4");
 const tree = new Element();
 tree.isConnected = true;
 tree.selector = {
-  "action-category-tree-2026-12-16-3": {
+  "action-category-tree-2026-12-16-4": {
     options: [
       { value: "wohnen", label: "Wohnen" },
       { value: "wohnen/bettwasche", label: "Bettwäsche", parent: "wohnen" },
@@ -84,8 +84,23 @@ assert.equal(tree._tree()[0].children.length, 1);
 const firstList = tree.shadowRoot.querySelector(".list");
 firstList.scrollTop = 72;
 firstList.listeners.scroll();
+tree.shadowRoot.querySelector(".row").children[0].listeners.click();
+assert.equal(tree._expanded.has("wohnen"), true);
 tree.value = ["wohnen"];
 assert.equal(tree.shadowRoot.querySelector(".list").scrollTop, 72);
+
+const recreated = new Element();
+recreated.isConnected = true;
+recreated.selector = {
+  "action-category-tree-2026-12-16-4": {
+    options: [
+      { value: "wohnen", label: "Wohnen" },
+      { value: "wohnen/bettwasche", label: "Bettwäsche", parent: "wohnen" },
+    ],
+  },
+};
+assert.equal(recreated.shadowRoot.querySelector(".list").scrollTop, 72);
+assert.equal(recreated._expanded.has("wohnen"), true);
 """
     subprocess.run(
         ["node", "-e", script, str(FRONTEND_FILE)],
