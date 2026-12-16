@@ -336,29 +336,83 @@ class ProductAlertFlow:
         })
 
     async def _category_options(self):
-        """Load the complete Action.com sitemap category hierarchy."""
+        """Load categories, preferring the active catalog snapshot."""
         if getattr(self, "_category_cache", None) is None:
             from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+            from .compat import get_coordinator
             from .infrastructure.http_client import ActionHttpClient, ActionHttpError
             from .infrastructure.sitemap_discovery import SitemapDiscovery
 
             locale = get_locale(self._profile_locale())
+            entry = getattr(self, "_entry", None)
+            coordinators = []
+            if entry is not None:
+                coordinator = get_coordinator(self.hass, entry)
+                if coordinator is not None:
+                    coordinators.append(coordinator)
+            else:
+                # A setup flow may add a profile while another entry for this
+                # storefront already has a usable catalog snapshot.
+                for candidate in self.hass.config_entries.async_entries(DOMAIN):
+                    coordinator = get_coordinator(self.hass, candidate)
+                    if coordinator is not None:
+                        coordinators.append(coordinator)
+
+            for coordinator in coordinators:
+                coordinator_locale = getattr(coordinator, "locale", None)
+                cached_nodes = getattr(getattr(coordinator, "data", None), "categories", None)
+                if (
+                    coordinator_locale is not None
+                    and coordinator_locale.hreflang == locale.hreflang
+                    and cached_nodes
+                ):
+                    self._category_cache = {
+                        item.slug: item
+                        for item in sorted(
+                            cached_nodes,
+                            key=lambda item: tuple(item.slug.casefold().split("/")),
+                        )
+                    }
+                    _LOGGER.debug(
+                        "Loaded %d Action.com categories for %s from the active catalog snapshot",
+                        len(self._category_cache),
+                        locale.hreflang,
+                    )
+                    return self._category_cache
+
             try:
                 result = await SitemapDiscovery(ActionHttpClient(
                     async_get_clientsession(self.hass)
                 )).get_endpoints(locale)
-                self._category_cache = {
+                categories = {
                     item.slug: item
                     for item in sorted(
                         result.categories,
                         key=lambda item: tuple(item.slug.casefold().split("/")),
                     )
                 }
-            except ActionHttpError:
-                _LOGGER.warning("Could not load Action.com categories for %s", locale.hreflang)
-                self._category_cache = {}
-        return self._category_cache
+                if categories:
+                    self._category_cache = categories
+                    _LOGGER.debug(
+                        "Loaded %d Action.com categories for %s from the sitemap",
+                        len(categories),
+                        locale.hreflang,
+                    )
+                else:
+                    # Do not freeze a transiently empty response for the rest
+                    # of this flow: the next visit to the form retries it.
+                    _LOGGER.warning(
+                        "Action.com returned no categories for %s; retrying on the next form visit",
+                        locale.hreflang,
+                    )
+            except ActionHttpError as err:
+                _LOGGER.warning(
+                    "Could not load categories for %s; retrying on the next form visit: %s",
+                    locale.hreflang,
+                    err,
+                )
+        return getattr(self, "_category_cache", None) or {}
 
     async def async_step_profile_watch(self, user_input=None):
         """Collect keywords and categories in one expandable checkbox tree."""

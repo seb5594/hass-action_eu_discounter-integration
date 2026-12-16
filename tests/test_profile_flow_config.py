@@ -24,6 +24,7 @@ from homeassistant.helpers import selector
 from custom_components.action_eu_discounter.category_selector import ActionCategoryTreeSelector
 from custom_components.action_eu_discounter.config_flow import (
     ActionDiscounterConfigFlow,
+    ActionDiscounterOptionsFlow,
     _commit_profile,
 )
 from custom_components.action_eu_discounter.const import (
@@ -33,6 +34,7 @@ from custom_components.action_eu_discounter.const import (
     CONF_PROFILE_KEYWORDS,
     CONF_PROFILE_PERSON,
 )
+from custom_components.action_eu_discounter.infrastructure.http_client import ActionHttpError
 
 
 def test_keyword_input_and_all_categories_share_one_scrollable_tree_form(monkeypatch):
@@ -162,6 +164,68 @@ def test_category_tree_keeps_parents_and_children_in_one_selector(monkeypatch):
         assert tree_selector(["wohnen", "wohnen/bettwasche", "wohnen/kissen"]) == [
             "wohnen", "wohnen/bettwasche", "wohnen/kissen"
         ]
+
+    asyncio.run(run())
+
+
+def test_category_options_reuse_active_catalog_snapshot_without_network(monkeypatch):
+    async def run():
+        parent = SimpleNamespace(slug="wohnen", name="Wohnen", parent_slug=None)
+        child = SimpleNamespace(
+            slug="wohnen/bettwasche", name="Bettwäsche", parent_slug="wohnen"
+        )
+        coordinator = SimpleNamespace(
+            locale=SimpleNamespace(hreflang="de-de"),
+            data=SimpleNamespace(categories=[parent, child]),
+        )
+        entry = SimpleNamespace(
+            entry_id="action-test",
+            data={"hreflang": "de-de"},
+            options={},
+            runtime_data=coordinator,
+        )
+        flow = ActionDiscounterOptionsFlow(entry)
+        flow.hass = SimpleNamespace(data={})
+
+        result = await flow._category_options()
+
+        assert list(result) == ["wohnen", "wohnen/bettwasche"]
+        assert result["wohnen/bettwasche"] is child
+
+    asyncio.run(run())
+
+
+def test_empty_category_fetch_is_not_cached(monkeypatch):
+    async def run():
+        discovery = SimpleNamespace(
+            get_endpoints=AsyncMock(
+                side_effect=[
+                    ActionHttpError("temporary outage"),
+                    SimpleNamespace(categories=[
+                        SimpleNamespace(slug="wohnen", name="Wohnen", parent_slug=None)
+                    ]),
+                ]
+            )
+        )
+        monkeypatch.setattr(
+            "homeassistant.helpers.aiohttp_client.async_get_clientsession",
+            lambda hass: object(),
+        )
+        monkeypatch.setattr(
+            "custom_components.action_eu_discounter.infrastructure.sitemap_discovery.SitemapDiscovery",
+            lambda _client: discovery,
+        )
+        flow = ActionDiscounterConfigFlow()
+        flow.hass = SimpleNamespace(
+            data={},
+            config_entries=SimpleNamespace(async_entries=lambda _domain: []),
+        )
+        flow._data = {"hreflang": "de-de"}
+
+        assert await flow._category_options() == {}
+        assert getattr(flow, "_category_cache", None) is None
+        assert list(await flow._category_options()) == ["wohnen"]
+        assert discovery.get_endpoints.await_count == 2
 
     asyncio.run(run())
 
