@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Promień (km)",
           "max_stores": "Maksymalna liczba sklepów",
-          "enable_sidebar_panel": "Pokaż panel boczny Action.com (opcjonalnie)"
+          "enable_sidebar_panel": "Pokaż panel boczny Action.com (opcjonalnie)",
+          "enable_store_zones": "Utwórz strefy dla pobliskich sklepów (opcjonalnie)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Wyłącz tę opcję, aby usunąć panel z paska bocznego Home Assistant. Domyślnie jest włączony."
+          "enable_sidebar_panel": "Wyłącz tę opcję, aby usunąć panel z paska bocznego Home Assistant. Domyślnie jest włączony.",
+          "enable_store_zones": "Dodaje jedną aktywną strefę dla każdego pobliskiego sklepu, dzięki czemu osoby mogą być widoczne w sklepie Action, a automatyzacje stref mogą się uruchamiać. Domyślnie wyłączone; po wyłączeniu niezmienione strefy integracji są usuwane."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Promień (km)",
           "max_stores": "Maksymalna liczba sklepów",
-          "enable_sidebar_panel": "Pokaż panel boczny Action.com (opcjonalnie)"
+          "enable_sidebar_panel": "Pokaż panel boczny Action.com (opcjonalnie)",
+          "enable_store_zones": "Utwórz strefy dla pobliskich sklepów (opcjonalnie)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Wyłącz tę opcję, aby usunąć panel z paska bocznego Home Assistant. Domyślnie jest włączony."
+          "enable_sidebar_panel": "Wyłącz tę opcję, aby usunąć panel z paska bocznego Home Assistant. Domyślnie jest włączony.",
+          "enable_store_zones": "Dodaje jedną aktywną strefę dla każdego pobliskiego sklepu, dzięki czemu osoby mogą być widoczne w sklepie Action, a automatyzacje stref mogą się uruchamiać. Domyślnie wyłączone; po wyłączeniu niezmienione strefy integracji są usuwane."
         }
       },
       "login": {

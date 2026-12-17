@@ -16,7 +16,6 @@
     "application_credentials",
     "http",
     "frontend",
-    "webhook",
     "zone"
   ],
   "documentation": "https://github.com/seb5594/hass-action_eu_discounter-integration",
@@ -27,5 +26,5 @@
     "beautifulsoup4>=4.12.0",
     "qrcode>=8.0"
   ],
-  "version": "2026.12.17"
+  "version": "2026.12.17.1"
 }

@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Suchradius (km)",
           "max_stores": "Maximale Anzahl Filialen",
-          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen (optional)"
+          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen (optional)",
+          "enable_store_zones": "Zonen für Filialen in der Nähe anlegen (optional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Deaktiviere diese Option, um das Panel aus dem Home-Assistant-Seitenmenü zu entfernen. Standardmäßig ist es aktiviert."
+          "enable_sidebar_panel": "Deaktiviere diese Option, um das Panel aus dem Home-Assistant-Seitenmenü zu entfernen. Standardmäßig ist es aktiviert.",
+          "enable_store_zones": "Legt pro Filiale in der Nähe eine aktive Zone an, sodass Personen als „in einer Action-Filiale“ erscheinen und Zonen-Automationen auslösen können. Standardmäßig deaktiviert; beim Ausschalten werden die unveränderten Zonen der Integration wieder entfernt."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Suchradius (km)",
           "max_stores": "Maximale Anzahl Filialen",
-          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen (optional)"
+          "enable_sidebar_panel": "Action.com-Seitenleisten-Panel anzeigen (optional)",
+          "enable_store_zones": "Zonen für Filialen in der Nähe anlegen (optional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Deaktiviere diese Option, um das Panel aus dem Home-Assistant-Seitenmenü zu entfernen. Standardmäßig ist es aktiviert."
+          "enable_sidebar_panel": "Deaktiviere diese Option, um das Panel aus dem Home-Assistant-Seitenmenü zu entfernen. Standardmäßig ist es aktiviert.",
+          "enable_store_zones": "Legt pro Filiale in der Nähe eine aktive Zone an, sodass Personen als „in einer Action-Filiale“ erscheinen und Zonen-Automationen auslösen können. Standardmäßig deaktiviert; beim Ausschalten werden die unveränderten Zonen der Integration wieder entfernt."
         }
       },
       "login": {

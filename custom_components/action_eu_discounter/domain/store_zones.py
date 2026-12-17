@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 
 
 def zone_spec(store):
@@ -27,3 +28,8 @@ def zone_spec(store):
 def is_owned_zone(item, spec):
     """Only update/delete a previously recorded, unmodified zone."""
     return item is not None and all(item.get(key) == value for key, value in spec.items())
+
+
+def zones_enabled(options: Mapping, data: Mapping, *, key: str, default: bool) -> bool:
+    """Resolve the opt-in flag: options win over the initial config entry data."""
+    return bool(options.get(key, data.get(key, default)))

@@ -23,6 +23,9 @@ CONF_PASSWORD = "password"
 CONF_SESSION_COOKIE = "session_cookie"
 CONF_USER_PROFILES = "user_profiles"
 CONF_ENABLE_SIDEBAR_PANEL = "enable_sidebar_panel"
+# Native store zones are active zones and affect presence, so they are opt-in.
+CONF_ENABLE_STORE_ZONES = "enable_store_zones"
+DEFAULT_ENABLE_STORE_ZONES = False
 CONF_PROFILE_SHOW_IN_PANEL = "show_in_panel"
 
 CONF_PROFILE_ID = "profile_id"

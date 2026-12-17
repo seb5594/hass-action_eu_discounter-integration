@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Okruh (km)",
           "max_stores": "Maximální počet prodejen",
-          "enable_sidebar_panel": "Zobrazit postranní panel Action.com (volitelné)"
+          "enable_sidebar_panel": "Zobrazit postranní panel Action.com (volitelné)",
+          "enable_store_zones": "Vytvořit zóny pro blízké prodejny (volitelné)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Vypnutím odeberete panel z postranní nabídky Home Assistant. Ve výchozím nastavení je zapnutý."
+          "enable_sidebar_panel": "Vypnutím odeberete panel z postranní nabídky Home Assistant. Ve výchozím nastavení je zapnutý.",
+          "enable_store_zones": "Přidá jednu aktivní zónu pro každou blízkou prodejnu, takže osoby se mohou zobrazit jako přítomné v prodejně Action a automatizace zón se mohou spustit. Ve výchozím nastavení vypnuto; po vypnutí se neupravené zóny integrace odstraní."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Okruh (km)",
           "max_stores": "Maximální počet prodejen",
-          "enable_sidebar_panel": "Zobrazit postranní panel Action.com (volitelné)"
+          "enable_sidebar_panel": "Zobrazit postranní panel Action.com (volitelné)",
+          "enable_store_zones": "Vytvořit zóny pro blízké prodejny (volitelné)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Vypnutím odeberete panel z postranní nabídky Home Assistant. Ve výchozím nastavení je zapnutý."
+          "enable_sidebar_panel": "Vypnutím odeberete panel z postranní nabídky Home Assistant. Ve výchozím nastavení je zapnutý.",
+          "enable_store_zones": "Přidá jednu aktivní zónu pro každou blízkou prodejnu, takže osoby se mohou zobrazit jako přítomné v prodejně Action a automatizace zón se mohou spustit. Ve výchozím nastavení vypnuto; po vypnutí se neupravené zóny integrace odstraní."
         }
       },
       "login": {

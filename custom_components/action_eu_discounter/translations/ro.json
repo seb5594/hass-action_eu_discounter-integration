@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Rază (km)",
           "max_stores": "Număr maxim de magazine",
-          "enable_sidebar_panel": "Afișează panoul lateral Action.com (opțional)"
+          "enable_sidebar_panel": "Afișează panoul lateral Action.com (opțional)",
+          "enable_store_zones": "Creează zone pentru magazinele din apropiere (opțional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Dezactivează această opțiune pentru a elimina panoul din bara laterală Home Assistant. Este activat implicit."
+          "enable_sidebar_panel": "Dezactivează această opțiune pentru a elimina panoul din bara laterală Home Assistant. Este activat implicit.",
+          "enable_store_zones": "Adaugă câte o zonă activă pentru fiecare magazin din apropiere, astfel încât persoanele pot apărea într-un magazin Action, iar automatizările de zonă se pot declanșa. Dezactivat implicit; la dezactivare, zonele nemodificate ale integrării sunt eliminate."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Rază (km)",
           "max_stores": "Număr maxim de magazine",
-          "enable_sidebar_panel": "Afișează panoul lateral Action.com (opțional)"
+          "enable_sidebar_panel": "Afișează panoul lateral Action.com (opțional)",
+          "enable_store_zones": "Creează zone pentru magazinele din apropiere (opțional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Dezactivează această opțiune pentru a elimina panoul din bara laterală Home Assistant. Este activat implicit."
+          "enable_sidebar_panel": "Dezactivează această opțiune pentru a elimina panoul din bara laterală Home Assistant. Este activat implicit.",
+          "enable_store_zones": "Adaugă câte o zonă activă pentru fiecare magazin din apropiere, astfel încât persoanele pot apărea într-un magazin Action, iar automatizările de zonă se pot declanșa. Dezactivat implicit; la dezactivare, zonele nemodificate ale integrării sunt eliminate."
         }
       },
       "login": {

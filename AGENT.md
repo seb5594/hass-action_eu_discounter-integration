@@ -175,6 +175,10 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   (`country_for_coordinates`) so cross-border stores keep their own country.
 - Nearest stores are selected by `domain.services.sort_stores_by_distance` (Haversine,
   radius + limit). `geo_location` plots them on the HA map with a Google-Maps directions URL.
+- Native `zone.*` entries for those stores (`store_zones.py`) are **opt-in** via
+  `enable_store_zones` in the config/options settings step (default `False`, HACS review).
+  The zones are active, so they change `person` states and fire zone triggers. When the
+  option is off, setup removes previously created, unmodified zones instead of syncing.
 - 🟡 **Detail gap:** the coordinate array has **no name/address/opening hours**, and the
   numeric `id` has **no public URL mapping** (`/{hreflang}/laden/{id}/` → 404). Full details
   live on each store's detail page `/{hreflang}/laden/{store-slug}/` as a **JSON-LD `Store`**
@@ -349,7 +353,11 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   form's scroll.
 - The category frontend registers current and recent selector names to survive mixed
   Python/frontend reload states during upgrades.
-- Version `2026.12.17` is synchronized in `manifest.json`, `version.py`,
+- The unused browser-login modules (`browser_helper.py`, `infrastructure/browser_login.py`,
+  `browser_capture.py`, `bookmarklet_proxy.py`, `native_chromium.py`,
+  `website_session.py`) and the `webhook` manifest dependency were removed after the
+  HACS review. Do not reintroduce a Chromium launcher or webhook handler.
+- Version `2026.12.17.1` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,

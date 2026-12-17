@@ -1,4 +1,9 @@
-"""Synchronize nearby stores into Home Assistant's native zone collection."""
+"""Synchronize nearby stores into Home Assistant's native zone collection.
+
+The zones are active (they change ``person`` states and fire zone triggers), so the
+synchronization only runs after the user opted in via the settings step. Turning the
+option off again removes the zones this integration created and nobody edited since.
+"""
 
 from __future__ import annotations
 
@@ -8,10 +13,20 @@ import logging
 from homeassistant.components import zone
 
 from .compat import create_entry_task, create_store
-from .const import DOMAIN
-from .domain.store_zones import is_owned_zone, zone_spec
+from .const import CONF_ENABLE_STORE_ZONES, DEFAULT_ENABLE_STORE_ZONES, DOMAIN
+from .domain.store_zones import is_owned_zone, zone_spec, zones_enabled
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def is_store_zones_enabled(entry) -> bool:
+    """Return whether the user opted in to native store zones for this entry."""
+    return zones_enabled(
+        entry.options,
+        getattr(entry, "data", {}) or {},
+        key=CONF_ENABLE_STORE_ZONES,
+        default=DEFAULT_ENABLE_STORE_ZONES,
+    )
 
 
 def _collection(hass):
@@ -30,7 +45,11 @@ def _store(hass, entry):
 
 
 async def async_setup_store_zones(hass, entry, coordinator):
-    """Create or update owned zones; keep them across reloads and restarts."""
+    """Create or update owned zones when enabled; clean them up when disabled."""
+    if not is_store_zones_enabled(entry):
+        # Also covers installs from before the opt-in existed: their zones go away.
+        await async_remove_store_zones(hass, entry)
+        return
     collection = _collection(hass)
     if collection is None:
         _LOGGER.warning("Native zone collection is unavailable; geolocation markers remain active")
@@ -82,14 +101,19 @@ async def async_setup_store_zones(hass, entry, coordinator):
 
 
 async def async_remove_store_zones(hass, entry):
-    """Remove our unmodified zones on uninstall, leaving user zones untouched."""
+    """Remove our unmodified zones (opt-out or uninstall), leaving user zones untouched."""
     collection = _collection(hass)
     if collection is None:
         return
     storage = _store(hass, entry)
-    owned = await storage.async_load() or {}
+    owned = await storage.async_load()
+    if not owned:
+        return
     existing = {item["id"]: item for item in collection.async_items()}
     for record in owned.values():
         if is_owned_zone(existing.get(record["id"]), record["spec"]):
-            await collection.async_delete_item(record["id"])
+            try:
+                await collection.async_delete_item(record["id"])
+            except Exception:
+                _LOGGER.exception("Could not remove Action.com store zone %s", record["id"])
     await storage.async_remove()

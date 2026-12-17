@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Search radius (km)",
           "max_stores": "Maximum stores to plot",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel (optional)"
+          "enable_sidebar_panel": "Show the Action.com sidebar panel (optional)",
+          "enable_store_zones": "Create zones for nearby stores (optional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Disable this to keep the panel out of the Home Assistant sidebar. It is enabled by default."
+          "enable_sidebar_panel": "Disable this to keep the panel out of the Home Assistant sidebar. It is enabled by default.",
+          "enable_store_zones": "Adds one active zone per nearby store, so people can show up as being at an Action store and zone automations can trigger. Disabled by default; turning it off again removes the integration's unchanged zones."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Search radius (km)",
           "max_stores": "Maximum stores to plot",
-          "enable_sidebar_panel": "Show the Action.com sidebar panel (optional)"
+          "enable_sidebar_panel": "Show the Action.com sidebar panel (optional)",
+          "enable_store_zones": "Create zones for nearby stores (optional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Disable this to keep the panel out of the Home Assistant sidebar. It is enabled by default."
+          "enable_sidebar_panel": "Disable this to keep the panel out of the Home Assistant sidebar. It is enabled by default.",
+          "enable_store_zones": "Adds one active zone per nearby store, so people can show up as being at an Action store and zone automations can trigger. Disabled by default; turning it off again removes the integration's unchanged zones."
         }
       },
       "login": {

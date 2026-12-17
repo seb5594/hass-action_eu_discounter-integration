@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Polmer (km)",
           "max_stores": "Največje število trgovin",
-          "enable_sidebar_panel": "Prikaži stransko ploščo Action.com (izbirno)"
+          "enable_sidebar_panel": "Prikaži stransko ploščo Action.com (izbirno)",
+          "enable_store_zones": "Ustvari cone za bližnje trgovine (izbirno)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Izklopite to možnost, da odstranite ploščo iz stranske vrstice Home Assistant. Privzeto je vključena."
+          "enable_sidebar_panel": "Izklopite to možnost, da odstranite ploščo iz stranske vrstice Home Assistant. Privzeto je vključena.",
+          "enable_store_zones": "Doda po eno aktivno cono za vsako bližnjo trgovino, tako da so osebe lahko prikazane v trgovini Action in se avtomatizacije con lahko sprožijo. Privzeto izklopljeno; ob izklopu se nespremenjene cone integracije odstranijo."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Polmer (km)",
           "max_stores": "Največje število trgovin",
-          "enable_sidebar_panel": "Prikaži stransko ploščo Action.com (izbirno)"
+          "enable_sidebar_panel": "Prikaži stransko ploščo Action.com (izbirno)",
+          "enable_store_zones": "Ustvari cone za bližnje trgovine (izbirno)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Izklopite to možnost, da odstranite ploščo iz stranske vrstice Home Assistant. Privzeto je vključena."
+          "enable_sidebar_panel": "Izklopite to možnost, da odstranite ploščo iz stranske vrstice Home Assistant. Privzeto je vključena.",
+          "enable_store_zones": "Doda po eno aktivno cono za vsako bližnjo trgovino, tako da so osebe lahko prikazane v trgovini Action in se avtomatizacije con lahko sprožijo. Privzeto izklopljeno; ob izklopu se nespremenjene cone integracije odstranijo."
         }
       },
       "login": {

@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Okruh (km)",
           "max_stores": "Maximálny počet predajní",
-          "enable_sidebar_panel": "Zobraziť bočný panel Action.com (voliteľné)"
+          "enable_sidebar_panel": "Zobraziť bočný panel Action.com (voliteľné)",
+          "enable_store_zones": "Vytvoriť zóny pre blízke predajne (voliteľné)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Vypnutím odstránite panel z bočného panela Home Assistant. Predvolene je zapnutý."
+          "enable_sidebar_panel": "Vypnutím odstránite panel z bočného panela Home Assistant. Predvolene je zapnutý.",
+          "enable_store_zones": "Pridá jednu aktívnu zónu pre každú blízku predajňu, takže osoby sa môžu zobraziť ako prítomné v predajni Action a automatizácie zón sa môžu spustiť. Predvolene vypnuté; po vypnutí sa neupravené zóny integrácie odstránia."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Okruh (km)",
           "max_stores": "Maximálny počet predajní",
-          "enable_sidebar_panel": "Zobraziť bočný panel Action.com (voliteľné)"
+          "enable_sidebar_panel": "Zobraziť bočný panel Action.com (voliteľné)",
+          "enable_store_zones": "Vytvoriť zóny pre blízke predajne (voliteľné)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Vypnutím odstránite panel z bočného panela Home Assistant. Predvolene je zapnutý."
+          "enable_sidebar_panel": "Vypnutím odstránite panel z bočného panela Home Assistant. Predvolene je zapnutý.",
+          "enable_store_zones": "Pridá jednu aktívnu zónu pre každú blízku predajňu, takže osoby sa môžu zobraziť ako prítomné v predajni Action a automatizácie zón sa môžu spustiť. Predvolene vypnuté; po vypnutí sa neupravené zóny integrácie odstránia."
         }
       },
       "login": {

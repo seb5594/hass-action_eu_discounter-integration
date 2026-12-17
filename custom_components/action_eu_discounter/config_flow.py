@@ -33,6 +33,7 @@ from .compat import create_store
 from .const import (
     CONF_COUNTRY_CODE,
     CONF_ENABLE_SIDEBAR_PANEL,
+    CONF_ENABLE_STORE_ZONES,
     CONF_HREFLANG,
     CONF_MAX_STORES,
     CONF_PASSWORD,
@@ -54,6 +55,7 @@ from .const import (
     CONF_USERNAME,
     DEAL_SCOPE_CURRENT,
     DEAL_SCOPE_CURRENT_AND_NEXT,
+    DEFAULT_ENABLE_STORE_ZONES,
     DEFAULT_MAX_STORES,
     DEFAULT_STORE_RADIUS_KM,
     DOMAIN,
@@ -64,6 +66,7 @@ from .infrastructure.locale_registry import (
     get_locale,
     resolve_hreflang_from_context,
 )
+from .store_zones import is_store_zones_enabled
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -669,6 +672,9 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 self._data[CONF_ENABLE_SIDEBAR_PANEL] = bool(
                     user_input.get(CONF_ENABLE_SIDEBAR_PANEL, True)
                 )
+                self._data[CONF_ENABLE_STORE_ZONES] = bool(
+                    user_input.get(CONF_ENABLE_STORE_ZONES, DEFAULT_ENABLE_STORE_ZONES)
+                )
                 _LOGGER.debug(
                     "Accepted Action.com store search settings for %s: radius=%s km, max_stores=%s",
                     self._data[CONF_HREFLANG],
@@ -698,6 +704,12 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                     default=self._data.get(CONF_MAX_STORES, DEFAULT_MAX_STORES),
                 ): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
                 vol.Required(CONF_ENABLE_SIDEBAR_PANEL, default=True): bool,
+                vol.Required(
+                    CONF_ENABLE_STORE_ZONES,
+                    default=self._data.get(
+                        CONF_ENABLE_STORE_ZONES, DEFAULT_ENABLE_STORE_ZONES
+                    ),
+                ): bool,
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)
@@ -845,6 +857,11 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                         self._entry.data.get(CONF_ENABLE_SIDEBAR_PANEL, True),
                     )
                 )
+                merged[CONF_ENABLE_STORE_ZONES] = bool(
+                    user_input.get(
+                        CONF_ENABLE_STORE_ZONES, is_store_zones_enabled(self._entry)
+                    )
+                )
                 merged[CONF_USER_PROFILES] = self._profiles
                 return self.async_create_entry(title="", data=merged)
             except (KeyError, TypeError, ValueError, OverflowError):
@@ -875,6 +892,9 @@ class ActionDiscounterOptionsFlow(ProductAlertFlow, config_entries.OptionsFlow):
                     vol.Coerce(int), vol.Range(min=1, max=20)
                 ),
                 vol.Required(CONF_ENABLE_SIDEBAR_PANEL, default=current_panel): bool,
+                vol.Required(
+                    CONF_ENABLE_STORE_ZONES, default=is_store_zones_enabled(self._entry)
+                ): bool,
             }
         )
         return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)

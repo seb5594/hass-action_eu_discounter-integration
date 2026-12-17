@@ -1,7 +1,11 @@
 """Test store-zone coordinates and ownership safeguards."""
 from types import SimpleNamespace
 
-from custom_components.action_eu_discounter.domain.store_zones import is_owned_zone, zone_spec
+from custom_components.action_eu_discounter.domain.store_zones import (
+    is_owned_zone,
+    zone_spec,
+    zones_enabled,
+)
 
 
 def store(**overrides):
@@ -29,3 +33,11 @@ def test_user_modified_zone_is_not_owned():
     assert is_owned_zone(dict(spec, id="action_test"), spec)
     assert not is_owned_zone(dict(spec, radius=200), spec)
     assert not is_owned_zone(None, spec)
+
+
+def test_store_zones_are_opt_in():
+    flag = {"key": "enable_store_zones", "default": False}
+    assert not zones_enabled({}, {}, **flag)
+    assert zones_enabled({}, {"enable_store_zones": True}, **flag)
+    # The options flow overrides the value chosen during the initial setup.
+    assert not zones_enabled({"enable_store_zones": False}, {"enable_store_zones": True}, **flag)

@@ -281,7 +281,7 @@ Set `entry_id` if multiple integration entries are loaded. Private receipts are 
 
 ### Native store zones
 
-Nearby stores are also synchronized to native Home Assistant `zone.*` entities (75 m, active, store icon) within the configured radius and store limit. Existing geolocation entities remain available. The integration updates and removes only its own unmodified zones; an empty upstream result preserves existing zones. Zones remain across reloads and are removed on integration removal unless edited by the user.
+Optional and **off by default**: enable **Create zones for nearby stores** in the integration settings to mirror the nearby stores as native Home Assistant `zone.*` entries (75 m, active, store icon) within the configured radius and store limit. Because the zones are active, people can show up as being at an Action store and zone triggers can fire, so only turn it on if you want that. The geolocation entities are available either way. The integration updates and removes only its own unmodified zones; an empty upstream result preserves existing zones. Turning the option off again, or removing the integration, deletes those zones; zones you edited yourself are kept.
 
 ### Sign in on action.com
 

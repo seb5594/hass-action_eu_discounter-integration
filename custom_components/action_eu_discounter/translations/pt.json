@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Raio (km)",
           "max_stores": "Número máximo de lojas",
-          "enable_sidebar_panel": "Mostrar o painel lateral da Action.com (opcional)"
+          "enable_sidebar_panel": "Mostrar o painel lateral da Action.com (opcional)",
+          "enable_store_zones": "Criar zonas para as lojas próximas (opcional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Desative esta opção para remover o painel da barra lateral do Home Assistant. Está ativado por predefinição."
+          "enable_sidebar_panel": "Desative esta opção para remover o painel da barra lateral do Home Assistant. Está ativado por predefinição.",
+          "enable_store_zones": "Adiciona uma zona ativa por cada loja próxima, para que as pessoas possam aparecer numa loja Action e as automatizações de zona possam ser acionadas. Desativado por predefinição; ao desativar, as zonas não alteradas da integração são removidas."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Raio (km)",
           "max_stores": "Número máximo de lojas",
-          "enable_sidebar_panel": "Mostrar o painel lateral da Action.com (opcional)"
+          "enable_sidebar_panel": "Mostrar o painel lateral da Action.com (opcional)",
+          "enable_store_zones": "Criar zonas para as lojas próximas (opcional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Desative esta opção para remover o painel da barra lateral do Home Assistant. Está ativado por predefinição."
+          "enable_sidebar_panel": "Desative esta opção para remover o painel da barra lateral do Home Assistant. Está ativado por predefinição.",
+          "enable_store_zones": "Adiciona uma zona ativa por cada loja próxima, para que as pessoas possam aparecer numa loja Action e as automatizações de zona possam ser acionadas. Desativado por predefinição; ao desativar, as zonas não alteradas da integração são removidas."
         }
       },
       "login": {

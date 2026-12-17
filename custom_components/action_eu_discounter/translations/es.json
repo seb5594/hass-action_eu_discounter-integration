@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Radio (km)",
           "max_stores": "Máximo de tiendas",
-          "enable_sidebar_panel": "Mostrar el panel lateral de Action.com (opcional)"
+          "enable_sidebar_panel": "Mostrar el panel lateral de Action.com (opcional)",
+          "enable_store_zones": "Crear zonas para las tiendas cercanas (opcional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Desactiva esta opción para quitar el panel de la barra lateral de Home Assistant. Está activado de forma predeterminada."
+          "enable_sidebar_panel": "Desactiva esta opción para quitar el panel de la barra lateral de Home Assistant. Está activado de forma predeterminada.",
+          "enable_store_zones": "Añade una zona activa por cada tienda cercana, de modo que las personas pueden aparecer en una tienda Action y las automatizaciones de zona pueden activarse. Desactivado de forma predeterminada; al desactivarlo se eliminan las zonas no modificadas de la integración."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Radio (km)",
           "max_stores": "Máximo de tiendas",
-          "enable_sidebar_panel": "Mostrar el panel lateral de Action.com (opcional)"
+          "enable_sidebar_panel": "Mostrar el panel lateral de Action.com (opcional)",
+          "enable_store_zones": "Crear zonas para las tiendas cercanas (opcional)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Desactiva esta opción para quitar el panel de la barra lateral de Home Assistant. Está activado de forma predeterminada."
+          "enable_sidebar_panel": "Desactiva esta opción para quitar el panel de la barra lateral de Home Assistant. Está activado de forma predeterminada.",
+          "enable_store_zones": "Añade una zona activa por cada tienda cercana, de modo que las personas pueden aparecer en una tienda Action y las automatizaciones de zona pueden activarse. Desactivado de forma predeterminada; al desactivarlo se eliminan las zonas no modificadas de la integración."
         }
       },
       "login": {

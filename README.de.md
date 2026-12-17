@@ -280,7 +280,7 @@ Bei mehreren Integrationseinträgen `entry_id` angeben. Die Bonsuche ist für HA
 
 ### Native Filialzonen
 
-Die nächstgelegenen Filialen werden zusätzlich als native Home-Assistant-Entitäten `zone.*` angelegt (75 m, aktiv, Filialsymbol), entsprechend Suchradius und Filiallimit. Die bisherigen Geolocation-Entitäten bleiben erhalten. Nur unveränderte, selbst erzeugte Zonen werden aktualisiert oder entfernt; bei einer leeren API-Antwort bleiben sie erhalten. Nach einem Neuladen bleiben Zonen erhalten, beim Entfernen der Integration werden unveränderte Zonen gelöscht.
+Optional und **standardmäßig aus**: Mit **Zonen für Filialen in der Nähe anlegen** in den Integrationseinstellungen werden die nächstgelegenen Filialen als native Home-Assistant-`zone.*`-Einträge angelegt (75 m, aktiv, Filialsymbol), entsprechend Suchradius und Filiallimit. Da die Zonen aktiv sind, können Personen als „in einer Action-Filiale“ erscheinen und Zonen-Trigger auslösen – schalte die Option also nur ein, wenn du das möchtest. Die Geolocation-Entitäten gibt es in jedem Fall. Nur unveränderte, selbst erzeugte Zonen werden aktualisiert oder entfernt; bei einer leeren API-Antwort bleiben sie erhalten. Beim Ausschalten der Option oder beim Entfernen der Integration werden diese Zonen gelöscht; von dir bearbeitete Zonen bleiben bestehen.
 
 ### Auf action.com anmelden
 

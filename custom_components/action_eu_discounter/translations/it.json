@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Raggio (km)",
           "max_stores": "Numero massimo di negozi",
-          "enable_sidebar_panel": "Mostra il pannello laterale Action.com (opzionale)"
+          "enable_sidebar_panel": "Mostra il pannello laterale Action.com (opzionale)",
+          "enable_store_zones": "Crea zone per i negozi vicini (opzionale)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Disattiva questa opzione per rimuovere il pannello dalla barra laterale di Home Assistant. È attivo per impostazione predefinita."
+          "enable_sidebar_panel": "Disattiva questa opzione per rimuovere il pannello dalla barra laterale di Home Assistant. È attivo per impostazione predefinita.",
+          "enable_store_zones": "Aggiunge una zona attiva per ogni negozio vicino, così le persone possono risultare in un negozio Action e le automazioni di zona possono attivarsi. Disattivato per impostazione predefinita; disattivandolo vengono rimosse le zone non modificate dell'integrazione."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Raggio (km)",
           "max_stores": "Numero massimo di negozi",
-          "enable_sidebar_panel": "Mostra il pannello laterale Action.com (opzionale)"
+          "enable_sidebar_panel": "Mostra il pannello laterale Action.com (opzionale)",
+          "enable_store_zones": "Crea zone per i negozi vicini (opzionale)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Disattiva questa opzione per rimuovere il pannello dalla barra laterale di Home Assistant. È attivo per impostazione predefinita."
+          "enable_sidebar_panel": "Disattiva questa opzione per rimuovere il pannello dalla barra laterale di Home Assistant. È attivo per impostazione predefinita.",
+          "enable_store_zones": "Aggiunge una zona attiva per ogni negozio vicino, così le persone possono risultare in un negozio Action e le automazioni di zona possono attivarsi. Disattivato per impostazione predefinita; disattivandolo vengono rimosse le zone non modificate dell'integrazione."
         }
       },
       "login": {

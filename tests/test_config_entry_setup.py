@@ -19,6 +19,7 @@ from custom_components.action_eu_discounter.application.use_cases import (
     SyncCatalogAndDealsUseCase,
 )
 from custom_components.action_eu_discounter.const import (
+    CONF_ENABLE_STORE_ZONES,
     CONF_HREFLANG,
     CONF_MAX_STORES,
     CONF_PASSWORD,
@@ -27,6 +28,7 @@ from custom_components.action_eu_discounter.const import (
     CONF_USERNAME,
     DOMAIN,
 )
+from custom_components.action_eu_discounter.domain.models import StoreLocation
 from custom_components.action_eu_discounter.domain.services import (
     compute_weekly_deal_window,
 )
@@ -47,7 +49,7 @@ def enable_action_custom_integration(hass: HomeAssistant) -> None:
     hass.data[DATA_CUSTOM_COMPONENTS] = {DOMAIN: integration}
 
 
-def _snapshot(locale, now: datetime) -> CatalogSnapshot:
+def _snapshot(locale, now: datetime, stores=()) -> CatalogSnapshot:
     """Return a valid empty catalog for a network-free first coordinator refresh."""
     return CatalogSnapshot(
         locale=locale,
@@ -57,7 +59,7 @@ def _snapshot(locale, now: datetime) -> CatalogSnapshot:
         new_arrivals=[],
         weekly_deals=[],
         recalls=[],
-        stores=[],
+        stores=list(stores),
         favorites=[],
         user_matches={},
     )
@@ -74,7 +76,7 @@ def _assert_platform_entities_created(hass: HomeAssistant, entry_id: str) -> Non
     assert {"sensor", "binary_sensor"} <= platforms
 
 
-async def _install_setup_mocks(hass, monkeypatch, *, refresh_error=None):
+async def _install_setup_mocks(hass, monkeypatch, *, refresh_error=None, stores=()):
     """Replace Action.com I/O and nonessential startup side effects."""
     from homeassistant.components import frontend
     from homeassistant.components.frontend import (
@@ -85,7 +87,7 @@ async def _install_setup_mocks(hass, monkeypatch, *, refresh_error=None):
     async def execute(self, *, locale, now, **kwargs):
         if refresh_error is not None:
             raise refresh_error
-        return _snapshot(locale, now)
+        return _snapshot(locale, now, stores)
 
     async def successful_setup(*args, **kwargs):
         return True
@@ -114,7 +116,7 @@ async def _install_setup_mocks(hass, monkeypatch, *, refresh_error=None):
     return forwarded_snapshots
 
 
-async def _create_entry(hass, *, account_login=False):
+async def _create_entry(hass, *, account_login=False, settings=None):
     """Complete the real UI flow with mocked storefront login when requested."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
@@ -146,7 +148,7 @@ async def _create_entry(hass, *, account_login=False):
     assert result["step_id"] == "settings"
     return await hass.config_entries.flow.async_configure(
         flow_id,
-        user_input={CONF_STORE_RADIUS_KM: 25.0, CONF_MAX_STORES: 5},
+        user_input={CONF_STORE_RADIUS_KM: 25.0, CONF_MAX_STORES: 5, **(settings or {})},
     )
 
 
@@ -167,6 +169,70 @@ async def test_free_config_flow_creates_a_loaded_entry(
     assert entries[0].runtime_data.last_update_success is True
     assert forwarded_snapshots and forwarded_snapshots[0] is not None
     _assert_platform_entities_created(hass, entries[0].entry_id)
+
+
+def _nearby_store() -> StoreLocation:
+    return StoreLocation(
+        store_id="1234",
+        name="Action Teststadt",
+        street="Hauptstrasse 1",
+        postal_code="12345",
+        city="Teststadt",
+        country_code="DE",
+        latitude=50.11,
+        longitude=8.68,
+        store_url="",
+    )
+
+
+def _action_zone_names(hass: HomeAssistant) -> list[str]:
+    return [
+        state.name
+        for state in hass.states.async_all("zone")
+        if state.name.startswith("Action.com ")
+    ]
+
+
+async def test_store_zones_are_not_created_by_default(
+    hass: HomeAssistant, monkeypatch, enable_action_custom_integration
+):
+    """Active store zones change presence, so setup must not add them unasked."""
+    await _install_setup_mocks(hass, monkeypatch, stores=[_nearby_store()])
+
+    result = await _create_entry(hass)
+    await hass.async_block_till_done()
+
+    assert result["type"] == "create_entry"
+    assert result["data"][CONF_ENABLE_STORE_ZONES] is False
+    assert _action_zone_names(hass) == []
+
+
+async def test_store_zones_follow_the_opt_in_and_opt_out(
+    hass: HomeAssistant, monkeypatch, enable_action_custom_integration
+):
+    """Opting in creates the zone; opting out in the options removes it again."""
+    await _install_setup_mocks(hass, monkeypatch, stores=[_nearby_store()])
+
+    await _create_entry(hass, settings={CONF_ENABLE_STORE_ZONES: True})
+    await hass.async_block_till_done()
+    assert _action_zone_names(hass) == ["Action.com Teststadt Hauptstrasse 1 (1234)"]
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={"next_step_id": "settings"}
+    )
+    assert result["step_id"] == "settings"
+    await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={
+            CONF_STORE_RADIUS_KM: 25.0,
+            CONF_MAX_STORES: 5,
+            CONF_ENABLE_STORE_ZONES: False,
+        },
+    )
+    await hass.async_block_till_done()
+    assert _action_zone_names(hass) == []
 
 
 async def test_direct_login_config_flow_creates_a_loaded_entry(

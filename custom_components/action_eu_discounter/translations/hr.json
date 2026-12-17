@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Radijus (km)",
           "max_stores": "Najveći broj trgovina",
-          "enable_sidebar_panel": "Prikaži bočnu ploču Action.com (neobavezno)"
+          "enable_sidebar_panel": "Prikaži bočnu ploču Action.com (neobavezno)",
+          "enable_store_zones": "Izradi zone za obližnje trgovine (neobavezno)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Isključite ovu opciju da biste uklonili ploču iz bočne trake Home Assistanta. Uključena je po zadanim postavkama."
+          "enable_sidebar_panel": "Isključite ovu opciju da biste uklonili ploču iz bočne trake Home Assistanta. Uključena je po zadanim postavkama.",
+          "enable_store_zones": "Dodaje jednu aktivnu zonu po obližnjoj trgovini, tako da se osobe mogu prikazati kao prisutne u trgovini Action, a automatizacije zona se mogu pokrenuti. Isključeno po zadanim postavkama; isključivanjem se uklanjaju nepromijenjene zone integracije."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Radijus (km)",
           "max_stores": "Najveći broj trgovina",
-          "enable_sidebar_panel": "Prikaži bočnu ploču Action.com (neobavezno)"
+          "enable_sidebar_panel": "Prikaži bočnu ploču Action.com (neobavezno)",
+          "enable_store_zones": "Izradi zone za obližnje trgovine (neobavezno)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Isključite ovu opciju da biste uklonili ploču iz bočne trake Home Assistanta. Uključena je po zadanim postavkama."
+          "enable_sidebar_panel": "Isključite ovu opciju da biste uklonili ploču iz bočne trake Home Assistanta. Uključena je po zadanim postavkama.",
+          "enable_store_zones": "Dodaje jednu aktivnu zonu po obližnjoj trgovini, tako da se osobe mogu prikazati kao prisutne u trgovini Action, a automatizacije zona se mogu pokrenuti. Isključeno po zadanim postavkama; isključivanjem se uklanjaju nepromijenjene zone integracije."
         }
       },
       "login": {

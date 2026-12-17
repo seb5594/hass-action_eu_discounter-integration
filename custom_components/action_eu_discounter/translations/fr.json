@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Rayon (km)",
           "max_stores": "Nombre maximal de magasins",
-          "enable_sidebar_panel": "Afficher le panneau latéral Action.com (facultatif)"
+          "enable_sidebar_panel": "Afficher le panneau latéral Action.com (facultatif)",
+          "enable_store_zones": "Créer des zones pour les magasins proches (facultatif)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Désactivez cette option pour retirer le panneau de la barre latérale de Home Assistant. Il est activé par défaut."
+          "enable_sidebar_panel": "Désactivez cette option pour retirer le panneau de la barre latérale de Home Assistant. Il est activé par défaut.",
+          "enable_store_zones": "Ajoute une zone active par magasin proche, afin que les personnes puissent apparaître dans un magasin Action et que les automatisations de zone puissent se déclencher. Désactivé par défaut ; la désactivation supprime les zones non modifiées de l'intégration."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Rayon (km)",
           "max_stores": "Nombre maximal de magasins",
-          "enable_sidebar_panel": "Afficher le panneau latéral Action.com (facultatif)"
+          "enable_sidebar_panel": "Afficher le panneau latéral Action.com (facultatif)",
+          "enable_store_zones": "Créer des zones pour les magasins proches (facultatif)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Désactivez cette option pour retirer le panneau de la barre latérale de Home Assistant. Il est activé par défaut."
+          "enable_sidebar_panel": "Désactivez cette option pour retirer le panneau de la barre latérale de Home Assistant. Il est activé par défaut.",
+          "enable_store_zones": "Ajoute une zone active par magasin proche, afin que les personnes puissent apparaître dans un magasin Action et que les automatisations de zone puissent se déclencher. Désactivé par défaut ; la désactivation supprime les zones non modifiées de l'intégration."
         }
       },
       "login": {

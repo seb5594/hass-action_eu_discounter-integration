@@ -27,10 +27,12 @@
         "data": {
           "store_radius_km": "Zoekradius (km)",
           "max_stores": "Maximumaantal winkels",
-          "enable_sidebar_panel": "Action.com-zijpaneel tonen (optioneel)"
+          "enable_sidebar_panel": "Action.com-zijpaneel tonen (optioneel)",
+          "enable_store_zones": "Zones voor winkels in de buurt aanmaken (optioneel)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Schakel dit uit om het paneel uit de zijbalk van Home Assistant te verwijderen. Standaard is het ingeschakeld."
+          "enable_sidebar_panel": "Schakel dit uit om het paneel uit de zijbalk van Home Assistant te verwijderen. Standaard is het ingeschakeld.",
+          "enable_store_zones": "Voegt per winkel in de buurt een actieve zone toe, zodat personen als aanwezig in een Action-winkel kunnen verschijnen en zone-automatiseringen kunnen afgaan. Standaard uitgeschakeld; bij uitschakelen worden de ongewijzigde zones van de integratie verwijderd."
         }
       },
       "add_profile": {
@@ -138,10 +140,12 @@
         "data": {
           "store_radius_km": "Zoekradius (km)",
           "max_stores": "Maximumaantal winkels",
-          "enable_sidebar_panel": "Action.com-zijpaneel tonen (optioneel)"
+          "enable_sidebar_panel": "Action.com-zijpaneel tonen (optioneel)",
+          "enable_store_zones": "Zones voor winkels in de buurt aanmaken (optioneel)"
         },
         "data_description": {
-          "enable_sidebar_panel": "Schakel dit uit om het paneel uit de zijbalk van Home Assistant te verwijderen. Standaard is het ingeschakeld."
+          "enable_sidebar_panel": "Schakel dit uit om het paneel uit de zijbalk van Home Assistant te verwijderen. Standaard is het ingeschakeld.",
+          "enable_store_zones": "Voegt per winkel in de buurt een actieve zone toe, zodat personen als aanwezig in een Action-winkel kunnen verschijnen en zone-automatiseringen kunnen afgaan. Standaard uitgeschakeld; bij uitschakelen worden de ongewijzigde zones van de integratie verwijderd."
         }
       },
       "login": {
