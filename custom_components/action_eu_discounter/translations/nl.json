@@ -70,18 +70,8 @@
         },
         "data_description": {
           "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
-          "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Productmelding: aanbiedingsperiode",
-        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.com.",
-        "data": {
-          "deal_weeks": "Te volgen weken"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 Action.com-e-mail",
           "password": "🔑 Wachtwoord"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Productmelding: categorieën",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categorieën om te volgen"
         }
       }
     },
@@ -218,25 +201,8 @@
         },
         "data_description": {
           "keywords": "Voer een term in en druk op Enter om deze als label toe te voegen.",
-          "product_watch": "Kies de te volgen productlijsten.",
           "auto_notify": "Meld nieuwe passende producten.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Productmelding: aanbiedingsperiode",
-        "description": "Toekomstige aanbiedingen alleen indien beschikbaar bij Action.com.",
-        "data": {
-          "deal_weeks": "Te volgen weken"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Productmelding: categorieën",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categorieën om te volgen"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "Nieuw binnen",
-        "deals": "Weekacties"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Deze week",
-        "next_week": "Volgende week"
+        "current_week": "Weekacties · Deze week",
+        "next_week": "Weekacties · Volgende week"
       }
     }
   },

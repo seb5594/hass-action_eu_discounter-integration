@@ -1,4 +1,4 @@
-import "/action_eu_discounter/cards.js?v=2026.12.16.5";
+import "/action_eu_discounter/cards.js?v=2026.12.17";
 
 // Home Assistant's hass.callApi prepends /api/ itself.
 const API = "action_eu_discounter/panel";
@@ -96,6 +96,13 @@ const css = `
   .content{padding-top:16px}.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
   .field{min-height:42px;padding:9px 12px;border:1px solid var(--divider-color);border-radius:13px;background:var(--card-background-color);color:var(--primary-text-color);min-width:0}
   input.field{flex:1 1 240px}.toolbar select.field{flex:0 1 210px}.toolbar .spacer{flex:1}
+  .weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;
+    background:var(--secondary-background-color);border-radius:16px;margin-bottom:12px}
+  .week{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+    font:inherit;font-weight:600;font-size:.9rem;min-height:44px;background:transparent;
+    border:0;border-radius:12px;color:var(--primary-text-color);padding:6px;cursor:pointer}
+  .week[aria-pressed=true]{background:var(--primary-color);color:var(--text-primary-color,#fff)}
+  .week span{font-size:.8rem;background:rgba(127,127,127,.22);padding:2px 6px;border-radius:12px}
   .profile-tabs{display:flex;gap:7px;overflow:auto;margin:0 0 14px;padding:3px 1px 8px;scrollbar-width:thin}
   .profile-tab{flex:none;padding:8px 13px;border:1px solid var(--divider-color);border-radius:999px;background:var(--card-background-color);color:var(--primary-text-color);font-weight:600;white-space:nowrap}
   .profile-tab.active{background:#e8efff;color:#102f79;border-color:#bdd0ff}
@@ -181,6 +188,7 @@ class ActionComPanel extends HTMLElement {
     this._tab = "new";
     this._profile = "all";
     this._sort = "name";
+    this._week = "current_week";
     this._productQuery = "";
     this._receiptQuery = "";
     this._receiptRows = [];
@@ -413,7 +421,7 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.16.5" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.17" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const sidebarToggle = button("☰", () => {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
@@ -476,8 +484,16 @@ class ActionComPanel extends HTMLElement {
     const isDeals = this._tab === "deals";
     const kind = isDeals ? "deals" : "new";
     const profiles = this.matchingProfiles(kind);
+    const weeks = el("div", undefined, "weeks");
+    if (isDeals) {
+      weeks.setAttribute("role", "group");
+      weeks.setAttribute("aria-label", this.t.scope);
+      content.append(weeks);
+    }
+    if (!profiles.some(p => `${p.entry_id}:${p.profile_id}` === this._profile)) this._profile = "all";
     const toolbar = el("div", undefined, "toolbar");
     const search = el("input", undefined, "field");
+    search.setAttribute("aria-label", this.t.searchProducts);
     search.type = "search"; search.placeholder = this.t.searchProducts; search.value = this._productQuery; search.dataset.focusKey = "products";
     search.addEventListener("input", () => { this._productQuery = search.value; clearTimeout(this._productTimer); this._productTimer = setTimeout(() => this.render(), 220); });
     toolbar.append(search);
@@ -526,7 +542,15 @@ class ActionComPanel extends HTMLElement {
     for (const [value, label] of tabs) {
       const profile = profiles.find((item) => `${item.entry_id}:${item.profile_id}` === value);
       const displayLabel = profile?.enabled === false ? `${label} · ${this.t.paused}` : label;
-      profileTabs.append(button(displayLabel, () => { this._profile = value; this.render(); }, "profile-tab" + (this._profile === value ? " active" : "")));
+      const tab = button(displayLabel, () => {
+        this._profile = value;
+        if (isDeals && ["current_week", "next_week"].includes(profile?.deal_scope)) {
+          this._week = profile.deal_scope;
+        }
+        this.render();
+      }, "profile-tab" + (this._profile === value ? " active" : ""));
+      tab.setAttribute("aria-pressed", String(this._profile === value));
+      profileTabs.append(tab);
     }
     content.append(profileTabs);
     const groups = el("div", undefined, "product-groups");
@@ -538,14 +562,17 @@ class ActionComPanel extends HTMLElement {
       const selectedProfile = profiles.find((item) => `${item.entry_id}:${item.profile_id}` === this._profile);
       rows = selectedProfile?.enabled === false && selectedProfile?.show_in_panel === false
         ? []
-        : rows.filter((item) => item.entry_id === entryId && allowed.has(productKey(item)));
+        : rows.filter((item) => item.entry_id === entryId && allowed.has(productKey(item))
+          && (!isDeals || !selectedProfile?.deal_scope ||
+            selectedProfile.deal_scope === "current_and_next_week" ||
+            selectedProfile.deal_scope === item.scope));
     }
     const terms = folded(this._productQuery).split(/\s+/).filter(Boolean);
     rows = rows.filter((item) => terms.every((term) => folded([item.title, item.article_code, item.ean, item.category_name].join(" ")).includes(term)));
     rows = rows.filter((item) => !this._categories.size || [item.category_slug, ...(item.category_slugs || [])].some((slug) => this._categories.has(`${item.entry_id}:${slug}`)));
     const sorted = (items) => [...items].sort((a, b) => {
       if (this._sort.startsWith("price")) {
-        const ap = Number(a.price), bp = Number(b.price), aKnown = Number.isFinite(ap), bKnown = Number.isFinite(bp);
+        const ap = Number(a.price), bp = Number(b.price), aKnown = a.price != null && Number.isFinite(ap), bKnown = b.price != null && Number.isFinite(bp);
         if (aKnown !== bKnown) return aKnown ? -1 : 1;
         if (aKnown && ap !== bp) return this._sort === "price-asc" ? ap - bp : bp - ap;
       }
@@ -554,8 +581,19 @@ class ActionComPanel extends HTMLElement {
     });
     if (isDeals) {
       for (const [scope, label] of [["current_week", this.t.current], ["next_week", this.t.next]]) {
-        const weekly = sorted(rows.filter((item) => item.is_weekly_deal && item.scope === scope));
-        if (weekly.length) groups.append(this.productGroup(label, weekly, scope));
+        const weekly = rows.filter(item => item.is_weekly_deal && item.scope === scope);
+        const active = this._week === scope;
+        const choice = button(label, () => {
+          if (active) return;
+          this._week = scope;
+          this.render();
+          this.shadowRoot.querySelector('.week[aria-pressed="true"]')?.focus({ preventScroll: true });
+        }, "week");
+        choice.setAttribute("aria-pressed", String(active));
+        choice.setAttribute("aria-label", `${label} (${weekly.length})`);
+        choice.append(el("span", String(weekly.length)));
+        weeks.append(choice);
+        if (active && weekly.length) groups.append(this.productGroup(label, sorted(weekly), scope));
       }
     } else {
       const arrivals = sorted(rows.filter((item) => item.is_new));
@@ -931,7 +969,7 @@ class ActionComPanel extends HTMLElement {
     watches.append(checks);
     const scopeField = this.formField(form, this.t.scope);
     const scope = el("select", undefined, "field");
-    for (const [value, label] of [["current_and_next_week", this.t.bothWeeks], ["current_week", this.t.currentOnly]]) { const option = el("option", label); option.value = value; option.selected = value === this._profileDraft.deal_scope; scope.append(option); }
+    for (const [value, label] of [["current_and_next_week", this.t.bothWeeks], ["current_week", this.t.currentOnly], ["next_week", this.t.next]]) { const option = el("option", label); option.value = value; option.selected = value === this._profileDraft.deal_scope; scope.append(option); }
     scope.addEventListener("change", () => { this._profileDraft.deal_scope = scope.value; }); scopeField.append(scope);
     const categoryField = this.formField(form, this.t.categories, true);
     categoryField.append(this.categoryTree());
@@ -1081,8 +1119,8 @@ class ActionComPanel extends HTMLElement {
 // Home Assistant keeps the custom-element registry alive while navigating
 // between sidebar pages. A versioned tag guarantees that a newly installed
 // integration release cannot be shadowed by an older ActionComPanel class.
-const PANEL_ELEMENT = "action-com-panel-2026-12-14";
+const PANEL_ELEMENT = "action-com-panel-2026-12-17";
 if (!customElements.get(PANEL_ELEMENT)) customElements.define(PANEL_ELEMENT, ActionComPanel);
 // Keep the legacy tag available for an already registered panel until HA
 // applies the versioned sidebar configuration.
-if (!customElements.get("action-com-panel")) customElements.define("action-com-panel", ActionComPanel);
+if (!customElements.get("action-com-panel")) customElements.define("action-com-panel", class extends ActionComPanel {});

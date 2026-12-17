@@ -70,18 +70,8 @@
         },
         "data_description": {
           "keywords": "Unesite pojam i pritisnite Enter da biste ga dodali kao oznaku.",
-          "product_watch": "Odaberite popise za praćenje.",
           "auto_notify": "Obavijesti o novim odgovarajućim proizvodima.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Upozorenje za proizvod: razdoblje",
-        "description": "Buduće ponude samo kad ih Action.com objavi.",
-        "data": {
-          "deal_weeks": "Tjedni za praćenje"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 E-pošta Action.com",
           "password": "🔑 Lozinka"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Upozorenje o proizvodu: kategorije",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Kategorije za praćenje"
         }
       }
     },
@@ -218,25 +201,8 @@
         },
         "data_description": {
           "keywords": "Unesite pojam i pritisnite Enter da biste ga dodali kao oznaku.",
-          "product_watch": "Odaberite popise za praćenje.",
           "auto_notify": "Obavijesti o novim odgovarajućim proizvodima.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Upozorenje za proizvod: razdoblje",
-        "description": "Buduće ponude samo kad ih Action.com objavi.",
-        "data": {
-          "deal_weeks": "Tjedni za praćenje"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Upozorenje o proizvodu: kategorije",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Kategorije za praćenje"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "Novosti",
-        "deals": "Tjedne ponude"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Ovaj tjedan",
-        "next_week": "Sljedeći tjedan"
+        "current_week": "Tjedne ponude · Ovaj tjedan",
+        "next_week": "Tjedne ponude · Sljedeći tjedan"
       }
     }
   },

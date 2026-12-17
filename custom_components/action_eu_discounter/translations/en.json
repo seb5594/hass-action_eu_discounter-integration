@@ -58,30 +58,20 @@
         }
       },
       "profile_watch": {
-        "title": "🔎 Product alert: product watch",
-        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
+        "title": "Set up product alert",
+        "description": "Choose keywords or categories. Tap + to expand a group or check it to select all items.",
         "data": {
-          "keywords": "🔎 Keywords",
+          "keywords": "Keywords",
           "categories": "Main and subcategories",
-          "product_watch": "Product watch",
+          "product_watch": "Product lists",
           "auto_notify": "Send notifications automatically",
-          "enabled": "Enable this product alert",
-          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
+          "enabled": "Alert active",
+          "show_in_panel": "Show matches when paused"
         },
         "data_description": {
-          "keywords": "Enter a keyword and press Enter to add it as a tag.",
-          "product_watch": "Choose which product lists to watch.",
-          "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
-          "enabled": "When disabled, notifications stop; optionally keep matching products visible in the panel.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Product alert: offer period",
-        "description": "Upcoming offers are included only when Action.com makes their data available.",
-        "data": {
-          "deal_weeks": "Weeks to watch"
+          "keywords": "Press Enter to add a keyword.",
+          "auto_notify": "Uses your action or the person’s Companion App device.",
+          "show_in_panel": "Applies to the Action.com panel."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 Action.com email",
           "password": "🔑 Password"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Product alert: category details",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categories to watch"
         }
       }
     },
@@ -206,37 +189,20 @@
         }
       },
       "profile_watch": {
-        "title": "🔎 Product alert: product watch",
-        "description": "Choose keywords, categories, and product lists. Main and subcategories appear together in one expandable, scrollable checkbox list.",
+        "title": "Set up product alert",
+        "description": "Choose keywords or categories. Tap + to expand a group or check it to select all items.",
         "data": {
-          "keywords": "🔎 Keywords",
+          "keywords": "Keywords",
           "categories": "Main and subcategories",
-          "product_watch": "Product watch",
+          "product_watch": "Product lists",
           "auto_notify": "Send notifications automatically",
-          "enabled": "Enable this product alert",
-          "show_in_panel": "Show matches in the panel (also when notifications are paused)"
+          "enabled": "Alert active",
+          "show_in_panel": "Show matches when paused"
         },
         "data_description": {
-          "keywords": "Enter a keyword and press Enter to add it as a tag.",
-          "product_watch": "Choose which product lists to watch.",
-          "auto_notify": "Automatic delivery to a selected person requires a Companion App device registered to that person. For an external recipient, add a notification action.",
-          "enabled": "When disabled, notifications stop; optionally keep matching products visible in the panel.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Product alert: offer period",
-        "description": "Upcoming offers are included only when Action.com makes their data available.",
-        "data": {
-          "deal_weeks": "Weeks to watch"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Product alert: category details",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categories to watch"
+          "keywords": "Press Enter to add a keyword.",
+          "auto_notify": "Uses your action or the person’s Companion App device.",
+          "show_in_panel": "Applies to the Action.com panel."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "New arrivals",
-        "deals": "Weekly deals"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Current week",
-        "next_week": "Next week"
+        "current_week": "Weekly deals · Current week",
+        "next_week": "Weekly deals · Next week"
       }
     }
   },

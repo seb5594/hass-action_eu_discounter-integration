@@ -120,7 +120,7 @@ Jedes Profil hat:
 | 🔎 **Stichworte** | Jeder Suchbegriff wird als eigener Chip gespeichert und ohne Beachtung der Groß-/Kleinschreibung mit Titel / Code / EAN / Kategoriename abgeglichen |
 | 🗂️ **Kategorien** | Config Flow und Action.com-Seitenleisten-Panel zeigen einen ein- und ausklappbaren, scrollbar begrenzten Baum. Die Auswahl der Hauptkategorie aktiviert alle Unterkategorien; sie können danach einzeln geändert werden. |
 | 🆕 **Neuheiten beobachten** / 🏷️ **Wochenangebote beobachten** | Pro Quelle schaltbar |
-| 📅 **Zeitraum Angebote** | Nur aktuelle Woche, oder aktuelle + nächste Woche (nächste Woche kommt aus der Action.com-App und bleibt ein experimenteller Haken) |
+| 📅 **Angebotszeitraum** | Wähle im Produktalarm die aktuelle Woche, die nächste oder beide. Im Panel unter **Angebote** wechselst du zwischen den Wochen. Die Zähler berücksichtigen Profil, Suche und Kategorie. |
 | 📣 **Benachrichtigungs-Service** *(optional)* | JEDER Home-Assistant-Service: `notify.mobile_app_alex`, `script.benachrichtige_partnerin`, `telegram_bot.send_message`, `notify.familien_gruppe`, … |
 | ⚙️ **Benachrichtigungs-Daten** *(optional)* | Felder werden vor dem Ausführen der Aktion mit HA-Jinja gerendert. Verfügbar: `{{ title }}`, `{{ message }}`, `{{ markdown }}`, `{{ matches }}` |
 

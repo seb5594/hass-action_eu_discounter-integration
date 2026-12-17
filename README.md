@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-action_eu_discounter-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202023.12.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"><br>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.16.5"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.16.5&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.16.5/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases/tag/2026.12.17"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.17&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-action_eu_discounter-integration/2026.12.17/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-action_eu_discounter-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=157%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-action_eu_discounter-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-action_eu_discounter-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -120,7 +120,7 @@ Each profile has:
 | 🔎 **Keywords** | Added as individual chips and matched case-insensitively against title / code / EAN / category name |
 | 🗂️ **Categories** | The config flow and sidebar panel show one expandable, scrollable tree of main and subcategories. Selecting a main category selects all descendants; each subcategory can be refined individually. |
 | 🆕 **Watch new arrivals** / 🏷️ **Watch weekly deals** | Toggle per source |
-| 📅 **Deal scope** | Current week only, or current + next week (next week comes from the Action.com app and remains an experimental hook) |
+| 📅 **Deal scope** | Choose the current week, next week or both in the alert. In the **Offers** tab, switch between weeks. Counts reflect your profile, search and category filters. |
 | 📣 **Notification service** *(optional)* | ANY Home Assistant service: `notify.mobile_app_alex`, `script.notify_partner`, `telegram_bot.send_message`, `notify.family_group`, … |
 | ⚙️ **Notification data** *(optional)* | Fields are rendered with HA Jinja before the action runs. Available variables: `{{ title }}`, `{{ message }}`, `{{ markdown }}`, `{{ matches }}` |
 

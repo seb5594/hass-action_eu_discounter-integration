@@ -70,18 +70,8 @@
         },
         "data_description": {
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
-          "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Продуктово известие: период",
-        "description": "Бъдещи оферти само ако Action.com ги публикува.",
-        "data": {
-          "deal_weeks": "Седмици за наблюдение"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 Имейл в Action.com",
           "password": "🔑 Парола"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Сигнал за продукт: категории",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Следени категории"
         }
       }
     },
@@ -218,25 +201,8 @@
         },
         "data_description": {
           "keywords": "Въведете дума и натиснете Enter, за да я добавите като етикет.",
-          "product_watch": "Изберете списъци за наблюдение.",
           "auto_notify": "Известяване за нови съответстващи продукти.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Продуктово известие: период",
-        "description": "Бъдещи оферти само ако Action.com ги публикува.",
-        "data": {
-          "deal_weeks": "Седмици за наблюдение"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Сигнал за продукт: категории",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Следени категории"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "Нови продукти",
-        "deals": "Седмични оферти"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Тази седмица",
-        "next_week": "Следващата седмица"
+        "current_week": "Седмични оферти · Тази седмица",
+        "next_week": "Седмични оферти · Следващата седмица"
       }
     }
   },

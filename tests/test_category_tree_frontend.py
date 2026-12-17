@@ -59,17 +59,20 @@ class TestNode {
 const registry = new Map();
 const customElements = {
   get: (name) => registry.get(name),
-  define: (name, element) => registry.set(name, element),
+  define: (name, element) => {
+    assert.ok(![...registry.values()].includes(element));
+    registry.set(name, element);
+  },
 };
 const document = { createElement: (tagName) => new TestNode(tagName) };
 const context = vm.createContext({ HTMLElement: TestElement, customElements, document });
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), context);
 
-const Element = registry.get("ha-selector-action-category-tree-2026-12-16-5");
+const Element = registry.get("ha-selector-action-category-tree-v2");
 const tree = new Element();
 tree.isConnected = true;
 tree.selector = {
-  "action-category-tree-2026-12-16-5": {
+  "action-category-tree-v2": {
     options: [
       { value: "wohnen", label: "Wohnen" },
       { value: "wohnen/bettwasche", label: "Bettwäsche", parent: "wohnen" },
@@ -91,14 +94,8 @@ assert.equal(tree.shadowRoot.querySelector(".list").scrollTop, 72);
 
 const recreated = new Element();
 recreated.isConnected = true;
-recreated.selector = {
-  "action-category-tree-2026-12-16-5": {
-    options: [
-      { value: "wohnen", label: "Wohnen" },
-      { value: "wohnen/bettwasche", label: "Bettwäsche", parent: "wohnen" },
-    ],
-  },
-};
+assert.equal(tree.shadowRoot.querySelector(".list"), firstList);
+recreated.selector = tree.selector;
 assert.equal(recreated.shadowRoot.querySelector(".list").scrollTop, 72);
 assert.equal(recreated._expanded.has("wohnen"), true);
 

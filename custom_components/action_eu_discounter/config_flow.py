@@ -109,16 +109,6 @@ def _locale_options() -> list[selector.SelectOptionDict]:
     ]
 
 
-def _deal_scope_options() -> list[selector.SelectOptionDict]:
-    """Current-week vs. current+next-week selector options."""
-    return [
-        selector.SelectOptionDict(value=DEAL_SCOPE_CURRENT, label="Current week only"),
-        selector.SelectOptionDict(
-            value=DEAL_SCOPE_CURRENT_AND_NEXT, label="Current and next week"
-        ),
-    ]
-
-
 _ACCOUNT_ERROR_FALLBACK = {
     "invalid_session": "The Action.com session could not be verified. Sign in again and check receipt access.",
 }
@@ -174,59 +164,6 @@ def _normalize_profile_values(value: Any) -> list[str]:
     return output
 
 
-def _profile_schema(
-    *,
-    defaults: dict[str, Any] | None = None,
-    require_nickname: bool = True,
-    allow_add_another: bool = True,
-) -> vol.Schema:
-    """Build the voluptuous schema shared by profile-add forms (config + options)."""
-    defaults = defaults or {}
-    nickname_field = vol.Required if require_nickname else vol.Optional
-    schema: dict[Any, Any] = {
-        nickname_field(
-            CONF_PROFILE_NICKNAME, default=defaults.get(CONF_PROFILE_NICKNAME, "")
-        ): str,
-        vol.Optional(
-            CONF_PROFILE_PERSON, default=defaults.get(CONF_PROFILE_PERSON)
-        ): selector.EntitySelector(selector.EntitySelectorConfig(domain="person")),
-        vol.Optional(
-            CONF_PROFILE_KEYWORDS, default=defaults.get(CONF_PROFILE_KEYWORDS, "")
-        ): str,
-        vol.Optional(
-            CONF_PROFILE_CATEGORIES, default=defaults.get(CONF_PROFILE_CATEGORIES, "")
-        ): str,
-        vol.Optional(
-            CONF_PROFILE_INCLUDE_NEW, default=defaults.get(CONF_PROFILE_INCLUDE_NEW, True)
-        ): bool,
-        vol.Optional(
-            CONF_PROFILE_INCLUDE_DEALS, default=defaults.get(CONF_PROFILE_INCLUDE_DEALS, True)
-        ): bool,
-        vol.Optional(
-            CONF_PROFILE_DEAL_SCOPE,
-            default=defaults.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT),
-        ): selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=_deal_scope_options(),
-                mode=selector.SelectSelectorMode.DROPDOWN,
-            )
-        ),
-        vol.Optional(
-            CONF_PROFILE_NOTIFY_SERVICE,
-            default=defaults.get(CONF_PROFILE_NOTIFY_SERVICE, ""),
-        ): str,
-        vol.Optional(
-            CONF_PROFILE_NOTIFY_DATA,
-            default=defaults.get(CONF_PROFILE_NOTIFY_DATA, ""),
-        ): selector.TextSelector(
-            selector.TextSelectorConfig(multiline=True)
-        ),
-    }
-    if allow_add_another:
-        schema[vol.Optional("add_another", default=False)] = bool
-    return vol.Schema(schema)
-
-
 def _commit_profile(
     user_input: dict[str, Any],
     bucket: list[dict[str, Any]],
@@ -243,7 +180,10 @@ def _commit_profile(
         return bucket, {"base": "profile_needs_identity"}
 
     try:
-        notify_data = _parse_notify_data_yaml(user_input.get(CONF_PROFILE_NOTIFY_DATA, ""))
+        raw_data = user_input.get(CONF_PROFILE_NOTIFY_DATA, "")
+        notify_data = (
+            dict(raw_data) if isinstance(raw_data, dict) else _parse_notify_data_yaml(raw_data)
+        )
     except ValueError:
         return bucket, {CONF_PROFILE_NOTIFY_DATA: "invalid_yaml"}
 
@@ -420,22 +360,26 @@ class ProductAlertFlow:
         if user_input is not None:
             draft.update(user_input)
             watches = user_input["product_watch"]
+            weeks = set(watches) & {DEAL_SCOPE_CURRENT, "next_week"}
             draft[CONF_PROFILE_INCLUDE_NEW] = "new" in watches
-            draft[CONF_PROFILE_INCLUDE_DEALS] = "deals" in watches
-            draft[CONF_PROFILE_CATEGORIES] = _normalize_profile_values(
-                user_input.get(CONF_PROFILE_CATEGORIES, draft.get(CONF_PROFILE_CATEGORIES, []))
-            )
-            if draft[CONF_PROFILE_INCLUDE_DEALS]:
-                return await self.async_step_profile_weeks()
+            draft[CONF_PROFILE_INCLUDE_DEALS] = bool(weeks)
+            if weeks:
+                draft[CONF_PROFILE_DEAL_SCOPE] = (
+                    DEAL_SCOPE_CURRENT_AND_NEXT if len(weeks) == 2 else next(iter(weeks))
+                )
             return await self._finish_profile()
         nodes = await self._category_options()
         # Config flows can run before the integration's async_setup has been
         # called, so register the selector module while preparing its first form.
         await async_register_category_tree(self.hass)
         categories = _normalize_profile_values(draft.get(CONF_PROFILE_CATEGORIES))
-        watches = [key for key, field in (
-            ("new", CONF_PROFILE_INCLUDE_NEW), ("deals", CONF_PROFILE_INCLUDE_DEALS)
-        ) if draft.get(field, True)]
+        watches = ["new"] if draft.get(CONF_PROFILE_INCLUDE_NEW, True) else []
+        if draft.get(CONF_PROFILE_INCLUDE_DEALS, True):
+            scope = draft.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT_AND_NEXT)
+            watches.extend(
+                [DEAL_SCOPE_CURRENT, "next_week"] if scope == DEAL_SCOPE_CURRENT_AND_NEXT
+                else [scope]
+            )
         schema = vol.Schema({
             vol.Optional(
                 CONF_PROFILE_KEYWORDS,
@@ -452,48 +396,24 @@ class ProductAlertFlow:
                         **({"parent": item.parent_slug} if item.parent_slug else {}),
                     }
                     for item in nodes.values()
-                ],
+                ] + [{"value": slug, "label": slug} for slug in categories if slug not in nodes],
             }),
             vol.Required("product_watch", default=watches): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=["new", "deals"], multiple=True,
+                selector.SelectSelectorConfig(
+                    options=["new", DEAL_SCOPE_CURRENT, "next_week"], multiple=True,
                     mode=selector.SelectSelectorMode.LIST, translation_key="product_watch")
             ),
-            vol.Optional("auto_notify", default=draft.get("auto_notify", False)): bool,
             vol.Optional(
                 CONF_PROFILE_ENABLED,
                 default=draft.get(CONF_PROFILE_ENABLED, True),
             ): bool,
+            vol.Optional("auto_notify", default=draft.get("auto_notify", False)): bool,
             vol.Optional(
                 CONF_PROFILE_SHOW_IN_PANEL,
                 default=draft.get(CONF_PROFILE_SHOW_IN_PANEL, True),
             ): bool,
         })
         return self.async_show_form(step_id="profile_watch", data_schema=schema)
-
-    async def async_step_profile_weeks(self, user_input=None):
-        draft = self._profile_draft
-        if user_input is not None:
-            weeks = set(user_input["deal_weeks"])
-            if not weeks:
-                return self.async_show_form(step_id="profile_weeks", data_schema=self._week_schema([]),
-                                            errors={"deal_weeks": "week_required"})
-            draft[CONF_PROFILE_DEAL_SCOPE] = (
-                DEAL_SCOPE_CURRENT_AND_NEXT if weeks == {"current_week", "next_week"}
-                else next(iter(weeks))
-            )
-            return await self._finish_profile()
-        scope = draft.get(CONF_PROFILE_DEAL_SCOPE, DEAL_SCOPE_CURRENT_AND_NEXT)
-        weeks = ["current_week", "next_week"] if scope == DEAL_SCOPE_CURRENT_AND_NEXT else [scope]
-        return self.async_show_form(step_id="profile_weeks", data_schema=self._week_schema(weeks))
-
-    @staticmethod
-    def _week_schema(weeks):
-        return vol.Schema({
-            vol.Required("deal_weeks", default=weeks): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=["current_week", "next_week"], multiple=True,
-                    mode=selector.SelectSelectorMode.LIST, translation_key="deal_weeks")
-            )
-        })
 
     async def _finish_profile(self):
         draft = self._profile_draft

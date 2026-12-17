@@ -58,30 +58,20 @@
         }
       },
       "profile_watch": {
-        "title": "🔎 Produktalarm: Produktwächter",
-        "description": "Wähle Stichwörter, Kategorien und Produktlisten. Haupt- und Unterkategorien stehen gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste.",
+        "title": "Produktalarm einrichten",
+        "description": "Wähle Stichwörter oder Kategorien. Mit + öffnest du eine Gruppe, mit dem Häkchen wählst du sie komplett aus.",
         "data": {
-          "keywords": "🔎 Stichwörter",
+          "keywords": "Stichwörter",
           "categories": "Haupt- und Unterkategorien",
-          "product_watch": "Produktwächter",
+          "product_watch": "Produktlisten",
           "auto_notify": "Benachrichtigungen automatisch senden",
-          "enabled": "Diesen Produktalarm aktivieren",
-          "show_in_panel": "Treffer im Panel anzeigen (auch wenn Benachrichtigungen pausiert sind)"
+          "enabled": "Produktalarm aktiv",
+          "show_in_panel": "Treffer auch bei Pause anzeigen"
         },
         "data_description": {
-          "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
-          "product_watch": "Wähle die zu beobachtenden Produktlisten.",
-          "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
-          "enabled": "Bei Deaktivierung werden keine Benachrichtigungen mehr gesendet; Treffer können optional im Panel sichtbar bleiben.",
-          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind.",
-          "categories": "Klappe eine Hauptkategorie auf, um Unterkategorien ein- oder auszublenden. Ein Klick auf eine Hauptkategorie wählt ihren gesamten Zweig; einzelne Unterkategorien kannst du gezielt auswählen."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Produktalarm: Angebotszeitraum",
-        "description": "Kommende Angebote werden nur berücksichtigt, wenn Action.com die entsprechenden Daten bereitstellt.",
-        "data": {
-          "deal_weeks": "Zeitraum für Wochenangebote"
+          "keywords": "Mit Enter bestätigen.",
+          "auto_notify": "Verwendet deine Aktion oder das Companion-Gerät der Person.",
+          "show_in_panel": "Gilt für das Action.com-Panel."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 Action.com-E-Mail",
           "password": "🔑 Passwort"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Produktalarm: Kategorien",
-        "description": "Haupt- und Unterkategorien sind gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste auswählbar.",
-        "data": {
-          "categories": "Zu beobachtende Kategorien"
         }
       }
     },
@@ -206,37 +189,20 @@
         }
       },
       "profile_watch": {
-        "title": "🔎 Produktalarm: Produktwächter",
-        "description": "Wähle Stichwörter, Kategorien und Produktlisten. Haupt- und Unterkategorien stehen gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste.",
+        "title": "Produktalarm einrichten",
+        "description": "Wähle Stichwörter oder Kategorien. Mit + öffnest du eine Gruppe, mit dem Häkchen wählst du sie komplett aus.",
         "data": {
-          "keywords": "🔎 Stichwörter",
+          "keywords": "Stichwörter",
           "categories": "Haupt- und Unterkategorien",
-          "product_watch": "Produktwächter",
+          "product_watch": "Produktlisten",
           "auto_notify": "Benachrichtigungen automatisch senden",
-          "enabled": "Diesen Produktalarm aktivieren",
-          "show_in_panel": "Treffer im Panel anzeigen (auch wenn Benachrichtigungen pausiert sind)"
+          "enabled": "Produktalarm aktiv",
+          "show_in_panel": "Treffer auch bei Pause anzeigen"
         },
         "data_description": {
-          "keywords": "Gib ein Stichwort ein und bestätige mit Enter, um es als Chip hinzuzufügen.",
-          "product_watch": "Wähle die zu beobachtenden Produktlisten.",
-          "auto_notify": "Automatische Nachrichten an eine Person erfordern ein Companion-App-Gerät, das dieser Person zugeordnet ist. Für externe Empfänger muss eine Benachrichtigungsaktion eingerichtet werden.",
-          "enabled": "Bei Deaktivierung werden keine Benachrichtigungen mehr gesendet; Treffer können optional im Panel sichtbar bleiben.",
-          "show_in_panel": "Hält passende Produkte im Panel sichtbar, auch wenn Benachrichtigungen pausiert sind.",
-          "categories": "Klappe eine Hauptkategorie auf, um Unterkategorien ein- oder auszublenden. Ein Klick auf eine Hauptkategorie wählt ihren gesamten Zweig; einzelne Unterkategorien kannst du gezielt auswählen."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Produktalarm: Angebotszeitraum",
-        "description": "Kommende Angebote werden nur berücksichtigt, wenn Action.com die entsprechenden Daten bereitstellt.",
-        "data": {
-          "deal_weeks": "Zeitraum für Wochenangebote"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Produktalarm: Kategorien",
-        "description": "Haupt- und Unterkategorien sind gemeinsam in einer ein- und ausklappbaren, scrollbar begrenzten Checkboxliste auswählbar.",
-        "data": {
-          "categories": "Zu beobachtende Kategorien"
+          "keywords": "Mit Enter bestätigen.",
+          "auto_notify": "Verwendet deine Aktion oder das Companion-Gerät der Person.",
+          "show_in_panel": "Gilt für das Action.com-Panel."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "Neuheiten",
-        "deals": "Wochenangebote"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Aktuelle Woche",
-        "next_week": "Nächste Woche"
+        "current_week": "Wochenangebote · Aktuelle Woche",
+        "next_week": "Wochenangebote · Nächste Woche"
       }
     }
   },

@@ -1,15 +1,15 @@
 /* Expandable, bounded checkbox tree used by the product-alert config flow. */
-// Match the versioned selector type from category_selector.py. This also avoids
-// Home Assistant retaining an older custom element with the same tag name.
-const CURRENT_SELECTOR_TYPE = "action-category-tree-2026-12-16-5";
+// Keep the selector contract stable across integration releases.
+const CURRENT_SELECTOR_TYPE = "action-category-tree-v2";
 const SELECTOR_TYPES = [
   CURRENT_SELECTOR_TYPE,
+  "action-category-tree-2026-12-16-5",
   "action-category-tree-2026-12-16-4",
   "action-category-tree-2026-12-16-3",
   "action-category-tree-2026-12-16-2",
   "action-category-tree",
 ];
-const treeUiState = new Map();
+const treeUiState = new WeakMap();
 
 class HASelectorActionCategoryTree extends HTMLElement {
   constructor() {
@@ -21,7 +21,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
     this._optionsKey = "";
     this._scrollTop = 0;
     this._selectorType = CURRENT_SELECTOR_TYPE;
-    this._scrollKey = CURRENT_SELECTOR_TYPE;
+    this._rows = [];
   }
 
   set hass(value) {
@@ -42,16 +42,18 @@ class HASelectorActionCategoryTree extends HTMLElement {
     const providedType = SELECTOR_TYPES.find((type) => selectorMap?.[type] != null);
     this._selectorType = providedType || CURRENT_SELECTOR_TYPE;
     const config = providedType ? selectorMap[providedType] : selectorMap;
-    this._selector = config && typeof config === "object" ? config : { options: [] };
-    const key = JSON.stringify(this._selector.options || []);
-    if (key !== this._optionsKey) {
-      this._optionsKey = key;
-      this._expanded.clear();
+    if (!Array.isArray(config?.options)) return;
+    if (config === this._selector) return;
+    const key = JSON.stringify(config.options);
+    if (key === this._optionsKey) {
+      treeUiState.set(config, this._state);
+      return;
     }
-    this._scrollKey = `${this._selectorType}:${key}`;
-    const savedState = treeUiState.get(this._scrollKey);
-    this._scrollTop = savedState?.scrollTop || 0;
-    this._expanded = new Set(savedState?.expanded || []);
+    this._selector = config;
+    this._optionsKey = key;
+    this._state = treeUiState.get(config) || { top: 0, expanded: new Set() };
+    treeUiState.set(config, this._state);
+    this._expanded = this._state.expanded;
     this._render();
   }
 
@@ -60,8 +62,11 @@ class HASelectorActionCategoryTree extends HTMLElement {
   }
 
   set value(value) {
-    this._value = Array.isArray(value) ? [...new Set(value)] : [];
-    this._render();
+    const next = Array.isArray(value) ? [...new Set(value)] : [];
+    if (next.length === this._value.length && next.every((v, i) => v === this._value[i])) return;
+    this._value = next;
+    this._sync();
+
   }
 
   get value() {
@@ -69,8 +74,9 @@ class HASelectorActionCategoryTree extends HTMLElement {
   }
 
   set disabled(value) {
+    if (this._disabled === Boolean(value)) return;
     this._disabled = Boolean(value);
-    this._render();
+    this._sync();
   }
 
   connectedCallback() {
@@ -105,18 +111,23 @@ class HASelectorActionCategoryTree extends HTMLElement {
     return result;
   }
 
-  _rememberUiState(scrollTop = this._scrollTop) {
-    this._scrollTop = Math.max(0, Number(scrollTop) || 0);
-    treeUiState.set(this._scrollKey, {
-      scrollTop: this._scrollTop,
-      expanded: [...this._expanded],
-    });
+  _sync() {
+    const selected = new Set(this._value);
+    for (const { branch, checkbox, count, disclosure } of this._rows) {
+      const matches = branch.slice(1).filter(id => selected.has(id)).length;
+      checkbox.checked = selected.has(branch[0]) || matches > 0;
+      checkbox.disabled = Boolean(this._disabled);
+      if (disclosure) {
+        disclosure.disabled = checkbox.disabled;
+        count.textContent = matches ? `${matches}/${branch.length - 1}` : "";
+      }
+    }
   }
 
   _render() {
-    if (!this.shadowRoot || !this.isConnected) return;
-    const previousList = this.shadowRoot.querySelector(".list");
-    if (previousList) this._rememberUiState(previousList.scrollTop);
+    if (!this.isConnected || !this._state) return;
+    this._rows = [];
+    const state = this._state;
     const style = document.createElement("style");
     style.textContent = `
       :host { display:block; min-width:0; color:var(--primary-text-color); }
@@ -124,8 +135,8 @@ class HASelectorActionCategoryTree extends HTMLElement {
       .frame { border:1px solid var(--divider-color); border-radius:12px; overflow:hidden;
         background:var(--card-background-color, var(--secondary-background-color)); }
       .list { max-height:min(42vh, 360px); min-height:76px; overflow:auto;
-        -webkit-overflow-scrolling:touch; touch-action:pan-y; scrollbar-gutter:stable; padding:4px 8px; }
-      .row { display:flex; align-items:center; min-height:42px; gap:7px; padding:3px 7px;
+        -webkit-overflow-scrolling:touch; touch-action:pan-y pinch-zoom; scrollbar-gutter:stable; padding:3px 4px; }
+      .row { display:flex; align-items:center; min-height:34px; gap:2px; padding:0 6px;
         border-radius:8px; }
       .row:hover { background:var(--secondary-background-color); }
       .disclosure { width:32px; height:32px; padding:0; flex:0 0 32px; border:0; border-radius:50%;
@@ -135,7 +146,7 @@ class HASelectorActionCategoryTree extends HTMLElement {
       .spacer { width:32px; flex:0 0 32px; }
       input { accent-color:var(--primary-color); width:18px; height:18px; flex:0 0 18px; margin:0 3px 0 0;
         cursor:pointer; }
-      label { display:flex; align-items:center; gap:9px; flex:1; min-width:0; min-height:36px;
+      label { display:flex; align-items:center; gap:9px; flex:1; min-width:0; min-height:34px;
         font-size:.95rem; line-height:1.25; cursor:pointer; }
       .name { overflow-wrap:anywhere; }
       .empty { margin:0; padding:16px 12px; color:var(--secondary-text-color); font-size:.9rem; }
@@ -144,8 +155,8 @@ class HASelectorActionCategoryTree extends HTMLElement {
       @supports (height:100dvh) { .list { max-height:min(42dvh, 22.5rem); } }
       @media (max-width:600px) {
         .list { max-height:min(38vh, 300px); }
-        .row { min-height:44px; }
-        @supports (height:100dvh) { .list { max-height:min(40dvh, 18rem); } }
+        .row { min-height:38px; } .disclosure { width:38px; height:38px; flex-basis:38px; } label { min-height:38px; }
+        @supports (height:100dvh) { .list { max-height:min(42svh, 18rem); } }
       }
     `;
     const frame = document.createElement("div");
@@ -155,38 +166,40 @@ class HASelectorActionCategoryTree extends HTMLElement {
     list.setAttribute("role", "tree");
     list.setAttribute("aria-label", this._selector?.label || "Kategorien");
     list.addEventListener("scroll", () => {
-      this._rememberUiState(list.scrollTop);
+      state.top = Math.max(0, list.scrollTop);
     }, { passive: true });
     const isGerman = (this._hass?.language || "").toLowerCase().startsWith("de");
-    const selected = new Set(this._value);
-    const options = Array.isArray(this._selector?.options) ? this._selector.options : [];
-    const appendNode = (node, depth) => {
-      const descendants = this._descendants(node);
-      const selectedCount = descendants.filter((slug) => selected.has(slug)).length;
-      const selectedChildren = descendants.slice(1).filter((slug) => selected.has(slug)).length;
-      const isSelected = selectedCount > 0;
+    const appendNode = (node, depth, container, ancestors = []) => {
+      const branch = this._descendants(node);
       const expanded = this._expanded.has(node.value);
+      let disclosure, group, count;
       const row = document.createElement("div");
       row.className = "row";
       row.setAttribute("role", "treeitem");
       row.setAttribute("aria-level", String(depth + 1));
-      row.style.paddingInlineStart = `${7 + depth * 20}px`;
+      row.style.paddingInlineStart = `${depth * 15}px`;
       if (node.children.length) row.setAttribute("aria-expanded", String(expanded));
 
       if (node.children.length) {
-        const disclosure = document.createElement("button");
+        group = document.createElement("div");
+        group.setAttribute("role", "group");
+        disclosure = document.createElement("button");
         disclosure.type = "button";
         disclosure.className = "disclosure";
-        disclosure.textContent = expanded ? "−" : "+";
-        const expandLabel = expanded
-          ? (isGerman ? "Einklappen" : "Collapse")
-          : (isGerman ? "Ausklappen" : "Expand");
-        disclosure.setAttribute("aria-label", `${expandLabel}: ${node.label}`);
-        disclosure.setAttribute("aria-expanded", String(expanded));
+        const show = (open) => {
+          group.hidden = !open;
+          disclosure.textContent = open ? "−" : "+";
+          const action = open ? (isGerman ? "Einklappen" : "Collapse")
+            : (isGerman ? "Ausklappen" : "Expand");
+          disclosure.setAttribute("aria-label", `${action} ${node.label}`);
+          disclosure.setAttribute("aria-expanded", String(open));
+          row.setAttribute("aria-expanded", String(open));
+        };
+        show(expanded);
         disclosure.addEventListener("click", () => {
-          if (this._expanded.has(node.value)) this._expanded.delete(node.value);
-          else this._expanded.add(node.value);
-          this._render();
+          if (group.hidden) this._expanded.add(node.value);
+          else this._expanded.delete(node.value);
+          show(group.hidden);
         });
         row.append(disclosure);
       } else {
@@ -198,18 +211,21 @@ class HASelectorActionCategoryTree extends HTMLElement {
       const label = document.createElement("label");
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.checked = isSelected;
+
       checkbox.disabled = Boolean(this._disabled);
       checkbox.setAttribute("aria-label", node.label);
       checkbox.addEventListener("change", () => {
         const next = new Set(this._value);
-        const branch = this._descendants(node);
-        // A selected parent controls its complete branch. Checking a partially
-        // selected parent completes it; unchecking a fully selected one clears it.
+
+
         if (checkbox.checked) branch.forEach((slug) => next.add(slug));
-        else branch.forEach((slug) => next.delete(slug));
+        else {
+          branch.forEach((slug) => next.delete(slug));
+          // A retained parent slug would still match a deselected child.
+          for (const id of ancestors) next.delete(id);
+        }
         this._value = [...next].sort();
-        this._render();
+        this._sync();
         this.dispatchEvent(new CustomEvent("value-changed", {
           detail: { value: [...this._value] }, bubbles: true, composed: true,
         }));
@@ -218,18 +234,22 @@ class HASelectorActionCategoryTree extends HTMLElement {
       name.className = "name";
       name.textContent = node.label;
       label.append(checkbox, name);
-      if (node.children.length && selectedChildren > 0 && selectedChildren < descendants.length - 1) {
-        const count = document.createElement("span");
+      if (group) {
+        count = document.createElement("span");
         count.className = "count";
-        count.textContent = `${selectedChildren}/${descendants.length - 1}`;
         label.append(count);
       }
+      this._rows.push({ branch, checkbox, count, disclosure });
       row.append(label);
-      list.append(row);
-      if (expanded) node.children.forEach((child) => appendNode(child, depth + 1));
+      container.append(row);
+      if (group) {
+        container.append(group);
+        const path = [...ancestors, node.value];
+        node.children.forEach(child => appendNode(child, depth + 1, group, path));
+      }
     };
-    if (options.length) {
-      this._tree().forEach((root) => appendNode(root, 0));
+    if (this._selector.options.length) {
+      this._tree().forEach(root => appendNode(root, 0, list));
     } else {
       const empty = document.createElement("p");
       empty.className = "empty";
@@ -241,14 +261,14 @@ class HASelectorActionCategoryTree extends HTMLElement {
     }
     frame.append(list);
     this.shadowRoot.replaceChildren(style, frame);
-    list.scrollTop = this._scrollTop;
-    this._rememberUiState(list.scrollTop);
+    this._sync();
+    list.scrollTop = state.top;
   }
 }
 
 for (const selectorType of SELECTOR_TYPES) {
   const elementType = `ha-selector-${selectorType}`;
   if (!customElements.get(elementType)) {
-    customElements.define(elementType, HASelectorActionCategoryTree);
+    customElements.define(elementType, class extends HASelectorActionCategoryTree {});
   }
 }

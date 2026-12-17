@@ -333,8 +333,7 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   requesting the sitemap. This keeps edit flows populated when Action's sitemap is
   temporarily unavailable; failed or empty fetches are not cached as an empty result.
 - Home Assistant passes a serialized selector map to the custom category element. The
-  versioned element unwraps its selector config before reading `options`; the versioned
-  tag also prevents an older browser custom-element registration from shadowing an update.
+  stable element unwraps its selector config before reading `options`; the tag is independent of release dates.
   An empty option set shows a retry hint instead of a blank box.
 - `show_in_panel` is an explicit per-profile option. A paused alert can therefore keep
   matching products visible in the panel without attempting notification delivery. Legacy
@@ -345,12 +344,12 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   before computing its Berlin-local offer window; avoid synchronous `ZoneInfo` reads in
   coroutine code.
 - The category tree preserves its scroll offset and expanded branches across rerenders and
-  re-created selector elements within the current browser page. Mobile list scrolling uses
+  re-created selector elements sharing the same form configuration. Mobile list scrolling uses
   native momentum and dynamic viewport height, and edge gestures can continue the outer
   form's scroll.
 - The category frontend registers current and recent selector names to survive mixed
   Python/frontend reload states during upgrades.
-- Version `2026.12.16.5` is synchronized in `manifest.json`, `version.py`,
+- Version `2026.12.17` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,

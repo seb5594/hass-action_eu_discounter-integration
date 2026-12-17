@@ -70,18 +70,8 @@
         },
         "data_description": {
           "keywords": "Zadejte výraz a stisknutím Enter jej přidejte jako štítek.",
-          "product_watch": "Vyberte sledované seznamy.",
           "auto_notify": "Upozornit na nové odpovídající produkty.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Upozornění na produkt: období",
-        "description": "Budoucí nabídky pouze pokud je Action.com zveřejní.",
-        "data": {
-          "deal_weeks": "Sledované týdny"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 E-mail Action.com",
           "password": "🔑 Heslo"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Upozornění na produkty: kategorie",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Sledované kategorie"
         }
       }
     },
@@ -218,25 +201,8 @@
         },
         "data_description": {
           "keywords": "Zadejte výraz a stisknutím Enter jej přidejte jako štítek.",
-          "product_watch": "Vyberte sledované seznamy.",
           "auto_notify": "Upozornit na nové odpovídající produkty.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Upozornění na produkt: období",
-        "description": "Budoucí nabídky pouze pokud je Action.com zveřejní.",
-        "data": {
-          "deal_weeks": "Sledované týdny"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Upozornění na produkty: kategorie",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Sledované kategorie"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "Novinky",
-        "deals": "Týdenní nabídky"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Tento týden",
-        "next_week": "Příští týden"
+        "current_week": "Týdenní nabídky · Tento týden",
+        "next_week": "Týdenní nabídky · Příští týden"
       }
     }
   },

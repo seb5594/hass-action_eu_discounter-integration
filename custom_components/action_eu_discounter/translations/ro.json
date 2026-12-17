@@ -70,18 +70,8 @@
         },
         "data_description": {
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
-          "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Alertă produs: perioadă",
-        "description": "Ofertele viitoare sunt incluse numai dacă Action.com le publică.",
-        "data": {
-          "deal_weeks": "Săptămâni de urmărit"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 E-mail Action.com",
           "password": "🔑 Parolă"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Alertă produse: categorii",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categorii urmărite"
         }
       }
     },
@@ -218,25 +201,8 @@
         },
         "data_description": {
           "keywords": "Introdu un termen și apasă Enter pentru a-l adăuga ca etichetă.",
-          "product_watch": "Alege listele de urmărit.",
           "auto_notify": "Notifică despre produse noi potrivite.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Alertă produs: perioadă",
-        "description": "Ofertele viitoare sunt incluse numai dacă Action.com le publică.",
-        "data": {
-          "deal_weeks": "Săptămâni de urmărit"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Alertă produse: categorii",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categorii urmărite"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "Noutăți",
-        "deals": "Oferte săptămânale"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Săptămâna aceasta",
-        "next_week": "Săptămâna viitoare"
+        "current_week": "Oferte săptămânale · Săptămâna aceasta",
+        "next_week": "Oferte săptămânale · Săptămâna viitoare"
       }
     }
   },

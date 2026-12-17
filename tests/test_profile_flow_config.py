@@ -237,16 +237,34 @@ def test_clearing_main_categories_clears_old_child_categories():
             CONF_PROFILE_CATEGORIES: ["wohnen/bettwasche"],
             CONF_PROFILE_INCLUDE_DEALS: True,
         }
-        flow.async_step_profile_weeks = AsyncMock(return_value="weeks-form")
+        flow._finish_profile = AsyncMock(return_value="saved")
 
         result = await flow.async_step_profile_watch({
             CONF_PROFILE_KEYWORDS: ["wlan"],
             CONF_PROFILE_CATEGORIES: [],
-            "product_watch": ["deals"],
+            "product_watch": ["next_week"],
         })
 
-        assert result == "weeks-form"
+        assert result == "saved"
+        assert flow._profile_draft["deal_scope"] == "next_week"
         assert flow._profile_draft[CONF_PROFILE_CATEGORIES] == []
-        flow.async_step_profile_weeks.assert_awaited_once()
+        flow._finish_profile.assert_awaited_once()
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(("weeks", "scope"), [
+    (["current_week"], "current_week"),
+    (["next_week"], "next_week"),
+    (["current_week", "next_week"], "current_and_next_week"),
+    ([], "current_week"),
+])
+def test_watch_form_saves_weeks_and_preserves_panel_action_data(weeks, scope):
+    flow = ActionDiscounterConfigFlow()
+    flow._profile_draft = {"nickname": "Test", "notify_data_template": {"title": "{{ title }}"}}
+    flow._profile_saved = AsyncMock()
+    asyncio.run(flow.async_step_profile_watch({"product_watch": ["new", *weeks]}))
+    profile = flow._profiles[0]
+    assert profile["deal_scope"] == scope
+    assert profile[CONF_PROFILE_INCLUDE_DEALS] == bool(weeks)
+    assert profile["notify_data_template"] == {"title": "{{ title }}"}

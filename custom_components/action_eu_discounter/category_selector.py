@@ -7,9 +7,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.helpers.selector import SELECTORS, Selector
 
-from .version import INTEGRATION_VERSION
-
-_SELECTOR_TYPE = f"action-category-tree-{INTEGRATION_VERSION.replace('.', '-')}"
+_SELECTOR_TYPE = "action-category-tree-v2"
 
 _OPTION_SCHEMA = vol.Schema(
     {

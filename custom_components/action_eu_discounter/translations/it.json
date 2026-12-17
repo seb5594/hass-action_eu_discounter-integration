@@ -70,18 +70,8 @@
         },
         "data_description": {
           "keywords": "Inserisci un termine e premi Invio per aggiungerlo come tag.",
-          "product_watch": "Scegli le liste da monitorare.",
           "auto_notify": "Notifica nuovi prodotti corrispondenti.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Avviso prodotto: periodo",
-        "description": "Le offerte future sono incluse solo se pubblicate da Action.com.",
-        "data": {
-          "deal_weeks": "Settimane da monitorare"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "profile_more": {
@@ -110,13 +100,6 @@
         "data": {
           "username": "📧 Email Action.com",
           "password": "🔑 Password"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Avviso prodotti: categorie",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categorie da monitorare"
         }
       }
     },
@@ -218,25 +201,8 @@
         },
         "data_description": {
           "keywords": "Inserisci un termine e premi Invio per aggiungerlo come tag.",
-          "product_watch": "Scegli le liste da monitorare.",
           "auto_notify": "Notifica nuovi prodotti corrispondenti.",
-          "enabled": "When disabled, this profile stays saved but no longer matches products or sends notifications.",
-          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused.",
-          "categories": "Expand a main category to show or hide its subcategories. Selecting a main category selects its whole branch; you can also select individual subcategories."
-        }
-      },
-      "profile_weeks": {
-        "title": "📅 Avviso prodotto: periodo",
-        "description": "Le offerte future sono incluse solo se pubblicate da Action.com.",
-        "data": {
-          "deal_weeks": "Settimane da monitorare"
-        }
-      },
-      "profile_categories": {
-        "title": "🔎 Avviso prodotti: categorie",
-        "description": "Main and subcategories are selected together in one expandable, scrollable checkbox list.",
-        "data": {
-          "categories": "Categorie da monitorare"
+          "show_in_panel": "Keeps matching products visible in the panel even when notifications are paused."
         }
       },
       "product_alerts": {
@@ -355,13 +321,8 @@
     "product_watch": {
       "options": {
         "new": "Novità",
-        "deals": "Offerte settimanali"
-      }
-    },
-    "deal_weeks": {
-      "options": {
-        "current_week": "Questa settimana",
-        "next_week": "Prossima settimana"
+        "current_week": "Offerte settimanali · Questa settimana",
+        "next_week": "Offerte settimanali · Prossima settimana"
       }
     }
   },
