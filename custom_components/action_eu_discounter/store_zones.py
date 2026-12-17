@@ -10,8 +10,6 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from homeassistant.components import zone
-
 from .compat import create_entry_task, create_store
 from .const import CONF_ENABLE_STORE_ZONES, DEFAULT_ENABLE_STORE_ZONES, DOMAIN
 from .domain.store_zones import is_owned_zone, zone_spec, zones_enabled
@@ -31,6 +29,10 @@ def is_store_zones_enabled(entry) -> bool:
 
 def _collection(hass):
     """Support the zone storage API in older and newer Home Assistant releases."""
+    # Imported lazily: the config flow only needs ``is_store_zones_enabled`` and must
+    # stay importable without loading the zone component.
+    from homeassistant.components import zone
+
     key = getattr(zone, "DATA_ZONE", None)
     if key is not None:
         data = hass.data.get(key)
