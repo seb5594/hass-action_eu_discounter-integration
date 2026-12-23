@@ -72,6 +72,7 @@ class FakeCoordinator:
         self.data = snapshot
         self.locale = get_locale("de-de")
         self.offer_periods = {"current": {"valid_from": "2026-12-02"}}
+        self.last_successful_fetch = datetime(2026, 12, 2, 9, 30, tzinfo=UTC) if snapshot else None
         self._receipts = list(receipts)
         self._archived_ids = set(archived_ids)
         self.live_calls = 0
@@ -292,6 +293,7 @@ def test_catalog_panel_survives_unavailable_local_receipt_database(caplog):
 
     assert len(result["entries"]) == 1
     assert result["entries"][0]["catalog_ready"] is True
+    assert result["entries"][0]["updated_at"] == "2026-12-02T09:30:00+00:00"
     assert result["receipts"] == []
     assert "Local receipt archive unavailable" in caplog.text
 

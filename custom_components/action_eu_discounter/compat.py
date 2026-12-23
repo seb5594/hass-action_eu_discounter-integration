@@ -58,3 +58,17 @@ def create_entry_task(hass: Any, entry: Any, coroutine: Any, name: str) -> Any:
         return hass.async_create_task(coroutine, name=name)
     except TypeError:
         return hass.async_create_task(coroutine)
+
+
+async def async_get_time_zone(name: str) -> Any:
+    """Resolve a time zone without blocking the event loop where Core supports it.
+
+    Newer Core releases load zoneinfo data in an executor; older supported releases only
+    offer the synchronous lookup, which they use internally as well.
+    """
+    from homeassistant.util import dt as dt_util
+
+    resolver = getattr(dt_util, "async_get_time_zone", None)
+    if resolver is not None:
+        return await resolver(name)
+    return dt_util.get_time_zone(name)

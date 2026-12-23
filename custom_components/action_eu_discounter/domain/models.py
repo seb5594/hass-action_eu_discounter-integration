@@ -48,7 +48,6 @@ class ProductItem:
     price: float | None = None
     currency: str | None = None
     category_slug: str | None = None
-    category_name: str | None = None
     is_new: bool = False
     is_weekly_deal: bool = False
     deal_week_scope: str = "current_week"  # 'current_week' or 'next_week'
@@ -56,6 +55,13 @@ class ProductItem:
     valid_to: date | None = None
     image_url: str | None = None
     category_slugs: tuple[str, ...] = ()
+    # Short facts shown below the title on Action.com, e.g. "250 ml | Verschiedene Farben".
+    description: str | None = None
+    brand: str | None = None
+    # The usual price while the product is on offer; only set when it is higher than ``price``.
+    regular_price: float | None = None
+    # Price per kilogram, litre or piece as Action.com formats it, e.g. "4,40 €/l".
+    unit_price: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

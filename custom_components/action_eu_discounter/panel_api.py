@@ -64,9 +64,12 @@ def _serialize_product(item: ProductItem, entry_id: str) -> dict[str, Any]:
         "ean": item.ean,
         "url": item.url,
         "price": item.price,
+        "regular_price": item.regular_price,
+        "unit_price": item.unit_price,
         "currency": item.currency,
+        "description": item.description,
+        "brand": item.brand,
         "category_slug": item.category_slug,
-        "category_name": item.category_name,
         "category_slugs": list(item.category_slugs),
         "image_url": item.image_url,
         "is_new": bool(item.is_new),
@@ -224,6 +227,9 @@ async def async_panel_data(hass) -> dict[str, Any]:
                 "currency": coordinator.locale.currency or "EUR",
                 "is_authenticated": authenticated,
                 "catalog_ready": snapshot is not None,
+                "updated_at": coordinator.last_successful_fetch.isoformat()
+                if coordinator.last_successful_fetch
+                else None,
                 "new_arrivals": [
                     _serialize_product(item, entry.entry_id) for item in snapshot.new_arrivals
                 ]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 from types import SimpleNamespace
 
@@ -70,3 +71,11 @@ def test_private_store_falls_back_if_core_lacks_private_argument(monkeypatch):
     compat.create_store(hass, 1, "credentials", private=True)
 
     assert calls == [(hass, 1, "credentials")]
+
+
+def test_time_zone_lookup_works_without_the_async_resolver(monkeypatch):
+    from homeassistant.util import dt as dt_util
+
+    monkeypatch.delattr(dt_util, "async_get_time_zone", raising=False)
+    zone = asyncio.run(compat.async_get_time_zone("Europe/Berlin"))
+    assert str(zone) == "Europe/Berlin"

@@ -102,6 +102,32 @@ def test_match_products_for_multi_user_profile() -> None:
     assert len(matches_sam) == 2
 
 
+def test_keywords_also_match_brand_and_description() -> None:
+    products = [
+        ProductItem(
+            title="Smarte Deckenleuchte",
+            url="https://www.action.com/de-de/p/3226886/smarte-deckenleuchte/",
+            brand="LSC Smart Connect",
+            description="44 x 26 cm | 1.310 lm",
+            is_new=True,
+        ),
+        ProductItem(
+            title="Royal Leerdam Sektgläser",
+            url="https://www.action.com/de-de/p/3206149/royal-leerdam-sektglaser/",
+            description="3 Stück | 210 ml",
+            is_new=True,
+        ),
+    ]
+    brand_profile = UserAlertProfile(profile_id="a", nickname="A", keywords=("lsc",))
+    size_profile = UserAlertProfile(profile_id="b", nickname="B", keywords=("210 ml",))
+    assert [m.product.title for m in match_products_for_profile(products, brand_profile)] == [
+        "Smarte Deckenleuchte"
+    ]
+    assert [m.product.title for m in match_products_for_profile(products, size_profile)] == [
+        "Royal Leerdam Sektgläser"
+    ]
+
+
 def test_filter_receipts_by_query_returns_newest_dates_first() -> None:
     r1 = DigitalReceiptDetail(
         summary=DigitalReceiptSummary(

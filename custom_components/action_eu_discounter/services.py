@@ -491,8 +491,10 @@ def _select_coordinator(hass, entry_id=None):
 def _serialize_product(item):
     return {
         "title": item.title, "article_code": item.article_code, "ean": item.ean,
-        "url": item.url, "price": item.price, "currency": item.currency,
-        "category_slug": item.category_slug, "category_name": item.category_name,
+        "url": item.url, "price": item.price, "regular_price": item.regular_price,
+        "unit_price": item.unit_price, "currency": item.currency,
+        "description": item.description, "brand": item.brand,
+        "category_slug": item.category_slug,
         "category_slugs": list(item.category_slugs),
         "image_url": item.image_url, "scope": item.deal_week_scope,
         "valid_from": item.valid_from.isoformat() if item.valid_from else None,

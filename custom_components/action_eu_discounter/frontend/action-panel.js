@@ -1,4 +1,4 @@
-import "/action_eu_discounter/cards.js?v=2026.12.17.1";
+import "/action_eu_discounter/cards.js?v=2026.12.23";
 
 // Home Assistant's hass.callApi prepends /api/ itself.
 const API = "action_eu_discounter/panel";
@@ -10,7 +10,9 @@ const copy = {
     all: "Alles", current: "Aktuelle Woche", next: "Nächste Woche", search: "Suchen",
     searchProducts: "Produkte suchen", searchReceipts: "Artikelnummer, Bezeichnung oder Preis suchen",
     refresh: "Aktualisieren", sort: "Sortieren", priceUp: "Preis aufsteigend",
-    priceDown: "Preis absteigend", name: "Name A–Z", category: "Kategorie",
+    priceDown: "Preis absteigend", name: "Name A–Z", category: "Kategorie", discount: "Größte Ersparnis",
+    regularPrice: "Regulärer Preis", valid: "gültig", updated: "Stand",
+    shop: "Ländershop verbunden", shops: "Ländershops verbunden",
     noProducts: "Keine passenden Produkte gefunden.", noReceipts: "Keine Kassenbons gefunden.",
     loading: "Wird geladen …", error: "Fehler", profile: "Produktalarm",
     manage: "Produktalarme verwalten", add: "Hinzufügen", edit: "Bearbeiten", remove: "Entfernen",
@@ -46,7 +48,9 @@ const copy = {
     all: "All", current: "Current week", next: "Next week", search: "Search",
     searchProducts: "Search products", searchReceipts: "Search item number, name, or price",
     refresh: "Refresh", sort: "Sort", priceUp: "Price low to high",
-    priceDown: "Price high to low", name: "Name A–Z", category: "Category",
+    priceDown: "Price high to low", name: "Name A–Z", category: "Category", discount: "Biggest saving",
+    regularPrice: "Regular price", valid: "valid", updated: "Updated",
+    shop: "storefront connected", shops: "storefronts connected",
     noProducts: "No matching products found.", noReceipts: "No receipts found.",
     loading: "Loading …", error: "Error", profile: "Product alert",
     manage: "Manage product alerts", add: "Add", edit: "Edit", remove: "Remove",
@@ -109,9 +113,11 @@ const css = `
   .product-groups{display:grid;gap:18px}.group{display:grid;gap:11px}.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px}.group-head h2{margin:0;font-size:1.12rem}.muted{color:var(--secondary-text-color);font-size:.84rem}
   .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:13px}
   .product{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--divider-color);border-radius:20px;background:var(--card-background-color);box-shadow:0 2px 8px #00000007;transition:transform .16s ease,box-shadow .16s ease;content-visibility:auto;contain-intrinsic-size:310px}
-  .product:hover{transform:translateY(-2px);box-shadow:0 10px 25px #00000012}.product img{display:block;width:100%;height:166px;object-fit:contain;padding:12px;background:linear-gradient(145deg,#f3f6fb,#fff)}
-  .product-main{display:grid;gap:7px;padding:14px;flex:1}.product-title{font-weight:680;line-height:1.35;color:var(--primary-text-color);text-decoration:none}.product-title:hover{color:var(--primary-color)}
-  .badge{justify-self:start;padding:5px 9px;border-radius:999px;background:#eef3fb;color:#34527a;font-size:.73rem;font-weight:700}.badge.orange{background:#fff1df;color:#b65b04}.product-foot{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-top:auto}.product-price{font-size:1.05rem;font-weight:760;font-variant-numeric:tabular-nums}.product-price.offer{color:#d97913}.product-code{color:var(--secondary-text-color);font-size:.78rem}
+  .product:hover{transform:translateY(-2px);box-shadow:0 10px 25px #00000012}
+  .product-media{position:relative;display:flex;align-items:center;justify-content:center;height:166px;padding:12px;background:linear-gradient(145deg,#f3f6fb,#fff)}.product-media img{display:block;width:100%;height:100%;object-fit:contain}.product-media .placeholder{width:52px;height:52px;fill:#b7c3d4}
+  .saving{position:absolute;top:10px;left:10px;padding:4px 8px;border-radius:999px;background:#d97913;color:#fff;font-size:.76rem;font-weight:760;font-variant-numeric:tabular-nums}
+  .product-main{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:14px;flex:1}.product-title{font-weight:680;line-height:1.35;overflow-wrap:anywhere;hyphens:auto;color:var(--primary-text-color);text-decoration:none}.product-title:hover{color:var(--primary-color)}.product-desc{color:var(--secondary-text-color);font-size:.8rem;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .product-foot{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-top:auto}.price{display:grid;justify-items:end;gap:1px;text-align:right}.price-regular{color:var(--secondary-text-color);font-size:.8rem;font-variant-numeric:tabular-nums}.price-unit{color:var(--secondary-text-color);font-size:.72rem}.product-price{font-size:1.05rem;font-weight:760;font-variant-numeric:tabular-nums}.product-price.offer{color:#d97913}.product-code{color:var(--secondary-text-color);font-size:.78rem}
   .empty,.notice{padding:24px;border:1px dashed var(--divider-color);border-radius:18px;color:var(--secondary-text-color);text-align:center;background:var(--card-background-color)}
   .receipt-layout{display:grid;grid-template-columns:minmax(290px,390px) minmax(0,1fr);gap:16px;height:calc(100dvh - 220px);min-height:480px;max-height:1100px}
   .receipt-master,.receipt-detail{min-width:0;min-height:0;border:1px solid var(--divider-color);border-radius:20px;background:var(--card-background-color);overflow:hidden}
@@ -133,8 +139,8 @@ const css = `
   action-receipts-card.modal-host{position:fixed;inset:0;width:100vw;height:100dvh;z-index:1300;pointer-events:none}
   action-receipts-card.modal-host.modal-open,action-receipts-card.modal-host.modal-open *{pointer-events:auto}
   @media(max-width:900px){.receipt-layout{grid-template-columns:minmax(250px,340px) minmax(0,1fr)}}
-  @media(max-width:700px){.app{padding:12px}.top{margin-bottom:10px;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px}.top .brand{gap:7px}.brand-mark{width:40px;height:40px;border-radius:12px}.brand h1{font-size:1.08rem}.brand .sub{font-size:.72rem}.top-actions{width:auto;gap:4px}.top-actions .icon-btn{min-width:40px;padding:7px}.toolbar input.field{flex:1 1 100%;width:100%}.toolbar select.field{flex:1 1 calc(50% - 6px);width:calc(50% - 6px);max-width:none}.toolbar .spacer{display:none}.toolbar>.btn{flex:1 1 calc(50% - 6px)}.receipt-layout{height:auto;max-height:none;min-height:0;grid-template-columns:1fr;gap:10px}.receipt-master{height:auto;max-height:46dvh;min-height:230px}.receipt-list{max-height:33dvh}.receipt-detail{min-height:0;padding:10px}.detail-toolbar{grid-template-columns:1fr auto}.detail-toolbar h2{grid-column:1/-1;grid-row:1;text-align:center}.detail-toolbar .app-link{grid-column:1;grid-row:2}.detail-toolbar .actions{grid-column:2;grid-row:2}.receipt-paper{width:100%;padding:14px;border-radius:10px}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}}
-  @media(max-width:420px){.tabs{margin-inline:-12px;padding-inline:12px}.receipt-row{padding:10px}.receipt-date{font-size:.82rem}.receipt-place{font-size:.78rem}.receipt-total{font-size:.9rem}.receipt-paper{padding:16px}.receipt-head,.receipt-line-detail,.receipt-grand{grid-template-columns:minmax(0,1fr) 44px minmax(64px,auto);gap:6px}.receipt-vat{font-size:.66rem;gap:5px 4px}.product img{height:135px}}
+  @media(max-width:700px){.app{padding:12px}.top{margin-bottom:10px;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px}.top .brand{gap:7px}.brand-mark{width:40px;height:40px;border-radius:12px}.brand h1{font-size:1.08rem}.brand .sub{font-size:.72rem}.top-actions{width:auto;gap:4px}.top-actions .icon-btn{min-width:40px;padding:7px}.toolbar input.field{flex:1 1 100%;width:100%}.toolbar select.field{flex:1 1 calc(50% - 6px);width:calc(50% - 6px);max-width:none}.toolbar .spacer{display:none}.toolbar>.btn{flex:1 1 calc(50% - 6px)}.receipt-layout{height:auto;max-height:none;min-height:0;grid-template-columns:1fr;gap:10px}.receipt-master{height:auto;max-height:46dvh;min-height:230px}.receipt-list{max-height:33dvh}.receipt-detail{min-height:0;padding:10px}.detail-toolbar{grid-template-columns:1fr auto}.detail-toolbar h2{grid-column:1/-1;grid-row:1;text-align:center}.detail-toolbar .app-link{grid-column:1;grid-row:2}.detail-toolbar .actions{grid-column:2;grid-row:2}.receipt-paper{width:100%;padding:14px;border-radius:10px}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{border-radius:16px}.product-main{padding:10px;gap:5px}.product-title{font-size:.9rem}.product-foot{flex-direction:column;align-items:stretch;gap:2px}.price{justify-items:start;text-align:left}.saving{top:7px;left:7px}}
+  @media(max-width:420px){.tabs{margin-inline:-12px;padding-inline:12px}.receipt-row{padding:10px}.receipt-date{font-size:.82rem}.receipt-place{font-size:.78rem}.receipt-total{font-size:.9rem}.receipt-paper{padding:16px}.receipt-head,.receipt-line-detail,.receipt-grand{grid-template-columns:minmax(0,1fr) 44px minmax(64px,auto);gap:6px}.receipt-vat{font-size:.66rem;gap:5px 4px}.product-media{height:135px}}
   @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 `;
 
@@ -157,6 +163,32 @@ const safeActionUrl = (value) => {
   } catch { return null; }
 };
 const productKey = (item) => String(item.article_code || item.ean || item.url || item.title || "");
+// Action.com serves its product photos from Cloudinary; the width is part of the path.
+const ACTION_IMAGE = /^(https:\/\/asset\.action\.com\/image\/upload\/t_digital_product_image\/)w_\d+(\/[^?#]+)$/;
+const IMAGE_WIDTHS = [256, 640];
+const productImageSources = (value) => {
+  const url = String(value || "");
+  if (!/^https:\/\//i.test(url)) return null;
+  const match = ACTION_IMAGE.exec(url);
+  if (!match) return { src: url };
+  const sized = (width) => `${match[1]}w_${width}${match[2]}`;
+  return { src: sized(640), srcset: IMAGE_WIDTHS.map((width) => `${sized(width)} ${width}w`).join(", ") };
+};
+// Material Design "shopping-outline" icon, shown while a product has no photo.
+const BAG_ICON = "M19 6H17C17 3.2 14.8 1 12 1S7 3.2 7 6H5C3.9 6 3 6.9 3 8V20C3 21.1 3.9 22 5 22H19C20.1 22 21 21.1 21 20V8C21 6.9 20.1 6 19 6M12 3C13.7 3 15 4.3 15 6H9C9 4.3 10.3 3 12 3M19 20H5V8H19V20M12 12C10.3 12 9 10.7 9 9H7C7 11.8 9.2 14 12 14S17 11.8 17 9H15C15 10.7 13.7 12 12 12Z";
+const placeholderIcon = () => {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("placeholder");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", BAG_ICON);
+  svg.append(path);
+  return svg;
+};
+const hasRegularPrice = (item) => item.price != null && item.regular_price != null && Number(item.regular_price) > Number(item.price);
+// Rounded saving in percent; 0 when there is no usable regular price.
+const savingPercent = (item) => hasRegularPrice(item) ? Math.round((1 - Number(item.price) / Number(item.regular_price)) * 100) : 0;
 const folded = (value) => String(value || "").toLocaleLowerCase().replaceAll("ß", "ss");
 const errorText = (error) => {
   const status = error?.status ?? error?.statusCode ?? error?.status_code ?? error?.response?.status;
@@ -412,16 +444,17 @@ class ActionComPanel extends HTMLElement {
     const selection = focused?.type === "search" ? [focused.selectionStart, focused.selectionEnd] : null;
     this._t = this.t;
     const root = document.createElement("div");
+    const entryCount = this._data?.entries?.length || 0;
     const shopStatus = this._data
-      ? this._data.entries?.length
-        ? `${this._data.entries.length} ${this._language === "de" ? "Ländershops verbunden" : "storefronts connected"}`
+      ? entryCount
+        ? [`${entryCount} ${entryCount === 1 ? this.t.shop : this.t.shops}`, this.updatedLabel()].filter(Boolean).join(" · ")
         : this._data.pending_entry_count
           ? this.t.pendingEntries
           : this.t.noEntries
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.17.1" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.23" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const sidebarToggle = button("☰", () => {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
@@ -498,15 +531,21 @@ class ActionComPanel extends HTMLElement {
     search.addEventListener("input", () => { this._productQuery = search.value; clearTimeout(this._productTimer); this._productTimer = setTimeout(() => this.render(), 220); });
     toolbar.append(search);
     const sort = el("select", undefined, "field"); sort.setAttribute("aria-label", this.t.sort);
-    for (const [value, label] of [["name", this.t.name], ["price-asc", this.t.priceUp], ["price-desc", this.t.priceDown], ["category", this.t.category]]) {
+    const sortOptions = [["name", this.t.name], ["price-asc", this.t.priceUp], ["price-desc", this.t.priceDown]];
+    if (this.productRows(this._tab).some(hasRegularPrice)) sortOptions.push(["discount", this.t.discount]);
+    if (!sortOptions.some(([value]) => value === this._sort)) this._sort = "name";
+    for (const [value, label] of sortOptions) {
       const option = el("option", label); option.value = value; option.selected = this._sort === value; sort.append(option);
     }
     sort.addEventListener("change", () => { this._sort = sort.value; this.render(); });
     toolbar.append(sort);
+    // Category membership is only known for categories selected in a product alert.
+    const usedCategories = new Set(this.productRows(this._tab).flatMap((item) =>
+      [item.category_slug, ...(item.category_slugs || [])].filter(Boolean).map((slug) => `${item.entry_id}:${slug}`)));
     const categories = new Map();
     for (const entry of this._data.entries || []) {
       for (const category of entry.categories || []) {
-        if (category.slug) categories.set(`${entry.entry_id}:${category.slug}`, {
+        if (category.slug && usedCategories.has(`${entry.entry_id}:${category.slug}`)) categories.set(`${entry.entry_id}:${category.slug}`, {
           entry_id: entry.entry_id,
           slug: category.slug,
           name: category.name || category.slug,
@@ -533,9 +572,10 @@ class ActionComPanel extends HTMLElement {
       }
       this.render();
     });
-    toolbar.append(categoryFilter, el("span", undefined, "spacer"));
+    if (!categories.has(this._categoryFilter)) { this._categoryFilter = ""; this._categories.clear(); }
+    if (categories.size) toolbar.append(categoryFilter);
+    toolbar.append(el("span", undefined, "spacer"));
     toolbar.append(button(this.t.manage, () => this.openProfileEditor(), "btn tonal"));
-    toolbar.append(button(this.t.refresh, () => this.refresh(false, true), "btn"));
     content.append(toolbar);
     const profileTabs = el("div", undefined, "profile-tabs");
     const tabs = [["all", this.t.all], ...profiles.map((p) => [`${p.entry_id}:${p.profile_id}`, p.display_name])];
@@ -568,7 +608,7 @@ class ActionComPanel extends HTMLElement {
             selectedProfile.deal_scope === item.scope));
     }
     const terms = folded(this._productQuery).split(/\s+/).filter(Boolean);
-    rows = rows.filter((item) => terms.every((term) => folded([item.title, item.article_code, item.ean, item.category_name].join(" ")).includes(term)));
+    rows = rows.filter((item) => terms.every((term) => folded([item.title, item.brand, item.description, item.article_code, item.ean].join(" ")).includes(term)));
     rows = rows.filter((item) => !this._categories.size || [item.category_slug, ...(item.category_slugs || [])].some((slug) => this._categories.has(`${item.entry_id}:${slug}`)));
     const sorted = (items) => [...items].sort((a, b) => {
       if (this._sort.startsWith("price")) {
@@ -576,7 +616,7 @@ class ActionComPanel extends HTMLElement {
         if (aKnown !== bKnown) return aKnown ? -1 : 1;
         if (aKnown && ap !== bp) return this._sort === "price-asc" ? ap - bp : bp - ap;
       }
-      if (this._sort === "category") return String(a.category_name || "").localeCompare(String(b.category_name || ""), this._language) || String(a.title).localeCompare(String(b.title), this._language);
+      if (this._sort === "discount" && savingPercent(a) !== savingPercent(b)) return savingPercent(b) - savingPercent(a);
       return String(a.title || "").localeCompare(String(b.title || ""), this._language);
     });
     if (isDeals) {
@@ -606,32 +646,78 @@ class ActionComPanel extends HTMLElement {
   productGroup(label, rows, scope = "") {
     const section = el("section", undefined, "group");
     const header = el("div", undefined, "group-head");
-    header.append(el("h2", label), el("span", `${rows.length}`, "muted"));
+    const title = el("div");
+    title.append(el("h2", label));
+    const period = scope ? this.periodLabel(rows) : "";
+    if (period) title.append(el("span", period, "muted"));
+    header.append(title, el("span", `${rows.length}`, "muted"));
     section.append(header);
     const grid = el("div", undefined, "products");
-    for (const item of rows) {
-      const card = el("article", undefined, "product");
-      const imageUrl = String(item.image_url || "");
-      if (/^https:\/\//i.test(imageUrl)) {
-        const image = el("img"); image.src = imageUrl; image.alt = item.title || ""; image.loading = "lazy"; image.referrerPolicy = "no-referrer";
-        image.addEventListener("error", () => image.remove(), { once: true }); card.append(image);
-      }
-      const body = el("div", undefined, "product-main");
-      if (item.category_name) body.append(el("span", item.category_name, "badge"));
-      const url = safeActionUrl(item.url);
-      if (url) { const title = el("a", item.title, "product-title"); title.href = url; title.target = "_blank"; title.rel = "noopener noreferrer"; body.append(title); }
-      else body.append(el("strong", item.title, "product-title"));
-      const foot = el("div", undefined, "product-foot");
-      foot.append(el("span", item.article_code || "", "product-code"));
-      if (item.price !== null && item.price !== undefined) {
-        let price = "";
-        try { price = new Intl.NumberFormat(this._language, { style: "currency", currency: item.currency || "EUR" }).format(item.price); } catch { price = String(item.price); }
-        foot.append(el("strong", price, "product-price" + (item.is_weekly_deal ? " offer" : "")));
-      }
-      body.append(foot); card.append(body); grid.append(card);
-    }
+    for (const item of rows) grid.append(this.productCard(item));
     section.append(grid);
     return section;
+  }
+
+  productCard(item) {
+    const card = el("article", undefined, "product");
+    card.append(this.productMedia(item));
+    const body = el("div", undefined, "product-main");
+    const url = safeActionUrl(item.url);
+    if (url) { const title = el("a", item.title, "product-title"); title.href = url; title.target = "_blank"; title.rel = "noopener noreferrer"; body.append(title); }
+    else body.append(el("strong", item.title, "product-title"));
+    if (item.description) body.append(el("span", item.description, "product-desc"));
+    const foot = el("div", undefined, "product-foot");
+    foot.append(el("span", item.article_code || "", "product-code"), this.priceBlock(item));
+    body.append(foot);
+    card.append(body);
+    return card;
+  }
+
+  productMedia(item) {
+    const media = el("div", undefined, "product-media");
+    const sources = productImageSources(item.image_url);
+    if (sources) {
+      const image = el("img");
+      if (sources.srcset) { image.srcset = sources.srcset; image.sizes = "180px"; }
+      image.src = sources.src; image.alt = item.title || ""; image.loading = "lazy"; image.decoding = "async"; image.referrerPolicy = "no-referrer";
+      image.addEventListener("error", () => image.replaceWith(placeholderIcon()), { once: true });
+      media.append(image);
+    } else media.append(placeholderIcon());
+    const saving = savingPercent(item);
+    if (saving > 0) media.append(el("span", new Intl.NumberFormat(this._language, { style: "percent" }).format(-saving / 100), "saving"));
+    return media;
+  }
+
+  priceBlock(item) {
+    const block = el("div", undefined, "price");
+    if (item.price === null || item.price === undefined) return block;
+    if (hasRegularPrice(item)) {
+      const regular = el("s", this.money(item.regular_price, item.currency), "price-regular");
+      regular.title = this.t.regularPrice;
+      block.append(regular);
+    }
+    block.append(el("strong", this.money(item.price, item.currency), "product-price" + (item.is_weekly_deal || hasRegularPrice(item) ? " offer" : "")));
+    if (item.unit_price) block.append(el("span", item.unit_price, "price-unit"));
+    return block;
+  }
+
+  periodLabel(rows) {
+    const dated = rows.find((item) => item.valid_from && item.valid_to);
+    if (!dated) return "";
+    try {
+      const format = new Intl.DateTimeFormat(this._language, { day: "2-digit", month: "2-digit", timeZone: "UTC" });
+      return `${this.t.valid} ${format.format(new Date(`${dated.valid_from}T00:00:00Z`))} – ${format.format(new Date(`${dated.valid_to}T00:00:00Z`))}`;
+    } catch { return ""; }
+  }
+
+  updatedLabel() {
+    const times = (this._data?.entries || []).map((entry) => Date.parse(entry.updated_at || "")).filter(Number.isFinite);
+    if (!times.length) return "";
+    const updated = new Date(Math.max(...times));
+    const sameDay = updated.toDateString() === new Date().toDateString();
+    const options = sameDay ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" };
+    try { return `${this.t.updated} ${new Intl.DateTimeFormat(this._language, options).format(updated)}`; }
+    catch { return ""; }
   }
 
   renderReceipts(content) {
@@ -1119,7 +1205,7 @@ class ActionComPanel extends HTMLElement {
 // Home Assistant keeps the custom-element registry alive while navigating
 // between sidebar pages. A versioned tag guarantees that a newly installed
 // integration release cannot be shadowed by an older ActionComPanel class.
-const PANEL_ELEMENT = "action-com-panel-2026-12-17-1";
+const PANEL_ELEMENT = "action-com-panel-2026-12-23";
 if (!customElements.get(PANEL_ELEMENT)) customElements.define(PANEL_ELEMENT, ActionComPanel);
 // Keep the legacy tag available for an already registered panel until HA
 // applies the versioned sidebar configuration.

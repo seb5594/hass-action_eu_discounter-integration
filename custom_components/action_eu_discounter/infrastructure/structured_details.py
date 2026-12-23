@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 
 from ..domain.models import LocaleInfo, ProductItem, StoreLocation
 from ..domain.services import haversine_distance_km
+from .html_discovery import ARTICLE_CODE_PATTERN
 
 
 def _objects(value):
@@ -48,7 +49,9 @@ def parse_dated_preview(locale: LocaleInfo, html: str, current_start: date) -> l
         path = urlsplit(url)
         if path.scheme != "https" or path.netloc != urlsplit(locale.base_url).netloc:
             continue
-        match = re.fullmatch(rf"/{re.escape(locale.hreflang)}/p/(\d{{7}})/[^/]+/?", path.path)
+        match = re.fullmatch(
+            rf"/{re.escape(locale.hreflang)}/p/({ARTICLE_CODE_PATTERN})/[^/]+/?", path.path
+        )
         if not match or not obj.get("name"):
             continue
         offers = obj.get("offers", [])

@@ -59,6 +59,9 @@ class _BaseActionSensor(CoordinatorEntity[ActionDataUpdateCoordinator], SensorEn
 class ActionWeeklyDealsSensor(_BaseActionSensor):
     """Reports the count and details of active weekly deals."""
 
+    # The product preview changes with every poll; keep it out of the history database.
+    _unrecorded_attributes = frozenset({"items"})
+
     def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "weekly_deals", "Weekly deals", "mdi:tag-multiple")
 
@@ -91,6 +94,7 @@ class ActionWeeklyDealsSensor(_BaseActionSensor):
                     "url": item.url,
                     "scope": item.deal_week_scope,
                     "price": item.price,
+                    "regular_price": item.regular_price,
                     "currency": item.currency,
                     "image_url": item.image_url,
                     "valid_from": item.valid_from.isoformat() if item.valid_from else None,
@@ -103,6 +107,8 @@ class ActionWeeklyDealsSensor(_BaseActionSensor):
 
 class ActionNewArrivalsSensor(_BaseActionSensor):
     """Reports the count and preview of newly listed products."""
+
+    _unrecorded_attributes = frozenset({"items"})
 
     def __init__(self, coordinator: ActionDataUpdateCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry, "new_arrivals", "New arrivals", "mdi:sparkles")
@@ -120,8 +126,17 @@ class ActionNewArrivalsSensor(_BaseActionSensor):
         return {
             "categories_discovered": len(self.coordinator.data.categories),
             "moments_discovered": [m.name for m in self.coordinator.data.moments],
+            "items_truncated": len(self.coordinator.data.new_arrivals) > 25,
             "items": [
-                {"title": item.title, "article_code": item.article_code, "url": item.url}
+                {
+                    "title": item.title,
+                    "article_code": item.article_code,
+                    "url": item.url,
+                    "price": item.price,
+                    "regular_price": item.regular_price,
+                    "currency": item.currency,
+                    "image_url": item.image_url,
+                }
                 for item in self.coordinator.data.new_arrivals[:25]
             ],
         }

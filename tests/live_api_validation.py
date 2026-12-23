@@ -121,11 +121,23 @@ def run_checks() -> dict:
     for key in ("weekly_deals", "new_arrivals"):
         try:
             html = fetch(TARGETS[key])
-            products = html_discovery.parse_product_cards(locale, html)
+            products = html_discovery.parse_listing_products(locale, html)
             record(
                 f"{key}.products",
                 len(products) >= 5,
-                f"{len(products)} product cards",
+                f"{len(products)} products",
+            )
+            priced = sum(item.price is not None for item in products)
+            record(
+                f"{key}.prices",
+                bool(products) and priced == len(products),
+                f"{priced}/{len(products)} with price",
+            )
+            next_page = html_discovery.parse_next_page_url(html, TARGETS[key])
+            record(
+                f"{key}.pagination",
+                next_page is not None or len(products) < 20,
+                f"next page: {next_page or 'none'}",
             )
         except Exception as err:
             record(key, False, f"fetch/parse error: {err}")

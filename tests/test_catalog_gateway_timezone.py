@@ -19,10 +19,12 @@ def test_next_week_preview_resolves_timezone_asynchronously(monkeypatch):
     async def run():
         time_zone = timezone(timedelta(hours=1), name="Europe/Berlin")
         resolve_time_zone = AsyncMock(return_value=time_zone)
+        # Older supported Core releases have no async resolver; the test provides one.
         monkeypatch.setattr(
             catalog_gateway.dt_util,
             "async_get_time_zone",
             resolve_time_zone,
+            raising=False,
         )
         period = SimpleNamespace(valid_from=date(2026, 12, 14))
         compute_period = Mock(return_value=period)

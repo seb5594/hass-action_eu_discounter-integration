@@ -47,6 +47,10 @@ parents or anyone else you want to keep informed.
   Haversine, with a one-click Google-Maps directions link.
 - 🏷️ **Weekly deals, 🆕 new arrivals, 🎄 moments, ⚠️ product recalls** — all
   language-agnostic, works for every market without hardcoded German slugs.
+- 💶 **Complete lists with prices:** every page of the deals and new-arrivals listings,
+  each product with photo, short description, price, unit price and — for offers — the
+  regular price and the saving. Offers that only the leaflet lists are completed with
+  one storefront search.
 - 👨‍👩‍👧 **Multi-profile alerts:** one Action.com account per config entry, but **as many
   alert profiles as you like** (one per person). Each profile has its own nickname,
   optional `person` binding, keywords, category watch list — and its own **custom
@@ -117,7 +121,7 @@ Each profile has:
 | --- | --- |
 | ✨ **Nickname** | Label used in sensor names ("Partner", "Alex", "Mum", …) |
 | 🏠 **HA person** *(optional)* | Bind to an existing `person.*` entity |
-| 🔎 **Keywords** | Added as individual chips and matched case-insensitively against title / code / EAN / category name |
+| 🔎 **Keywords** | Added as individual chips and matched case-insensitively against title / brand / description / code / EAN |
 | 🗂️ **Categories** | The config flow and sidebar panel show one expandable, scrollable tree of main and subcategories. Selecting a main category selects all descendants; each subcategory can be refined individually. |
 | 🆕 **Watch new arrivals** / 🏷️ **Watch weekly deals** | Toggle per source |
 | 📅 **Deal scope** | Choose the current week, next week or both in the alert. In the **Offers** tab, switch between weeks. Counts reflect your profile, search and category filters. |
@@ -192,6 +196,10 @@ Per config entry you get:
 - Per profile: `sensor.action_matches_<slug>` + `binary_sensor.action_alert_<slug>`
 - `geo_location.*` markers for every nearby store on your HA map
 
+The deals and new-arrivals sensors list the first 25 products (title, article number,
+link, price, regular price, photo) in their `items` attribute. This preview changes with
+every update and is therefore not written to the recorder history.
+
 Services:
 
 | Service | Description |
@@ -217,6 +225,12 @@ unit-tested without Home Assistant:
 4. **Infrastructure** (`infrastructure/`) — `aiohttp` transport, locale registry (20
    markets + geo-reverse), Next.js App Router flight-payload parser, gateways for
    catalog / stores / recalls / auth.
+
+**Network use per update (every 6 hours):** all pages of the weekly-deals listing (about
+7) and the new-arrivals listing (about 10), roughly 70 KB each compressed; one request per
+leaflet while Action.com has not republished it; and one storefront search for the few
+offers that only the leaflet lists (repeated at most once a day). Product detail pages are
+never opened.
 
 See [`AGENT.md`](AGENT.md) for the verified data map (which endpoints are used, how the
 flight payload is decoded, which parts are deliberately left as documented stubs).
@@ -248,7 +262,7 @@ has really cheap beer 😉).
 
 The integration adds a shared **Action.com** panel to the Home Assistant sidebar by default. Its checkbox is under **Settings → Devices & services → Action.com → Options → Settings** and starts enabled for both new and existing entries. The panel combines every enabled, loaded storefront; you can turn it off per entry. The panel and receipt access are restricted to Home Assistant administrators.
 
-The **New arrivals** and **Offers** tabs use the catalog's actual new-arrival and weekly-deal flags. Offers are grouped into current and next week. Search, category filters and sorting by name, category or price help find products. **All** and the product-alert tabs show which products match each profile; a tab uses the nickname, or the linked Home Assistant person's display name when no nickname is set.
+The **New arrivals** and **Offers** tabs use the catalog's actual new-arrival and weekly-deal flags. Offers are grouped into current and next week with their validity dates. Every card shows the photo, the short description (size, contents, variants) and the price; offers also show the regular price and the saving. Search, sorting by name, price or biggest saving and — when a product alert watches categories — a category filter help find products. On phones the products are shown in two columns. The header shows when the catalog was last updated; **⟳** refreshes it. **All** and the product-alert tabs show which products match each profile; a tab uses the nickname, or the linked Home Assistant person's display name when no nickname is set.
 
 Use **Manage product alerts** to add, edit or remove profiles in the panel. Search terms are maintained as chips. Category selection uses a nested tree: checking a main category selects all descendants, and individual subcategories can then be checked or cleared. Partially selected branches show an indeterminate state. Each profile can be paused and resumed without deleting its settings. The optional **Show matches in panel** switch keeps matching products visible even while notifications are paused. Notification actions remain configurable in the config-entry options.
 
@@ -258,7 +272,7 @@ The **Receipts** tab remains available for a loaded storefront even while signed
 
 Both cards are registered automatically by the integration when Home Assistant starts. No manual dashboard resource is required. Reload the browser or Companion App after updating; choose an Action.com card in the card picker, or use YAML:
 
-The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). The weekly-deals card groups products by offer week, shows availability dates and leaflet links, and supports text search, category filters, sorting, and responsive grid/list layouts. Receipt search loads summaries first, then checks product details asynchronously in batches of three; matches and progress appear while the rest of the archive is still being scanned. Receipt rows show the first three products by default. Each position uses two lines: `quantity × description`, then the article number underneath, with Action.com’s line price aligned on the right. **Details** expands the receipt; **Collapse** hides it again. When supplied by Action.com, the card also shows the store address and purchase time, receipt number, subtotal, payment method, VAT breakdown, return period and warranty.
+The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). The weekly-deals card groups products by offer week, shows availability dates and leaflet links, prices with regular price and saving, and supports text search, sorting by name, price or saving, and responsive grid/list layouts. Receipt search loads summaries first, then checks product details asynchronously in batches of three; matches and progress appear while the rest of the archive is still being scanned. Receipt rows show the first three products by default. Each position uses two lines: `quantity × description`, then the article number underneath, with Action.com’s line price aligned on the right. **Details** expands the receipt; **Collapse** hides it again. When supplied by Action.com, the card also shows the store address and purchase time, receipt number, subtotal, payment method, VAT breakdown, return period and warranty.
 
 **Show original receipt** opens an embedded, receipt-only view using the selected receipt’s official `ReceiptDetails` response. It creates the QR code from Action.com’s supplied `qrCode` payload and uses the official `barcodeBase64Svg` as the barcode fallback. The SQLite archive stores the individual receipt record and its searchable summary, never the surrounding Action.com page, menus, ads or tracking markup. Receipt JSON uses lightweight zlib compression when it reduces storage. Newly viewed receipt details are retained for two years and are available to later searches even after Action.com removes older receipts from the account. **Clear receipt database** deletes local archives only; receipts in the Action.com account remain. The QR popup uses a bright background and requests fullscreen and a screen wake lock when the browser permits; web pages cannot force a device’s hardware brightness.
 

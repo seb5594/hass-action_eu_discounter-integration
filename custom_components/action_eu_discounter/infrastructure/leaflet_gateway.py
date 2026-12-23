@@ -5,10 +5,10 @@ import asyncio
 import json
 import re
 from datetime import date
-from time import monotonic
 from urllib.parse import urlencode, urljoin, urlsplit
 
 from ..domain.models import ProductItem
+from .html_discovery import ARTICLE_CODE_PATTERN, card_image_url
 from .http_client import ActionHttpError
 
 MAX_PAGES = 80
@@ -58,13 +58,15 @@ def product_from_hotspot(locale, obj, base, promotion, scope):
     if not title:
         return None
     sku = str(obj.get("webshopIdentifier") or obj.get("sku") or "")
-    code = sku if re.fullmatch(r"\d{7}", sku) else None
+    code = sku if re.fullmatch(ARTICLE_CODE_PATTERN, sku) else None
     raw_url = obj.get("webshopUrl") or obj.get("url")
     url = None
     if isinstance(raw_url, str):
         candidate = urljoin(locale.base_url, raw_url)
         parsed = urlsplit(candidate)
-        match = re.fullmatch(rf"/{re.escape(locale.hreflang)}/p/(\d{{7}})/[^/]+/?", parsed.path)
+        match = re.fullmatch(
+            rf"/{re.escape(locale.hreflang)}/p/({ARTICLE_CODE_PATTERN})/[^/]+/?", parsed.path
+        )
         if parsed.scheme == "https" and parsed.netloc == "www.action.com" and match:
             url = candidate
             code = match[1]
@@ -86,17 +88,24 @@ def product_from_hotspot(locale, obj, base, promotion, scope):
     ean = gtin if re.fullmatch(r"\d{8,14}", gtin) else None
     photos = obj.get("photoUrls") or []
     image = next((p for p in photos if isinstance(p, str) and p.startswith("https://")), None) if isinstance(photos, list) else None
-    return ProductItem(title, url, article_code=code, ean=ean, price=price, currency=locale.currency, image_url=image,
+    return ProductItem(title, url, article_code=code, ean=ean, price=price, currency=locale.currency,
+        image_url=card_image_url(image),
         is_weekly_deal=True, deal_week_scope=scope,
         valid_from=date.fromisoformat(promotion["valid_from"]),
         valid_to=date.fromisoformat(promotion["valid_to"]))
 
 
 class LeafletGateway:
-    """Read only the public viewer's published product hotspots and their details."""
+    """Read only the public viewer's published product hotspots and their details.
+
+    Every poll loads the viewer page once to read the publication's version token.
+    The product hotspots behind it (about 20 more requests) are read again only when
+    the token changes, i.e. when Action.com republishes the leaflet.
+    """
 
     def __init__(self, http):
         self._http = http
+        # (hreflang, week id, scope) -> (version token, last offer day, products)
         self._cache = {}
 
     async def _array(self, url, token):
@@ -125,11 +134,12 @@ class LeafletGateway:
         if not isinstance(url, str):
             return []
         key = (locale.hreflang, promotion.get("week_id"), scope)
-        if key in self._cache and self._cache[key][0] > monotonic():
-            return list(self._cache[key][1])
         async with asyncio.timeout(110):
             html, final_url, _ = await self._http.get_public_page(url)
             base, pages, token, layout = publication_metadata(html, final_url, promotion)
+            cached = self._cache.get(key)
+            if cached and cached[0] == token:
+                return list(cached[2])
             # The viewer fetches spreads.json first; the product data is loaded lazily by spread.
             await self._array(f"{base}/spreads.json", token)
             items = {}
@@ -160,6 +170,11 @@ class LeafletGateway:
                         if item:
                             items.setdefault(item.article_code or item.url, item)
             if items:
-                self._cache = {k: v for k, v in self._cache.items() if v[0] > monotonic()}
-                self._cache[key] = (monotonic() + 6 * 3600, tuple(items.values()))
+                today = date.today()
+                self._cache = {k: v for k, v in self._cache.items() if v[1] >= today}
+                self._cache[key] = (
+                    token,
+                    date.fromisoformat(promotion["valid_to"]),
+                    tuple(items.values()),
+                )
             return list(items.values())

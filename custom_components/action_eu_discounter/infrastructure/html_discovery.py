@@ -9,7 +9,8 @@ in every page and are parsed here:
 2. **React Server Components "flight" payload** - streamed through
    ``self.__next_f.push([...])`` script tags. It carries structured data that never
    reaches the DOM, most importantly the full store coordinate list on the
-   store-locator page.
+   store-locator page and one ``{"product": {...}}`` object per listed product
+   (current and regular price, unit price, image id, description, brand).
 
 Historical note: older Action.com builds used a single ``__NEXT_DATA__`` JSON blob
 (Next.js Pages Router). The current build no longer ships it, so
@@ -23,9 +24,11 @@ pure parsing logic can be unit-tested without network or framework dependencies.
 from __future__ import annotations
 
 import json
+import math
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from urllib.parse import urljoin
+from urllib.parse import parse_qsl, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -38,15 +41,30 @@ from ..domain.models import (
     ProductRecall,
 )
 
-# A 7-digit number uniquely identifies an Action.com article across every market.
+# Article numbers are 7 digits; long-running products still carry their old 6-digit one.
+ARTICLE_CODE_PATTERN = r"\d{6,7}"
+# Recall notices print 7-digit article numbers next to dates and batch numbers, so the
+# free-text search there stays strict.
 ARTICLE_CODE_RE = re.compile(r"\b(\d{7})\b")
-# Product detail URLs follow ``/{hreflang}/p/{7-digit-code}/{slug}/`` in all markets.
-PRODUCT_PATH_RE = re.compile(r"/p/(\d{7})(?:/|$)")
+# Product detail URLs follow ``/{hreflang}/p/{article-code}/{slug}/`` in all markets.
+PRODUCT_PATH_RE = re.compile(rf"/p/({ARTICLE_CODE_PATTERN})(?:/|$)")
 # EAN-13 barcodes are the only 13-digit tokens present on recall cards.
 EAN13_RE = re.compile(r"\b(\d{13})\b")
 # Flight payload chunks, e.g. ``self.__next_f.push([1,"..."])``.
 _FLIGHT_PUSH_RE = re.compile(r"self\.__next_f\.push\(")
 _JSON_DECODER = json.JSONDecoder()
+# Every listed product is streamed as one ``{"product": {...}}`` object.
+_FLIGHT_PRODUCT_MARKER = '{"product":'
+_NEXT_PAGE_LINK_RE = re.compile(r"<link\b[^>]*\brel=\"next\"[^>]*>", re.IGNORECASE)
+_HREF_RE = re.compile(r"\bhref=\"([^\"]+)\"", re.IGNORECASE)
+
+# Product photos are served by Cloudinary. 640 px wide covers a product card on a
+# high-density phone screen; the website's own 1920 px variant is about four times larger.
+CARD_IMAGE_WIDTH = 640
+_CLOUDINARY_UPLOAD = "https://asset.action.com/image/upload/"
+_CLOUDINARY_PUBLIC_ID_RE = re.compile(
+    r"(?:t_[a-z_]+/)?(?:w_\d+/)?(?P<public_id>[A-Za-z0-9_.-]+?)(?:\.(?:webp|png|jpe?g))?"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,6 +193,56 @@ def parse_store_coordinates(html: str) -> list[RawStoreCoordinate]:
     return stores
 
 
+def parse_listing_products(
+    locale: LocaleInfo,
+    html: str,
+    *,
+    is_new: bool = False,
+    is_weekly_deal: bool = False,
+    deal_week_scope: str = "current_week",
+) -> list[ProductItem]:
+    """Parse one page of a product listing (new arrivals, weekly deals, search results).
+
+    The structured product objects of the flight payload come first because they carry
+    the regular price and the unit price. The rendered product cards are the fallback
+    for a build that stops streaming them.
+    """
+    flags = {
+        "is_new": is_new,
+        "is_weekly_deal": is_weekly_deal,
+        "deal_week_scope": deal_week_scope,
+    }
+    return parse_flight_products(locale, html, **flags) or parse_product_cards(
+        locale, html, **flags
+    )
+
+
+def parse_flight_products(
+    locale: LocaleInfo,
+    html: str,
+    *,
+    is_new: bool = False,
+    is_weekly_deal: bool = False,
+    deal_week_scope: str = "current_week",
+) -> list[ProductItem]:
+    """Read the ``{"product": {...}}`` objects that back every rendered product card."""
+    products: list[ProductItem] = []
+    seen_codes: set[str] = set()
+    for wrapper in _iter_flight_objects(extract_flight_payload(html), _FLIGHT_PRODUCT_MARKER):
+        item = _product_from_flight(
+            locale,
+            wrapper.get("product"),
+            is_new=is_new,
+            is_weekly_deal=is_weekly_deal,
+            deal_week_scope=deal_week_scope,
+        )
+        if item is None or item.article_code in seen_codes:
+            continue
+        seen_codes.add(item.article_code)
+        products.append(item)
+    return products
+
+
 def parse_product_cards(
     locale: LocaleInfo,
     html: str,
@@ -185,8 +253,8 @@ def parse_product_cards(
 ) -> list[ProductItem]:
     """Parse server-rendered ``product-card`` elements into :class:`ProductItem` objects.
 
-    Note: Action.com does not publish prices on its web catalog, so ``price`` stays ``None``;
-    only title, optional description, article code, image and URL are available online.
+    The rendered card shows the current price only; regular and unit prices are read
+    from the flight payload by :func:`parse_flight_products`.
     """
     soup = BeautifulSoup(html, "html.parser")
     products: list[ProductItem] = []
@@ -210,22 +278,64 @@ def parse_product_cards(
         title = _first_text(card, '[data-testid="product-card-title"]')
         description = _first_text(card, '[data-testid="product-card-description"]')
         image = card.select_one('img[data-testid="product-card-image"]')
-        image_url = _best_image_src(image)
 
         products.append(
             ProductItem(
                 title=title or description or article_code,
                 url=urljoin(locale.base_url, href),
                 article_code=article_code,
+                price=_card_price(card),
                 currency=locale.currency,
-                category_name=description or None,
+                description=description,
                 is_new=is_new,
                 is_weekly_deal=is_weekly_deal,
                 deal_week_scope=deal_week_scope,
-                image_url=image_url,
+                image_url=card_image_url(_best_image_src(image)),
             )
         )
     return products
+
+
+def parse_next_page_url(html: str, page_url: str) -> str | None:
+    """Return the listing's ``<link rel="next">`` target when it stays on the same listing.
+
+    Only a ``?page=N`` variant of the current path is accepted, so a changed page layout
+    can never lead the pagination somewhere else on the website.
+    """
+    tag = _NEXT_PAGE_LINK_RE.search(html)
+    href = _HREF_RE.search(tag.group(0)) if tag else None
+    if not href:
+        return None
+    candidate = urljoin(page_url, href.group(1).replace("&amp;", "&"))
+    current, target = urlsplit(page_url), urlsplit(candidate)
+    query = parse_qsl(target.query)
+    if (
+        (target.scheme, target.netloc, target.path) != (current.scheme, current.netloc, current.path)
+        or len(query) != 1
+        or query[0][0] != "page"
+        or not query[0][1].isdigit()
+    ):
+        return None
+    return candidate
+
+
+def card_image_url(url: str | None) -> str | None:
+    """Return the card-sized WebP variant of an Action.com product photo.
+
+    Accepts both the bare Cloudinary id of the flight payload and an already transformed
+    URL from the rendered card. Images from any other host are passed through unchanged.
+    """
+    if not url:
+        return None
+    if not url.startswith(_CLOUDINARY_UPLOAD):
+        return url
+    match = _CLOUDINARY_PUBLIC_ID_RE.fullmatch(url[len(_CLOUDINARY_UPLOAD):])
+    if not match:
+        return url
+    return (
+        f"{_CLOUDINARY_UPLOAD}t_digital_product_image/w_{CARD_IMAGE_WIDTH}/"
+        f"{match.group('public_id')}.webp"
+    )
 
 
 def parse_recall_cards(locale: LocaleInfo, html: str) -> list[ProductRecall]:
@@ -395,7 +505,10 @@ def _first_text(root: Tag, selector: str) -> str | None:
 
 
 def _best_image_src(image: Tag | None) -> str | None:
-    """Pick the highest-resolution candidate from an ``<img>`` src/srcset."""
+    """Pick the highest-resolution candidate from an ``<img>`` src/srcset.
+
+    :func:`card_image_url` scales Action.com photos down to the card size afterwards.
+    """
     if not isinstance(image, Tag):
         return None
     srcset = str(image.get("srcset") or "").strip()
@@ -407,31 +520,118 @@ def _best_image_src(image: Tag | None) -> str | None:
     return src or None
 
 
-def parse_product_image(html: str) -> str | None:
-    """Extract the official product image from a product detail document.
+def _card_price(card: Tag) -> float | None:
+    """Combine the separately rendered whole and fractional price parts of a card."""
+    whole = re.sub(r"\D", "", _first_text(card, '[data-testid="product-card-price-whole"]') or "")
+    fraction = re.sub(
+        r"\D", "", _first_text(card, '[data-testid="product-card-price-fractional"]') or ""
+    )
+    if not whole:
+        return None
+    return _valid_amount(f"{whole}.{fraction or '0'}")
 
-    Leaflet hotspots do not always include ``photoUrls``.  The product page still
-    publishes the same image through Open Graph/Twitter metadata, so this small
-    parser lets an explicit refresh repair only the missing cards without storing
-    the complete HTML document.
+
+def _iter_flight_objects(flight: str, marker: str) -> Iterator[dict]:
+    """Yield every JSON object in the flight text that starts with ``marker``."""
+    position = flight.find(marker)
+    while position != -1:
+        try:
+            value, _ = _JSON_DECODER.raw_decode(flight, position)
+        except ValueError:
+            value = None
+        if isinstance(value, dict):
+            yield value
+        position = flight.find(marker, position + len(marker))
+
+
+def _product_from_flight(
+    locale: LocaleInfo,
+    product: object,
+    *,
+    is_new: bool,
+    is_weekly_deal: bool,
+    deal_week_scope: str,
+) -> ProductItem | None:
+    """Map one flight product object; incomplete or foreign objects are skipped."""
+    if not isinstance(product, dict):
+        return None
+    code = _flight_text(product.get("code"))
+    title = _flight_text(product.get("title"))
+    if not code or not title or not re.fullmatch(ARTICLE_CODE_PATTERN, code):
+        return None
+    prices = product.get("price") if isinstance(product.get("price"), dict) else {}
+    price = _flight_amount(prices, "current")
+    regular_price = _flight_amount(prices, "original")
+    return ProductItem(
+        title=title,
+        url=_product_url(locale, product.get("href"), code),
+        article_code=code,
+        price=price,
+        currency=_flight_text(prices.get("currencyCode")) or locale.currency,
+        is_new=is_new,
+        is_weekly_deal=is_weekly_deal,
+        deal_week_scope=deal_week_scope,
+        image_url=card_image_url(_flight_text(product.get("image"))),
+        description=_flight_text(product.get("description")),
+        brand=_flight_text(product.get("brand")),
+        regular_price=(
+            regular_price
+            if price is not None and regular_price is not None and regular_price > price
+            else None
+        ),
+        unit_price=_flight_unit_price(prices),
+    )
+
+
+def _product_url(locale: LocaleInfo, href: object, code: str) -> str:
+    """Keep the official product URL; rebuild it when the payload points elsewhere."""
+    if isinstance(href, str):
+        url = urljoin(locale.base_url, href.strip())
+        parts = urlsplit(url)
+        if (
+            parts.scheme == "https"
+            and parts.netloc == urlsplit(locale.base_url).netloc
+            and parts.path.startswith(f"/{locale.hreflang}/p/{code}/")
+        ):
+            return url
+    return urljoin(locale.base_url, f"p/{code}/")
+
+
+def _flight_text(value: object) -> str | None:
+    """Return trimmed text; React placeholders such as ``$undefined`` count as missing."""
+    if not isinstance(value, str):
+        return None
+    text = " ".join(value.split())
+    return text if text and not text.startswith("$") else None
+
+
+def _flight_amount(prices: dict, key: str) -> float | None:
+    """Read ``prices[key]["amount"]`` from a flight price object."""
+    entry = prices.get(key)
+    return _valid_amount(entry.get("amount")) if isinstance(entry, dict) else None
+
+
+def _flight_unit_price(prices: dict) -> str | None:
+    """Return the formatted unit price unless it only repeats the price.
+
+    A package of exactly one piece, kilogram or litre shows its own price again
+    ("3,99 €/st"); comparing the formatted price keeps this independent of the language.
     """
-    soup = BeautifulSoup(html, "html.parser")
-    for selector in (
-        'meta[property="og:image"]',
-        'meta[name="twitter:image"]',
-        'img[data-testid="product-image"]',
-    ):
-        element = soup.select_one(selector)
-        if not isinstance(element, Tag):
-            continue
-        value = str(element.get("content") or _best_image_src(element) or "").strip()
-        if value.startswith("https://"):
-            return value
-    # A few Next.js builds put the image only in the serialized flight payload.
-    match = re.search(r'"(?:image|imageUrl|src)"\s*:\s*"(https:\\?/\\?/[^" ]+)"', html)
-    if match:
-        return match.group(1).replace("\\/", "/")
-    return None
+    unit = prices.get("unitInfo")
+    current = prices.get("current")
+    unit_text = _flight_text(unit.get("formatted")) if isinstance(unit, dict) else None
+    price_text = _flight_text(current.get("formatted")) if isinstance(current, dict) else None
+    if not unit_text or (price_text and unit_text.startswith(f"{price_text}/")):
+        return None
+    return unit_text
+
+
+def _valid_amount(value: object) -> float | None:
+    """Accept only finite, non-negative prices."""
+    amount = _to_float(value)
+    if amount is None or not math.isfinite(amount) or not 0 <= amount < 1e7:
+        return None
+    return amount
 
 
 def _recall_article_code(pdf_url: str | None, text: str) -> str | None:

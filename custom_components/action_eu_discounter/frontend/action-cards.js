@@ -167,6 +167,7 @@ const css = `
   .deal-filters input,.deal-filters select {width:100%;min-width:0;box-sizing:border-box;font:inherit;color:inherit;
     padding:11px 13px;border:1px solid var(--divider-color);border-radius:14px;background:var(--secondary-background-color)}
   .deal-filters select {font-size:.9rem;padding:10px 24px 10px 11px}
+  .deal-filters select:only-of-type {grid-column:1/-1}
   .deal-result-count {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px;color:var(--secondary-text-color)}
   .deal-section {display:grid;gap:12px;margin-top:12px}
   .deal-section-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
@@ -187,10 +188,15 @@ const css = `
   .deal-image-placeholder {display:grid;place-items:center;width:100%;height:174px;color:#8b9bb0;font-size:2.2rem}
   .deal-week-badge {position:absolute;top:10px;left:10px;padding:6px 9px;border-radius:999px;
     background:#fff;color:#12366b;font-size:.73rem;font-weight:700;box-shadow:0 2px 8px rgba(18,45,82,.12)}
-  .deal-copy {display:grid;align-content:start;gap:8px;flex:1;padding:13px}
-  .deal-category {justify-self:start;max-width:100%;padding:5px 9px;border-radius:999px;background:var(--secondary-background-color);
-    color:var(--secondary-text-color);font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .deal-title {display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  .deal-copy {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;flex:1;padding:13px}
+  .deal-description {display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    color:var(--secondary-text-color);font-size:.8rem;line-height:1.35}
+  .deal-price {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+  .deal-price .price.offer {color:#e77b18}
+  .deal-regular {color:var(--secondary-text-color);font-size:.84rem;font-variant-numeric:tabular-nums}
+  .deal-saving {position:absolute;top:10px;right:10px;padding:6px 9px;border-radius:999px;
+    background:#e77b18;color:#fff;font-size:.73rem;font-weight:750;font-variant-numeric:tabular-nums}
+  .deal-title {display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere;hyphens:auto;
     color:var(--primary-text-color);font-size:.98rem;font-weight:650;line-height:1.35}
   .deal-card-footer {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
   .deal-article-code {font-size:.78rem;color:var(--secondary-text-color)}
@@ -229,6 +235,16 @@ function actionWordmark(){
   }
   return svg;
 }
+// Action.com serves its product photos from Cloudinary; the width is part of the path.
+const ACTION_IMAGE=/^(https:\/\/asset\.action\.com\/image\/upload\/t_digital_product_image\/)w_\d+(\/[^?#]+)$/;
+function productImageSources(value){
+  const url=String(value||"");if(!/^https:\/\//i.test(url))return null;
+  const match=ACTION_IMAGE.exec(url);if(!match)return {src:url};
+  const sized=width=>`${match[1]}w_${width}${match[2]}`;
+  return {src:sized(640),srcset:[256,640].map(width=>`${sized(width)} ${width}w`).join(", ")};
+}
+const hasRegularPrice=item=>item.price!=null&&item.regular_price!=null&&Number(item.regular_price)>Number(item.price);
+const savingPercent=item=>hasRegularPrice(item)?Math.round((1-Number(item.price)/Number(item.regular_price))*100):0;
 function safeLink(url) {try {const u=new URL(url);return u.protocol==="https:" && (u.hostname==="www.action.com" || u.hostname.endsWith(".publications.action.com")) ? u.href:null;}catch{return null;}}
 const receiptActionLabels = {
   en: {collapse:"Collapse", qr:"QR code", original:"Show original receipt", originalTitle:"Original receipt", originalLoading:"Loading receipt…", originalError:"The receipt could not be loaded.", article:"Item", quantity:"Qty", price:"Price", source:"Official Action.com receipt data and QR payload.", qrCaption:"QR code for return or exchange", unavailable:"No QR code was supplied for this receipt."},
@@ -275,20 +291,20 @@ const receiptDetailsLabels = {
   bg:{subtotal:"Междинна сума",discount:"Отстъпка",vat:"ДДС",excluded:"Без ДДС",included:"С ДДС",total:"Общо",receiptNumber:"Номер на бележка",payment:"Плащане",returnUntil:"Връщане до",daysLeft:"дни остават",notReturnable:"Не подлежи на връщане",warranty:"Гаранция"},
 };
 const dealUiLabels = {
-  en:{category:"Category",allCategories:"All categories",sort:"Sort",nameSort:"Name A–Z",categorySort:"Category",offers:"offers",view:"View on Action.com",leaflet:"Open leaflet",noCategory:"Other"},
-  de:{category:"Kategorie",allCategories:"Alle Kategorien",sort:"Sortierung",nameSort:"Name A–Z",categorySort:"Kategorie",offers:"Angebote",view:"Action.com ↗",leaflet:"Prospekt öffnen",noCategory:"Weitere"},
-  cs:{category:"Kategorie",allCategories:"Všechny kategorie",sort:"Řadit",nameSort:"Název A–Z",categorySort:"Kategorie",offers:"nabídky",view:"Zobrazit na Action.com",leaflet:"Otevřít leták",noCategory:"Ostatní"},
-  es:{category:"Categoría",allCategories:"Todas las categorías",sort:"Ordenar",nameSort:"Nombre A–Z",categorySort:"Categoría",offers:"ofertas",view:"Ver en Action.com",leaflet:"Abrir folleto",noCategory:"Otros"},
-  fr:{category:"Catégorie",allCategories:"Toutes les catégories",sort:"Trier",nameSort:"Nom A–Z",categorySort:"Catégorie",offers:"offres",view:"Voir sur Action.com",leaflet:"Ouvrir le prospectus",noCategory:"Autres"},
-  it:{category:"Categoria",allCategories:"Tutte le categorie",sort:"Ordina",nameSort:"Nome A–Z",categorySort:"Categoria",offers:"offerte",view:"Vedi su Action.com",leaflet:"Apri volantino",noCategory:"Altro"},
-  nl:{category:"Categorie",allCategories:"Alle categorieën",sort:"Sorteren",nameSort:"Naam A–Z",categorySort:"Categorie",offers:"aanbiedingen",view:"Bekijk op Action.com",leaflet:"Folder openen",noCategory:"Overig"},
-  pl:{category:"Kategoria",allCategories:"Wszystkie kategorie",sort:"Sortuj",nameSort:"Nazwa A–Z",categorySort:"Kategoria",offers:"oferty",view:"Zobacz w Action.com",leaflet:"Otwórz gazetkę",noCategory:"Inne"},
-  pt:{category:"Categoria",allCategories:"Todas as categorias",sort:"Ordenar",nameSort:"Nome A–Z",categorySort:"Categoria",offers:"ofertas",view:"Ver na Action.com",leaflet:"Abrir folheto",noCategory:"Outros"},
-  ro:{category:"Categorie",allCategories:"Toate categoriile",sort:"Sortare",nameSort:"Nume A–Z",categorySort:"Categorie",offers:"oferte",view:"Vezi pe Action.com",leaflet:"Deschide pliantul",noCategory:"Altele"},
-  sk:{category:"Kategória",allCategories:"Všetky kategórie",sort:"Zoradiť",nameSort:"Názov A–Z",categorySort:"Kategória",offers:"ponuky",view:"Zobraziť na Action.com",leaflet:"Otvoriť leták",noCategory:"Ostatné"},
-  hr:{category:"Kategorija",allCategories:"Sve kategorije",sort:"Sortiraj",nameSort:"Naziv A–Z",categorySort:"Kategorija",offers:"ponude",view:"Pogledaj na Action.com",leaflet:"Otvori letak",noCategory:"Ostalo"},
-  sl:{category:"Kategorija",allCategories:"Vse kategorije",sort:"Razvrsti",nameSort:"Ime A–Ž",categorySort:"Kategorija",offers:"ponudbe",view:"Poglej na Action.com",leaflet:"Odpri letak",noCategory:"Drugo"},
-  bg:{category:"Категория",allCategories:"Всички категории",sort:"Сортиране",nameSort:"Име А–Я",categorySort:"Категория",offers:"оферти",view:"Виж в Action.com",leaflet:"Отвори брошурата",noCategory:"Други"},
+  en:{sort:"Sort",nameSort:"Name A–Z",priceUp:"Price low to high",priceDown:"Price high to low",savingSort:"Biggest saving",offers:"offers",view:"View on Action.com",leaflet:"Open leaflet"},
+  de:{sort:"Sortierung",nameSort:"Name A–Z",priceUp:"Preis aufsteigend",priceDown:"Preis absteigend",savingSort:"Größte Ersparnis",offers:"Angebote",view:"Action.com ↗",leaflet:"Prospekt öffnen"},
+  cs:{sort:"Řadit",nameSort:"Název A–Z",priceUp:"Cena vzestupně",priceDown:"Cena sestupně",savingSort:"Největší sleva",offers:"nabídky",view:"Zobrazit na Action.com",leaflet:"Otevřít leták"},
+  es:{sort:"Ordenar",nameSort:"Nombre A–Z",priceUp:"Precio ascendente",priceDown:"Precio descendente",savingSort:"Mayor ahorro",offers:"ofertas",view:"Ver en Action.com",leaflet:"Abrir folleto"},
+  fr:{sort:"Trier",nameSort:"Nom A–Z",priceUp:"Prix croissant",priceDown:"Prix décroissant",savingSort:"Plus grosse économie",offers:"offres",view:"Voir sur Action.com",leaflet:"Ouvrir le prospectus"},
+  it:{sort:"Ordina",nameSort:"Nome A–Z",priceUp:"Prezzo crescente",priceDown:"Prezzo decrescente",savingSort:"Risparmio maggiore",offers:"offerte",view:"Vedi su Action.com",leaflet:"Apri volantino"},
+  nl:{sort:"Sorteren",nameSort:"Naam A–Z",priceUp:"Prijs oplopend",priceDown:"Prijs aflopend",savingSort:"Grootste besparing",offers:"aanbiedingen",view:"Bekijk op Action.com",leaflet:"Folder openen"},
+  pl:{sort:"Sortuj",nameSort:"Nazwa A–Z",priceUp:"Cena rosnąco",priceDown:"Cena malejąco",savingSort:"Największa oszczędność",offers:"oferty",view:"Zobacz w Action.com",leaflet:"Otwórz gazetkę"},
+  pt:{sort:"Ordenar",nameSort:"Nome A–Z",priceUp:"Preço crescente",priceDown:"Preço decrescente",savingSort:"Maior poupança",offers:"ofertas",view:"Ver na Action.com",leaflet:"Abrir folheto"},
+  ro:{sort:"Sortare",nameSort:"Nume A–Z",priceUp:"Preț crescător",priceDown:"Preț descrescător",savingSort:"Cea mai mare economie",offers:"oferte",view:"Vezi pe Action.com",leaflet:"Deschide pliantul"},
+  sk:{sort:"Zoradiť",nameSort:"Názov A–Z",priceUp:"Cena vzostupne",priceDown:"Cena zostupne",savingSort:"Najväčšia zľava",offers:"ponuky",view:"Zobraziť na Action.com",leaflet:"Otvoriť leták"},
+  hr:{sort:"Sortiraj",nameSort:"Naziv A–Z",priceUp:"Cijena uzlazno",priceDown:"Cijena silazno",savingSort:"Najveća ušteda",offers:"ponude",view:"Pogledaj na Action.com",leaflet:"Otvori letak"},
+  sl:{sort:"Razvrsti",nameSort:"Ime A–Ž",priceUp:"Cena naraščajoče",priceDown:"Cena padajoče",savingSort:"Največji prihranek",offers:"ponudbe",view:"Poglej na Action.com",leaflet:"Odpri letak"},
+  bg:{sort:"Сортиране",nameSort:"Име А–Я",priceUp:"Цена възходящо",priceDown:"Цена низходящо",savingSort:"Най-голяма отстъпка",offers:"оферти",view:"Виж в Action.com",leaflet:"Отвори брошурата"},
 };
 class BaseActionCard extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});this._rows=[];this._limit=30;this._loading=false;this._error="";}
@@ -319,7 +335,7 @@ class BaseActionCard extends HTMLElement {
 }
 class ActionDealsCard extends BaseActionCard {
   static getStubConfig(){return {type:"custom:action-weekly-deals-card",show_images:true,page_size:30,layout:"grid"};}
-  setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout==="list"?"list":"grid";this._category=this._category||"";this._sort=this._sort||"name";super.setConfig(c)}
+  setConfig(c){this._current=c.current!==false;this._next=c.next!==false;this._layout=c.layout==="list"?"list":"grid";this._sort=this._sort||"name";super.setConfig(c)}
   set hass(h){super.hass=h;if(this._ready&&!this._started){this._started=true;this.load()}}
   load({refresh=false}={}){return this.run(async()=>{if(refresh)await this.service("refresh_data",{refresh_images:true});const r=await this.service("weekly_deals_list");this._rows=r.items||[];this._periods=r.periods||{};this._sources=r.sources||{};this._counts=r.offer_counts_by_week||{};this._authed=!!r.is_authenticated})}
   // Show next-week data whenever it is already available in the catalog. The
@@ -351,13 +367,10 @@ class ActionDealsCard extends BaseActionCard {
     const filters=node("div",undefined,"deal-filters"),input=node("input");
     input.type="search";input.placeholder=t[3];input.value=this._query||"";input.setAttribute("aria-label",t[3]);
     input.addEventListener("input",()=>{this._query=input.value;draw()});filters.append(input);
-    const categories=[...new Set(this._rows.map(x=>String(x.category_name||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,this._hass.language));
-    const category=node("select");category.setAttribute("aria-label",ui.category);
-    const all=node("option",ui.allCategories);all.value="";category.append(all);
-    for(const name of categories){const option=node("option",name);option.value=name;category.append(option)}
-    category.value=this._category;category.addEventListener("change",()=>{this._category=category.value;draw()});filters.append(category);
     const sort=node("select");sort.setAttribute("aria-label",ui.sort);
-    for(const [value,label] of [["name",ui.nameSort],["category",ui.categorySort]]){const option=node("option",label);option.value=value;sort.append(option)}
+    const sortOptions=[["name",ui.nameSort],["price-asc",ui.priceUp],["price-desc",ui.priceDown],["saving",ui.savingSort]];
+    if(!sortOptions.some(([value])=>value===this._sort))this._sort="name";
+    for(const [value,label] of sortOptions){const option=node("option",label);option.value=value;sort.append(option)}
     sort.value=this._sort;sort.addEventListener("change",()=>{this._sort=sort.value;draw()});filters.append(sort);
     controls.append(filters);body.append(controls);
     if(this._nextLocked)body.append(node("div",t[18]||"Sign in to see upcoming offers.","small"));
@@ -365,18 +378,19 @@ class ActionDealsCard extends BaseActionCard {
     const results=node("div",undefined,"deal-results");body.append(results);
     const draw=()=>{
       results.replaceChildren();
-      const q=(this._query||"").toLocaleLowerCase(this._hass.language);
+      const lang=this._hass.language,q=(this._query||"").toLocaleLowerCase(lang);
       let rows=this._rows.filter(x=>
         (x.scope==="current_week"?this._current:x.scope==="next_week"?this._nextEffective:false)
-        &&(!this._category||x.category_name===this._category)
-        &&[x.title,x.article_code,x.ean,x.category_name].some(v=>String(v||"").toLocaleLowerCase(this._hass.language).includes(q))
+        &&[x.title,x.brand,x.description,x.article_code,x.ean].some(v=>String(v||"").toLocaleLowerCase(lang).includes(q))
       );
-      rows.sort((a,b)=>this._sort==="category"
-        ?String(a.category_name||"").localeCompare(String(b.category_name||""),this._hass.language)||String(a.title||"").localeCompare(String(b.title||""),this._hass.language)
-        :String(a.title||"").localeCompare(String(b.title||""),this._hass.language));
+      // Products without a price go last in both price orders.
+      const byTitle=(a,b)=>String(a.title||"").localeCompare(String(b.title||""),lang);
+      const known=x=>x.price!=null&&Number.isFinite(Number(x.price));
+      const byPrice=direction=>(a,b)=>(known(b)-known(a))||(known(a)&&known(b)?direction*(Number(a.price)-Number(b.price)):0)||byTitle(a,b);
+      const sorters={name:byTitle,"price-asc":byPrice(1),"price-desc":byPrice(-1),saving:(a,b)=>savingPercent(b)-savingPercent(a)||byTitle(a,b)};
+      rows.sort(sorters[this._sort]||byTitle);
       const count=node("div",undefined,"deal-result-count");
       count.append(node("strong",rows.length+" "+ui.offers));
-      if(this._category)count.append(node("span",this._category,"small"));
       results.append(count);
       if(!rows.length){
         if(!this._loading)results.append(node("div",t[9],"deal-empty"));
@@ -404,22 +418,29 @@ class ActionDealsCard extends BaseActionCard {
           if(hasImage){
             const media=node("div",undefined,"deal-image-shell");
             media.append(node("span",key==="current"?t[1]:t[2],"deal-week-badge"));
-            let imageUrl=null;
-            try{const parsed=new URL(product.image_url||"");if(parsed.protocol==="https:")imageUrl=parsed.href}catch{}
-            if(imageUrl){const image=node("img");image.className="deal-image";image.src=imageUrl;image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";image.alt=product.title||"";image.addEventListener("error",()=>image.replaceWith(node("div","🛍️","deal-image-placeholder")),{once:true});media.append(image)}
+            const saving=savingPercent(product);
+            if(saving>0){let label="−"+saving+" %";try{label=new Intl.NumberFormat(lang,{style:"percent"}).format(-saving/100)}catch{}media.append(node("span",label,"deal-saving"))}
+            const sources=productImageSources(product.image_url);
+            if(sources){const image=node("img");image.className="deal-image";if(sources.srcset){image.srcset=sources.srcset;image.sizes="180px"}image.src=sources.src;image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";image.alt=product.title||"";image.addEventListener("error",()=>image.replaceWith(node("div","🛍️","deal-image-placeholder")),{once:true});media.append(image)}
             else media.append(node("div","🛍️","deal-image-placeholder"));
             item.append(media);
           }
           const copy=node("div",undefined,"deal-copy");
-          if(product.category_name)copy.append(node("span",product.category_name,"deal-category"));
           const productUrl=safeLink(product.url);
           if(productUrl){const titleLink=node("a",product.title,"deal-title");titleLink.href=productUrl;titleLink.target="_blank";titleLink.rel="noopener noreferrer";copy.append(titleLink)}
           else copy.append(node("strong",product.title,"deal-title"));
+          if(product.description)copy.append(node("span",product.description,"deal-description"));
+          if(product.price!==null&&product.price!==undefined){
+            const price=node("div",undefined,"deal-price");
+            price.append(node("strong",this.money(product.price,product.currency),"price"+(hasRegularPrice(product)?" offer":"")));
+            if(hasRegularPrice(product))price.append(node("s",this.money(product.regular_price,product.currency),"deal-regular"));
+            if(product.unit_price)price.append(node("span",product.unit_price,"small"));
+            copy.append(price);
+          }
           const footer=node("div",undefined,"deal-card-footer");
           const code=product.article_code||product.ean;
           if(code)footer.append(node("span",code,"deal-article-code"));
-          if(product.price!==null&&product.price!==undefined)footer.append(node("strong",this.money(product.price,product.currency),"price"));
-          if(productUrl){const open=node("a",ui.view+" →","deal-open");open.href=productUrl;open.target="_blank";open.rel="noopener noreferrer";footer.append(open)}
+          if(productUrl){const open=node("a",/[↗→]$/.test(ui.view)?ui.view:ui.view+" →","deal-open");open.href=productUrl;open.target="_blank";open.rel="noopener noreferrer";footer.append(open)}
           copy.append(footer);item.append(copy);grid.append(item);
         }
         section.append(grid);this.more(section,weekRows.length);results.append(section);

@@ -164,24 +164,23 @@ def match_products_for_profile(
             part
             for part in (
                 product.title,
+                product.brand or "",
+                product.description or "",
                 product.article_code or "",
                 product.ean or "",
-                product.category_name or "",
             )
             if part
         ).lower()
 
         matched_kws = tuple(kw for kw in normalized_keywords if kw in haystack)
-        prod_cat_slug = (product.category_slug or "").strip().lower()
-        prod_cat_name = (product.category_name or "").strip().lower()
-        matched_cat: str | None = None
-        if prod_cat_slug in normalized_categories:
-            matched_cat = product.category_slug
-        elif prod_cat_name in normalized_categories:
-            matched_cat = product.category_name
-        else:
-            matched_cat = next((slug for slug in product.category_slugs
-                                if slug.lower() in normalized_categories), None)
+        matched_cat = next(
+            (
+                slug
+                for slug in (product.category_slug, *product.category_slugs)
+                if slug and slug.strip().lower() in normalized_categories
+            ),
+            None,
+        )
 
         if matched_kws or matched_cat is not None:
             matches.append(

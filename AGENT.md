@@ -80,7 +80,12 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
 ### 2.2 Weekly Deals Schedule — ✅ (current week) · ⛔ (next week)
 - Promotions run **Wednesday → Tuesday**; website rolls over around **Tuesday ~19:30**
   local time for the next Wednesday. Computed in `domain.services.compute_weekly_deal_window`.
-- Source: `/{hreflang}/wochenangebote/` — SSR renders ~23 current product cards.
+- Source: `/{hreflang}/wochenangebote/` — about 146 offers on ~7 pages (23 per page, see
+  §2.3 pagination). The public Publitas leaflet adds the offers that are not listed online
+  (about 16 per week) and next week's offers; the app GraphQL `GetWeekdealsPage` supplies
+  the official offer dates, which are applied to every listed offer.
+- Leaflet hotspots carried no `photoUrls` in December 2026 (66/66 current, 16/16 next);
+  the storefront search fills these photos. Hotspot SKUs can have 6 digits.
 - **Website vs. app gap:** only the **current** week is on the website; **next week** is
   exposed only in the Action mobile app (`com.action.consumerapp`). The
   `current_and_next_week` scope therefore triggers
@@ -97,19 +102,48 @@ Action's storefront is a **Next.js App Router (RSC)** application. It does **NOT
   Note the slug encoding: `&`/spaces collapse to `--` (`schule--buro`, `essen--trinken`).
   A full category list (319 for `de-de`, incl. sub-categories) is also at
   `/{hreflang}/category-sitemap.xml`.
-- **New arrivals:** `/{hreflang}/neu/` (SSR product cards). ✅
-- **Weekly deals:** `/{hreflang}/wochenangebote/`. ✅
+- **New arrivals:** `/{hreflang}/neu/` (about 10 pages). ✅
+- **Weekly deals:** `/{hreflang}/wochenangebote/` (about 7 pages). ✅
+- **Pagination:** listings show about 24 products per page and link the next page with
+  `<link rel="next" href=".../?page=N"/>`; the last page has none, an out-of-range page
+  answers 307. `parse_next_page_url` accepts only `?page=N` of the same path,
+  `_fetch_listing` follows it sequentially (cap `MAX_LISTING_PAGES = 15`). When a
+  follow-up page fails, the last complete list is returned unless page 1 changed (weekly
+  changeover), so product alerts never see products disappear and come back.
 - **Moments (seasonal):** URL pattern `/{hreflang}/moment/{slug}/` (e.g. `weihnachten`,
   `halloween`, `kaltes-wetter`, `black-friday`, `basics`, `tiefstpreise`). Discovered from
   nav links; generalized in the domain as `MomentCollection`. ✅
-- **Product cards:** `data-testid="product-card"` → `product-card-link`
-  (`href="/{hreflang}/p/{7-digit-code}/{slug}/"`), `product-card-title`,
-  `product-card-description`, `product-card-image`, `product-card-rating`.
-  ⚠️ **The 7-digit article code is the FIRST path segment after `/p/`** — `PRODUCT_PATH_RE`.
-  (Earlier code assumed a trailing `-{code}` — that was wrong.)
-- ⚠️ **No prices online:** Action does not publish prices on its web catalog. Product cards
-  carry no price, so `ProductItem.price` stays `None`. Prices appear only on digital
-  receipts (authenticated) and in store. Do not fabricate prices.
+- **Product objects (primary source):** every listing streams one `{"product":{...}}`
+  object per card in the flight payload: `code`, `href`, `title`, `description`
+  (`"250 ml | Verschiedene Varianten"` — facts, **not a category**), `image` (bare
+  Cloudinary id), `brand`, `isNew`, `isDeal` and
+  `price{currencyCode, current{amount, formatted}, original{amount}, unitInfo{formatted}}`.
+  `parse_flight_products` maps them; `original` becomes `regular_price` only when it is
+  higher than the current price, `unitInfo` becomes `unit_price` unless it only repeats
+  the price (`"3,99 €/st"`). A `"product"` value can also be a `"$..."` string reference;
+  such entries are skipped. About 3 ms per page instead of 60 ms for the DOM parser.
+- **Product cards (fallback):** `data-testid="product-card"` → `product-card-link`
+  (`href="/{hreflang}/p/{code}/{slug}/"`), `product-card-title`,
+  `product-card-description`, `product-card-image`, `product-card-price-whole` /
+  `-fractional`. `parse_listing_products` uses them only when no product objects exist.
+  ⚠️ **The article code is the FIRST path segment after `/p/`** — `PRODUCT_PATH_RE`.
+  Codes have 7 digits; long-running articles still use 6 (`208008` Zenker Springform),
+  see `ARTICLE_CODE_PATTERN`.
+- ✅ **Prices are online:** current price, regular price during an offer and unit price
+  come with every listed product. Do not fabricate prices that are not listed.
+- **Photos:** `https://asset.action.com/image/upload/t_digital_product_image/w_{W}/{id}.webp`
+  works for every id (also numeric ids such as `28183420`). `card_image_url` stores the
+  640 px variant (≈ 47 KB instead of ≈ 183 KB for the website's 1920 px); the frontends
+  offer 256/640 px via `srcset`.
+- ⚠️ **Product detail pages are blocked for non-browser clients:** `/{hl}/p/...` answers
+  HTTP 403 with a Cloudflare managed challenge ("Just a moment..."). Never fetch them.
+- **Storefront search:** `/{hl}/search/?q=CODE+CODE+...` is not challenged and returns the
+  same product objects for several article numbers in one request (verified with 16 codes
+  in de-de, nl-nl, fr-fr, pl-pl, it-it). `_search_products` asks for at most 20 codes per
+  request and caches each answer (also "not found") for 24 h. It completes offers that
+  only the leaflet lists: photo, description, brand, EAN, URL, and the regular price
+  (today's price for next week's offers). Unit prices are copied only when the prices
+  match.
 
 ### 2.4 Product Recalls ("Wichtige Produktinformationen") — ✅
 - Footer link; `de-de` path `/de-de/kundendienstseite/wichtige-produktinformation/`.
@@ -260,10 +294,11 @@ interactive check for a direct request, the user can use the session-cookie meth
 | Purpose | URL / selector | Notes |
 |---|---|---|
 | Homepage / nav / categories | `/{hl}/` | nav flight data → 15 top-level `/c/{slug}/` + names |
-| New arrivals | `/{hl}/neu/` | SSR `product-card` |
-| Weekly deals (current) | `/{hl}/wochenangebote/` | SSR `product-card` |
+| New arrivals | `/{hl}/neu/` | flight `{"product":…}` objects, `rel="next"` pagination |
+| Weekly deals (current) | `/{hl}/wochenangebote/` | flight `{"product":…}` objects, `rel="next"` pagination |
+| Search by article numbers | `/{hl}/search/?q=CODE+CODE` | same product objects, several codes per request |
 | Moments | `/{hl}/moment/{slug}/` | seasonal collections |
-| Product detail | `/{hl}/p/{7code}/{slug}/` | code = first segment |
+| Product detail | `/{hl}/p/{code}/{slug}/` | code = first segment; Cloudflare challenge, do not fetch |
 | Recalls | footer link (localized) | `product-recall-warning` cards + `asset.action.com` PDFs |
 | Stores (all coords) | `/{hl}/laden/` | flight `"stores":[...]`, ~3700 EU-wide |
 | Store detail | `/{hl}/laden/{slug}/` | JSON-LD `Store` (name/address/geo/hours) |
@@ -291,6 +326,11 @@ interactive check for a direct request, the user can use the session-cookie meth
    recall card labels.
 6. **Marketplace catalog polish:** confirm `brand/icon.png`, `brand/logo.png`, manifest
    metadata and release assets before catalog submission.
+7. 🟡 **Category membership:** category pages are filtered client-side by Algolia; the
+   server ignores `?categories=`. `enrich_categories` therefore only knows the first page
+   (~24 products) of each category a product alert watches, so category alerts and the
+   panel's category filter stay incomplete. A complete solution needs the Algolia index
+   (item 4) or crawling every category page (100+ pages for large categories, not done).
 
 ## 5. Development & Testing
 
@@ -326,8 +366,9 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   `Registering Action.com sidebar panel`, `sidebar panel client connected`, then
   `GET action=bootstrap`. The bootstrap payload contains diagnostics counts.
 - The sidebar and Lovelace offers refresh buttons request a normal coordinator refresh
-  plus an explicit missing-image repair. Only official product detail pages are queried;
-  bounded concurrent requests parse the image URL and discard the HTML immediately.
+  plus an explicit missing-image repair. Since 2026.12.23 the repair asks the storefront
+  search (bypassing its cache); product detail pages are challenge-protected and no
+  longer queried.
 - Product article numbers are rendered without a leading `#`. The German
   `Auf Action.com ansehen` link is shortened to `Action.com ↗`.
 - The product-alert category field presents parents and children together in one
@@ -357,7 +398,7 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   `browser_capture.py`, `bookmarklet_proxy.py`, `native_chromium.py`,
   `website_session.py`) and the `webhook` manifest dependency were removed after the
   HACS review. Do not reintroduce a Chromium launcher or webhook handler.
-- Version `2026.12.17.1` is synchronized in `manifest.json`, `version.py`,
+- Version `2026.12.23` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,
@@ -395,3 +436,38 @@ inspect the browser console for `[Action.com panel] starting bootstrap`.
   expired. Do not hide current/next public offers solely because receipts need login.
 - Never log complete cookies, authorization headers, passwords, receipt QR payloads, or
   full archived HTML.
+
+## Listing prices and photos hand-off (2026-12-23)
+
+Trigger: offers in the panel had photos only sometimes, and new arrivals showed no price.
+
+Root causes (verified live on 2026-12-23, de-de):
+
+- Only page 1 of each listing was read: 23 of 146 offers and 24 of 222 new arrivals.
+  The rest of the current offers came from the leaflet, which carried no photos.
+- The DOM parser ignored the price that every card shows, and stored the product
+  description as `category_name` (shown as a fake category chip and sort key).
+- The photo repair fetched product detail pages, which answer with a Cloudflare challenge.
+- 6-digit article numbers were rejected, so `Zenker Springform` (208008) was missing and
+  a leaflet item without code was shown twice.
+
+Changes in 2026.12.23:
+
+- `ProductItem` gained `description`, `brand`, `regular_price`, `unit_price`;
+  `category_name` was removed (it only ever held the description). The panel API and the
+  `weekly_deals_list` service expose the new fields; the sensor previews add price,
+  regular price and photo and are excluded from the recorder (`_unrecorded_attributes`).
+- Listings are read completely from the flight product objects (§2.3). Leaflet products
+  are reused while the publication's `cacheToken` is unchanged (1 instead of ~20 requests
+  per leaflet and poll). Offers that only the leaflet lists are completed by one cached
+  storefront search. Keyword alerts also match brand and description.
+- Panel and Lovelace card: fixed photo area with placeholder, 256/640 px `srcset`, regular
+  price struck through, saving badge, unit price, description line, sort by biggest
+  saving, category filter only when products carry category data, one refresh button,
+  singular/plural storefront count, last update time, two product columns on phones,
+  long compound words wrap instead of being clipped.
+
+Measured result: 222/222 new arrivals and 161/161 current offers with price and photo,
+16/16 next-week offers with photo; first poll ~9 s, later polls ~5 s; about 70 KB per
+listing page compressed; parsing ~3 ms per page in the event loop.
+

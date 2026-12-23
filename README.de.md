@@ -41,6 +41,10 @@ deine Partnerin, deine Eltern oder wen auch immer du informieren möchtest.
   Routenlink.
 - 🏷️ **Wochenangebote, 🆕 Neuheiten, 🎄 Momente, ⚠️ Produktrückrufe** — alles
   sprach-agnostisch, funktioniert in jedem Markt ohne hartkodierte deutsche Slugs.
+- 💶 **Vollständige Listen mit Preisen:** alle Seiten der Angebots- und Neuheitenliste,
+  jedes Produkt mit Foto, Kurzbeschreibung, Preis, Grundpreis und bei Angeboten mit
+  regulärem Preis und Ersparnis. Angebote, die nur im Prospekt stehen, werden mit einer
+  einzigen Shop-Suche ergänzt.
 - 👨‍👩‍👧 **Multi-Profil-Alarme:** nur **ein** Action.com-Konto pro Config-Entry, aber
   **beliebig viele Alarm-Profile** (eins pro Person). Jedes Profil hat seinen eigenen
   Spitznamen, optionale `person`-Bindung, eigene Stichworte und Kategorie-Watchlist —
@@ -117,7 +121,7 @@ Jedes Profil hat:
 | --- | --- |
 | ✨ **Spitzname** | Bezeichnung in Sensor-Namen („Partnerin", „Alex", „Mama"…) |
 | 🏠 **HA-Person** *(optional)* | Bindung an eine bestehende `person.*`-Entität |
-| 🔎 **Stichworte** | Jeder Suchbegriff wird als eigener Chip gespeichert und ohne Beachtung der Groß-/Kleinschreibung mit Titel / Code / EAN / Kategoriename abgeglichen |
+| 🔎 **Stichworte** | Jeder Suchbegriff wird als eigener Chip gespeichert und ohne Beachtung der Groß-/Kleinschreibung mit Titel / Marke / Beschreibung / Code / EAN abgeglichen |
 | 🗂️ **Kategorien** | Config Flow und Action.com-Seitenleisten-Panel zeigen einen ein- und ausklappbaren, scrollbar begrenzten Baum. Die Auswahl der Hauptkategorie aktiviert alle Unterkategorien; sie können danach einzeln geändert werden. |
 | 🆕 **Neuheiten beobachten** / 🏷️ **Wochenangebote beobachten** | Pro Quelle schaltbar |
 | 📅 **Angebotszeitraum** | Wähle im Produktalarm die aktuelle Woche, die nächste oder beide. Im Panel unter **Angebote** wechselst du zwischen den Wochen. Die Zähler berücksichtigen Profil, Suche und Kategorie. |
@@ -191,6 +195,10 @@ Pro Config-Entry bekommst du:
 - Pro Profil: `sensor.action_matches_<slug>` + `binary_sensor.action_alert_<slug>`
 - `geo_location.*`-Marker für jede nahegelegene Filiale auf deiner HA-Karte
 
+Die Sensoren für Angebote und Neuheiten listen im Attribut `items` die ersten 25 Produkte
+(Titel, Artikelnummer, Link, Preis, regulärer Preis, Foto). Diese Vorschau ändert sich mit
+jeder Aktualisierung und wird deshalb nicht in die Recorder-Historie geschrieben.
+
 Dienste:
 
 | Dienst | Beschreibung |
@@ -216,6 +224,12 @@ ist vollständig ohne Home Assistant testbar:
 4. **Infrastructure** (`infrastructure/`) — `aiohttp`-Transport, Locale-Registry (20
    Märkte + Geo-Reverse), Next.js-App-Router-Flight-Payload-Parser, Gateways für
    Katalog / Filialen / Rückrufe / Auth.
+
+**Netzwerklast pro Aktualisierung (alle 6 Stunden):** alle Seiten der Angebotsliste (etwa 7)
+und der Neuheitenliste (etwa 10), komprimiert jeweils rund 70 KB; eine Anfrage pro Prospekt,
+solange Action.com ihn nicht neu veröffentlicht; und eine Shop-Suche für die wenigen
+Angebote, die nur im Prospekt stehen (höchstens einmal am Tag). Produktdetailseiten werden
+nie aufgerufen.
 
 Siehe [`AGENT.md`](AGENT.md) für die verifizierte Daten-Map (welche Endpunkte genutzt
 werden, wie das Flight-Payload dekodiert wird, welche Teile bewusst als dokumentierte
@@ -245,7 +259,7 @@ gibt's wirklich günstiges Bier 😉).
 
 Die Integration fügt standardmäßig ein gemeinsames **Action.com**-Panel zur Home-Assistant-Seitenleiste hinzu. Der Schalter dafür befindet sich unter **Einstellungen → Geräte & Dienste → Action.com → Optionen → Einstellungen** und ist beim Einrichten neuer sowie vorhandener Einträge aktiviert. Das Panel bündelt alle aktivierten, geladenen Ländershops; die Option kann pro Eintrag ausgeschaltet werden. Panel und Bonzugriff sind auf Home-Assistant-Administratoren beschränkt.
 
-Die Tabs **Neuheiten** und **Angebote** zeigen die tatsächlich als neu bzw. wöchentliches Angebot gekennzeichneten Produkte. Angebote sind nach aktueller und nächster Woche gruppiert. Suche, Kategorie-Filter und Sortierung nach Name, Kategorie oder Preis helfen beim Finden. **Alles** und die Produktalarm-Tabs zeigen, welche Produkte zu jedem Alarmprofil passen; der Tab-Name verwendet den Spitznamen oder ersatzweise den Anzeigenamen der verknüpften Home-Assistant-Person.
+Die Tabs **Neuheiten** und **Angebote** zeigen die tatsächlich als neu bzw. wöchentliches Angebot gekennzeichneten Produkte. Angebote sind nach aktueller und nächster Woche gruppiert und zeigen ihren Gültigkeitszeitraum. Jede Kachel zeigt Foto, Kurzbeschreibung (Größe, Inhalt, Varianten) und Preis, Angebote zusätzlich den regulären Preis und die Ersparnis. Suche, Sortierung nach Name, Preis oder größter Ersparnis und – sobald ein Produktalarm Kategorien beobachtet – ein Kategorie-Filter helfen beim Finden. Auf dem Handy stehen die Produkte in zwei Spalten. Im Kopf steht, wann der Katalog zuletzt aktualisiert wurde; **⟳** aktualisiert ihn. **Alles** und die Produktalarm-Tabs zeigen, welche Produkte zu jedem Alarmprofil passen; der Tab-Name verwendet den Spitznamen oder ersatzweise den Anzeigenamen der verknüpften Home-Assistant-Person.
 
 Unter **Produktalarme verwalten** lassen sich Profile direkt im Panel hinzufügen, bearbeiten und entfernen. Suchbegriffe werden als Chips gepflegt. Die Kategorieauswahl ist ein echter, eingerückter Baum: Die Checkbox einer Hauptkategorie wählt alle Nachfahren aus; einzelne Unterkategorien lassen sich danach gezielt abwählen oder ergänzen. Unvollständig gewählte Äste zeigen einen Zwischenzustand. Jeder Produktalarm lässt sich pausieren und fortsetzen, ohne seine Einstellungen zu löschen. Benachrichtigungsaktionen bleiben in den Optionen des Config Entry konfigurierbar.
 
@@ -255,7 +269,7 @@ Der Tab **Kassenbons** bleibt für einen geladenen Ländershop auch ohne Anmeldu
 
 Beide Karten werden beim Start von Home Assistant automatisch durch die Integration registriert. Eine manuelle Dashboard-Ressource ist nicht notwendig. Nach einem Update Browser bzw. Companion-App neu laden und eine Action.com-Karte über die Kartenauswahl hinzufügen oder YAML verwenden:
 
-Die Wochenangebote-Karte gruppiert Produkte nach Angebotswoche, zeigt Zeitraum und Prospekt-Link und bietet Textsuche, Kategorieauswahl, Sortierung sowie responsives Kachel- und Listenlayout.
+Die Wochenangebote-Karte gruppiert Produkte nach Angebotswoche, zeigt Zeitraum, Prospekt-Link sowie Preise mit regulärem Preis und Ersparnis und bietet Textsuche, Sortierung nach Name, Preis oder Ersparnis sowie responsives Kachel- und Listenlayout.
 
 ```yaml
 type: custom:action-weekly-deals-card

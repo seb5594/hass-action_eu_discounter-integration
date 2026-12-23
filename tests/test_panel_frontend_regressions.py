@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 FRONTEND = (
@@ -35,7 +36,7 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     setup = FRONTEND.parent / "__init__.py"
 
-    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.17.1"' in panel
+    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.23"' in panel
     assert 'button(this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts' in panel
     assert 'data-clear-receipts' not in panel
     assert 'dialog.setAttribute("role", "alertdialog")' in panel
@@ -55,8 +56,8 @@ def test_frontend_module_urls_are_versioned_to_bypass_home_assistant_cache() -> 
     assert "?v={INTEGRATION_VERSION}" in sidebar
     assert 'cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"' in setup
     assert 'category-tree.js?v={INTEGRATION_VERSION}' in assets
-    assert 'import "/action_eu_discounter/cards.js?v=2026.12.17.1";' in panel
-    assert "INTEGRATION_VERSION = \"2026.12.17.1\"" in version
+    assert 'import "/action_eu_discounter/cards.js?v=2026.12.23";' in panel
+    assert "INTEGRATION_VERSION = \"2026.12.23\"" in version
 
 
 def test_original_receipt_wordmark_has_intrinsic_size_and_brand_navy_color() -> None:
@@ -102,7 +103,7 @@ def test_panel_uses_a_versioned_custom_element_to_avoid_stale_registry() -> None
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     sidebar = (FRONTEND.parent / "sidebar_panel.py").read_text(encoding="utf-8")
 
-    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-17-1"' in panel
+    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-23"' in panel
     assert 'PANEL_NAME = f"action-com-panel-{INTEGRATION_VERSION.replace' in sidebar
     assert "Registering Action.com sidebar panel: element=%s module=%s" in sidebar
 
@@ -154,3 +155,28 @@ def test_weekly_deal_service_logs_actionable_tracebacks_and_card_logs_request_co
     assert '"Weekly offers request failed for Action.com entry %s"' in (
         services
     )
+
+
+def test_product_cards_show_prices_photos_and_descriptions() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+    cards = (FRONTEND / "action-cards.js").read_text(encoding="utf-8")
+    for source in (panel, cards):
+        # Photos are requested in card size instead of the website's 1920 px variant.
+        assert "t_digital_product_image" in source
+        assert re.search(r"\[256,\s*640\]", source)
+        # Offers show the regular price and the saving.
+        assert "hasRegularPrice" in source and "savingPercent" in source
+        # Action.com descriptions ("250 ml | Verschiedene Farben") are no categories.
+        assert "category_name" not in source
+    # A product without photo keeps the same card layout.
+    assert 'media.append(placeholderIcon())' in panel
+    assert 'node("div","🛍️","deal-image-placeholder")' in cards
+
+
+def test_panel_product_view_has_a_single_refresh_and_counted_storefronts() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+    assert 'toolbar.append(button(this.t.refresh' not in panel
+    assert "entryCount === 1 ? this.t.shop : this.t.shops" in panel
+    assert 'shop: "Ländershop verbunden", shops: "Ländershops verbunden"' in panel
+    # The category filter only appears when products carry category data.
+    assert "if (categories.size) toolbar.append(categoryFilter);" in panel
