@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-22T06:50:04Z",
+  "last_checked_utc": "2026-12-23T03:14:38Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -10,15 +10,31 @@
     },
     "homepage.moments": {
       "ok": true,
-      "note": "5 moment collections"
+      "note": "6 moment collections"
     },
     "weekly_deals.products": {
       "ok": true,
-      "note": "23 product cards"
+      "note": "23 products"
+    },
+    "weekly_deals.prices": {
+      "ok": true,
+      "note": "23/23 with price"
+    },
+    "weekly_deals.pagination": {
+      "ok": true,
+      "note": "next page: https://www.action.com/de-de/wochenangebote/?page=2"
     },
     "new_arrivals.products": {
       "ok": true,
-      "note": "24 product cards"
+      "note": "24 products"
+    },
+    "new_arrivals.prices": {
+      "ok": true,
+      "note": "24/24 with price"
+    },
+    "new_arrivals.pagination": {
+      "ok": true,
+      "note": "next page: https://www.action.com/de-de/neu/?page=2"
     },
     "recalls.cards": {
       "ok": true,
@@ -46,10 +62,10 @@
       "field_present": true,
       "current": {
         "promotion": {
-          "name": "Promo2026Week51",
-          "label": "16.12. bis 22.12.",
-          "startDate": "2026-12-16",
-          "endDate": "2026-12-22"
+          "name": "Promo2026Week52",
+          "label": "23.12. bis 29.12.",
+          "startDate": "2026-12-23",
+          "endDate": "2026-12-29"
         },
         "login_prompt": false,
         "content_types": [
@@ -61,10 +77,10 @@
       },
       "next": {
         "promotion": {
-          "name": "Promo2026Week52",
-          "label": "23.12. bis 29.12.",
-          "startDate": "2026-12-23",
-          "endDate": "2026-12-29"
+          "name": "Promo2026Week53",
+          "label": "30.12. bis 05.01.",
+          "startDate": "2026-12-30",
+          "endDate": "2027-01-05"
         },
         "login_prompt": false,
         "content_types": [
@@ -82,8 +98,8 @@
     }
   },
   "leaflet_probe": {
-    "pages": 34,
-    "publication": "action-pia-week-52-2026",
+    "pages": 31,
+    "publication": "action-pia-week-53-2026",
     "spreads": {
       "1": {
         "hotspots": 0,
