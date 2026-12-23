@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-23T03:14:38Z",
+  "last_checked_utc": "2026-12-23T06:12:50Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -114,8 +114,10 @@
           "availability",
           "customLabel0",
           "customLabel1",
+          "customLabel3",
           "customLabel4",
           "customLabel6",
+          "customLabel7",
           "customLabel9",
           "description",
           "discountedPrice",
