@@ -398,7 +398,7 @@ Action.com cookies, passwords, OAuth tokens, receipt payloads, or personal data 
   `browser_capture.py`, `bookmarklet_proxy.py`, `native_chromium.py`,
   `website_session.py`) and the `webhook` manifest dependency were removed after the
   HACS review. Do not reintroduce a Chromium launcher or webhook handler.
-- Version `2026.12.23` is synchronized in `manifest.json`, `version.py`,
+- Version `2026.12.23.1` is synchronized in `manifest.json`, `version.py`,
   frontend cache-busting URLs, and regression tests.
 - `AGENT.md` is the hand-off for all historical requirements, architecture rules,
   receipt/archive work, config-flow/product-alert work, sidebar work, release policy,
@@ -470,4 +470,29 @@ Changes in 2026.12.23:
 Measured result: 222/222 new arrivals and 161/161 current offers with price and photo,
 16/16 next-week offers with photo; first poll ~9 s, later polls ~5 s; about 70 KB per
 listing page compressed; parsing ~3 ms per page in the event loop.
+
+Release policy learned on 2026-12-23: the shared `hass-workflows` engine in `ci.yml` creates
+the tag and the GitHub release by itself when a push to `main` carries a new manifest
+version. Pushing to `main` with a version bump is the release; no manual tag is needed.
+
+## Receipts on phones, dark themes and receipt times (2026.12.23.1)
+
+- Receipts view on phones (`max-width: 700px`, `COMPACT_LAYOUT` in the panel): the list
+  and the selected receipt are shown one after the other, both in the page flow. The old
+  inner scroll boxes used `overscroll-behavior: contain`, which swallowed every swipe, so
+  the page could not be scrolled. Phones no longer preselect the newest receipt;
+  **← All receipts** returns to the list and scrolls back to the receipt that was open.
+  A detail answer that arrives after another receipt was chosen is ignored.
+- Receipt list times: `dateTime` from the receipt API does not reliably carry store time
+  (a receipt printed "um 14:38" in December came with 13:38). `purchase_time` now prefers
+  the clock time printed in `dateTimeFormat`, converts timestamps with an offset to
+  Home Assistant's time zone, and archived rows are corrected when they are read.
+- Dark themes: panel and Lovelace cards set a `dark-theme` host attribute from
+  `hass.themes.darkMode`. Product photos have transparent (sometimes white) backgrounds
+  and many products are nearly black, so they stay on a light plate, inset and dimmed,
+  with `mix-blend-mode: multiply` blending white backgrounds into it.
+- Hover effects are wrapped in `@media(hover:hover)`; touch screens kept them stuck after
+  a tap (a product title stayed highlighted after opening it).
+- Receipt table columns are aligned with child selectors; the old descendant selectors
+  right-aligned the article number under the quantity column.
 

@@ -36,7 +36,7 @@ def test_archive_clear_and_brand_icon_are_available_even_when_bootstrap_fails() 
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     setup = FRONTEND.parent / "__init__.py"
 
-    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.23"' in panel
+    assert 'src="/action_eu_discounter/brand/icon.png?v=2026.12.23.1"' in panel
     assert 'button(this._clearingReceipts ? this.t.clearingReceipts : this.t.clearReceipts' in panel
     assert 'data-clear-receipts' not in panel
     assert 'dialog.setAttribute("role", "alertdialog")' in panel
@@ -56,8 +56,8 @@ def test_frontend_module_urls_are_versioned_to_bypass_home_assistant_cache() -> 
     assert "?v={INTEGRATION_VERSION}" in sidebar
     assert 'cards_url = f"/action_eu_discounter/cards.js?v={INTEGRATION_VERSION}"' in setup
     assert 'category-tree.js?v={INTEGRATION_VERSION}' in assets
-    assert 'import "/action_eu_discounter/cards.js?v=2026.12.23";' in panel
-    assert "INTEGRATION_VERSION = \"2026.12.23\"" in version
+    assert 'import "/action_eu_discounter/cards.js?v=2026.12.23.1";' in panel
+    assert "INTEGRATION_VERSION = \"2026.12.23.1\"" in version
 
 
 def test_original_receipt_wordmark_has_intrinsic_size_and_brand_navy_color() -> None:
@@ -103,7 +103,7 @@ def test_panel_uses_a_versioned_custom_element_to_avoid_stale_registry() -> None
     panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
     sidebar = (FRONTEND.parent / "sidebar_panel.py").read_text(encoding="utf-8")
 
-    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-23"' in panel
+    assert 'const PANEL_ELEMENT = "action-com-panel-2026-12-23-1"' in panel
     assert 'PANEL_NAME = f"action-com-panel-{INTEGRATION_VERSION.replace' in sidebar
     assert "Registering Action.com sidebar panel: element=%s module=%s" in sidebar
 
@@ -180,3 +180,38 @@ def test_panel_product_view_has_a_single_refresh_and_counted_storefronts() -> No
     assert 'shop: "Ländershop verbunden", shops: "Ländershops verbunden"' in panel
     # The category filter only appears when products carry category data.
     assert "if (categories.size) toolbar.append(categoryFilter);" in panel
+
+
+def test_phone_receipts_scroll_with_the_page_and_open_one_at_a_time() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+    phone_rules = re.search(r"@media\(max-width:700px\)\{(.*?)\}\n", panel).group(1)
+
+    # Inner scroll boxes with overscroll containment swallowed every swipe on phones.
+    assert ".receipt-master,.receipt-detail,.receipt-list{max-height:none;overflow:visible;overscroll-behavior:auto}" in phone_rules
+    assert ".receipt-layout.showing-detail .receipt-master,.receipt-layout:not(.showing-detail) .receipt-detail{display:none}" in phone_rules
+    assert '"btn back-to-list"' in panel and "closeReceipt()" in panel
+    assert 'const COMPACT_LAYOUT = "(max-width: 700px)";' in panel
+    assert "this._selectedReceipt = isCompactLayout() ? null : this._receiptRows[0] || null;" in panel
+    assert "if (receiptKey(row) !== receiptKey(this._selectedReceipt)) return;" in panel
+
+
+def test_receipt_table_aligns_only_its_own_columns() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+
+    # Descendant selectors also hit the article number inside the first column.
+    assert ".receipt-line-detail span:last-child" not in panel
+    assert ".receipt-line-detail>:last-child" in panel
+    assert ".receipt-grand>:nth-child(2)" in panel
+
+
+def test_photos_get_a_dimmed_plate_in_dark_themes_and_hover_needs_a_pointer() -> None:
+    panel = (FRONTEND / "action-panel.js").read_text(encoding="utf-8")
+    cards = (FRONTEND / "action-cards.js").read_text(encoding="utf-8")
+
+    for source in (panel, cards):
+        assert re.search(r'toggleAttribute\("dark-theme",\s*Boolean\((?:value|h)\?\.themes\?\.darkMode\)\)', source)
+        assert "mix-blend-mode:multiply" in source
+        assert "@media(hover:hover)" in source
+    assert ":host([dark-theme]) .product-media{" in panel
+    assert ":host([dark-theme]) .deal-image-shell {" in cards
+    assert not re.search(r"^\s*\.product:hover", panel, re.MULTILINE)

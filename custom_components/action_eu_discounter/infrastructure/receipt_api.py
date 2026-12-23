@@ -138,16 +138,49 @@ def _store_fields(store):
     }
 
 
-def _purchase_time(value):
-    """Return the server-provided local purchase time without inventing a timezone."""
-    if not value:
+# Action.com prints the purchase moment in the shopper's language, for example
+# "Mittwoch, 23. Dezember 2026 um 14:38". Every storefront language uses a 24-hour
+# clock with a colon, while dates use dots, slashes or words.
+_PRINTED_CLOCK_RE = re.compile(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?![\d:])")
+
+
+def printed_purchase_time(formatted) -> str | None:
+    """Return the clock time printed in Action's localized purchase date, if any."""
+    matches = _PRINTED_CLOCK_RE.findall(_text(formatted)) if formatted else []
+    if not matches:
         return None
+    hour, minute = matches[-1]
+    return f"{int(hour):02d}:{minute}"
+
+
+def _purchase_time(value, formatted=None):
+    """Return the purchase time as printed on the receipt (store time).
+
+    The printed ``dateTimeFormat`` comes first: the machine-readable ``dateTime`` does
+    not reliably carry store time (a receipt printed at 14:38 in December came with
+    13:38). Without a printed time, a timestamp with an offset is converted to the
+    local time zone and one without an offset is taken as it is.
+    """
+    printed = printed_purchase_time(formatted)
+    if printed or not value:
+        return printed
     raw = _text(value)
     try:
         parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
     except ValueError:
         return raw[11:16] if len(raw) >= 16 and raw[10] in "T " else None
+    if parsed.tzinfo is not None:
+        parsed = _as_local_time(parsed)
     return parsed.strftime("%H:%M")
+
+
+def _as_local_time(moment: datetime) -> datetime:
+    """Convert to Home Assistant's time zone, or the system zone outside of it."""
+    try:
+        from homeassistant.util import dt as dt_util
+    except ImportError:
+        return moment.astimezone()
+    return dt_util.as_local(moment)
 
 
 def _barcode(obj):
@@ -206,7 +239,7 @@ def parse_summary(obj):
             receipt_id=str(obj["id"]), purchase_date=purchase,
             weekday_label=purchase.strftime("%A"), store_name=str(store["name"]),
             total_amount=amount, currency=price.get("currency"),
-            purchase_time=_purchase_time(obj.get("dateTime")),
+            purchase_time=_purchase_time(obj.get("dateTime"), obj.get("dateTimeFormat")),
             date_time_format=_text(obj.get("dateTimeFormat")) or None,
             formatted_total_amount=_text(
                 (price.get("format") if isinstance(price.get("format"), dict) else {}).get("total")
@@ -254,8 +287,10 @@ def parse_detail(summary, obj):
     if obj.get("dateTime") or isinstance(obj.get("store"), dict):
         store = obj.get("store") if isinstance(obj.get("store"), dict) else {}
         updates = _store_fields(store)
-        if obj.get("dateTime"):
-            updates["purchase_time"] = _purchase_time(obj.get("dateTime"))
+        if obj.get("dateTime") or obj.get("dateTimeFormat"):
+            updates["purchase_time"] = _purchase_time(
+                obj.get("dateTime"), obj.get("dateTimeFormat") or summary.date_time_format
+            )
         if obj.get("dateTimeFormat"):
             updates["date_time_format"] = _text(obj.get("dateTimeFormat"))
         price = obj.get("price") if isinstance(obj.get("price"), dict) else {}

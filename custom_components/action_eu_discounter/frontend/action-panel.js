@@ -1,4 +1,4 @@
-import "/action_eu_discounter/cards.js?v=2026.12.23";
+import "/action_eu_discounter/cards.js?v=2026.12.23.1";
 
 // Home Assistant's hass.callApi prepends /api/ itself.
 const API = "action_eu_discounter/panel";
@@ -29,7 +29,7 @@ const copy = {
     date: "Datum", time: "Uhrzeit", quantity: "Menge", price: "Preis", total: "Gesamt",
     receiptNo: "Kassenbon-Nr.", payment: "Zahlungsart", customerCard: "Kundenkarte", vat: "MwSt.",
     included: "Inkl.", excluded: "Exkl.", noSelection: "Wähle links einen Kassenbon aus.",
-    original: "Original Bon", openOriginal: "Originalbon ansehen", app: "Action App",
+    original: "Original Bon", openOriginal: "Originalbon ansehen", app: "Action App", allReceipts: "Alle Kassenbons",
     qr: "QR-Code", noQr: "Für diesen Bon wurde kein QR-Code geliefert.",
     progress: "Bons durchsucht", matches: "Treffer", scanning: "Treffer erscheinen während der Suche.",
     failed: "Einige Bons konnten nicht geladen werden. Die übrigen Treffer bleiben sichtbar.",
@@ -67,7 +67,7 @@ const copy = {
     date: "Date", time: "Time", quantity: "Qty", price: "Price", total: "Total",
     receiptNo: "Receipt no.", payment: "Payment", customerCard: "Customer card", vat: "VAT",
     included: "Incl.", excluded: "Excl.", noSelection: "Choose a receipt from the list.",
-    original: "Original receipt", openOriginal: "View original receipt", app: "Action App",
+    original: "Original receipt", openOriginal: "View original receipt", app: "Action App", allReceipts: "All receipts",
     qr: "QR code", noQr: "No QR code was supplied for this receipt.",
     progress: "Receipts scanned", matches: "Matches", scanning: "Matches appear as the search progresses.",
     failed: "Some receipts could not be loaded. Other matches remain visible.",
@@ -93,7 +93,7 @@ const css = `
   h1{font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.15;margin:0;font-weight:760;letter-spacing:-.02em}
   .sub{margin-top:4px;color:var(--secondary-text-color);font-size:.88rem}
   .icon-btn,.btn{min-height:42px;padding:9px 14px;border:1px solid var(--divider-color);border-radius:14px;background:var(--card-background-color);color:var(--primary-text-color);font-weight:650;transition:transform .15s ease,background .15s ease,border-color .15s ease}
-  .btn:hover,.icon-btn:hover{transform:translateY(-1px);border-color:var(--primary-color)}.btn.primary{border:0;background:#123d88;color:#fff}.btn.tonal{background:color-mix(in srgb,var(--primary-color) 12%,var(--card-background-color));color:var(--primary-color);border-color:transparent}.btn.danger{color:var(--error-color)}.btn:disabled{opacity:.55;cursor:default;transform:none}
+  .btn.primary{border:0;background:#123d88;color:#fff}.btn.tonal{background:color-mix(in srgb,var(--primary-color) 12%,var(--card-background-color));color:var(--primary-color);border-color:transparent}.btn.danger{color:var(--error-color)}.btn:disabled{opacity:.55;cursor:default;transform:none}
   .tabs{display:flex;gap:7px;overflow:auto;padding:3px 1px 12px;border-bottom:1px solid var(--divider-color);scrollbar-width:thin}
   .tab{flex:none;padding:10px 16px;border:0;border-radius:999px;background:transparent;color:var(--secondary-text-color);font-weight:680;white-space:nowrap}
   .tab.active{background:#123d88;color:#fff;box-shadow:0 4px 14px #123d8824}
@@ -113,24 +113,29 @@ const css = `
   .product-groups{display:grid;gap:18px}.group{display:grid;gap:11px}.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px}.group-head h2{margin:0;font-size:1.12rem}.muted{color:var(--secondary-text-color);font-size:.84rem}
   .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:13px}
   .product{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--divider-color);border-radius:20px;background:var(--card-background-color);box-shadow:0 2px 8px #00000007;transition:transform .16s ease,box-shadow .16s ease;content-visibility:auto;contain-intrinsic-size:310px}
-  .product:hover{transform:translateY(-2px);box-shadow:0 10px 25px #00000012}
   .product-media{position:relative;display:flex;align-items:center;justify-content:center;height:166px;padding:12px;background:linear-gradient(145deg,#f3f6fb,#fff)}.product-media img{display:block;width:100%;height:100%;object-fit:contain}.product-media .placeholder{width:52px;height:52px;fill:#b7c3d4}
   .saving{position:absolute;top:10px;left:10px;padding:4px 8px;border-radius:999px;background:#d97913;color:#fff;font-size:.76rem;font-weight:760;font-variant-numeric:tabular-nums}
-  .product-main{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:14px;flex:1}.product-title{font-weight:680;line-height:1.35;overflow-wrap:anywhere;hyphens:auto;color:var(--primary-text-color);text-decoration:none}.product-title:hover{color:var(--primary-color)}.product-desc{color:var(--secondary-text-color);font-size:.8rem;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .product-main{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:14px;flex:1}.product-title{font-weight:680;line-height:1.35;overflow-wrap:anywhere;hyphens:auto;color:var(--primary-text-color);text-decoration:none}.product-desc{color:var(--secondary-text-color);font-size:.8rem;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .product-foot{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-top:auto}.price{display:grid;justify-items:end;gap:1px;text-align:right}.price-regular{color:var(--secondary-text-color);font-size:.8rem;font-variant-numeric:tabular-nums}.price-unit{color:var(--secondary-text-color);font-size:.72rem}.product-price{font-size:1.05rem;font-weight:760;font-variant-numeric:tabular-nums}.product-price.offer{color:#d97913}.product-code{color:var(--secondary-text-color);font-size:.78rem}
+  @media(hover:hover){.btn:hover,.icon-btn:hover{transform:translateY(-1px);border-color:var(--primary-color)}.product:hover{transform:translateY(-2px);box-shadow:0 10px 25px #00000012}.product-title:hover{color:var(--primary-color)}.receipt-row:hover{background:var(--secondary-background-color)}}
+  /* Dark themes: photos sit on a dimmed, inset plate instead of a bright white band. The
+     photos have transparent or white backgrounds ("multiply" blends white into the plate),
+     and many products are too dark to stand on the dark card itself. */
+  :host([dark-theme]) .product-media{margin:8px 8px 0;border-radius:14px;background:radial-gradient(circle at 50% 38%,#e8ecf1,#cdd4dd);isolation:isolate}
+  :host([dark-theme]) .product-media img{mix-blend-mode:multiply}:host([dark-theme]) .product-media .placeholder{fill:#8793a5}
   .empty,.notice{padding:24px;border:1px dashed var(--divider-color);border-radius:18px;color:var(--secondary-text-color);text-align:center;background:var(--card-background-color)}
   .receipt-layout{display:grid;grid-template-columns:minmax(290px,390px) minmax(0,1fr);gap:16px;height:calc(100dvh - 220px);min-height:480px;max-height:1100px}
   .receipt-master,.receipt-detail{min-width:0;min-height:0;border:1px solid var(--divider-color);border-radius:20px;background:var(--card-background-color);overflow:hidden}
   .receipt-master{display:flex;flex-direction:column}.receipt-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-bottom:1px solid var(--divider-color)}.receipt-search input{width:100%}.receipt-actions{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--divider-color)}.receipt-actions .danger{color:var(--error-color)}.receipt-list{overflow:auto;overscroll-behavior:contain;padding:9px;scrollbar-width:thin}
   .receipt-row{display:grid;width:100%;gap:5px;margin:0 0 8px;padding:12px 12px;border:1px solid transparent;border-radius:15px;background:transparent;color:inherit;text-align:left;transition:background .16s ease,border-color .16s ease;content-visibility:auto;contain-intrinsic-size:78px}
-  .receipt-row:hover{background:var(--secondary-background-color)}.receipt-row.active{border-color:#6792ef;background:color-mix(in srgb,#1d4d93 12%,var(--card-background-color));box-shadow:inset 3px 0 #3673df}
-  .receipt-mainline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}.receipt-info{min-width:0;display:grid;gap:4px}.receipt-date-place{min-width:0}.receipt-date{display:block;color:var(--secondary-text-color);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.receipt-total{font-weight:760;font-variant-numeric:tabular-nums;white-space:nowrap;align-self:center}.receipt-street{color:var(--secondary-text-color);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.receipt-source{font-size:.7rem;color:#64748b}
+  .receipt-row.active{border-color:#6792ef;background:color-mix(in srgb,#1d4d93 12%,var(--card-background-color));box-shadow:inset 3px 0 #3673df}
+  .receipt-mainline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}.receipt-date{min-width:0;font-size:.9rem;font-weight:620;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.receipt-total{font-weight:760;font-variant-numeric:tabular-nums;white-space:nowrap}.receipt-place{min-width:0;color:var(--secondary-text-color);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.receipt-source{font-size:.7rem;color:#64748b}
   .receipt-detail{overflow:auto;overscroll-behavior:contain;padding:clamp(12px,2vw,24px);animation:receipt-enter .22s ease-out}.receipt-empty{height:100%;display:grid;place-items:center;color:var(--secondary-text-color);text-align:center;padding:24px}
   @keyframes receipt-enter{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-  .detail-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:13px}.detail-toolbar .app-link{justify-self:start}.detail-toolbar h2{margin:0;font-size:1.08rem;white-space:nowrap}.detail-toolbar .actions{justify-self:end;display:flex;gap:6px}
+  .detail-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:13px}.detail-toolbar .app-link{justify-self:start}.detail-toolbar h2{margin:0;font-size:1.08rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.detail-toolbar .actions .btn{white-space:nowrap}.detail-toolbar .actions{justify-self:end;display:flex;gap:6px}.back-to-list{display:none}
   .receipt-paper{width:min(100%,760px);margin:0 auto;padding:clamp(18px,3vw,34px);display:grid;gap:15px;background:#fff;color:#161616;border-radius:8px;box-shadow:0 4px 20px #172b4419;font-family:Arial,Helvetica,sans-serif;line-height:1.38}
   .receipt-logo{display:flex;justify-content:center;padding:4px 0 10px}.receipt-logo svg{width:min(34vw,190px);height:auto}.receipt-store{display:grid;gap:4px;text-align:center;padding-bottom:16px}.receipt-store strong{font-size:1.1rem}.receipt-store span{font-size:.88rem;color:#555}
-  .receipt-table{display:grid;border-top:1px solid #dedede}.receipt-head,.receipt-line-detail,.receipt-grand{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(72px,auto);gap:10px;align-items:start}.receipt-head{padding:9px 0;border-bottom:1px solid #ddd;font-weight:700;font-size:.83rem}.receipt-head span:nth-child(2),.receipt-line-detail span:nth-child(2),.receipt-grand span:nth-child(2){text-align:center}.receipt-head span:last-child,.receipt-line-detail span:last-child,.receipt-grand span:last-child{text-align:right;white-space:nowrap}
+  .receipt-table{display:grid;border-top:1px solid #dedede}.receipt-head,.receipt-line-detail,.receipt-grand{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(72px,auto);gap:10px;align-items:start}.receipt-head{padding:9px 0;border-bottom:1px solid #ddd;font-weight:700;font-size:.83rem}.receipt-head>:nth-child(2),.receipt-line-detail>:nth-child(2),.receipt-grand>:nth-child(2){text-align:center}.receipt-head>:last-child,.receipt-line-detail>:last-child,.receipt-grand>:last-child{text-align:right;white-space:nowrap}
   .receipt-line-detail{padding:10px 0;border-bottom:1px solid #eee}.receipt-item-copy{display:grid;gap:2px}.receipt-item-code{font-size:.8rem;color:#777}.receipt-price-offer{color:#d97913;font-weight:700}.receipt-grand{padding:12px 0;border-top:1px solid #ccc;font-weight:750}.receipt-meta{display:grid;gap:8px;padding-top:5px}.receipt-meta-row{display:flex;justify-content:space-between;gap:12px}.receipt-meta-row span{color:#555}.receipt-vat{display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:6px 7px;color:#717171;font-size:.75rem}.receipt-vat>*{text-align:right}.receipt-vat>*:nth-child(4n+1){text-align:left}.receipt-note{padding:13px 15px;border:2px solid #61934d;border-radius:12px;color:#477d38;font-size:.86rem}.receipt-qr{display:grid;justify-items:center;gap:9px;padding-top:2px;text-align:center}.receipt-qr img{width:min(58vw,280px);height:auto;padding:10px;border:1px solid #edf0f3;border-radius:18px;background:#fff}.receipt-thanks{text-align:center;font-weight:750;margin:4px 0 0}.receipt-footer{text-align:center;margin:0;font-size:.87rem}.receipt-match{outline:2px solid #4d86dc;outline-offset:3px;border-radius:6px}
   .progress{display:flex;align-items:center;gap:8px;padding:0 12px 11px;color:var(--secondary-text-color);font-size:.82rem}.progress:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary-color);animation:pulse 1.1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3;transform:scale(.7)}}
   .overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:#0b1524a6;backdrop-filter:blur(7px)}.dialog{width:min(760px,100%);max-height:min(92dvh,1000px);overflow:auto;border:1px solid var(--divider-color);border-radius:24px;background:var(--card-background-color);box-shadow:0 24px 70px #0005;padding:clamp(16px,3vw,28px);animation:receipt-enter .18s ease-out}
@@ -139,8 +144,8 @@ const css = `
   action-receipts-card.modal-host{position:fixed;inset:0;width:100vw;height:100dvh;z-index:1300;pointer-events:none}
   action-receipts-card.modal-host.modal-open,action-receipts-card.modal-host.modal-open *{pointer-events:auto}
   @media(max-width:900px){.receipt-layout{grid-template-columns:minmax(250px,340px) minmax(0,1fr)}}
-  @media(max-width:700px){.app{padding:12px}.top{margin-bottom:10px;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px}.top .brand{gap:7px}.brand-mark{width:40px;height:40px;border-radius:12px}.brand h1{font-size:1.08rem}.brand .sub{font-size:.72rem}.top-actions{width:auto;gap:4px}.top-actions .icon-btn{min-width:40px;padding:7px}.toolbar input.field{flex:1 1 100%;width:100%}.toolbar select.field{flex:1 1 calc(50% - 6px);width:calc(50% - 6px);max-width:none}.toolbar .spacer{display:none}.toolbar>.btn{flex:1 1 calc(50% - 6px)}.receipt-layout{height:auto;max-height:none;min-height:0;grid-template-columns:1fr;gap:10px}.receipt-master{height:auto;max-height:46dvh;min-height:230px}.receipt-list{max-height:33dvh}.receipt-detail{min-height:0;padding:10px}.detail-toolbar{grid-template-columns:1fr auto}.detail-toolbar h2{grid-column:1/-1;grid-row:1;text-align:center}.detail-toolbar .app-link{grid-column:1;grid-row:2}.detail-toolbar .actions{grid-column:2;grid-row:2}.receipt-paper{width:100%;padding:14px;border-radius:10px}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{border-radius:16px}.product-main{padding:10px;gap:5px}.product-title{font-size:.9rem}.product-foot{flex-direction:column;align-items:stretch;gap:2px}.price{justify-items:start;text-align:left}.saving{top:7px;left:7px}}
-  @media(max-width:420px){.tabs{margin-inline:-12px;padding-inline:12px}.receipt-row{padding:10px}.receipt-date{font-size:.82rem}.receipt-place{font-size:.78rem}.receipt-total{font-size:.9rem}.receipt-paper{padding:16px}.receipt-head,.receipt-line-detail,.receipt-grand{grid-template-columns:minmax(0,1fr) 44px minmax(64px,auto);gap:6px}.receipt-vat{font-size:.66rem;gap:5px 4px}.product-media{height:135px}}
+  @media(max-width:700px){.app{padding:12px}.top{margin-bottom:10px;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px}.top .brand{gap:7px}.brand-mark{width:40px;height:40px;border-radius:12px}.brand h1{font-size:1.08rem}.brand .sub{font-size:.72rem}.top-actions{width:auto;gap:4px}.top-actions .icon-btn{min-width:40px;padding:7px}.toolbar input.field{flex:1 1 100%;width:100%}.toolbar select.field{flex:1 1 calc(50% - 6px);width:calc(50% - 6px);max-width:none}.toolbar .spacer{display:none}.toolbar>.btn{flex:1 1 calc(50% - 6px)}.receipt-layout{display:block;height:auto;max-height:none;min-height:0}.receipt-layout.showing-detail .receipt-master,.receipt-layout:not(.showing-detail) .receipt-detail{display:none}.receipt-master,.receipt-detail,.receipt-list{max-height:none;overflow:visible;overscroll-behavior:auto}.receipt-detail{padding:10px}.detail-toolbar{display:flex;flex-wrap:wrap;gap:8px}.detail-toolbar .back-to-list{display:inline-flex;align-items:center;margin-right:auto}.detail-toolbar h2{display:none}.detail-toolbar .app-link{white-space:nowrap;padding:0 4px}.detail-toolbar .actions{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr}.receipt-paper{width:100%;padding:14px;border-radius:10px}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{border-radius:16px}.product-main{padding:10px;gap:5px}.product-title{font-size:.9rem}.product-foot{flex-direction:column;align-items:stretch;gap:2px}.price{justify-items:start;text-align:left}.saving{top:7px;left:7px}}
+  @media(max-width:420px){.tabs{margin-inline:-12px;padding-inline:12px}.receipt-row{padding:10px}.receipt-date{font-size:.86rem}.receipt-total{font-size:.9rem}.receipt-paper{padding:16px}.receipt-head,.receipt-line-detail,.receipt-grand{grid-template-columns:minmax(0,1fr) 44px minmax(64px,auto);gap:6px}.receipt-vat{font-size:.66rem;gap:5px 4px}.product-media{height:135px}}
   @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 `;
 
@@ -189,6 +194,11 @@ const placeholderIcon = () => {
 const hasRegularPrice = (item) => item.price != null && item.regular_price != null && Number(item.regular_price) > Number(item.price);
 // Rounded saving in percent; 0 when there is no usable regular price.
 const savingPercent = (item) => hasRegularPrice(item) ? Math.round((1 - Number(item.price) / Number(item.regular_price)) * 100) : 0;
+// Phones show the receipt list and a single receipt one after the other (see the
+// max-width:700px rules above); wider screens show both side by side.
+const COMPACT_LAYOUT = "(max-width: 700px)";
+const isCompactLayout = () => Boolean(window.matchMedia?.(COMPACT_LAYOUT).matches);
+const receiptKey = (row) => `${row?.entry_id}:${row?.receipt_id}`;
 const folded = (value) => String(value || "").toLocaleLowerCase().replaceAll("ß", "ss");
 const errorText = (error) => {
   const status = error?.status ?? error?.statusCode ?? error?.status_code ?? error?.response?.status;
@@ -250,6 +260,7 @@ class ActionComPanel extends HTMLElement {
   set hass(value) {
     this._hass = value;
     this._language = (value?.language || "en").split("-")[0];
+    this.toggleAttribute("dark-theme", Boolean(value?.themes?.darkMode));
     if (this._receiptHost) this._receiptHost.hass = value;
     this._scheduleBootstrap();
   }
@@ -454,7 +465,7 @@ class ActionComPanel extends HTMLElement {
       : this._loading
         ? (this._language === "de" ? "Ländershops werden geladen …" : "Loading storefronts …")
         : (this._language === "de" ? "Verbindung fehlgeschlagen" : "Connection failed");
-    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.23" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
+    root.innerHTML = `<style>${css}</style><main class="app"><header class="top"><div class="brand"><div class="brand-mark"><img src="/action_eu_discounter/brand/icon.png?v=2026.12.23.1" alt="Action.com"></div><div><h1>${this.t.title}</h1><div class="sub">${shopStatus}</div></div></div><div class="top-actions"><button class="icon-btn" data-refresh type="button" title="${this.t.refresh}" aria-label="${this.t.refresh}">${this._refreshing ? "⟳ …" : "⟳"}</button></div></header><nav class="tabs" role="tablist"></nav><section class="content" id="content"></section></main>`;
     this.shadowRoot.replaceChildren(...root.childNodes);
     const sidebarToggle = button("☰", () => {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
@@ -722,7 +733,7 @@ class ActionComPanel extends HTMLElement {
 
   renderReceipts(content) {
     if (!this._receiptsLoaded && !this._receiptsLoading) this.loadReceiptSummaries();
-    const layout = el("div", undefined, "receipt-layout");
+    const layout = el("div", undefined, "receipt-layout" + (this._selectedReceipt ? " showing-detail" : ""));
     const master = el("section", undefined, "receipt-master");
     const searchForm = el("form", undefined, "receipt-search");
     const input = el("input", undefined, "field"); input.type = "search"; input.placeholder = this.t.searchReceipts; input.value = this._receiptQuery; input.dataset.focusKey = "receipts";
@@ -827,8 +838,9 @@ class ActionComPanel extends HTMLElement {
       const result = await this.api("GET", { action: "receipts" });
       this._receiptRows = [...(result.receipts || [])];
       this._receiptsLoaded = true;
-      if (!this._receiptRows.some((row) => row.entry_id === this._selectedReceipt?.entry_id && row.receipt_id === this._selectedReceipt?.receipt_id)) {
-        this._selectedReceipt = this._receiptRows[0] || null;
+      if (!this._receiptRows.some((row) => receiptKey(row) === receiptKey(this._selectedReceipt))) {
+        // Wide screens open the newest receipt next to the list; phones start with the list.
+        this._selectedReceipt = isCompactLayout() ? null : this._receiptRows[0] || null;
         this._receiptDetail = null;
       }
       if (this._selectedReceipt && !this._receiptDetail) await this.loadReceipt(this._selectedReceipt, false);
@@ -844,17 +856,14 @@ class ActionComPanel extends HTMLElement {
   receiptRow(row) {
     const active = this._selectedReceipt && this._selectedReceipt.receipt_id === row.receipt_id && this._selectedReceipt.entry_id === row.entry_id;
     const buttonRow = button(undefined, () => this.selectReceipt(row), "receipt-row" + (active ? " active" : ""));
+    buttonRow.dataset.receipt = receiptKey(row);
     const line = el("div", undefined, "receipt-mainline");
-    const info = el("div", undefined, "receipt-info");
-    const labels = el("div", undefined, "receipt-date-place");
-    const dateTime = [this.formatDate(row.purchase_date), row.purchase_time].filter(Boolean).join(" ");
-    const place = [row.store_postal_code, row.store_city || row.store_name].filter(Boolean).join(" ");
-    labels.append(el("span", `📅 ${dateTime}${place ? ` · 📍 ${place}` : ""}`, "receipt-date"));
-    const total = el("span", this.money(row.total_amount, row.currency), "receipt-total");
+    const dateTime = [this.formatDate(row.purchase_date), row.purchase_time].filter(Boolean).join(" · ");
+    line.append(el("span", `📅 ${dateTime}`, "receipt-date"), el("span", this.money(row.total_amount, row.currency), "receipt-total"));
+    buttonRow.append(line);
     const street = row.store_street || (row.store_address ? String(row.store_address).split(",")[0].trim() : "");
-    info.append(labels);
-    if (street) info.append(el("span", street, "receipt-street"));
-    line.append(info, total); buttonRow.append(line);
+    const place = [row.store_city || row.store_name, street].filter(Boolean).join(" · ");
+    if (place) buttonRow.append(el("span", `📍 ${place}`, "receipt-place"));
     if (row.archived) buttonRow.append(el("span", this.t.archive, "receipt-source"));
     return buttonRow;
   }
@@ -864,7 +873,20 @@ class ActionComPanel extends HTMLElement {
     this._receiptDetail = null;
     this._loadingReceipt = true;
     this.render();
+    // On phones the receipt takes the place of the list; start reading at its top.
+    if (isCompactLayout()) this.shadowRoot.querySelector(".receipt-layout")?.scrollIntoView({ block: "start" });
     await this.loadReceipt(row, true);
+  }
+
+  closeReceipt() {
+    const key = receiptKey(this._selectedReceipt);
+    this._selectedReceipt = null;
+    this._receiptDetail = null;
+    this._loadingReceipt = false;
+    this.render();
+    // Return to the receipt that was open instead of the top of a long list.
+    const row = [...this.shadowRoot.querySelectorAll(".receipt-row")].find((item) => item.dataset.receipt === key);
+    row?.scrollIntoView({ block: "center" });
   }
 
   async loadReceipt(row, rerender = true) {
@@ -872,9 +894,11 @@ class ActionComPanel extends HTMLElement {
       const detail = await this.api("GET", {
         action: "receipt", entry_id: row.entry_id, receipt_id: row.receipt_id, include_qr: "true",
       });
-      this._receiptDetail = detail;
       this._receiptHost?._details?.set(row.receipt_id, detail);
       this._receiptHost?._details?.set(`${row.entry_id}:${row.receipt_id}`, detail);
+      // A slow answer must not show up under a receipt chosen in the meantime.
+      if (receiptKey(row) !== receiptKey(this._selectedReceipt)) return;
+      this._receiptDetail = detail;
       this._loadingReceipt = false;
       if (rerender && this._tab === "receipts") this.render();
     } catch (error) {
@@ -909,11 +933,11 @@ class ActionComPanel extends HTMLElement {
         const status = await this.api("GET", { action: "search_status", job_id: jobId });
         this._job = status;
         done = Boolean(status.done);
-        if (status.matches?.length && !this._selectedReceipt) this._selectedReceipt = status.matches[0];
+        if (status.matches?.length && !this._selectedReceipt && !isCompactLayout()) this._selectedReceipt = status.matches[0];
         this.render();
         if (!done) await new Promise((resolve) => setTimeout(resolve, 600));
       }
-      if (generation === this._jobGeneration && this._job?.matches?.length) {
+      if (generation === this._jobGeneration && this._job?.matches?.length && !isCompactLayout()) {
         this._selectedReceipt = this._job.matches[0];
         await this.loadReceipt(this._selectedReceipt, false);
       }
@@ -928,6 +952,7 @@ class ActionComPanel extends HTMLElement {
 
   renderReceiptDetail(container, row, detail) {
     const header = el("div", undefined, "detail-toolbar");
+    header.append(button(`← ${this.t.allReceipts}`, () => this.closeReceipt(), "btn back-to-list"));
     const appUrl = safeActionUrl(detail.detail_url || row.detail_url);
     if (appUrl) {
       const appLink = el("a", `↗ ${this.t.app}`, "app-link"); appLink.href = appUrl; appLink.target = "_blank"; appLink.rel = "noopener noreferrer"; header.append(appLink);
@@ -1205,7 +1230,7 @@ class ActionComPanel extends HTMLElement {
 // Home Assistant keeps the custom-element registry alive while navigating
 // between sidebar pages. A versioned tag guarantees that a newly installed
 // integration release cannot be shadowed by an older ActionComPanel class.
-const PANEL_ELEMENT = "action-com-panel-2026-12-23";
+const PANEL_ELEMENT = "action-com-panel-2026-12-23-1";
 if (!customElements.get(PANEL_ELEMENT)) customElements.define(PANEL_ELEMENT, ActionComPanel);
 // Keep the legacy tag available for an already registered panel until HA
 // applies the versioned sidebar configuration.

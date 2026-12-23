@@ -1,6 +1,6 @@
 """Synthetic account API fixtures; no personal receipts or cookies."""
 import asyncio
-from datetime import date
+from datetime import date, timedelta, timezone
 from unittest.mock import AsyncMock
 
 import pytest
@@ -14,6 +14,7 @@ from custom_components.action_eu_discounter.infrastructure.receipt_api import (
     number,
     parse_detail,
     parse_summary,
+    printed_purchase_time,
 )
 from custom_components.action_eu_discounter.infrastructure.receipt_urls import receipt_detail_url
 
@@ -472,3 +473,42 @@ def test_blank_query_and_scan_diagnostics():
         assert empty.scanned_receipts == empty.scanned_items == 0
         assert not empty.hits
     asyncio.run(run())
+
+
+def test_list_shows_the_purchase_time_printed_on_the_receipt():
+    # Seen live: the raw timestamp was an hour behind the time Action printed.
+    summary = parse_summary({
+        "id": "utc-stamp",
+        "dateTime": "2026-12-23T13:38:00Z",
+        "dateTimeFormat": "Mittwoch, 23. Dezember 2026 um 14:38",
+        "store": {"name": "Offenbach am Main"},
+        "price": {"total": 12.43, "currency": "EUR"},
+    })
+    assert summary.purchase_time == "14:38"
+    assert summary.purchase_date == date(2026, 12, 23)
+
+
+@pytest.mark.parametrize(("printed", "expected"), [
+    ("woensdag 23 december 2026 om 9:05", "09:05"),
+    ("mercredi 23 décembre 2026 à 14:38", "14:38"),
+    ("23.12.2026 14:38:59", "14:38"),
+    ("23. Dezember 2026", None),
+    (None, None),
+])
+def test_printed_purchase_time_reads_every_storefront_language(printed, expected):
+    assert printed_purchase_time(printed) == expected
+
+
+def test_timestamp_with_offset_is_shown_in_local_time(monkeypatch):
+    from custom_components.action_eu_discounter.infrastructure import receipt_api
+
+    monkeypatch.setattr(
+        receipt_api, "_as_local_time",
+        lambda moment: moment.astimezone(timezone(timedelta(hours=1))),
+    )
+    summary = parse_summary({
+        "id": "offset-only", "dateTime": "2026-12-23T13:38:00Z",
+        "store": {"name": "Offenbach"}, "price": {"total": 1, "currency": "EUR"},
+    })
+    assert summary.purchase_time == "14:38"
+

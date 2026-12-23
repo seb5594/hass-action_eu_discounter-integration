@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 
 from ..const import DOMAIN
 from ..domain.models import DigitalReceiptSummary
+from .receipt_api import printed_purchase_time
 
 SCHEMA_VERSION = 2
 RETENTION_YEARS = 2
@@ -102,7 +103,9 @@ def summary_from_record(record: dict[str, Any]) -> DigitalReceiptSummary:
         # part of the archived receipt itself.
         detail_url="",
         store_id=record.get("store_id"),
-        purchase_time=record.get("purchase_time"),
+        # Older versions stored the time from the raw timestamp; the printed one wins.
+        purchase_time=printed_purchase_time(record.get("date_time_format"))
+        or record.get("purchase_time"),
         store_street=record.get("store_street"),
         store_postal_code=record.get("store_postal_code"),
         store_city=record.get("store_city"),

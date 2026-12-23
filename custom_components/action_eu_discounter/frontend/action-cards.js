@@ -181,7 +181,7 @@ const css = `
   .deal-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));gap:12px}
   .deal-card {padding:0;overflow:hidden;border:1px solid var(--divider-color);border-radius:20px;
     background:var(--card-background-color);display:flex;flex-direction:column;transition:transform .16s ease,box-shadow .16s ease}
-  .deal-card:hover {transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.1)}
+  @media(hover:hover){.deal-card:hover {transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.1)}}
   .deal-image-shell {position:relative;display:grid;place-items:center;min-height:178px;padding:12px;
     background:linear-gradient(145deg,#f3f6fb,#fbfcfe)}
   .deal-card .deal-image {display:block;width:100%;height:174px;object-fit:contain;background:transparent}
@@ -208,6 +208,11 @@ const css = `
   .deal-grid.deal-list.has-images .deal-copy {grid-row:1;grid-column:2;padding:12px}
   .deal-grid.deal-list:not(.has-images) .deal-card {display:block}
   .deal-grid.deal-list:not(.has-images) .deal-copy {padding:12px}
+  /* Dark themes: photos sit on a dimmed, inset plate (same idea as the sidebar panel). */
+  :host([dark-theme]) .deal-image-shell {margin:8px 8px 0;border-radius:14px;
+    background:radial-gradient(circle at 50% 38%,#e8ecf1,#cdd4dd);isolation:isolate}
+  :host([dark-theme]) .deal-grid.deal-list.has-images .deal-image-shell {margin:8px 0 8px 8px}
+  :host([dark-theme]) .deal-card .deal-image {mix-blend-mode:multiply}
   .deal-empty {padding:26px 16px;text-align:center;border:1px dashed var(--divider-color);border-radius:18px;color:var(--secondary-text-color)}
   .receipt-breakdown {display:grid;gap:8px;margin-top:4px;padding:12px;border-top:1px solid var(--divider-color);
     border-radius:0 0 12px 12px;background:var(--secondary-background-color)}
@@ -309,7 +314,7 @@ const dealUiLabels = {
 class BaseActionCard extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});this._rows=[];this._limit=30;this._loading=false;this._error="";}
   get t(){return labels[(this._hass?.language||"en").split("-")[0]]||labels.en}
-  set hass(h){this._hass=h;if(!this._ready&&this._config){this._ready=true;this.render();}}
+  set hass(h){this._hass=h;this.toggleAttribute("dark-theme",Boolean(h?.themes?.darkMode));if(!this._ready&&this._config){this._ready=true;this.render();}}
   setConfig(config){this._config={...config};this._limit=Math.max(1,Number(config.page_size)||30);if(this._hass){this._ready=true;this.render();}}
   getCardSize(){return 5;}
   async service(name,data={}) {

@@ -18,6 +18,8 @@ from custom_components.action_eu_discounter.infrastructure.receipt_archive impor
     ReceiptArchive,
     _decode_receipt,
     _retention_cutoff,
+    summary_from_record,
+    summary_to_record,
 )
 
 
@@ -186,3 +188,13 @@ def test_archive_rejects_mismatched_receipt_id(tmp_path):
         assert await archive.async_receipt_ids() == set()
 
     asyncio.run(run())
+
+
+def test_archived_receipts_show_the_printed_purchase_time():
+    record = summary_to_record(_summary("stored", date(2026, 12, 23)))
+    record.update(purchase_time="13:38", date_time_format="Mittwoch, 23. Dezember 2026 um 14:38")
+    assert summary_from_record(record).purchase_time == "14:38"
+
+    record.update(date_time_format=None)
+    assert summary_from_record(record).purchase_time == "13:38"
+
