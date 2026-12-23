@@ -29,6 +29,11 @@ HA-Entitäten: Wochenangebote, Neuheiten, saisonale „Momente", Produktrückruf
 nächstgelegenen Filialen auf deiner Karte — und **personalisierte Alarme** für dich,
 deine Partnerin, deine Eltern oder wen auch immer du informieren möchtest.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/sidebar-offers-desktop.png" alt="Action.com-Seitenleiste mit den Angeboten der Woche" width="600">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/sidebar-new-arrivals-phone-dark.png" alt="Neuheiten auf dem Handy mit dunklem Theme" width="186">
+</p>
+
 ## ✨ Highlights
 
 - 🌍 **20 europäische Märkte** automatisch erkannt aus deiner `zone.home`, dem HA-Land
@@ -265,11 +270,19 @@ Unter **Produktalarme verwalten** lassen sich Profile direkt im Panel hinzufüge
 
 Der Tab **Kassenbons** bleibt für einen geladenen Ländershop auch ohne Anmeldung und vor dem ersten lokalen Bon verfügbar. Die Bonliste ist durchgehend scrollbar, neueste Käufe stehen oben; jede Zeile zeigt die auf dem Bon gedruckte Uhrzeit und die Filiale. Auf dem Handy öffnet ein Tipp den Bon auf ganzer Breite, **← Alle Kassenbons** führt zurück zur Liste. Ein Suchlauf meldet Treffer laufend, während die übrigen Bonpositionen asynchron durchsucht werden. Die Bonansicht verwendet die gespeicherten originalen Action.com-Bondaten und bietet eine Verknüpfung zur Action-App zur Verifizierung. **Bon-Datenbank leeren** löscht ausschließlich die lokalen SQLite-Archive der Integration; Kassenbons im Action.com-Konto bleiben erhalten.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/offers-phone.gif" alt="Zwischen dieser und nächster Woche wechseln und nach größter Ersparnis sortieren" width="280">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/receipts-phone.gif" alt="Einen Kassenbon auf dem Handy öffnen, bis zum QR-Code scrollen und zurück zur Liste" width="280">
+</p>
+<p align="center"><sub>Die Produkte stammen aus dem öffentlichen Action.com-Katalog, die Kassenbons sind für diese Aufnahmen erfunden.</sub></p>
+
 ## Lovelace-Karten
 
 Beide Karten werden beim Start von Home Assistant automatisch durch die Integration registriert. Eine manuelle Dashboard-Ressource ist nicht notwendig. Nach einem Update Browser bzw. Companion-App neu laden und eine Action.com-Karte über die Kartenauswahl hinzufügen oder YAML verwenden:
 
 Die Wochenangebote-Karte gruppiert Produkte nach Angebotswoche, zeigt Zeitraum, Prospekt-Link sowie Preise mit regulärem Preis und Ersparnis und bietet Textsuche, Sortierung nach Name, Preis oder Ersparnis sowie responsives Kachel- und Listenlayout.
+
+<p align="center"><img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/weekly-deals-card.png" alt="Wochenangebote-Karte im Dashboard" width="390"></p>
 
 ```yaml
 type: custom:action-weekly-deals-card

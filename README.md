@@ -36,6 +36,11 @@ entities: weekly deals, new arrivals, seasonal moments ("Momente"), product reca
 nearest stores on your map — and **personalized alerts** for you, your partner, your
 parents or anyone else you want to keep informed.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/sidebar-offers-desktop.png" alt="Action.com sidebar with this week's offers" width="600">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/sidebar-new-arrivals-phone-dark.png" alt="New arrivals on a phone with a dark theme" width="186">
+</p>
+
 ## ✨ Highlights
 
 - 🌍 **20 European markets** auto-detected from your `zone.home`, HA country and timezone
@@ -268,6 +273,12 @@ Use **Manage product alerts** to add, edit or remove profiles in the panel. Sear
 
 The **Receipts** tab remains available for a loaded storefront even while signed out or before the local database contains receipts. Its list scrolls without pagination and sorts newest first; each row shows the purchase time printed on the receipt and the store. On phones a tap opens the receipt across the full width and **← All receipts** returns to the list. Receipt search streams matches while the remaining receipts are scanned asynchronously. Receipt details use the original Action.com receipt data and include a link to the Action app for verification. **Clear receipt database** is available inside this tab and deletes only the integration's local SQLite receipt archives; it does not change receipts in the Action.com account.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/offers-phone.gif" alt="Switching between this and next week's offers and sorting by the biggest saving" width="280">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/receipts-phone.gif" alt="Opening a receipt on a phone, scrolling to its QR code and going back to the list" width="280">
+</p>
+<p align="center"><sub>Products come from the public Action.com catalog; the receipts are made up for these recordings.</sub></p>
+
 ## Lovelace cards
 
 Both cards are registered automatically by the integration when Home Assistant starts. No manual dashboard resource is required. Reload the browser or Companion App after updating; choose an Action.com card in the card picker, or use YAML:
@@ -275,6 +286,8 @@ Both cards are registered automatically by the integration when Home Assistant s
 The picker names are **Action.com Non-Food-Discounter · Weekly deals** and **Action.com Non-Food-Discounter · Receipts** (localized to the Home Assistant language). The weekly-deals card groups products by offer week, shows availability dates and leaflet links, prices with regular price and saving, and supports text search, sorting by name, price or saving, and responsive grid/list layouts. Receipt search loads summaries first, then checks product details asynchronously in batches of three; matches and progress appear while the rest of the archive is still being scanned. Receipt rows show the first three products by default. Each position uses two lines: `quantity × description`, then the article number underneath, with Action.com’s line price aligned on the right. **Details** expands the receipt; **Collapse** hides it again. When supplied by Action.com, the card also shows the store address and purchase time, receipt number, subtotal, payment method, VAT breakdown, return period and warranty.
 
 **Show original receipt** opens an embedded, receipt-only view using the selected receipt’s official `ReceiptDetails` response. It creates the QR code from Action.com’s supplied `qrCode` payload and uses the official `barcodeBase64Svg` as the barcode fallback. The SQLite archive stores the individual receipt record and its searchable summary, never the surrounding Action.com page, menus, ads or tracking markup. Receipt JSON uses lightweight zlib compression when it reduces storage. Newly viewed receipt details are retained for two years and are available to later searches even after Action.com removes older receipts from the account. **Clear receipt database** deletes local archives only; receipts in the Action.com account remain. The QR popup uses a bright background and requests fullscreen and a screen wake lock when the browser permits; web pages cannot force a device’s hardware brightness.
+
+<p align="center"><img src="https://raw.githubusercontent.com/seb5594/hass-action_eu_discounter-integration/main/.github/assets/screenshots/weekly-deals-card.png" alt="Weekly deals card on a dashboard" width="390"></p>
 
 ```yaml
 type: custom:action-weekly-deals-card
