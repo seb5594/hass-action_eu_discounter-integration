@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-29T07:20:40Z",
+  "last_checked_utc": "2026-12-30T06:45:07Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -62,10 +62,10 @@
       "field_present": true,
       "current": {
         "promotion": {
-          "name": "Promo2026Week52",
-          "label": "23.12. bis 29.12.",
-          "startDate": "2026-12-23",
-          "endDate": "2026-12-29"
+          "name": "Promo2026Week53",
+          "label": "30.12. bis 05.01.",
+          "startDate": "2026-12-30",
+          "endDate": "2027-01-05"
         },
         "login_prompt": false,
         "content_types": [
@@ -77,10 +77,10 @@
       },
       "next": {
         "promotion": {
-          "name": "Promo2026Week53",
-          "label": "30.12. bis 05.01.",
-          "startDate": "2026-12-30",
-          "endDate": "2027-01-05"
+          "name": "Promo2027Week01",
+          "label": "06.01. bis 12.01.",
+          "startDate": "2027-01-06",
+          "endDate": "2027-01-12"
         },
         "login_prompt": false,
         "content_types": [
@@ -98,8 +98,8 @@
     }
   },
   "leaflet_probe": {
-    "pages": 31,
-    "publication": "action-pia-week-53-2026",
+    "pages": 35,
+    "publication": "action-pia-week-1-2027",
     "spreads": {
       "1": {
         "hotspots": 0,
@@ -114,10 +114,8 @@
           "availability",
           "customLabel0",
           "customLabel1",
-          "customLabel3",
           "customLabel4",
           "customLabel6",
-          "customLabel7",
           "customLabel9",
           "description",
           "discountedPrice",
