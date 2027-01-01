@@ -42,7 +42,11 @@ from .coordinator import ActionDataUpdateCoordinator
 from .domain.models import MatchDigest, UserAlertProfile
 from .domain.services import build_android_intent_url, render_match_digest
 from .infrastructure.http_client import ActionHttpError
-from .infrastructure.qr_code import svg_data_uri as receipt_qr_svg_data_uri
+try:
+    from .infrastructure.qr_code import svg_data_uri as receipt_qr_svg_data_uri
+except ImportError:  # qrcode package not installed — receipt QR images are omitted
+    def receipt_qr_svg_data_uri(_payload):  # type: ignore[misc]
+        return None
 from .infrastructure.receipt_urls import receipt_detail_url
 from .notification_targets import resolve_mobile_targets
 

@@ -527,10 +527,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
         translations = await self._async_config_translations()
         return translations.get(f"component.{DOMAIN}.config.error.{key}") or _ACCOUNT_ERROR_FALLBACK[key]
 
-    async def async_step_login(self, user_input=None):
-        """Connect a session the user obtained by signing in on the Action.com website."""
+    async def async_step_login(self, user_input=None, *, _prefill=None):
+        """Connect a session the user obtained by signing in on the Action.com website.
+
+        ``_prefill`` is an internal dict passed by other steps (e.g. the reCAPTCHA
+        redirect from ``async_step_direct_password``) to surface a contextual hint.
+        """
         hreflang = self._data[CONF_HREFLANG]
         errors = {}
+        recaptcha_redirect = (_prefill or {}).get("_recaptcha_redirect", False)
+
         if user_input is not None:
             cookie = str(user_input[CONF_SESSION_COOKIE]).strip()
             if cookie and await _validate_cookie(self.hass, hreflang, cookie):
@@ -548,6 +554,8 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
             description_placeholders={
                 "login_url": _login_url(hreflang),
                 "login_helper_url": LOGIN_HELPER_URL,
+                # Surfaced in the translation as a conditional hint block.
+                "recaptcha_hint": "1" if recaptcha_redirect else "0",
             },
         )
 
@@ -577,11 +585,16 @@ class ActionDiscounterConfigFlow(ProductAlertFlow, config_entries.ConfigFlow, do
                 result = await client.login(email, password, hreflang)
             except DirectLoginError as err:
                 del password
+                if err.code == ERR_RECAPTCHA_REQUIRED:
+                    # Action's invisible reCAPTCHA challenged this request; redirect
+                    # the user to the manual cookie step rather than showing a dead end.
+                    return await self.async_step_login(
+                        _prefill={"_recaptcha_redirect": True}
+                    )
                 errors["base"] = {
                     ERR_INVALID_CREDENTIALS: "direct_invalid_credentials",
                     ERR_PENDING_VERIFICATION: "direct_pending_verification",
                     ERR_RATE_LIMITED: "direct_rate_limited",
-                    ERR_RECAPTCHA_REQUIRED: "direct_recaptcha",
                     ERR_TRANSPORT: "direct_transport",
                     ERR_UNEXPECTED: "direct_unexpected",
                 }.get(err.code, "direct_unexpected")

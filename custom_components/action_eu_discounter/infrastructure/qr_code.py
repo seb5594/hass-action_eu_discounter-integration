@@ -5,13 +5,17 @@ from __future__ import annotations
 import base64
 from io import BytesIO
 
-import qrcode
-from qrcode.image.svg import SvgPathImage
+try:
+    import qrcode
+    from qrcode.image.svg import SvgPathImage
+    _QR_AVAILABLE = True
+except ImportError:
+    _QR_AVAILABLE = False
 
 
 def svg_data_uri(payload: str | None) -> str | None:
     """Return a self-contained black-on-white QR SVG data URI for a receipt payload."""
-    if not payload:
+    if not payload or not _QR_AVAILABLE:
         return None
 
     code = qrcode.QRCode(

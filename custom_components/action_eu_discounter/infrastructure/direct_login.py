@@ -30,12 +30,14 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from aiohttp import ClientError, ClientSession
+from aiohttp import ClientError, ClientSession, ClientTimeout
 
 LOGIN_PATH = "/api/auth/login"
 REFRESH_PATH = "/api/auth/oidc/refresh"
 WEBSITE_ORIGIN = "https://www.action.com"
 DEFAULT_TIMEOUT = 20.0
+# Retry once on transient 5xx before surfacing ERR_UNEXPECTED.
+_MAX_RETRIES = 1
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -112,7 +114,7 @@ class DirectLoginClient:
     ) -> None:
         self._session = session
         self._user_agent = user_agent
-        self._timeout = timeout
+        self._timeout = ClientTimeout(total=timeout, connect=10)
 
     async def login(
         self,
@@ -136,35 +138,44 @@ class DirectLoginClient:
         }
         payload = {"email": email, "password": password}
 
-        try:
-            async with self._session.post(
-                login_url,
-                json=payload,
-                headers=headers,
-                timeout=self._timeout,
-            ) as response:
-                status = response.status
-                # The cookie jar on the response captures the Set-Cookie headers even
-                # on 4xx because Action.com hands the Gigya fingerprint back on failed
-                # attempts too; we only keep them on 2xx.
-                if status == 200:
-                    cookie_header = _cookie_header_from_jar(response.cookies)
-                    if not cookie_header:
-                        raise DirectLoginError(ERR_UNEXPECTED, "no cookies returned")
-                    return DirectLoginResult(
-                        cookie_header=cookie_header,
-                        account_label=email.strip().lower(),
-                    )
+        last_err: DirectLoginError | None = None
+        for attempt in range(_MAX_RETRIES + 1):
+            try:
+                async with self._session.post(
+                    login_url,
+                    json=payload,
+                    headers=headers,
+                    timeout=self._timeout,
+                ) as response:
+                    status = response.status
+                    # The cookie jar on the response captures the Set-Cookie headers even
+                    # on 4xx because Action.com hands the Gigya fingerprint back on failed
+                    # attempts too; we only keep them on 2xx.
+                    if status == 200:
+                        cookie_header = _cookie_header_from_jar(response.cookies)
+                        if not cookie_header:
+                            raise DirectLoginError(ERR_UNEXPECTED, "no cookies returned")
+                        return DirectLoginResult(
+                            cookie_header=cookie_header,
+                            account_label=email.strip().lower(),
+                        )
 
-                body: object = {}
-                with suppress(ValueError):
-                    body = await response.json(content_type=None)
-                code = _extract_error_code(body)
-                raise DirectLoginError(_map_error(status, code), f"{status} {code}")
-        except ClientError as err:
-            raise DirectLoginError(ERR_TRANSPORT, str(err)) from err
-        except TimeoutError as err:
-            raise DirectLoginError(ERR_TRANSPORT, "timeout") from err
+                    body: object = {}
+                    with suppress(ValueError):
+                        body = await response.json(content_type=None)
+                    code = _extract_error_code(body)
+                    mapped = _map_error(status, code)
+                    last_err = DirectLoginError(mapped, f"{status} {code}")
+                    # Retry once on transient server errors; stop immediately on
+                    # client-side errors (auth failures, rate limits, reCAPTCHA).
+                    if status < 500 or attempt >= _MAX_RETRIES:
+                        raise last_err
+                    _LOGGER.debug("action.com login returned %s, retrying", status)
+            except ClientError as err:
+                raise DirectLoginError(ERR_TRANSPORT, str(err)) from err
+            except TimeoutError as err:
+                raise DirectLoginError(ERR_TRANSPORT, "timeout") from err
+        raise last_err  # type: ignore[misc]
 
 
 def _extract_error_code(body: object) -> str:
