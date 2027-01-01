@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "overall_ok": true,
-  "last_checked_utc": "2026-12-31T06:43:26Z",
+  "last_checked_utc": "2027-01-01T07:10:00Z",
   "hreflang": "de-de",
   "checks": {
     "homepage.categories": {
@@ -10,7 +10,7 @@
     },
     "homepage.moments": {
       "ok": true,
-      "note": "4 moment collections"
+      "note": "3 moment collections"
     },
     "weekly_deals.products": {
       "ok": true,
